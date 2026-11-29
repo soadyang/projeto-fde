@@ -77,6 +77,18 @@ def test_keyword_and_long_message_and_attachment_are_forte():
     assert with_pdf.reason == "nenhum dos dois"
 
 
+def test_compareco_stays_simple_and_the_verb_compare_does_not():
+    arrived = decide("Como compareço à reunião?", None, [])
+    assert arrived.route == "simples"
+    assert arrived.reason == "pedido curto e direto"
+    without_accent = decide("Como compareco a reuniao?", None, [])
+    assert without_accent.route == "simples"
+    verb = decide("Compare as duas propostas de fornecedor.", None, [])
+    assert verb.route == "forte"
+    plural = decide("liste as cláusulas de rescisão", None, [])
+    assert plural.route == "forte"
+
+
 def test_clauses_without_a_number_are_forte():
     decision = decide(
         "liste as cláusulas de rescisão",

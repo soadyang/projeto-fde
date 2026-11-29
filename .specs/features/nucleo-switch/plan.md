@@ -2,8 +2,8 @@
 
 **Approved**: 2026-11-29 - user: "eu aprovo o plano"
 **Settled mid-build:** none
-**Review:** pending
-**Fix pass:** pending
+**Review:** sent at 3d2de55
+**Fix pass:** done - PDF sem palavra-chave segue na rota forte; "compareço" fica na simples; q20 voltou a ser rota forte; o teste da medição olha data/switch.db. Canais do Open WebUI e o atalho "### Task:" não mudaram.
 
 ## Problem
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 CPF_RE = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}")
 CNPJ_RE = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
-# Substring, sem acento inventado: a lista é a do plano.
+# Palavra inteira, com um s de plural. "compareço" não é "compare".
 KEYWORDS = (
     "contrato",
     "cláusula",
@@ -57,11 +57,19 @@ def _number_reason(message: str, attachment: str | None, history: list[str]) -> 
     return None
 
 
+def _has_keyword(text: str) -> bool:
+    folded = text.casefold()
+    for word in KEYWORDS:
+        needle = re.escape(word.casefold())
+        if re.search(rf"(?<!\w){needle}s?(?!\w)", folded):
+            return True
+    return False
+
+
 def _is_simple(message: str, attachment: str | None) -> bool:
     if attachment:
         return False
     text = message.strip()
     if len(text) > SIMPLE_LIMIT:
         return False
-    folded = text.casefold()
-    return not any(word.casefold() in folded for word in KEYWORDS)
+    return not _has_keyword(text)

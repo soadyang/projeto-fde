@@ -25,7 +25,6 @@ MODEL_SECTOR = {
 }
 
 GATEWAY_FAILURE = "Não foi possível obter resposta do modelo agora. Tente novamente."
-CACHE_TTL = 120
 
 
 class AttachmentCache:
@@ -42,9 +41,8 @@ class AttachmentCache:
             item = self._items.get(email.casefold())
         if not item:
             return None
-        text, stored_at = item
-        if time.monotonic() - stored_at > CACHE_TTL:
-            return None
+        text = item[0]
+        # The stamp stays so a late chat still sees the PDF. The route does not expire.
         if text and text in blob:
             return text
         return None

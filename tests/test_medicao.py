@@ -69,6 +69,9 @@ def test_dataset_covers_twenty_questions_three_routes_and_a_contract():
             contract = True
     assert routes == {"numero", "simples", "forte"}
     assert contract
+    rewrite = next(item for item in items if "reescreva o documento" in item["question"].casefold())
+    assert decide(rewrite["question"], rewrite["attachment"], rewrite["history"]).route == "forte"
+    assert not any(CPF_RE.search(turn or "") for turn in rewrite["history"])
 
 
 def test_two_passes_price_the_switch_and_pair_only_the_simple_route(tmp_path):
@@ -121,8 +124,10 @@ def test_two_passes_price_the_switch_and_pair_only_the_simple_route(tmp_path):
     assert "custo da máquina não incluído" in text
 
 
-def test_measurement_does_not_write_usage_events(tmp_path, capsys):
-    store = Store(tmp_path / "data" / "switch.db")
+def test_measurement_does_not_write_usage_events(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    db_path = Path("data") / "switch.db"
+    store = Store(db_path)
     store.init()
     ana = store.user_by_email("ana@empresa.ficticia")
     sector = store.sector_by_slug("financeiro")
@@ -136,11 +141,11 @@ def test_measurement_does_not_write_usage_events(tmp_path, capsys):
         prompt_tokens=1,
         completion_tokens=1,
     )
-    before = _count(store.path)
+    before = _count(db_path)
     assert main(["--dataset", str(DATASET), "--out-dir", str(tmp_path / "ok")], gateway=Spy()) == 0
-    assert _count(store.path) == before
+    assert _count(db_path) == before
     assert main(["--dataset", str(DATASET), "--out-dir", str(tmp_path / "fail")], gateway=Boom(1)) == 1
-    assert _count(store.path) == before
+    assert _count(db_path) == before
     err = capsys.readouterr().err
     assert "q01" in err
     assert "passagem A" in err

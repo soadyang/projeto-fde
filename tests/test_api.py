@@ -279,6 +279,28 @@ def test_text_pdf_is_extracted_and_other_files_are_refused(world):
     assert "12.345.678/0001-99" not in stored
 
 
+def test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload(world):
+    client, gateway, _db_path = world
+    payload = pdf_with_text("Prestacao de servicos entre as partes por doze meses.")
+    loaded = client.put(
+        "/process",
+        headers={**_headers(), "Content-Type": "application/pdf", "X-Filename": "servico.pdf"},
+        content=payload,
+    )
+    assert loaded.status_code == 200
+    text = loaded.json()["page_content"]
+    assert "contrato" not in text.casefold()
+    key = ANA.casefold()
+    stored, _stamp = client.app.state.cache._items[key]
+    client.app.state.cache._items[key] = (stored, 0)
+    asked = _ask(client, f"Qual o prazo?\n\n{text}")
+    assert asked.status_code == 200
+    visible = asked.json()["choices"][0]["message"]["content"]
+    assert "Rota: forte" in visible
+    assert "Motivo: nenhum dos dois" in visible
+    assert gateway.calls[-1][0] == "strong-gemini"
+
+
 def test_interface_task_is_not_a_turn(world):
     client, gateway, db_path = world
     task = (

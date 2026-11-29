@@ -43,7 +43,12 @@
         {"id": "q16", "question": "Elabore um parecer sobre a cláusula de confidencialidade."},
         {"id": "q17", "question": "Compare as duas propostas de fornecedor."},
         {"id": "q18", "question": "Preciso de um plano detalhado de férias do time."},
-        {"id": "q19", "question": "O cadastro antigo tem o CPF 987.654.321-00."},
+        {"id": "q19", "question": "O cadastro antigo tem o CPF 987.654.321-00."}
+      ]
+    },
+    {
+      "id": "reescrever",
+      "turns": [
         {"id": "q20", "question": "Reescreva o documento em linguagem simples."}
       ]
     }
