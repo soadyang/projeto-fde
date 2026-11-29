@@ -1,0 +1,73 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    gpus: all
+
+  # Baixa o modelo local uma vez. Não segura o chat: se ainda não terminou, a rota local responde 502.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "i=0; while [ $$i -lt 20 ]; do ollama pull qwen2.5:7b && exit 0; i=$$((i+1)); sleep 3; done; exit 1"]
+    restart: "no"
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_API_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      - ollama
+
+  switch:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SWITCH_API_KEY: ${SWITCH_API_KEY}
+      LITELLM_API_KEY: ${LITELLM_API_KEY}
+      LITELLM_BASE_URL: http://litellm:4000
+      SWITCH_DB_PATH: /app/data/switch.db
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - litellm
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "3000:8080"
+    environment:
+      OPENAI_API_BASE_URL: http://switch:8000/v1
+      OPENAI_API_KEY: ${SWITCH_API_KEY}
+      ENABLE_FORWARD_USER_INFO_HEADERS: "True"
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_SEARCH_QUERY_GENERATION: "false"
+      BYPASS_EMBEDDING_AND_RETRIEVAL: "True"
+      RAG_FULL_CONTEXT: "True"
+      CONTENT_EXTRACTION_ENGINE: external
+      EXTERNAL_DOCUMENT_LOADER_URL: http://switch:8000
+      EXTERNAL_DOCUMENT_LOADER_API_KEY: ${SWITCH_API_KEY}
+      # Entre com o e-mail do elenco, por exemplo ana@empresa.ficticia. A senha fica só no Open WebUI.
+      WEBUI_BANNERS: '[{"id":"seguranca","type":"warning","title":"Aviso","content":"Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível.","dismissible":false,"timestamp":1}]'
+    volumes:
+      - open-webui:/app/backend/data
+    depends_on:
+      - switch
+
+volumes:
+  ollama:
+  open-webui:

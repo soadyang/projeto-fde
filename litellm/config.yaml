@@ -1,0 +1,9 @@
+model_list:
+  - model_name: local-qwen
+    litellm_params:
+      model: ollama_chat/qwen2.5:7b
+      api_base: http://ollama:11434
+  - model_name: strong-gemini
+    litellm_params:
+      model: gemini/gemini-4-carbon
+      api_key: os.environ/GEMINI_API_KEY
