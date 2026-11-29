@@ -1,0 +1,51 @@
+{
+  "conversations": [
+    {
+      "id": "nota",
+      "turns": [
+        {"id": "q01", "question": "Qual a diferença entre nota de débito e crédito?"},
+        {"id": "q02", "question": "E o prazo de emissão?"},
+        {"id": "q03", "question": "Confira o CPF 123.456.789-00 do fornecedor."},
+        {"id": "q04", "question": "Resuma em uma frase."}
+      ]
+    },
+    {
+      "id": "contrato",
+      "turns": [
+        {"id": "q05", "question": "Leia o contrato e liste as cláusulas de rescisão."},
+        {"id": "q06", "question": "Qual o prazo de aviso?"},
+        {
+          "id": "q07",
+          "question": "Liste os prazos deste anexo.",
+          "attachment": "Contrato de prestação de serviços, sem CPF e sem CNPJ, entre a empresa fictícia e o fornecedor."
+        }
+      ]
+    },
+    {
+      "id": "cnpj",
+      "turns": [
+        {"id": "q08", "question": "O CNPJ 12.345.678/0001-99 está ativo?"},
+        {"id": "q09", "question": "Qual a situação cadastral?"},
+        {"id": "q10", "question": "Pode resumir em uma linha?"}
+      ]
+    },
+    {
+      "id": "avulsas",
+      "turns": [
+        {"id": "q11", "question": "Como peço uma segunda via de boleto?"},
+        {"id": "q12", "question": "O que é uma nota fiscal de serviço?"},
+        {"id": "q13", "question": "Qual o horário do expediente?"},
+        {"id": "q14", "question": "Revise este contrato e aponte riscos trabalhistas."},
+        {
+          "id": "q15",
+          "question": "Quero uma lista do que olhar primeiro quando eu chegar: os comprovantes pagos, os que ainda estão em aberto, os recibos soltos na gaveta e os e-mails do fornecedor, na ordem em que eu devo pegar cada um, com uma linha por item e espaço para eu anotar o que falta pedir ao colega da mesa ao lado."
+        },
+        {"id": "q16", "question": "Elabore um parecer sobre a cláusula de confidencialidade."},
+        {"id": "q17", "question": "Compare as duas propostas de fornecedor."},
+        {"id": "q18", "question": "Preciso de um plano detalhado de férias do time."},
+        {"id": "q19", "question": "O cadastro antigo tem o CPF 987.654.321-00."},
+        {"id": "q20", "question": "Reescreva o documento em linguagem simples."}
+      ]
+    }
+  ]
+}
