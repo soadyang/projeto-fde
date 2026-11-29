@@ -41,7 +41,7 @@ Comando de teste: `python -m pytest` na raiz do repositório. Lint e build não 
 
 ## Ainda vazio
 
-Camadas, injeção de dependência e formato de API. Preenchido aqui quando a fatia que precisar deles for decidida. Não antes.
+Camadas e injeção de dependência. O formato da página de uso ficou na fatia do núcleo: `GET /uso` e `GET /api/uso`, administrador por `X-User-Email` ou `user_email`. Onde a sessão parou está em `.specs/STATE.md`, AD-006.
 
 ## Skills deste repositório
 
