@@ -7,14 +7,16 @@ from urllib.parse import unquote
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 
 from switch.auth import allowed
 from switch.gateway import GatewayError, LiteLLMGateway
+from switch.page import render_page
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
 from switch.store import Store
+from switch.usage import UsageInputError, parse_machine, parse_month, report
 
 MODEL_SECTOR = {
     "setor-financeiro": "financeiro",
@@ -127,6 +129,31 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         filename = unquote(request.headers.get("x-filename") or "")
         return {"page_content": text, "metadata": {"source": filename}}
 
+    @app.get("/api/uso")
+    def api_uso(
+        request: Request,
+        month: str | None = None,
+        machine_monthly_usd: str | None = None,
+        user_email: str | None = None,
+    ):
+        return _usage(request, month, machine_monthly_usd, user_email)
+
+    @app.get("/uso")
+    def uso_page(
+        request: Request,
+        month: str | None = None,
+        machine_monthly_usd: str | None = None,
+        user_email: str | None = None,
+    ):
+        payload = _usage(request, month, machine_monthly_usd, user_email)
+        return HTMLResponse(
+            render_page(
+                payload,
+                user_email=_viewer_email(request, user_email),
+                machine_query=payload["machine_monthly_usd"] or "",
+            )
+        )
+
     return app
 
 
@@ -178,6 +205,37 @@ def _user(request: Request) -> dict:
     if user is None:
         raise HTTPException(status_code=401, detail="Não reconheço este usuário.")
     return user
+
+
+def _viewer_email(request: Request, user_email: str | None) -> str:
+    header = (request.headers.get("x-user-email") or "").strip()
+    if header:
+        return header
+    return (user_email or "").strip()
+
+
+def _require_admin(request: Request, user_email: str | None) -> None:
+    email = _viewer_email(request, user_email)
+    user = request.app.state.store.user_by_email(email) if email else None
+    if user is None or user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Só o administrador vê o uso da empresa.")
+
+
+def _usage(request: Request, month: str | None, machine_raw: str | None, user_email: str | None):
+    _require_admin(request, user_email)
+    try:
+        month_key = parse_month(month)
+        machine = parse_machine(machine_raw)
+    except UsageInputError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    snap = request.app.state.store.snapshot(month_key)
+    return report(
+        snap["sectors"],
+        snap["users"],
+        snap["events"],
+        month=month_key,
+        machine_monthly_usd=machine,
+    )
 
 
 async def _json_body(request: Request) -> dict:

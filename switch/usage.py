@@ -1,0 +1,203 @@
+import re
+from datetime import datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+SAFETY = (
+    "Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, "
+    "a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há "
+    "garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro "
+    "dado sensível."
+)
+EMPTY_MONTH = "nenhum uso neste mês"
+MACHINE_NOTICE = "custo da máquina não incluído"
+ROUTES = ("numero", "simples", "forte")
+ROUTE_LABEL = {"numero": "número", "simples": "simples", "forte": "forte"}
+EVENT_LABEL = {
+    "turn": "turno",
+    "access_denied": "entrada recusada",
+    "attachment_rejected": "anexo recusado",
+}
+_QUANT = Decimal("0.000001")
+
+
+class UsageInputError(ValueError):
+    pass
+
+
+def parse_month(value: str | None, *, now: datetime | None = None) -> str:
+    if value is None or not value.strip():
+        moment = now or datetime.now().astimezone()
+        return moment.strftime("%Y-%m")
+    text = value.strip()
+    if not re.fullmatch(r"\d{4}-\d{2}", text):
+        raise UsageInputError("Informe o mês como AAAA-MM.")
+    if not 1 <= int(text[5:]) <= 12:
+        raise UsageInputError("Informe o mês como AAAA-MM.")
+    return text
+
+
+def parse_machine(value: str | None) -> Decimal | None:
+    if value is None or not str(value).strip():
+        return None
+    text = str(value).strip()
+    if "," in text and "." in text:
+        raise UsageInputError("Informe o custo da máquina em dólares.")
+    text = text.replace(",", ".")
+    try:
+        amount = Decimal(text)
+    except InvalidOperation:
+        raise UsageInputError("Informe o custo da máquina em dólares.") from None
+    if not amount.is_finite() or amount < 0:
+        raise UsageInputError("Informe o custo da máquina em dólares.")
+    return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def format_usd(amount: Decimal) -> str:
+    quantized = Decimal(amount).quantize(_QUANT, rounding=ROUND_HALF_UP)
+    sign = "-" if quantized < 0 else ""
+    whole, frac = f"{abs(quantized):.6f}".split(".")
+    frac = frac.rstrip("0")
+    if len(frac) < 2:
+        frac = frac.ljust(2, "0")
+    return f"US$ {sign}{whole},{frac}"
+
+
+def _money(value) -> Decimal:
+    if value is None or value == "":
+        return Decimal("0.000000")
+    return Decimal(str(round(float(value), 6))).quantize(_QUANT)
+
+
+def _blank() -> dict:
+    return {"tokens": 0, "cost": Decimal("0"), "turns": {route: 0 for route in ROUTES}}
+
+
+def _add(bucket: dict, event: dict) -> None:
+    bucket["tokens"] += int(event.get("total_tokens") or 0)
+    bucket["cost"] += _money(event.get("cost_usd"))
+    route = event.get("route")
+    if route in bucket["turns"]:
+        bucket["turns"][route] += 1
+
+
+def _public(bucket: dict) -> dict:
+    cost = bucket["cost"].quantize(_QUANT, rounding=ROUND_HALF_UP)
+    return {
+        "tokens": bucket["tokens"],
+        "cost_usd": f"{cost:.6f}",
+        "cost_label": format_usd(cost),
+        "turns": dict(bucket["turns"]),
+    }
+
+
+def _when(value: str) -> str:
+    if len(value) >= 16:
+        return value[:16].replace("T", " ")
+    return value
+
+
+def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal | None) -> dict:
+    turns = [event for event in events if event.get("event_type") == "turn"]
+    by_sector: dict = {}
+    by_user: dict = {}
+    by_model: dict = {}
+    for event in turns:
+        by_sector.setdefault(event.get("sector_id"), []).append(event)
+        by_user.setdefault(event.get("user_id"), []).append(event)
+        by_model.setdefault(event.get("model_id") or "", []).append(event)
+
+    company = _blank()
+    for event in turns:
+        _add(company, event)
+
+    sector_rows = []
+    for sector in sectors:
+        bucket = _blank()
+        for event in by_sector.get(sector["id"], []):
+            _add(bucket, event)
+        people = []
+        for user in users:
+            if user.get("sector_id") != sector["id"] or user.get("role") == "admin":
+                continue
+            person = _blank()
+            for event in by_user.get(user["id"], []):
+                if event.get("sector_id") == sector["id"]:
+                    _add(person, event)
+            row = _public(person)
+            row["name"] = user["name"]
+            row["email"] = user["email"]
+            people.append(row)
+        people.sort(key=lambda row: (-row["tokens"], row["name"].casefold()))
+        public = _public(bucket)
+        public["name"] = sector["name"]
+        public["slug"] = sector["slug"]
+        public["people"] = people
+        public["notice"] = EMPTY_MONTH if sum(public["turns"].values()) == 0 else None
+        sector_rows.append(public)
+    sector_rows.sort(key=lambda row: (row["notice"] is not None, row["name"].casefold()))
+
+    model_rows = []
+    for model_id, group in by_model.items():
+        bucket = _blank()
+        for event in group:
+            _add(bucket, event)
+        row = _public(bucket)
+        row["model_id"] = model_id
+        model_rows.append(row)
+    model_rows.sort(key=lambda row: row["model_id"])
+
+    recent = sorted(
+        events,
+        key=lambda event: (event.get("created_at") or "", event.get("id") or 0),
+        reverse=True,
+    )
+    event_rows = []
+    for event in recent:
+        cost = _money(event.get("cost_usd"))
+        prompt = int(event.get("prompt_tokens") or 0)
+        completion = int(event.get("completion_tokens") or 0)
+        total = int(event.get("total_tokens") or (prompt + completion))
+        route = event.get("route")
+        event_rows.append(
+            {
+                "created_at": event.get("created_at") or "",
+                "when": _when(event.get("created_at") or ""),
+                "name": event.get("user_name") or "",
+                "email": event.get("user_email") or "",
+                "sector": event.get("sector_name") or "sem setor",
+                "event_type": event.get("event_type"),
+                "event_label": EVENT_LABEL.get(event.get("event_type"), ""),
+                "route": route,
+                "route_label": ROUTE_LABEL.get(route, ""),
+                "route_reason": event.get("route_reason") or "",
+                "model_id": event.get("model_id") or "",
+                "prompt_tokens": prompt,
+                "completion_tokens": completion,
+                "total_tokens": total,
+                "tokens_label": f"{prompt} + {completion} = {total}",
+                "cost_usd": f"{cost:.6f}",
+                "cost_label": format_usd(cost),
+            }
+        )
+
+    if machine_monthly_usd is None:
+        machine_value = None
+        machine_notice = MACHINE_NOTICE
+        machine_label = None
+    else:
+        stated = machine_monthly_usd.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        machine_value = f"{stated:.2f}"
+        machine_notice = None
+        machine_label = format_usd(stated)
+
+    return {
+        "month": month,
+        "safety": SAFETY,
+        "machine_monthly_usd": machine_value,
+        "machine_notice": machine_notice,
+        "machine_label": machine_label,
+        "company": _public(company),
+        "sectors": sector_rows,
+        "models": model_rows,
+        "events": event_rows,
+    }

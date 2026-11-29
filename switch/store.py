@@ -126,8 +126,9 @@ class Store:
         prompt_tokens: int = 0,
         completion_tokens: int = 0,
         cost_usd: float = 0.0,
+        at: datetime | None = None,
     ) -> None:
-        now = datetime.now().astimezone()
+        moment = datetime.now().astimezone() if at is None else at.astimezone()
         total = prompt_tokens + completion_tokens
         with self._session() as con:
             con.execute(
@@ -139,8 +140,8 @@ class Store:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    now.isoformat(timespec="seconds"),
-                    now.strftime("%Y-%m"),
+                    moment.isoformat(timespec="seconds"),
+                    moment.strftime("%Y-%m"),
                     user_id,
                     sector_id,
                     event_type,
@@ -153,3 +154,34 @@ class Store:
                     cost_usd,
                 ),
             )
+
+    def snapshot(self, month_key: str) -> dict:
+        with self._session() as con:
+            sectors = [
+                dict(row)
+                for row in con.execute("SELECT id, slug, name FROM sectors")
+            ]
+            users = [
+                dict(row)
+                for row in con.execute(
+                    "SELECT id, email, name, role, sector_id FROM users"
+                )
+            ]
+            events = [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT e.id, e.created_at, e.user_id, e.sector_id, e.event_type,
+                           e.route, e.route_reason, e.model_id, e.prompt_tokens,
+                           e.completion_tokens, e.total_tokens, e.cost_usd,
+                           u.name AS user_name, u.email AS user_email,
+                           s.name AS sector_name
+                    FROM usage_events e
+                    JOIN users u ON u.id = e.user_id
+                    LEFT JOIN sectors s ON s.id = e.sector_id
+                    WHERE e.month_key = ?
+                    """,
+                    (month_key,),
+                )
+            ]
+        return {"sectors": sectors, "users": users, "events": events}
