@@ -57,7 +57,7 @@ O que não foi verificado no Gemini:
 - Não testei se o proxy aceita `gemini/gemini-4-carbon` só porque a página diz "ALL Gemini models".
 - Não conferi se a assinatura do aplicativo Gemini dá crédito ou chave de API.
 
-Em 29/11/2026 uma chamada direta, fora do LiteLLM, usou `GEMINI_API_KEY` em `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-carbon:generateContent`. O Google aceitou a chave. A resposta foi HTTP 429: a cota do nível gratuito está em 0 para pedidos e para tokens de entrada. O valor da chave não está nesta nota.
+Em 29/11/2026 uma chamada direta, fora do LiteLLM, usou `GEMINI_API_KEY` em `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-carbon:generateContent`. O Google aceitou a chave. A resposta foi HTTP 429: a cota do nível gratuito está em 0 para pedidos e para tokens de entrada. O valor da chave não está nesta nota. Mais tarde no mesmo dia, depois de crédito no projeto dessa chave, a mesma chamada devolveu HTTP 200. O corpo trouxe `modelVersion` `gemini-4-carbon` e `serviceTier` `standard`, com o texto `ok`.
 
 ## Kimi
 
@@ -196,4 +196,4 @@ A fonte oficial não estava na página lida, ou a página dizia outra coisa. Por
 9. Um preço por token do Claude Code ou do Codex. As páginas oficiais descrevem agente com interface própria e, no Codex, preço de plano do ChatGPT. O preço por token do Claude nesta nota é o da Claude API.
 10. Que a assinatura do aplicativo Gemini inclui chave ou crédito de API. A página de preço da API separa nível gratuito, nível pago e AI Studio. Não li uma página que ligue a assinatura do app à chave.
 11. Qualquer preço vindo de blog, de comparativo de terceiros, do mapa de custo do LiteLLM, ou das contas antigas do projeto. O mapa de custo do LiteLLM para GLM para em `glm-4.7`. Não foi usado como preço do GLM-5.3.
-12. Que a chamada de 29/11/2026 ao `gemini-4-carbon` tenha gerado texto. A chave foi aceita e a resposta foi HTTP 429, cota do nível gratuito em 0. O proxy LiteLLM não entrou nessa chamada.
+12. Que a primeira chamada de 29/11/2026 ao `gemini-4-carbon` tenha gerado texto. A chave foi aceita e a resposta foi HTTP 429, cota do nível gratuito em 0. O proxy LiteLLM não entrou nessa chamada. A chamada seguinte, no mesmo dia e depois do crédito, devolveu HTTP 200 e o texto `ok`.

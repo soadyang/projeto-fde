@@ -52,6 +52,7 @@ services:
       OPENAI_API_BASE_URL: http://switch:8000/v1
       OPENAI_API_KEY: ${SWITCH_API_KEY}
       ENABLE_FORWARD_USER_INFO_HEADERS: "True"
+      ENABLE_CHANNELS: "True"
       ENABLE_TITLE_GENERATION: "false"
       ENABLE_TAGS_GENERATION: "false"
       ENABLE_FOLLOW_UP_GENERATION: "false"

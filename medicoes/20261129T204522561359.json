@@ -1,0 +1,548 @@
+{
+  "passes": {
+    "A": {
+      "cost_usd": "0.471712",
+      "tokens": 24920,
+      "calls": [
+        {
+          "id": "q01",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 42,
+          "completion_tokens": 1758,
+          "total_tokens": 1800,
+          "cost_usd": "0.035328",
+          "text": "A principal diferença entre a **nota de crédito** e a **nota de débito** está no **efeito financeiro** que elas geram na relação entre quem vende (fornecedor/prestador) e quem compra (cliente): uma serve para **devolver/descontar** valores e a outra para **cobrar** valores adicionais.\n\nVeja em detalhes como cada uma funciona:\n\n---\n\n### 1. Nota de Crédito (A favor do cliente)\nÉ um documento emitido pelo vendedor para **reduzir** o valor de uma fatura/nota fiscal já emitida ou para gerar um saldo positivo (crédito) para o cliente usar em compras futuras. Na prática, funciona como uma \"fatura negativa\".\n\n* **Quando é usada:**\n  * Devolução de mercadorias (por defeito ou desistência).\n  * Erro na cobrança (o vendedor cobrou um valor maior do que o combinado).\n  * Concessão de um desconto comercial após a emissão da fatura original.\n* **Exemplo prático:** Você comprou R$ 1.000 em produtos, mas R$ 200 vieram com defeito. O fornecedor emite uma **nota de crédito** de R$ 200. Agora você só deve R$ 800 (ou fica com R$ 200 de crédito para a próxima compra).\n\n---\n\n### 2. Nota de Débito (A favor do vendedor/prestador)\nÉ um documento emitido para **cobrar** um valor adicional que não estava previsto na fatura original ou para solicitar reembolso de gastos. Ela gera uma obrigação de pagamento (dívida) para quem a recebe.\n\n* **Quando é usada:**\n  * **Reembolso de despesas:** Muito comum na prestação de serviços (ex: uma agência ou consultoria paga passagens aéreas e alimentação do próprio bolso para atender um cliente e depois emite uma nota de débito para ser reembolsada exatamente pelo que gastou).\n  * Erro na cobrança (o vendedor cobrou um valor menor do que o devido na fatura original).\n  * Cobrança de juros, multas por atraso ou custos extras de frete.\n* **Exemplo prático:** Um advogado viaja para outra cidade a pedido do cliente e gasta R$ 500 com hotel. Como isso não é o honorário dele (não é receita de serviço), ele emite uma **nota de débito** de R$ 500 anexando os recibos do hotel para que o cliente o reembolse.\n\n---\n\n### Resumo das diferenças\n\n| Característica | Nota de Crédito | Nota de Débito |\n| :--- | :--- | :--- |\n| **Objetivo principal** | Anular ou **diminuir** um valor cobrado. | **Aumentar** um valor cobrado ou pedir reembolso. |\n| **Impacto para o cliente** | Ganha um desconto, devolução ou saldo positivo. | Passa a dever um valor adicional. |\n| **Motivo comum** | Devoluções, avarias ou cobrança a maior. | Reembolso de despesas, juros ou cobrança a menor. |\n\n> **Observação importante (Contexto Brasil x Portugal):** \n> * **Em Portugal**, tanto a Nota de Crédito quanto a Nota de Débito são documentos fiscais oficiais usados rotineiramente para retificar faturas.\n> * **No Brasil**, a Nota de Débito é amplamente usada como documento contábil (sem incidência de impostos como ISS/ICMS) para **reembolso de despesas** e cobranças financeiras. Já para anular vendas ou devolver produtos no Brasil, exige-se geralmente uma **Nota Fiscal de Devolução** ou **Nota Fiscal de Estorno** em vez de uma simples nota de crédito comercial."
+        },
+        {
+          "id": "q02",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 48,
+          "completion_tokens": 1879,
+          "total_tokens": 1927,
+          "cost_usd": "0.037772",
+          "text": "A principal diferença entre a **Nota de Crédito** e a **Nota de Débito** está no impacto que elas causam no valor que o cliente deve pagar: uma **diminui** a dívida e a outra **aumenta** (ou cobra um valor extra).\n\nComo as regras fiscais e os prazos variam entre **Brasil** e **Portugal**, veja abaixo a explicação detalhada para ambos os contextos.\n\n---\n\n### 1. Qual a diferença?\n\n#### **Nota de Crédito (A favor do cliente)**\nÉ um documento emitido pelo vendedor/prestador para **reduzir ou anular** o valor de uma fatura/nota fiscal emitida anteriormente. Na prática, gera um \"crédito\" para o comprador ou devolve dinheiro a ele.\n* **Quando usar:** Devolução de mercadorias, erro na fatura (cobrou a mais), serviços não prestados ou concessão de um desconto após a emissão da fatura.\n\n#### **Nota de Débito (A favor do fornecedor)**\nÉ um documento emitido para **cobrar um valor adicional** que não estava previsto ou que faltou no documento original.\n* **Em Portugal:** É um documento fiscal retificativo usado para **aumentar** o valor de uma fatura anterior (ex: cobrou a menos por engano, cobrança de juros ou custos extras).\n* **No Brasil:** É usada principalmente como um documento **comercial (não fiscal)** para cobrar **reembolso de despesas** pagas em nome do cliente (ex: uma agência ou consultoria que pagou táxi, hospedagem ou taxas para o cliente e precisa apenas ser reembolsada, sem pagar imposto sobre esse repasse). *(Nota: para corrigir valores de impostos/produtos para mais no Brasil, costuma-se usar a Nota Fiscal Complementar).*\n\n**Resumo rápido:**\n* **Nota de Crédito:** Diminui o valor a pagar (corrige para menos).\n* **Nota de Débito:** Aumenta o valor a pagar ou cobra um reembolso (corrige para mais).\n\n---\n\n### 2. Qual é o prazo de emissão?\n\nO prazo depende da legislação do país onde a empresa está registrada:\n\n#### **No Brasil**\n* **Nota de Débito (Reembolso):** Por ser um documento comercial e contábil (e não fiscal), **não há um prazo fixo em lei**. O prazo é definido pelo **contrato** entre as partes. Porém, pela regra contábil (regime de competência), recomenda-se emitir **dentro do mesmo mês** em que a despesa ocorreu, acompanhada dos comprovantes originais.\n* **Ajustes Fiscais (Devoluções / NF Complementar):** No Brasil, o equivalente fiscal à nota de crédito (NF de Devolução/Estorno) ou débito (NF Complementar) deve ser emitido **assim que o fato ocorrer** (no ato da devolução da mercadoria ou imediatamente ao identificar o erro de cálculo, preferencialmente dentro do mesmo mês de apuração do imposto). *Obs: Para cancelamento simples de NF-e sem saída da mercadoria, o prazo geral é de 24 horas.*\n\n#### **Em Portugal (Regras da AT / CIVA)**\nEm Portugal, ambos são documentos fiscais oficiais de retificação de faturas:\n* **Nota de Débito:** A emissão é **obrigatória** sempre que houver erro que tenha resultado em imposto cobrado a menos. Deve ser emitida no prazo geral de **até 5 dias úteis** após a identificação do erro ou da alteração contratual.\n* **Nota de Crédito:** Deve ser emitida no prazo de **5 dias úteis** após o acordo de devolução ou desconto. Para efeitos de recuperação do IVA pelo fornecedor (Art. 78.º do CIVA), existe um limite máximo de **2 anos** após a emissão da fatura original (no caso de erros de faturação), sendo exigido que o cliente tenha conhecimento da retificação (prova de receção)."
+        },
+        {
+          "id": "q03",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 70,
+          "completion_tokens": 2078,
+          "total_tokens": 2148,
+          "cost_usd": "0.041840",
+          "text": "Aqui estão os esclarecimentos sobre os documentos e a verificação do CPF informado:\n\n---\n\n### 1. Diferença entre Nota de Débito e Nota de Crédito\n\nNo Brasil, esses documentos têm natureza majoritariamente **comercial e contábil** (não substituem a Nota Fiscal quando há incidência de impostos como ICMS ou ISS, embora a Reforma Tributária esteja integrando esses conceitos ao meio fiscal).\n\n* **Nota de Débito (Cobrança):** É emitida para **cobrar um valor adicional** do cliente. Na prática, aumenta o saldo devedor de quem a recebe. \n  * *Uso mais comum:* Reembolso de despesas (ex.: você pagou passagens, hospedagem ou taxas em nome do cliente e precisa ser ressarcido sem que isso configure receita de serviço tributável).\n* **Nota de Crédito (Abatimento/Devolução):** É emitida para **conceder um crédito, desconto ou devolução** de valores ao cliente. Na prática, diminui a dívida do cliente ou gera um saldo positivo para compras futuras.\n  * *Uso mais comum:* Descontos comerciais concedidos após o faturamento, bonificações, avarias ou devolução parcial de valores pagos a maior.\n\n---\n\n### 2. Prazo de Emissão\n\nPor serem documentos comerciais/contábeis, **não existe um prazo legal fixo em dias** determinado pelo Fisco, mas devem seguir duas regras:\n\n1. **Regime de Competência Contábil:** Devem ser emitidas, idealmente, **dentro do mesmo mês** em que ocorreu o fato gerador (a despesa a ser reembolsada ou o acordo de desconto), para não distorcer o fechamento contábil das empresas.\n2. **Prazo Contratual:** Deve-se respeitar a data limite estipulada em contrato entre você e o cliente/fornecedor para apresentação de reembolsos ou ajustes.\n\n*(Nota: Caso você esteja se referindo a ajustes fiscais de ICMS/IPI — como Nota Fiscal Complementar ou de Estorno —, a emissão deve ocorrer imediatamente após a identificação do erro ou dentro do próprio período de apuração do imposto para evitar multas e juros).*\n\n---\n\n### 3. Conferência do CPF (`123.456.789-00`)\n\n* **Status:** **CPF INVÁLIDO.**\n* **Motivo:** Trata-se de uma sequência numérica fictícia que reprova no cálculo matemático oficial dos dígitos verificadores (para a sequência `123.456.789`, o final matematicamente válido seria `-09`, e não `-00`). \n\n**Aviso importante:** Eu consigo validar se a estrutura matemática de um CPF ou CNPJ é verdadeira ou falsa, mas não tenho acesso em tempo real ao banco de dados da Receita Federal para consultar o nome do titular ou se o documento está \"Regular\", \"Suspenso\" ou \"Cancelado\". Para essa consulta oficial, utilize o site da Receita Federal."
+        },
+        {
+          "id": "q04",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 76,
+          "completion_tokens": 1126,
+          "total_tokens": 1202,
+          "cost_usd": "0.022824",
+          "text": "A nota de débito cobra valores adicionais ou reembolsos enquanto a de crédito concede descontos ou estornos, devendo ambas ser emitidas logo após o fato gerador (dentro do mês de competência contábil, sem um prazo legal único fixo), sendo que o CPF 123.456.789-00 informado é matematicamente inválido."
+        },
+        {
+          "id": "q05",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 43,
+          "completion_tokens": 168,
+          "total_tokens": 211,
+          "cost_usd": "0.003532",
+          "text": "Parece que você esqueceu de anexar ou colar o texto do contrato! \n\nPor favor, copie e cole o texto aqui (ou envie o arquivo), e eu terei prazer em lê-lo e listar todas as cláusulas referentes à rescisão para você."
+        },
+        {
+          "id": "q06",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 49,
+          "completion_tokens": 194,
+          "total_tokens": 243,
+          "cost_usd": "0.004076",
+          "text": "Parece que você esqueceu de enviar ou colar o texto do contrato! \n\nPor favor, envie o texto ou o arquivo do contrato aqui na conversa. Assim que você enviar, farei a leitura e listarei todas as cláusulas de rescisão e o prazo de aviso prévio para você."
+        },
+        {
+          "id": "q07",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 79,
+          "completion_tokens": 387,
+          "total_tokens": 466,
+          "cost_usd": "0.008056",
+          "text": "Parece que você esqueceu de colar o texto do contrato e do anexo na sua mensagem! Você enviou apenas a descrição dele (\"Contrato de prestação de serviços, sem CPF e sem CNPJ...\").\n\nPor favor, **cole o texto do contrato e do anexo aqui** (pode manter sem os dados sensíveis, como CPF e CNPJ, não há problema). Assim que você enviar, farei a leitura e responderei exatamente:\n\n1. Quais são as cláusulas de rescisão;\n2. Qual é o prazo de aviso prévio;\n3. Quais são os prazos listados no anexo. \n\nFico no aguardo!"
+        },
+        {
+          "id": "q08",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 55,
+          "completion_tokens": 1190,
+          "total_tokens": 1245,
+          "cost_usd": "0.024020",
+          "text": "Não, o CNPJ **12.345.678/0001-99 não está ativo porque ele é inválido e não existe.**\n\nHá dois motivos para isso:\n1. **Sequência fictícia:** Os números `12.345.678` formam uma sequência claramente usada apenas como exemplo ou teste.\n2. **Erro matemático (Dígito Verificador):** Os dois últimos números de um CNPJ (`99`, neste caso) são calculados matematicamente a partir dos números anteriores. Para a sequência `12.345.678/0001`, o dígito verificador correto seria **95** (formando o clássico CNPJ de teste `12.345.678/0001-95`, que também não pertence a nenhuma empresa real).\n\n**Como consultar um CNPJ real:**\nComo sou uma inteligência artificial sem acesso em tempo real ao banco de dados do governo, não consigo verificar a situação cadastral de empresas reais no momento. Para consultar um CNPJ verdadeiro gratuitamente, siga estes passos:\n\n1. Acesse o site oficial da **Receita Federal** (procure por *\"Emissão de Comprovante de Inscrição e de Situação Cadastral\"* no Google ou acesse pelo portal **Gov.br / Redesim**).\n2. Digite os 14 números do CNPJ que deseja consultar.\n3. Marque a caixa *\"Sou humano\"* (Captcha) e clique em **Consultar**. \n\nLá você verá na hora se a empresa está **Ativa**, **Inapta**, **Suspensa** ou **Baixada**."
+        },
+        {
+          "id": "q09",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 61,
+          "completion_tokens": 1197,
+          "total_tokens": 1258,
+          "cost_usd": "0.024184",
+          "text": "O CNPJ **12.345.678/0001-99** **não existe e é inválido**. \n\nTrata-se de uma sequência numérica fictícia (12345678...) frequentemente usada apenas como exemplo. Além disso, matematicamente, os dígitos verificadores finais (\"99\") não correspondem ao cálculo oficial da Receita Federal para essa sequência (o final correto para validar a matemática seria 95, e ainda assim provavelmente não pertence a uma empresa real).\n\nVale lembrar também que eu não tenho acesso em tempo real ao banco de dados da Receita Federal para consultar a situação cadastral de empresas. \n\n**Como consultar um CNPJ verdadeiro:**\nSe você tiver outro número de CNPJ e quiser saber se está ativo, siga estes passos gratuitos:\n1. Acesse a página oficial da **Receita Federal** para \"Emissão de Comprovante de Inscrição e de Situação Cadastral\" (basta pesquisar \"Consultar CNPJ Receita Federal\" no Google e entrar no link `gov.br` ou `receita.fazenda.gov.br`).\n2. Digite os 14 números do CNPJ.\n3. Marque a caixa \"Sou humano\" (Captcha) e clique em **Consultar**.\n\nNa tela seguinte, você verá o cartão do CNPJ informando a **Situação Cadastral** (Ativa, Inapta, Suspensa, Baixada ou Nula)."
+        },
+        {
+          "id": "q10",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 68,
+          "completion_tokens": 1052,
+          "total_tokens": 1120,
+          "cost_usd": "0.021312",
+          "text": "O CNPJ 12.345.678/0001-99 **não está ativo** e sua situação é **inexistente**, pois trata-se de uma sequência fictícia e matematicamente inválida perante a Receita Federal."
+        },
+        {
+          "id": "q11",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 40,
+          "completion_tokens": 1340,
+          "total_tokens": 1380,
+          "cost_usd": "0.026960",
+          "text": "Como o processo varia um pouco dependendo de qual empresa ou serviço você está tentando pagar (luz, água, internet, cartão de crédito, condomínio, etc.), aqui estão as **4 formas mais comuns e rápidas** de conseguir a segunda via:\n\n### 1. Pelo aplicativo ou site da empresa (Mais comum)\n1. Acesse o site ou baixe o aplicativo da empresa que emitiu a cobrança.\n2. Faça login usando seu **CPF** e senha.\n3. Procure por opções como **\"Financeiro\"**, **\"Minhas Faturas\"**, **\"Contas\"** ou **\"2ª via de boleto\"**.\n4. Baixe o PDF ou copie o código de barras (ou código Pix, que muitas faturas já têm).\n\n### 2. Pelo aplicativo do seu próprio banco (Mais seguro)\nHoje em dia, a maioria dos bancos tem a função **DDA (Débito Direto Autorizado)** ou **\"Buscador de Boletos\"**. Ele mostra todos os boletos emitidos no seu CPF automaticamente.\n1. Abra o aplicativo do banco onde você tem conta (Nubank, Itaú, Bradesco, Banco do Brasil, etc.).\n2. Vá na área de **Pagar** > **Buscador de Boletos** (ou **DDA / Boletos Registrados**).\n3. Ative a função (se ainda não estiver ativa) e veja se o seu boleto já aparece lá pronto para pagar, sem precisar entrar no site da empresa.\n\n### 3. Pelo WhatsApp da empresa\nGrandes empresas (operadoras de celular, companhias de energia, planos de saúde e lojas) costumam ter atendimento automático por WhatsApp. \n* Entre no site oficial da empresa, pegue o número de WhatsApp deles, mande um \"Oi\" e escolha a opção de **2ª via de conta** no menu automático.\n\n### 4. Se você já tem o boleto, mas ele está vencido\nSe você tem o papel ou o PDF do boleto antigo, veja qual é o banco dele (fica no canto superior esquerdo, ex: Santander, Itaú, Bradesco).\n1. Pesquise no Google: *\"Atualizar boleto [Nome do Banco]\"*.\n2. Entre no site oficial daquele banco.\n3. Digite a numeração do código de barras (linha digitável) para gerar um novo boleto já com os juros calculados para pagamento no mesmo dia.\n\n---\n\n⚠️ **Dica de Segurança (Muito Importante):** \nCuidado com o golpe do boleto falso! Use apenas sites e números de WhatsApp oficiais. Na hora de pagar no seu banco, **sempre confira na tela final se o nome da empresa (Beneficiário) e o CNPJ estão corretos** antes de digitar a sua senha.\n\n*Se quiser me dizer de qual empresa ou serviço é esse boleto, eu posso te dar o passo a passo exato!*"
+        },
+        {
+          "id": "q12",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 49,
+          "completion_tokens": 761,
+          "total_tokens": 810,
+          "cost_usd": "0.015416",
+          "text": "Aqui estão as respostas para as suas duas dúvidas, explicadas de forma simples e direta:\n\n---\n\n### 1. Como pedir a segunda via de um boleto?\n\nComo cada empresa tem o seu próprio sistema, o caminho exato varia de acordo com quem emitiu a cobrança (água, luz, internet, cartão de crédito, faculdade, etc.). No entanto, existem **5 maneiras principais** de conseguir isso:\n\n1. **Site ou Aplicativo da empresa (Mais rápido):** Acesse o site ou baixe o aplicativo oficial da empresa, faça login com seu CPF e senha, e procure pela opção **\"2ª via de conta\"**, **\"Faturas\"** ou **\"Financeiro\"**.\n2. **WhatsApp oficial da empresa:** Muitas empresas hoje têm atendimento automático por WhatsApp. Basta mandar um \"Oi\", digitar seu CPF e escolher a opção de segunda via no menu. (Cuidado: verifique se a conta tem aquele selo verde de verificação ao lado do nome para evitar golpes).\n3. **Aplicativo do seu Banco (DDA):** Se você tem conta em banco, procure no aplicativo pela opção **DDA (Débito Direto Autorizado)** ou **\"Boletos\" / \"Buscador de Boletos\"**. Essa função mostra automaticamente todos os boletos que foram emitidos no seu CPF, permitindo pagar direto por lá sem precisar do papel ou do PDF.\n4. **E-mail:** Verifique sua caixa de entrada e também a caixa de **Spam / Lixo Eletrônico**, buscando pelo nome da empresa. Muitas vezes o boleto já está lá.\n5. **Telefone (SAC):** Se não conseguir pela internet, ligue para a central de atendimento da empresa (o número geralmente fica em contas antigas ou no site oficial) e peça para o atendente enviar por e-mail ou passar o código de barras.\n\n⚠️ **Dica de Segurança:** Sempre confira se o nome do beneficiário (quem vai receber o dinheiro) aparece corretamente na tela do seu banco antes de confirmar a senha de pagamento.\n\n---\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)?\n\nA Nota Fiscal de Serviço (hoje em dia quase sempre eletrônica, chamada de **NFS-e**) é um documento oficial que **comprova que um trabalho foi realizado** por uma empresa ou profissional autônomo (como um MEI) para um cliente. \n\nDiferente da nota fiscal comum (que você recebe quando compra um produto físico, como uma geladeira ou uma roupa), a Nota de Serviço é usada para coisas **intangíveis** (mão de obra, conhecimento, atendimento).\n\n**Exemplos de quem emite Nota Fiscal de Serviço:**\n* Médicos, dentistas e psicólogos;\n* Escolas, faculdades e cursos;\n* Oficinas mecânicas (pela mão de obra do conserto);\n* Profissionais de TI, designers, advogados e contadores;\n* Academias, salões de beleza e serviços de limpeza.\n\n**Para que ela serve?**\n* **Para o governo:** Serve para registrar o valor cobrado e recolher os impostos devidos (principalmente o ISS - Imposto Sobre Serviços, que vai para a prefeitura da cidade).\n* **Para quem contrata (você):** É a sua garantia legal de que o serviço foi contratado e pago. Você precisa dela caso queira reclamar seus direitos no Procon ou abater despesas no Imposto de Renda (como gastos com médicos e educação).\n* **Para quem presta o serviço:** Comprova que a empresa trabalha dentro da lei e serve como comprovante oficial de renda."
+        },
+        {
+          "id": "q13",
+          "route": "simples",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 55,
+          "completion_tokens": 612,
+          "total_tokens": 667,
+          "cost_usd": "0.012460",
+          "text": "Olá! Como sou uma inteligência artificial da Google, não pertenço a uma empresa específica (como um banco, loja ou operadora). No entanto, posso te dar orientações gerais sobre como resolver cada uma dessas questões! \n\nConfira abaixo:\n\n### 1. Como pedir uma segunda via de boleto?\nComo você não mencionou de qual empresa é o boleto, aqui estão os caminhos mais comuns que funcionam para quase todas as instituições:\n* **Aplicativo ou Site:** Acesse a \"Área do Cliente\" ou \"Minha Conta\" no site ou app da empresa usando seu CPF e senha. Procure pela opção \"Financeiro\", \"Faturas\" ou \"2ª via de conta\".\n* **WhatsApp Oficial:** Muitas empresas hoje emitem boletos automaticamente pelo WhatsApp. Basta mandar um \"Oi\" no número oficial (verifique se tem o selo verde de verificado) e escolher a opção no menu.\n* **DDA no seu Banco:** Se o boleto está no seu CPF, abra o aplicativo do seu próprio banco, procure pela opção **DDA (Débito Direto Autorizado)** ou \"Boletos no meu CPF\". Todos os boletos emitidos em seu nome aparecem lá automaticamente.\n* *Atenção:* Sempre confira o nome do beneficiário na hora de pagar para evitar golpes!\n\n### 2. O que é uma Nota Fiscal de Serviço?\nA **Nota Fiscal de Serviços (NFS-e)** é um documento oficial emitido por empresas ou profissionais autônomos sempre que realizam um **trabalho** (uma prestação de serviço) para um cliente, em vez da venda de um produto físico.\n* **Exemplos de quem emite:** Médicos, advogados, oficinas mecânicas, escolas, academias, agências de marketing, técnicos de informática, etc.\n* **Para que serve:** Ela comprova que o serviço foi contratado e pago legalmente, garante os direitos do consumidor (como garantia do serviço) e serve para o governo recolher impostos municipais (como o ISS - Imposto Sobre Serviços).\n\n### 3. Qual o horário do expediente?\n* **Se a pergunta for para mim:** Eu não tenho horário de expediente! Funciono **24 horas por dia, 7 dias por semana**. Pode mandar suas dúvidas a qualquer hora.\n* **Se você busca o horário de uma empresa específica:** Geralmente, o horário comercial padrão no Brasil é de segunda a sexta-feira, das **08h às 18h** (ou das 09h às 18h). Para saber o horário exato do local que você procura, recomendo pesquisar o nome da empresa no **Google Maps** ou olhar na biografia do **Instagram** oficial deles.\n\n***\n\n**Dica:** Se você estava tentando falar com uma empresa específica, me diga o nome dela! Assim, posso tentar buscar os canais de atendimento e horários corretos para você."
+        },
+        {
+          "id": "q14",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 67,
+          "completion_tokens": 1089,
+          "total_tokens": 1156,
+          "cost_usd": "0.022048",
+          "text": "Olá! Como você fez várias perguntas diferentes na mesma mensagem, vou responder a cada uma delas separadamente para facilitar:\n\n**1. Como peço uma segunda via de boleto?**\nComo sou uma inteligência artificial, não represento uma empresa específica e não consigo emitir boletos. No entanto, de forma geral, você pode conseguir a segunda via das seguintes maneiras:\n*   **Site ou Aplicativo da empresa:** Procure pela \"Área do Cliente\", \"Financeiro\" ou \"2ª via de conta\".\n*   **Aplicativo do seu banco (DDA):** Vá na opção \"Boletos\" ou \"DDA (Débito Direto Autorizado)\" no app do seu banco; a maioria dos boletos emitidos no seu CPF aparece lá automaticamente.\n*   **Atendimento oficial:** Entre em contato pelo WhatsApp, telefone ou chat da empresa que gerou a cobrança.\n\n**2. O que é uma nota fiscal de serviço (NFS-e)?**\nÉ um documento oficial (geralmente eletrônico, emitido no site da prefeitura) que comprova a prestação de um serviço entre uma empresa (ou profissional autônomo com CNPJ) e um cliente. Ela serve para formalizar a transação, dar garantias ao consumidor e recolher impostos, principalmente o ISS (Imposto Sobre Serviços). *(Nota: ela é diferente da NF-e comum, que é usada para a venda de produtos físicos).*\n\n**3. Qual o horário do expediente?**\nEu sou um assistente virtual e funciono **24 horas por dia, 7 dias por semana**. Se você gostaria de saber o horário de funcionamento de alguma empresa, banco ou órgão específico, por favor, me diga o nome do local para que eu possa tentar ajudar!\n\n**4. Revisão de contrato e riscos trabalhistas**\nVocê esqueceu de enviar o texto do contrato! Por favor, **cole o texto do contrato aqui na nossa conversa** (recomendo ocultar dados pessoais sensíveis, como CPF, RG e nomes reais, por segurança). \n\nAssim que você enviar, farei uma leitura detalhada apontando cláusulas que costumam gerar riscos trabalhistas (como subordinação em contratos PJ, exclusividade, controle de jornada, etc.). *Lembrando apenas que minha análise é informativa e não substitui a revisão final de um advogado trabalhista.*"
+        },
+        {
+          "id": "q15",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 140,
+          "completion_tokens": 1506,
+          "total_tokens": 1646,
+          "cost_usd": "0.030680",
+          "text": "Aqui estão as respostas para cada um dos seus pedidos, organizadas por partes:\n\n### 1. Como pedir uma segunda via de boleto\nGeralmente, você pode emitir direto pelo site ou aplicativo do fornecedor (na área do cliente). Se precisar pedir por e-mail ou WhatsApp, envie uma mensagem curta com os dados da sua empresa:\n> *\"Olá, bom dia. Poderia me enviar a segunda via atualizada do boleto referente à nota fiscal [Número da NF], com vencimento original em [Data]? Dados: [Nome da empresa / CNPJ]. Obrigado(a).\"*\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)\nÉ o documento fiscal oficial emitido por empresas ou profissionais para comprovar a prestação de um serviço (como consultoria, manutenção, limpeza, software, etc.). Ela serve para registrar a operação na contabilidade e recolher impostos municipais, principalmente o ISS (Imposto Sobre Serviços). **Atenção:** boleto não substitui nota fiscal.\n\n### 3. Qual o horário do expediente?\nComo sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. O padrão comercial no Brasil costuma ser das **8h às 17h** ou das **9h às 18h** (com 1 hora de almoço), mas você deve confirmar o seu horário exato no seu contrato de trabalho ou com o RH.\n\n### 4. Revisão de contrato e riscos trabalhistas\nVocê esqueceu de colar o texto ou anexar o contrato! Por favor, **cole o texto do contrato na próxima mensagem** (pode ocultar nomes e documentos por segurança) e eu farei a análise apontando possíveis riscos (como subordinação, pessoalidade, habitualidade ou cláusulas abusivas).\n\n---\n\n### 5. Sua lista de prioridades ao chegar\n*(Ordem pensada para você ter contexto primeiro, conferir o que já foi quitado e evitar pagar contas em duplicidade antes de mexer no que está em aberto):*\n\n1. E-mails do fornecedor | Pedir ao colega: __________________________________________________\n2. Os comprovantes pagos | Pedir ao colega: _________________________________________________\n3. Os recibos soltos na gaveta | Pedir ao colega: _____________________________________________\n4. Os que ainda estão em aberto | Pedir ao colega: ___________________________________________"
+        },
+        {
+          "id": "q16",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 154,
+          "completion_tokens": 1827,
+          "total_tokens": 1981,
+          "cost_usd": "0.037156",
+          "text": "Aqui estão as respostas organizadas para cada uma das suas solicitações:\n\n### 1. Como pedir uma segunda via de boleto\nVocê pode emitir diretamente pelo site ou aplicativo do fornecedor (na \"Área do Cliente\") ou enviar uma mensagem rápida ao setor financeiro deles. \n* **Modelo de mensagem:** *\"Olá, bom dia. Poderiam me enviar a segunda via atualizada do boleto referente a [serviço/produto], com vencimento original em [data]? Dados da empresa/cliente: [Seu Nome ou Razão Social + CPF/CNPJ]. Obrigado.\"*\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)?\nÉ o documento oficial emitido pelas prefeituras que comprova a prestação de um serviço (como consultorias, manutenções, fretes municipais, etc.) entre empresas ou para pessoas físicas. Ela formaliza a transação, garante os direitos do comprador e serve para o recolhimento de impostos, principalmente o ISS (Imposto Sobre Serviços).\n\n### 3. Qual o horário do expediente?\nComo sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. No Brasil, o horário comercial padrão costuma ser das **8h às 17h** ou das **9h às 18h** (com 1 hora de almoço), mas você deve confirmar o seu horário exato no seu contrato de trabalho ou com o RH.\n\n### 4. Revisão de contrato e riscos trabalhistas\nVocê não incluiu o texto do contrato na mensagem. **Por favor, cole o texto aqui** (ocultando dados sensíveis, se preferir) para que eu possa fazer a leitura e apontar cláusulas que gerem riscos trabalhistas, como indícios de vínculo empregatício, desvios de função ou problemas com jornada.\n\n### 5. Lista de prioridades ao chegar (Checklist)\nA ordem abaixo foi pensada pela urgência (verificar atualizações externas primeiro, evitar juros do que vai vencer depois e, por fim, organizar o que já passou):\n\n1. [ ] E-mails do fornecedor — Pedir ao colega: ________________________________________\n2. [ ] Comprovantes em aberto — Pedir ao colega: ________________________________________\n3. [ ] Comprovantes pagos — Pedir ao colega: ________________________________________\n4. [ ] Recibos soltos na gaveta — Pedir ao colega: ________________________________________\n\n### 6. Parecer sobre a cláusula de confidencialidade\nAssim como o contrato, a cláusula específica não foi enviada. **Envie o texto da cláusula** para que eu elabore uma análise detalhada avaliando se o escopo do que é \"confidencial\" está claro, se o prazo de duração é razoável e se as multas previstas são proporcionais. *(Lembrando que minha análise serve como apoio e não substitui a assinatura formal de um advogado).*"
+        },
+        {
+          "id": "q17",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 162,
+          "completion_tokens": 1749,
+          "total_tokens": 1911,
+          "cost_usd": "0.035628",
+          "text": "Você enviou várias solicitações juntas! Respondi abaixo às perguntas gerais, montei a sua lista de prioridades e indiquei o que preciso que você me envie para concluir as análises de documentos.\n\n---\n\n### 1. Sua lista de chegada (em ordem sugerida de prioridade)\nOrganizei do mais urgente (comunicação externa e prazos vencendo) para o menos urgente (arquivamento):\n\n1. [ ] E-mails do fornecedor — Pedir ao colega: ________________________________________\n2. [ ] Comprovantes/contas em aberto — Pedir ao colega: ________________________________\n3. [ ] Recibos soltos na gaveta — Pedir ao colega: _____________________________________\n4. [ ] Comprovantes já pagos — Pedir ao colega: ________________________________________\n\n---\n\n### 2. Dúvidas Gerais\n\n* **Como pedir segunda via de boleto:** \n  Você pode conseguir de três formas principais: **1)** Acessando o site ou aplicativo do fornecedor (na área \"Financeiro\" ou \"2ª via\"); **2)** Olhando a aba **DDA (Débito Direto Autorizado)** no aplicativo do banco da sua empresa, onde os boletos emitidos no seu CPF/CNPJ aparecem automaticamente; ou **3)** Enviando um e-mail/WhatsApp para o setor de cobrança do fornecedor informando o CNPJ/CPF e o número da nota fiscal.\n* **O que é uma Nota Fiscal de Serviço (NFS-e):** \n  É o documento fiscal obrigatório emitido quando uma empresa presta um serviço para outra (ex: consultoria, manutenção, limpeza, tecnologia), em vez de vender um produto físico. Ela serve para comprovar a transação legalmente, liberar o pagamento e recolher impostos municipais (como o ISS).\n* **Qual o horário do expediente?** \n  Como sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. Você precisará confirmar essa informação no seu contrato de trabalho, no manual do colaborador ou perguntando diretamente ao RH/gestor (se você estiver perguntando sobre o horário de funcionamento de um órgão público ou empresa específica, me diga o nome que eu busco para você!).\n\n---\n\n### 3. Análises Pendentes (Faltam os arquivos/textos)\nVocê pediu três tarefas que dependem da leitura de documentos que não vieram na mensagem. **Por favor, cole os textos ou anexe os arquivos aqui** para que eu possa fazer:\n\n1. **Revisão de contrato e riscos trabalhistas:** Envie a minuta do contrato.\n2. **Parecer sobre a cláusula de confidencialidade:** Cole o texto exato da cláusula (e me diga se você é a parte que está contratando ou sendo contratada).\n3. **Comparação de fornecedores:** Envie os dados ou arquivos das duas propostas (preços, prazos, escopo, condições de pagamento)."
+        },
+        {
+          "id": "q18",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 174,
+          "completion_tokens": 1567,
+          "total_tokens": 1741,
+          "cost_usd": "0.032036",
+          "text": "Você enviou várias solicitações juntas! Abaixo, respondi imediatamente às que já têm informações suficientes e indiquei o que você precisa me enviar para que eu faça o restante.\n\n---\n\n### 1. Sua lista de prioridades ao chegar (na ordem ideal de execução)\n*(Comece pelos e-mails para ver urgências ou cobranças novas, vá para o que vence logo e deixe a organização física por último)*:\n\n1. [ ] **E-mails do fornecedor** — Pedir ao colega: ________________________________________\n2. [ ] **Comprovantes ainda em aberto** — Pedir ao colega: _________________________________\n3. [ ] **Comprovantes pagos** — Pedir ao colega: __________________________________________\n4. [ ] **Recibos soltos na gaveta** — Pedir ao colega: ____________________________________\n\n---\n\n### 2. Dúvidas rápidas\n\n* **Como pedir segunda via de boleto:** \n  Você pode emitir direto no **site ou aplicativo** da empresa/fornecedor (na área \"Portal do Cliente\" ou \"2ª via\"), solicitar pelo **WhatsApp/SAC** oficial informando o CPF ou CNPJ, ou enviar um e-mail curto ao setor financeiro do fornecedor pedindo a atualização do boleto (caso esteja vencido). Se você usa DDA no banco da empresa, ele também já aparece atualizado lá.\n* **O que é uma Nota Fiscal de Serviço (NFS-e):** \n  É o documento fiscal oficial (emitido pelo sistema da Prefeitura) que comprova a prestação de um serviço entre empresas ou para clientes finais, garantindo o recolhimento de impostos (principalmente o ISS) e servindo como comprovante contábil para pagamento.\n* **Qual o horário do expediente:** \n  Como sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. Você pode confirmar essa informação no seu **contrato de trabalho**, no manual de integração ou perguntando diretamente ao **RH**.\n\n---\n\n### 3. Tarefas que dependem dos seus arquivos/dados\nPara que eu execute os demais pedidos agora mesmo, basta colar as informações aqui na nossa conversa:\n\n* **Revisão de contrato (riscos trabalhistas):** Cole o texto do contrato aqui (pode ocultar nomes e documentos por segurança, se preferir).\n* **Parecer sobre cláusula de confidencialidade:** Envie o texto exato da cláusula e me diga se você é a parte que está contratando ou sendo contratada.\n* **Comparação de propostas:** Cole os valores, prazos, escopos e condições das duas propostas dos fornecedores.\n* **Plano detalhado de férias do time:** Me informe quantas pessoas há na equipe (ou os nomes), quais meses têm restrição de saída (alta demanda), quantas pessoas podem sair ao mesmo tempo e se alguém já tem datas de preferência ou férias vencendo.\n\nPor qual desses itens pendentes você quer começar?"
+        },
+        {
+          "id": "q19",
+          "route": "numero",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 196,
+          "completion_tokens": 1616,
+          "total_tokens": 1812,
+          "cost_usd": "0.033104",
+          "text": "Você enviou várias solicitações juntas. Abaixo, respondo às perguntas gerais, entrego a sua lista de organização e indico as informações que faltam para que eu possa ajudar nas demais tarefas:\n\n### 1. Lista de prioridades ao chegar (ordem sugerida por urgência)\n1. [ ] E-mails do fornecedor — Pedir ao colega: ________________________________________\n2. [ ] Comprovantes/contas ainda em aberto — Pedir ao colega: __________________________\n3. [ ] Comprovantes pagos — Pedir ao colega: __________________________________________\n4. [ ] Recibos soltos na gaveta — Pedir ao colega: ______________________________________\n\n---\n\n### 2. Dúvidas Gerais\n* **Como pedir segunda via de boleto:** Geralmente você pode emiti-la acessando a \"Área do Cliente\" no site ou aplicativo da empresa que gerou a cobrança, solicitando pelo WhatsApp/SAC oficial do fornecedor, ou verificando a aba **DDA (Débito Direto Autorizado)** diretamente no aplicativo do seu banco (onde aparecem todos os boletos emitidos no seu CPF/CNPJ).\n* **O que é uma Nota Fiscal de Serviço (NFS-e):** É o documento fiscal oficial emitido por empresas ou profissionais para comprovar a prestação de um serviço (como consultoria, manutenção, design, etc.) ao cliente, servindo também para o cálculo e recolhimento de impostos municipais (como o ISS).\n\n---\n\n### 3. Solicitações que precisam de mais dados\nComo sou uma inteligência artificial, não tenho acesso automático aos documentos ou regras internas da sua empresa. Para que eu faça o restante, por favor, envie os detalhes abaixo:\n\n* **Horário do expediente:** De qual empresa, órgão ou setor você gostaria de saber o horário?\n* **Revisão de contrato (riscos trabalhistas):** Cole aqui o texto do contrato (ocultando dados sensíveis reais, se preferir) para que eu faça a análise.\n* **Parecer sobre cláusula de confidencialidade:** Envie o texto exato da cláusula e me diga se você é a parte que está contratando ou sendo contratada.\n* **Comparação de propostas:** Cole os dados ou textos das duas propostas dos fornecedores (preços, prazos, escopo, condições de pagamento).\n* **Plano de férias do time:** Informe quantas pessoas há na equipe, os cargos/funções (para não deixar áreas descobertas), os períodos desejados e os meses de maior movimento na empresa.\n* **Cadastro antigo (CPF informado):** O que você precisa fazer com essa informação? (Ex: redigir um e-mail solicitando atualização cadastral, formatar uma planilha, etc.?)."
+        },
+        {
+          "id": "q20",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 40,
+          "completion_tokens": 156,
+          "total_tokens": 196,
+          "cost_usd": "0.003280",
+          "text": "Parece que você esqueceu de enviar o texto! \n\nPor favor, cole o documento ou o trecho que você gostaria que eu reescrevesse aqui na conversa, e farei a adaptação para uma linguagem simples imediatamente."
+        }
+      ]
+    },
+    "B": {
+      "cost_usd": "0.168036",
+      "tokens": 14604,
+      "by_route": {
+        "número": {
+          "turns": 6,
+          "tokens": 2977,
+          "cost_usd": "0.000000"
+        },
+        "simples": {
+          "turns": 6,
+          "tokens": 2538,
+          "cost_usd": "0.000000"
+        },
+        "forte": {
+          "turns": 8,
+          "tokens": 9089,
+          "cost_usd": "0.168036"
+        }
+      },
+      "calls": [
+        {
+          "id": "q01",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 41,
+          "completion_tokens": 282,
+          "total_tokens": 323,
+          "cost_usd": "0.000000",
+          "text": "Nota de débito e nota de crédito são documentos utilizados em finanças e contabilidade, mas eles servem funções diferentes. Vamos detalhar cada um:\n\n1. Nota de Crédito:\n- Geralmente emitida pelo vendedor para reembolsar o cliente, ajustar a fatura ou corrigir erros em uma conta.\n- Serve para aumentar o saldo do cliente, o que pode ser usado para futuras compras ou para receber um reembolso.\n- É frequentemente usada em situações onde o valor da conta foi sobre cobrado ou o produto não atendeu às especificações.\n\n2. Nota de Débito:\n- Geralmente emitida pelo comprador para reaver um reembolso ou ajustar uma conta.\n- Serve para diminuir o saldo do cliente, reduzindo o valor que deve ser pago no futuro.\n- Pode ser usada quando o cliente deseja reaver uma quantia por algum motivo, como um produto defeituoso ou serviço não conforme às expectativas.\n\nEm resumo, a principal diferença é que as notas de crédito aumentam o saldo disponível do cliente, enquanto as notas de débito diminuem. Ambas são úteis para ajustes financeiros e garantem que as transações sejam justas e precisas."
+        },
+        {
+          "id": "q02",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 49,
+          "completion_tokens": 428,
+          "total_tokens": 477,
+          "cost_usd": "0.000000",
+          "text": "Nota de débito e nota de crédito são dois conceitos financeiros importantes usados principalmente em contas comerciais e financeiras. Vamos esclarecer as diferenças entre elas e o prazo de emissão:\n\n1. Nota de Crédito:\n- É emitida pelo vendedor para acomodar uma diferença favorável ao cliente (retirada de um valor no faturamento).\n- Usada para reembolsar valores de mercadorias devolvidas ou não utilizadas.\n- Usada para descontos concedidos pelo vendedor.\n- O cliente pode usar a nota de crédito para futuras compras.\n\n2. Nota de Débito:\n- É emitida pelo comprador para acomodar uma diferença desfavorável ao vendedor (adicionando um valor no faturamento).\n- Usada para cobrar valores adicionais, como multas ou juros.\n- Usada para reembolsar o vendedor em casos de devoluções ou não utilização de mercadorias.\n- O vendedor pode usar a nota de débito para cobrar o cliente.\n\n3. Prazo de Emissão:\n\n- As notas de crédito e débito não têm um prazo legal estipulado para emissão, mas geralmente devem ser emitidas no momento em que ocorre a necessidade de ajuste.\n- É recomendável que as notas sejam emitidas o mais rápido possível para evitar confusões e garantir a transparência nas operações financeiras.\n- Em alguns casos, existem prazos específicos definidos em contratos comerciais ou acordos entre as partes envolvidas.\n\nEm resumo, a nota de crédito é utilizada pelo comprador para ajustar valores em favor do vendedor, enquanto a nota de débito é utilizada pelo vendedor para ajustar valores em desfavor do cliente. Ambas devem ser emitidas o mais rápido possível para evitar problemas financeiros e garantir a transparência das operações."
+        },
+        {
+          "id": "q03",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 72,
+          "completion_tokens": 383,
+          "total_tokens": 455,
+          "cost_usd": "0.000000",
+          "text": "Vou esclarecer as diferenças entre nota de débito e crédito e o prazo de emissão, e depois vou verificar o CPF que você forneceu.\n\n### Nota de Débito e Crédito\n\n**Nota de Crédito:**\n- É um documento emitido pelo fornecedor para corrigir ou anular um documento fiscal de saída (Nota Fiscal de Venda ao Consumidor - NFe) emitido anteriormente.\n- É utilizado quando há um erro na NF ou quando se deve reembolsar o cliente.\n- Geralmente, o cliente pode usar o crédito para efetuar um novo pagamento ou para abater um futuro pagamento.\n\n**Nota de Débito:**\n- É emitida pelo consumidor para corrigir ou anular uma Nota Fiscal de Entrada (NF-e) ou Nota Fiscal Paulista (NFP).\n- É utilizado quando o cliente percebe algum erro na NF ou quando o fornecedor não recebeu o pagamento.\n\n### Prazo de Emissão\n\nO prazo de emissão de notas de crédito e débito varia dependendo das políticas da empresa e da legislação fiscal aplicável. Geralmente, o prazo pode variar de 30 a 90 dias, mas pode ser maior ou menor dependendo do caso específico.\n\n### Verificação do CPF\n\nO CPF que você forneceu é: 123.456.789-00\n\nEste CPF é um CPF falso ou inválido, pois:\n- Os algoritmos de verificação do CPF não são válidos para este número.\n- O dígito verificador não corresponde ao resto da sequência.\n\nSe você fornecer um CPF real, posso verificar mais detalhes ou ajudá-lo com outras informações relacionadas."
+        },
+        {
+          "id": "q04",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 78,
+          "completion_tokens": 141,
+          "total_tokens": 219,
+          "cost_usd": "0.000000",
+          "text": "Nota de débito é um documento emitido para corrigir um erro em uma nota fiscal que exagerou o valor, enquanto a nota de crédito é emitida para reaver ou abater um valor em uma nota fiscal que subestimou o valor. O prazo de emissão pode variar, mas geralmente deve ser emitida dentro de 30 dias do ocorrido.\n\nResumo: Nota de débito e crédito são documentos corretivos, sendo a primeira para valores superiores e a segunda para inferiores, e devem ser emitidas dentro de um prazo que pode variar, mas é comum serem 30 dias."
+        },
+        {
+          "id": "q05",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 43,
+          "completion_tokens": 165,
+          "total_tokens": 208,
+          "cost_usd": "0.003472",
+          "text": "Parece que você esqueceu de anexar ou colar o texto do contrato! \n\nPor favor, envie o texto do contrato aqui na conversa para que eu possa lê-lo e listar todas as cláusulas de rescisão para você."
+        },
+        {
+          "id": "q06",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 53,
+          "completion_tokens": 438,
+          "total_tokens": 491,
+          "cost_usd": "0.000000",
+          "text": "Para responder corretamente à sua pergunta, eu precisaria ter acesso ao contrato em questão. No entanto, posso fornecer uma explicação geral sobre como essas informações geralmente são encontradas.\n\nNormalmente, os contratos contêm cláusulas de rescisão que descrevem as condições e procedimentos para terminar ou encerrar o contrato. Essas cláusulas podem variar muito dependendo do tipo de contrato e das partes envolvidas. Geralmente, elas incluem:\n\n1. **Prazo de Aviso**: Especifica quantos dias de aviso as partes têm para notificar o término do contrato.\n2. **Causas de Rescisão**: As situações em que o contrato pode ser encerrado, como incumprimento de obrigações, vencimento do prazo, entre outros.\n3. **Modo de Rescisão**: Como a rescisão pode ser efetuada, como através de assinatura de um termo de rescisão ou de outra maneira.\n4. **Efeitos da Rescisão**: O que acontece após a rescisão, como a devolução de valores, a continuidade de obrigações pendentes, etc.\n\n### Prazo de Aviso\nO prazo de aviso também costuma ser especificado na cláusula de rescisão. Ele determina quantos dias as partes têm para notificar a outra parte sobre o desejo de rescindir o contrato. Este prazo pode variar amplamente, dependendo do tipo de contrato. Por exemplo, em contratos de trabalho, o prazo de aviso pode ser de 30 dias, enquanto em contratos de aluguel, pode ser de 1 mês ou mais.\n\nPara obter informações específicas sobre o prazo de aviso em um contrato específico, você deve consultar o documento diretamente. Se você fornecer mais detalhes ou o texto do contrato, posso ajudar a identificar as cláusulas relevantes."
+        },
+        {
+          "id": "q07",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 79,
+          "completion_tokens": 374,
+          "total_tokens": 453,
+          "cost_usd": "0.007796",
+          "text": "Parece que você esqueceu de colar o texto do contrato e do anexo! Na sua mensagem consta apenas o título/descrição: *\"Contrato de prestação de serviços, sem CPF e sem CNPJ, entre a empresa fictícia e o fornecedor.\"*\n\nPor favor, **cole o texto completo do contrato e do anexo** aqui na conversa. Assim que você enviar, eu farei a leitura e responderei exatamente o que você pediu:\n1. As cláusulas de rescisão;\n2. O prazo de aviso prévio;\n3. Todos os prazos listados no anexo. \n\nAguardo o texto!"
+        },
+        {
+          "id": "q08",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 55,
+          "completion_tokens": 277,
+          "total_tokens": 332,
+          "cost_usd": "0.000000",
+          "text": "Para verificar se o CNPJ 12.345.678/0001-99 está ativo, você pode consultar o Cadastro Nacional de Pessoas Jurídicas (CNPJ) do Serviço de Informações ao Cidadão (SIC), que é um serviço oferecido pelo Instituto Brasileiro de Geografia e Estatística (IBGE). No entanto, como assistente, não tenho a capacidade de realizar consultas em tempo real diretamente.\n\nAqui estão as etapas gerais que você pode seguir para verificar:\n\n1. Acesse o site do SIC/Me: https://www.sicme.gov.br/\n2. Na área de serviços, procure pelo link \"Consultar CNPJ online\".\n3. Insira o CNPJ que deseja verificar (12.345.678/0001-99).\n4. Realize o pedido de consulta.\n5. Verifique o resultado.\n\nSe você precisar de assistência com isso, por favor, entre em contato com o SIC/Me ou um consultor especializado em consultas de CNPJ. Lembre-se também de que a consulta pode ser realizada gratuitamente, mas há uma limitação no número de consultas por usuário por mês."
+        },
+        {
+          "id": "q09",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 61,
+          "completion_tokens": 331,
+          "total_tokens": 392,
+          "cost_usd": "0.000000",
+          "text": "Para verificar se o CNPJ 12.345.678/0001-99 está ativo e qual é a situação cadastral, você pode realizar uma consulta no SICAF (Sistema Integrado de Cadastro Fiscal), que é o sistema utilizado pelo Serviço de Proteção ao Crédito (SPC) e Serasa Experian. No entanto, como assistente de inteligência artificial, eu não tenho a capacidade de realizar consultas diretas a bases de dados externas. \n\nNo entanto, eu posso orientar você sobre como realizar essa consulta:\n\n1. Acesse o site do SICAF, que é o portal do Serviço de Proteção ao Crédito (SPC) e do Serasa Experian.\n2. Na página inicial, você encontrará uma opção para \"Consultar CNPJ\".\n3. Insira o CNPJ desejado (12.345.678/0001-99).\n4. Realize o login se necessário, com suas credenciais de acesso ao sistema.\n5. Consulte a situação cadastral do CNPJ.\n\nAlternativamente, você pode procurar por outros serviços oficiais que oferecem consulta de CNPJ, como o site da Receita Federal do Brasil (www.receita.fazenda.gov.br) ou outros provedores oficiais de consulta a registros empresariais.\n\nLembre-se de que a disponibilidade e a precisão dos dados podem variar dependendo do serviço utilizado."
+        },
+        {
+          "id": "q10",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 70,
+          "completion_tokens": 129,
+          "total_tokens": 199,
+          "cost_usd": "0.000000",
+          "text": "Para responder com precisão, seria necessário acessar os registros do CNPJ 12.345.678/0001-99 no sistema de cadastro da Receita Federal ou do órgão competente. No entanto, sem essa consulta direta, não posso afirmar com certeza se o CNPJ está ativo ou informar a situação cadastral. \n\nResumindo em uma linha: A situação cadastral do CNPJ 12.345.678/0001-99 não pode ser confirmada sem uma verificação oficial."
+        },
+        {
+          "id": "q11",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 40,
+          "completion_tokens": 282,
+          "total_tokens": 322,
+          "cost_usd": "0.000000",
+          "text": "Para solicitar uma segunda via de boleto, você pode seguir estes passos:\n\n1. Localize o boleto original:\n   - Verifique sua caixa de entrada de e-mail\n   - Procure em sua carteira de documentos\n   - Verifique a caixa de arquivos de documentos\n\n2. Verifique se o vencimento já passou:\n   - Se o vencimento já passou, você precisará de uma segunda via\n\n3. Entre em contato com a empresa emitente:\n   - Acesse o site da empresa\n   - Entre em contato pelo telefone ou e-mail indicados\n\n4. Solicite a segunda via:\n   - Para sites: Procure na seção \"Boletos\" ou \"Segunda Via\"\n   - Para empresas tradicionais: Entre em contato pelo telefone ou e-mail\n\n5. Confirme os dados:\n   - Verifique o valor\n   - Confirme o vencimento\n   - Verifique os dados bancários\n\n6. Realize o pagamento:\n   - Se for por boleto, verifique o vencimento\n   - Se for por outro meio, siga as instruções\n\nLembre-se que cada empresa pode ter procedimentos ligeiramente diferentes, então é sempre bom conferir as instruções específicas deles."
+        },
+        {
+          "id": "q12",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 49,
+          "completion_tokens": 444,
+          "total_tokens": 493,
+          "cost_usd": "0.000000",
+          "text": "Para responder a suas perguntas, vou dividir as respostas em dois tópicos:\n\n1) Como solicitar uma segunda via de boleto:\n\nA forma de solicitar uma segunda via de boleto pode variar dependendo da empresa ou instituição que emitiu o boleto original. Aqui estão algumas etapas gerais que você pode seguir:\n\n- Verifique o site ou portal online da empresa que emitiu o boleto.\n- Procure por um menu com opções de \"Meus Pagamentos\" ou \"Serviços Online\".\n- Selecione a opção de \"Solicitar Segunda Via de Boleto\".\n- Preencha os dados necessários, como número do contrato, datas de vencimento e emissão.\n- Confirme o pedido e siga as instruções fornecidas.\n\nLembre-se de que algumas empresas podem enviar o boleto por e-mail ou oferecer a opção de baixar o documento diretamente em seu site.\n\n2) O que é uma nota fiscal de serviço:\n\nA nota fiscal de serviço é um documento fiscal utilizado para comprovar a prestação de serviços entre uma empresa e um cliente. É emitida pela prestadora do serviço e serve como comprovante both do ato de prestação e do recebimento do serviço.\n\nCaracterísticas principais da nota fiscal de serviço:\n\n- É emitida por pessoas jurídicas e tem finalidade fiscal e de comprovação.\n- Pode ser emitida em papel timbrado ou digital.\n- Contém informações sobre a prestadora do serviço, o cliente e os detalhes do serviço prestado.\n- É utilizada para fins fiscais, tributários e contábeis.\n- Serve como comprovante de recebimento de serviço para o consumidor.\n- É obrigatória em muitas situações legalmente estabelecidas, como em contratos de prestação de serviços.\n\nLembre-se de que as exigências e detalhes específicos podem variar conforme a legislação fiscal local e o tipo de serviço prestado."
+        },
+        {
+          "id": "q13",
+          "route": "simples",
+          "model_id": "local-qwen",
+          "prompt_tokens": 57,
+          "completion_tokens": 375,
+          "total_tokens": 432,
+          "cost_usd": "0.000000",
+          "text": "Vamos abordar cada uma das suas perguntas de forma separada:\n\n1. Como pedir uma segunda via de boleto:\n   - Procure o site ou aplicativo da empresa que emitiu o boleto original.\n   - Seja no site ou app, procure por \"segunda via de boleto\" ou algo similar.\n   - Preencha o formulário com os dados necessários, como o número do contrato ou a data de vencimento.\n   - Se necessário, efetue o pagamento da taxa de reemissão, se houver.\n\n2. O que é uma nota fiscal de serviço:\n   - Uma nota fiscal de serviço é um documento fiscal emitido para comprovar a prestação de serviços.\n   - Geralmente é utilizada em situações onde não há a troca de bens, mas sim de serviços, como em consultórios médicos, serviços de manutenção, etc.\n   - Ela deve conter informações como o CPF/CNPJ dos envolvidos, descrição do serviço, valor, data, entre outros.\n\n3. Qual o horário do expediente:\n   - Isso depende muito do local específico do qual você está perguntando. Geralmente, as empresas mantêm horários de expediente estabelecidos, que podem variar dependendo do setor ou do país.\n   - Sem mais informações sobre o local específico, é impossível fornecer horários precisos.\n   - Você pode buscar no site ou aplicativo da empresa, ligar para o atendimento ao cliente ou verificar em seu boletim informativo interno, se aplicável.\n\nSe você precisar de mais informações sobre algum desses tópicos, por favor, forneça mais detalhes!"
+        },
+        {
+          "id": "q14",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 67,
+          "completion_tokens": 1203,
+          "total_tokens": 1270,
+          "cost_usd": "0.024328",
+          "text": "Como você fez quatro perguntas diferentes na mesma mensagem, organizei as respostas por tópicos para facilitar a leitura:\n\n### 1. Como pedir uma segunda via de boleto?\nComo sou uma inteligência artificial, não tenho acesso ao sistema de cobrança da empresa que você procura. De forma geral, você pode conseguir a segunda via destas maneiras:\n* **Site ou Aplicativo da empresa:** Procure pela \"Área do Cliente\", faça login e busque a aba \"Financeiro\", \"Faturas\" ou \"2ª via de boleto\".\n* **WhatsApp ou Chat:** Muitas empresas possuem assistentes virtuais que geram o boleto na hora apenas digitando o seu CPF ou CNPJ.\n* **DDA no seu banco:** Abra o aplicativo do seu próprio banco, procure a opção **DDA (Débito Direto Autorizado)** ou \"Boletos emitidos no meu CPF\". Todos os boletos registrados em seu nome costumam aparecer lá automaticamente.\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)?\nÉ um documento fiscal oficial (hoje em dia quase sempre eletrônico) emitido por empresas ou profissionais autônomos sempre que prestam algum serviço (como consultorias, manutenções, aulas, serviços médicos, etc.). \n* **Para que serve:** Ela comprova legalmente que o serviço foi prestado, serve como recibo para o cliente e registra a operação para a prefeitura cobrar os impostos devidos (principalmente o ISS - Imposto Sobre Serviços).\n\n### 3. Qual o horário do expediente?\nEu sou um assistente virtual e funciono **24 horas por dia, 7 dias por semana**. \nSe você gostaria de saber o horário de funcionamento de uma empresa, loja ou órgão público específico, por favor, **me diga o nome do local** para que eu possa tentar buscar essa informação para você.\n\n### 4. Revisão de contrato e riscos trabalhistas\n**Você esqueceu de anexar ou colar o texto do contrato!** \nPor favor, copie e cole o texto do contrato na sua próxima mensagem para que eu possa analisá-lo e apontar possíveis cláusulas de risco (como subordinação, habitualidade em contratos PJ, acúmulo de função, horas extras, etc.).\n\n*Dica de segurança:* Antes de colar o contrato aqui, recomendo apagar dados sensíveis, como nomes reais, CPFs, CNPJs e endereços. *(Lembrando que minha análise é informativa e não substitui a consulta com um advogado trabalhista).*"
+        },
+        {
+          "id": "q15",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 140,
+          "completion_tokens": 1451,
+          "total_tokens": 1591,
+          "cost_usd": "0.029580",
+          "text": "Aqui estão as respostas para cada uma das suas solicitações, organizadas por tópico:\n\n### 1. Como pedir uma segunda via de boleto\nVocê pode conseguir pelo site/aplicativo da empresa (na área do cliente) ou enviando uma mensagem/e-mail ao setor financeiro do fornecedor. Se for mandar mensagem, use este modelo rápido:\n> *\"Olá! Poderiam, por gentileza, enviar a segunda via atualizada do boleto referente a [nome do serviço/produto ou número da Nota Fiscal], da empresa [Nome da sua empresa / CNPJ]? Obrigado!\"*\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)\nÉ um documento fiscal obrigatório emitido por empresas ou profissionais autônomos sempre que prestam um serviço (como consultoria, manutenção, design, limpeza, etc.). Ela serve para comprovar legalmente que o serviço foi feito, garantir os direitos do cliente e recolher impostos municipais (principalmente o ISS). *(Nota: para venda de produtos físicos, usa-se a NF-e, que é diferente).*\n\n### 3. Qual o horário do expediente?\nComo sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. No Brasil, o horário comercial padrão costuma ser das **08h às 18h** ou das **09h às 18h** (com 1h ou 2h de almoço). Para confirmar o seu horário exato, consulte o seu contrato de trabalho, o manual do colaborador ou pergunte diretamente ao RH/seu gestor.\n\n### 4. Revisão de contrato (Riscos trabalhistas)\nVocê esqueceu de colar o texto ou anexar o contrato! Por favor, **cole o texto do contrato na sua próxima mensagem** (você pode apagar nomes reais, CPFs e CNPJs por segurança). Assim que enviar, eu analiso cláusulas de risco — como sinais de vínculo empregatício em contratos PJ (subordinação, habitualidade, horário fixo), banco de horas, confidencialidade e multas.\n\n---\n\n### 5. Lista de prioridades para quando você chegar\nAbaixo está a ordem mais lógica de trabalho (primeiro checar comunicações urgentes, depois evitar atrasos de pagamento e, por fim, organizar o que já passou), com uma linha por item:\n\n1. **E-mails do fornecedor** — Falta pedir ao colega: _________________________________________________\n2. **Comprovantes ainda em aberto** — Falta pedir ao colega: _________________________________________\n3. **Comprovantes pagos** — Falta pedir ao colega: ___________________________________________________\n4. **Recibos soltos na gaveta** — Falta pedir ao colega: ______________________________________________"
+        },
+        {
+          "id": "q16",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 154,
+          "completion_tokens": 1647,
+          "total_tokens": 1801,
+          "cost_usd": "0.033556",
+          "text": "Aqui estão as respostas para cada um dos seus pedidos, organizadas por tópicos:\n\n### 1. Como pedir uma segunda via de boleto\nVocê pode conseguir de três formas principais:\n* **Autoatendimento:** Acesse o site, portal do cliente ou aplicativo da empresa fornecedora (geralmente na aba \"Financeiro\" ou \"2ª via\").\n* **Seu próprio banco (DDA):** Olhe na área de \"Boletos registrados\" ou \"DDA\" no aplicativo do seu banco; o boleto atualizado costuma aparecer lá automaticamente.\n* **Por mensagem/e-mail:** Envie uma mensagem para o financeiro do fornecedor. Exemplo rápido: *\"Olá! Poderiam, por gentileza, enviar a 2ª via atualizada do boleto referente a [serviço/mês], vinculado ao CNPJ/CPF [número]? Obrigado.\"*\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)\nÉ um documento fiscal obrigatório emitido por empresas ou profissionais (MEI, autônomos, etc.) toda vez que prestam um serviço (como consultoria, manutenção, design, limpeza). Ela serve para comprovar legalmente que o serviço foi feito, registrar o faturamento e recolher impostos municipais (principalmente o ISS). Diferente da nota de produto (NF-e), ela é controlada pela Prefeitura.\n\n### 3. Qual o horário do expediente?\nComo sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. No Brasil, o horário comercial padrão costuma ser das **08h às 18h** ou das **09h às 18h** (de segunda a sexta, com 1h ou 2h de almoço). Verifique o seu contrato de trabalho ou pergunte ao RH para confirmar o seu horário exato.\n\n### 4. Revisão de contrato (Riscos trabalhistas)\nVocê esqueceu de enviar o texto do contrato! **Cole o texto aqui na nossa conversa** (pode ocultar nomes e documentos por segurança) e eu farei a análise apontando os riscos (como sinais de subordinação em contratos PJ, cláusulas abusivas, desvio de função, etc.).\n\n### 5. Sua lista de prioridades ao chegar\nOrganizei na ordem mais lógica e segura para o financeiro (primeiro o que vence/evita multas, depois a comunicação recente e, por fim, a conciliação e organização):\n\n1. [ ] Comprovantes em aberto — Pedir ao colega: ______________________________________\n2. [ ] E-mails do fornecedor — Pedir ao colega: _______________________________________\n3. [ ] Comprovantes pagos — Pedir ao colega: _________________________________________\n4. [ ] Recibos soltos na gaveta — Pedir ao colega: ____________________________________\n\n### 6. Parecer sobre a cláusula de confidencialidade\nAssim como no contrato, preciso que você **cole aqui o texto da cláusula**. Assim que enviar, elaboro um parecer avaliando o escopo do sigilo, o prazo de duração, as exceções previstas e se as multas em caso de quebra são proporcionais ou abusivas."
+        },
+        {
+          "id": "q17",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 162,
+          "completion_tokens": 1582,
+          "total_tokens": 1744,
+          "cost_usd": "0.032288",
+          "text": "Você enviou várias solicitações diferentes de uma só vez. Abaixo, respondi imediatamente às que já podem ser resolvidas e indiquei o que preciso que você me envie para concluir as demais.\n\n---\n\n### 1. Lista de prioridades para quando você chegar\n*(Ordem sugerida: primeiro as atualizações e urgências, depois os pagamentos do dia e, por fim, a organização/arquivamento).*\n\n1. E-mails do fornecedor — Pedir ao colega: _________________________________________________\n2. Os que ainda estão em aberto — Pedir ao colega: ___________________________________________\n3. Os recibos soltos na gaveta — Pedir ao colega: ____________________________________________\n4. Os comprovantes pagos — Pedir ao colega: ________________________________________________\n\n---\n\n### 2. Dúvidas Gerais\n\n* **Como peço uma segunda via de boleto?**\n  Você tem três caminhos principais: \n  1. Acessar o site ou aplicativo da empresa emissora (área do cliente/financeiro) usando o CPF ou CNPJ; \n  2. Verificar a aba **DDA (Débito Direto Autorizado)** no aplicativo do banco da sua empresa, onde todos os boletos emitidos no seu CNPJ aparecem automaticamente; \n  3. Entrar em contato direto com o setor financeiro/atendimento do fornecedor por e-mail ou WhatsApp informando o CNPJ e o número da nota fiscal correspondente.\n\n* **O que é uma nota fiscal de serviço (NFS-e)?**\n  É o documento fiscal oficial (emitido junto à Prefeitura) que comprova que uma empresa ou profissional prestou um serviço para um cliente. Diferente da nota de produto (DANFE/NF-e), ela serve para registrar serviços (consultoria, manutenção, limpeza, software etc.) e calcular impostos específicos, principalmente o ISS (Imposto Sobre Serviços).\n\n* **Qual o horário do expediente?**\n  Como sou uma inteligência artificial, não tenho acesso às regras internas da sua empresa. Para saber o horário exato, consulte o seu contrato de trabalho, o manual do colaborador ou pergunte diretamente ao RH/gestor.\n\n---\n\n### 3. Tarefas que dependem do envio dos arquivos\nVocê mencionou três análises, mas o texto dos documentos não veio junto na mensagem. **Basta colar os textos (ou anexar os arquivos) aqui na conversa** para eu fazer o seguinte:\n\n1. **Revisão de contrato (Riscos Trabalhistas):** Envie o texto do contrato (ex: prestação de serviços/PJ) para que eu aponte riscos como subordinação, pessoalidade, habitualidade ou cláusulas abusivas.\n2. **Parecer sobre Cláusula de Confidencialidade (NDA):** Cole a cláusula aqui para eu avaliar prazos, multas, definição do que é informação confidencial e eventuais brechas jurídicas.\n3. **Comparação de propostas de fornecedor:** Envie os dados ou arquivos das duas propostas para eu montar uma tabela comparativa de preços, prazos, escopo e condições de pagamento."
+        },
+        {
+          "id": "q18",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 174,
+          "completion_tokens": 1669,
+          "total_tokens": 1843,
+          "cost_usd": "0.034076",
+          "text": "Você enviou várias solicitações diferentes de uma só vez! Para facilitar a sua rotina, respondi abaixo às perguntas gerais, montei a sua lista de chegada e indiquei quais informações você precisa me enviar para que eu faça o restante das tarefas.\n\n---\n\n### 1. Sua lista de chegada (em ordem lógica de prioridade)\nA melhor ordem é checar comunicações urgentes primeiro, priorizar o que vai vencer e deixar a organização física por último:\n\n1. Checar os e-mails do fornecedor | Falta pedir ao colega: ________________________________________\n2. Separar os comprovantes em aberto | Falta pedir ao colega: ______________________________________\n3. Conferir os comprovantes pagos | Falta pedir ao colega: _________________________________________\n4. Organizar os recibos soltos na gaveta | Falta pedir ao colega: ____________________________________\n\n---\n\n### 2. Dúvidas rápidas\n\n* **Como peço uma segunda via de boleto?**\n  Você tem três caminhos principais: acessar o site/portal do cliente da empresa que emitiu a cobrança; entrar em contato direto com o setor financeiro deles (por e-mail, telefone ou WhatsApp); ou verificar a aba **DDA (Débito Direto Autorizado)** no aplicativo do banco da sua empresa, onde todos os boletos emitidos no seu CPF/CNPJ aparecem automaticamente.\n* **O que é uma Nota Fiscal de Serviço (NFS-e)?**\n  É o documento oficial (emitido junto à Prefeitura) que comprova que uma empresa ou profissional autônomo prestou um serviço para um cliente. Ela serve para formalizar a cobrança, garantir os direitos de ambas as partes e recolher impostos municipais, principalmente o ISS (Imposto Sobre Serviços).\n* **Qual o horário do expediente?**\n  Como sou uma inteligência artificial, não tenho acesso ao regulamento interno da sua empresa. Para saber o horário exato, consulte o seu contrato de trabalho, o manual do colaborador ou pergunte diretamente ao RH.\n\n---\n\n### 3. Tarefas que dependem de documentos (Envie os dados para continuarmos)\n\nPara que eu possa fazer as análises e os planejamentos que você pediu, basta colar os textos ou dados aqui na nossa conversa:\n\n* **Revisão de contrato (riscos trabalhistas):** Cole o texto do contrato (você pode ocultar nomes e CPFs/CNPJs por segurança).\n* **Parecer sobre cláusula de confidencialidade:** Cole o trecho exato da cláusula e me diga se você é a parte que está contratando ou sendo contratada.\n* **Comparação de propostas de fornecedor:** Envie os textos, valores, prazos e escopos das duas propostas (ou anexe os arquivos).\n* **Plano detalhado de férias do time:** Me informe os nomes (ou cargos) das pessoas da equipe, os meses desejados por cada um, se alguém tem férias prestes a vencer e qual a regra de cobertura (ex.: \"Fulano e Ciclano não podem sair juntos\"). \n\nPor qual dessas pendências você quer começar agora?"
+        },
+        {
+          "id": "q19",
+          "route": "numero",
+          "model_id": "local-qwen",
+          "prompt_tokens": 222,
+          "completion_tokens": 1158,
+          "total_tokens": 1380,
+          "cost_usd": "0.000000",
+          "text": "Vamos abordar cada um desses pedidos separadamente para garantir que eu possa ajudar da melhor maneira possível:\n\n1. **Como pedir uma segunda via de boleto:**\n   - Entre em contato com a empresa que emitiu o boleto original.\n   - Procure no site oficial ou na central de atendimento.\n   - Pode ser necessário informar dados pessoais como CPF/CNPJ, endereço, número do contrato/boleto, entre outros.\n\n2. **O que é uma nota fiscal de serviço:**\n   - É um documento fiscal que atesta a prestação de serviço, com informações como: nome do cliente, serviço realizado, valor, data, entre outros.\n   - É emitida por prestadores de serviço e utilizada tanto para fins fiscais quanto contábeis.\n\n3. **Qual o horário do expediente:**\n   - Você precisa verificar o horário do expediente na empresa em que trabalha. Geralmente, esse horário está registrado no manual de recursos humanos ou no intranet.\n\n4. **Revise este contrato e aponte riscos trabalhistas:**\n   - Você precisa fornecer o contrato para que eu possa revisá-lo e apontar os riscos trabalhistas.\n\n5. **Lista de itens para checar ao chegar no trabalho:**\n   - **Comprovantes pagos:** Verifique se tudo está em ordem e se não há pendências.\n   - **Comprovantes em aberto:** Confira quais contas não foram pagas e se há alguma pendência.\n   - **Recibos soltos na gaveta:** Verifique se há documentos importantes que não foram arquivados corretamente.\n   - **E-mails do fornecedor:** Verifique se há correspondência importante do fornecedor que precisa ser analisada.\n\n   **Lista:**\n   - **Comprovantes pagos:**\n     - [ ] Comprovante 1\n     - [ ] Nota fiscal 2\n     - [ ] Recibo 3\n     - [ ] Email do fornecedor 4\n     - [ ] Nota fiscal 5\n     - [ ] Comprovante 6\n     - [ ] Email do fornecedor 7\n     - [ ] Email do fornecedor 8\n     - [ ] Nota fiscal 9\n     - [ ] Comprovante 10\n     - [ ] Email do fornecedor 11\n   - **Comprovantes em aberto:**\n     - [ ] Comprovante 12\n     - [ ] Nota fiscal 13\n     - [ ] Recibo 14\n     - [ ] Email do fornecedor 15\n     - [ ] Nota fiscal 16\n     - [ ] Comprovante 17\n     - [ ] Email do fornecedor 18\n     - [ ] Email do fornecedor 19\n     - [ ] Nota fiscal 20\n     - [ ] Comprovante 21\n     - [ ] Email do fornecedor 22\n   - **Recibos soltos na gaveta:**\n     - [ ] Recibo 23\n     - [ ] Nota fiscal 24\n     - [ ] Comprovante 25\n     - [ ] Email do fornecedor 26\n     - [ ] Nota fiscal 27\n     - [ ] Comprovante 28\n     - [ ] Email do fornecedor 29\n     - [ ] Nota fiscal 30\n     - [ ] Comprovante 31\n     - [ ] Email do fornecedor 32\n   - **E-mails do fornecedor:**\n     - [ ] Email do fornecedor 33\n     - [ ] Email do fornecedor 34\n     - [ ] Email do fornecedor 35\n     - [ ] Email do fornecedor 36\n     - [ ] Email do fornecedor 37\n     - [ ] Email do fornecedor 38\n     - [ ] Email do fornecedor 39\n     - [ ] Email do fornecedor 40\n     - [ ] Email do fornecedor 41\n     - [ ] Email do fornecedor 42\n     - [ ] Email do fornecedor 43\n\n6. **Elabore um parecer sobre a cláusula de confidencialidade:**\n   - Você precisa fornecer o contrato ou a cláusula para que eu possa analisá-la e elaborar um parecer.\n\n7. **Compare as duas propostas de fornecedor:**\n   - Você precisa fornecer as duas propostas para que eu possa compará-las.\n\n8. **Preciso de um plano detalhado de férias do time:**\n   - Você precisa fornecer mais detalhes, como a estrutura do time, prazo da licença, tarefas pendentes, etc.\n\n9. **O cadastro antigo tem o CPF 987.654.321-00:**\n   - Você precisa fornecer mais informações sobre a situação deste cadastro, como se trata de um cliente ou fornecedor, e quais são as ações necessárias.\n\nPor favor, forneça os detalhes necessários para que eu possa ajudar melhor em cada um desses pedidos!"
+        },
+        {
+          "id": "q20",
+          "route": "forte",
+          "model_id": "strong-gemini",
+          "prompt_tokens": 40,
+          "completion_tokens": 139,
+          "total_tokens": 179,
+          "cost_usd": "0.002940",
+          "text": "Claro! Por favor, cole ou envie o texto do documento aqui para que eu possa reescrevê-lo em linguagem simples para você."
+        }
+      ]
+    }
+  },
+  "quality": [
+    {
+      "id": "q01",
+      "question": "Qual a diferença entre nota de débito e crédito?",
+      "reference": "A principal diferença entre a **nota de crédito** e a **nota de débito** está no **efeito financeiro** que elas geram na relação entre quem vende (fornecedor/prestador) e quem compra (cliente): uma serve para **devolver/descontar** valores e a outra para **cobrar** valores adicionais.\n\nVeja em detalhes como cada uma funciona:\n\n---\n\n### 1. Nota de Crédito (A favor do cliente)\nÉ um documento emitido pelo vendedor para **reduzir** o valor de uma fatura/nota fiscal já emitida ou para gerar um saldo positivo (crédito) para o cliente usar em compras futuras. Na prática, funciona como uma \"fatura negativa\".\n\n* **Quando é usada:**\n  * Devolução de mercadorias (por defeito ou desistência).\n  * Erro na cobrança (o vendedor cobrou um valor maior do que o combinado).\n  * Concessão de um desconto comercial após a emissão da fatura original.\n* **Exemplo prático:** Você comprou R$ 1.000 em produtos, mas R$ 200 vieram com defeito. O fornecedor emite uma **nota de crédito** de R$ 200. Agora você só deve R$ 800 (ou fica com R$ 200 de crédito para a próxima compra).\n\n---\n\n### 2. Nota de Débito (A favor do vendedor/prestador)\nÉ um documento emitido para **cobrar** um valor adicional que não estava previsto na fatura original ou para solicitar reembolso de gastos. Ela gera uma obrigação de pagamento (dívida) para quem a recebe.\n\n* **Quando é usada:**\n  * **Reembolso de despesas:** Muito comum na prestação de serviços (ex: uma agência ou consultoria paga passagens aéreas e alimentação do próprio bolso para atender um cliente e depois emite uma nota de débito para ser reembolsada exatamente pelo que gastou).\n  * Erro na cobrança (o vendedor cobrou um valor menor do que o devido na fatura original).\n  * Cobrança de juros, multas por atraso ou custos extras de frete.\n* **Exemplo prático:** Um advogado viaja para outra cidade a pedido do cliente e gasta R$ 500 com hotel. Como isso não é o honorário dele (não é receita de serviço), ele emite uma **nota de débito** de R$ 500 anexando os recibos do hotel para que o cliente o reembolse.\n\n---\n\n### Resumo das diferenças\n\n| Característica | Nota de Crédito | Nota de Débito |\n| :--- | :--- | :--- |\n| **Objetivo principal** | Anular ou **diminuir** um valor cobrado. | **Aumentar** um valor cobrado ou pedir reembolso. |\n| **Impacto para o cliente** | Ganha um desconto, devolução ou saldo positivo. | Passa a dever um valor adicional. |\n| **Motivo comum** | Devoluções, avarias ou cobrança a maior. | Reembolso de despesas, juros ou cobrança a menor. |\n\n> **Observação importante (Contexto Brasil x Portugal):** \n> * **Em Portugal**, tanto a Nota de Crédito quanto a Nota de Débito são documentos fiscais oficiais usados rotineiramente para retificar faturas.\n> * **No Brasil**, a Nota de Débito é amplamente usada como documento contábil (sem incidência de impostos como ISS/ICMS) para **reembolso de despesas** e cobranças financeiras. Já para anular vendas ou devolver produtos no Brasil, exige-se geralmente uma **Nota Fiscal de Devolução** ou **Nota Fiscal de Estorno** em vez de uma simples nota de crédito comercial.",
+      "local": "Nota de débito e nota de crédito são documentos utilizados em finanças e contabilidade, mas eles servem funções diferentes. Vamos detalhar cada um:\n\n1. Nota de Crédito:\n- Geralmente emitida pelo vendedor para reembolsar o cliente, ajustar a fatura ou corrigir erros em uma conta.\n- Serve para aumentar o saldo do cliente, o que pode ser usado para futuras compras ou para receber um reembolso.\n- É frequentemente usada em situações onde o valor da conta foi sobre cobrado ou o produto não atendeu às especificações.\n\n2. Nota de Débito:\n- Geralmente emitida pelo comprador para reaver um reembolso ou ajustar uma conta.\n- Serve para diminuir o saldo do cliente, reduzindo o valor que deve ser pago no futuro.\n- Pode ser usada quando o cliente deseja reaver uma quantia por algum motivo, como um produto defeituoso ou serviço não conforme às expectativas.\n\nEm resumo, a principal diferença é que as notas de crédito aumentam o saldo disponível do cliente, enquanto as notas de débito diminuem. Ambas são úteis para ajustes financeiros e garantem que as transações sejam justas e precisas."
+    },
+    {
+      "id": "q02",
+      "question": "E o prazo de emissão?",
+      "reference": "A principal diferença entre a **Nota de Crédito** e a **Nota de Débito** está no impacto que elas causam no valor que o cliente deve pagar: uma **diminui** a dívida e a outra **aumenta** (ou cobra um valor extra).\n\nComo as regras fiscais e os prazos variam entre **Brasil** e **Portugal**, veja abaixo a explicação detalhada para ambos os contextos.\n\n---\n\n### 1. Qual a diferença?\n\n#### **Nota de Crédito (A favor do cliente)**\nÉ um documento emitido pelo vendedor/prestador para **reduzir ou anular** o valor de uma fatura/nota fiscal emitida anteriormente. Na prática, gera um \"crédito\" para o comprador ou devolve dinheiro a ele.\n* **Quando usar:** Devolução de mercadorias, erro na fatura (cobrou a mais), serviços não prestados ou concessão de um desconto após a emissão da fatura.\n\n#### **Nota de Débito (A favor do fornecedor)**\nÉ um documento emitido para **cobrar um valor adicional** que não estava previsto ou que faltou no documento original.\n* **Em Portugal:** É um documento fiscal retificativo usado para **aumentar** o valor de uma fatura anterior (ex: cobrou a menos por engano, cobrança de juros ou custos extras).\n* **No Brasil:** É usada principalmente como um documento **comercial (não fiscal)** para cobrar **reembolso de despesas** pagas em nome do cliente (ex: uma agência ou consultoria que pagou táxi, hospedagem ou taxas para o cliente e precisa apenas ser reembolsada, sem pagar imposto sobre esse repasse). *(Nota: para corrigir valores de impostos/produtos para mais no Brasil, costuma-se usar a Nota Fiscal Complementar).*\n\n**Resumo rápido:**\n* **Nota de Crédito:** Diminui o valor a pagar (corrige para menos).\n* **Nota de Débito:** Aumenta o valor a pagar ou cobra um reembolso (corrige para mais).\n\n---\n\n### 2. Qual é o prazo de emissão?\n\nO prazo depende da legislação do país onde a empresa está registrada:\n\n#### **No Brasil**\n* **Nota de Débito (Reembolso):** Por ser um documento comercial e contábil (e não fiscal), **não há um prazo fixo em lei**. O prazo é definido pelo **contrato** entre as partes. Porém, pela regra contábil (regime de competência), recomenda-se emitir **dentro do mesmo mês** em que a despesa ocorreu, acompanhada dos comprovantes originais.\n* **Ajustes Fiscais (Devoluções / NF Complementar):** No Brasil, o equivalente fiscal à nota de crédito (NF de Devolução/Estorno) ou débito (NF Complementar) deve ser emitido **assim que o fato ocorrer** (no ato da devolução da mercadoria ou imediatamente ao identificar o erro de cálculo, preferencialmente dentro do mesmo mês de apuração do imposto). *Obs: Para cancelamento simples de NF-e sem saída da mercadoria, o prazo geral é de 24 horas.*\n\n#### **Em Portugal (Regras da AT / CIVA)**\nEm Portugal, ambos são documentos fiscais oficiais de retificação de faturas:\n* **Nota de Débito:** A emissão é **obrigatória** sempre que houver erro que tenha resultado em imposto cobrado a menos. Deve ser emitida no prazo geral de **até 5 dias úteis** após a identificação do erro ou da alteração contratual.\n* **Nota de Crédito:** Deve ser emitida no prazo de **5 dias úteis** após o acordo de devolução ou desconto. Para efeitos de recuperação do IVA pelo fornecedor (Art. 78.º do CIVA), existe um limite máximo de **2 anos** após a emissão da fatura original (no caso de erros de faturação), sendo exigido que o cliente tenha conhecimento da retificação (prova de receção).",
+      "local": "Nota de débito e nota de crédito são dois conceitos financeiros importantes usados principalmente em contas comerciais e financeiras. Vamos esclarecer as diferenças entre elas e o prazo de emissão:\n\n1. Nota de Crédito:\n- É emitida pelo vendedor para acomodar uma diferença favorável ao cliente (retirada de um valor no faturamento).\n- Usada para reembolsar valores de mercadorias devolvidas ou não utilizadas.\n- Usada para descontos concedidos pelo vendedor.\n- O cliente pode usar a nota de crédito para futuras compras.\n\n2. Nota de Débito:\n- É emitida pelo comprador para acomodar uma diferença desfavorável ao vendedor (adicionando um valor no faturamento).\n- Usada para cobrar valores adicionais, como multas ou juros.\n- Usada para reembolsar o vendedor em casos de devoluções ou não utilização de mercadorias.\n- O vendedor pode usar a nota de débito para cobrar o cliente.\n\n3. Prazo de Emissão:\n\n- As notas de crédito e débito não têm um prazo legal estipulado para emissão, mas geralmente devem ser emitidas no momento em que ocorre a necessidade de ajuste.\n- É recomendável que as notas sejam emitidas o mais rápido possível para evitar confusões e garantir a transparência nas operações financeiras.\n- Em alguns casos, existem prazos específicos definidos em contratos comerciais ou acordos entre as partes envolvidas.\n\nEm resumo, a nota de crédito é utilizada pelo comprador para ajustar valores em favor do vendedor, enquanto a nota de débito é utilizada pelo vendedor para ajustar valores em desfavor do cliente. Ambas devem ser emitidas o mais rápido possível para evitar problemas financeiros e garantir a transparência das operações."
+    },
+    {
+      "id": "q06",
+      "question": "Qual o prazo de aviso?",
+      "reference": "Parece que você esqueceu de enviar ou colar o texto do contrato! \n\nPor favor, envie o texto ou o arquivo do contrato aqui na conversa. Assim que você enviar, farei a leitura e listarei todas as cláusulas de rescisão e o prazo de aviso prévio para você.",
+      "local": "Para responder corretamente à sua pergunta, eu precisaria ter acesso ao contrato em questão. No entanto, posso fornecer uma explicação geral sobre como essas informações geralmente são encontradas.\n\nNormalmente, os contratos contêm cláusulas de rescisão que descrevem as condições e procedimentos para terminar ou encerrar o contrato. Essas cláusulas podem variar muito dependendo do tipo de contrato e das partes envolvidas. Geralmente, elas incluem:\n\n1. **Prazo de Aviso**: Especifica quantos dias de aviso as partes têm para notificar o término do contrato.\n2. **Causas de Rescisão**: As situações em que o contrato pode ser encerrado, como incumprimento de obrigações, vencimento do prazo, entre outros.\n3. **Modo de Rescisão**: Como a rescisão pode ser efetuada, como através de assinatura de um termo de rescisão ou de outra maneira.\n4. **Efeitos da Rescisão**: O que acontece após a rescisão, como a devolução de valores, a continuidade de obrigações pendentes, etc.\n\n### Prazo de Aviso\nO prazo de aviso também costuma ser especificado na cláusula de rescisão. Ele determina quantos dias as partes têm para notificar a outra parte sobre o desejo de rescindir o contrato. Este prazo pode variar amplamente, dependendo do tipo de contrato. Por exemplo, em contratos de trabalho, o prazo de aviso pode ser de 30 dias, enquanto em contratos de aluguel, pode ser de 1 mês ou mais.\n\nPara obter informações específicas sobre o prazo de aviso em um contrato específico, você deve consultar o documento diretamente. Se você fornecer mais detalhes ou o texto do contrato, posso ajudar a identificar as cláusulas relevantes."
+    },
+    {
+      "id": "q11",
+      "question": "Como peço uma segunda via de boleto?",
+      "reference": "Como o processo varia um pouco dependendo de qual empresa ou serviço você está tentando pagar (luz, água, internet, cartão de crédito, condomínio, etc.), aqui estão as **4 formas mais comuns e rápidas** de conseguir a segunda via:\n\n### 1. Pelo aplicativo ou site da empresa (Mais comum)\n1. Acesse o site ou baixe o aplicativo da empresa que emitiu a cobrança.\n2. Faça login usando seu **CPF** e senha.\n3. Procure por opções como **\"Financeiro\"**, **\"Minhas Faturas\"**, **\"Contas\"** ou **\"2ª via de boleto\"**.\n4. Baixe o PDF ou copie o código de barras (ou código Pix, que muitas faturas já têm).\n\n### 2. Pelo aplicativo do seu próprio banco (Mais seguro)\nHoje em dia, a maioria dos bancos tem a função **DDA (Débito Direto Autorizado)** ou **\"Buscador de Boletos\"**. Ele mostra todos os boletos emitidos no seu CPF automaticamente.\n1. Abra o aplicativo do banco onde você tem conta (Nubank, Itaú, Bradesco, Banco do Brasil, etc.).\n2. Vá na área de **Pagar** > **Buscador de Boletos** (ou **DDA / Boletos Registrados**).\n3. Ative a função (se ainda não estiver ativa) e veja se o seu boleto já aparece lá pronto para pagar, sem precisar entrar no site da empresa.\n\n### 3. Pelo WhatsApp da empresa\nGrandes empresas (operadoras de celular, companhias de energia, planos de saúde e lojas) costumam ter atendimento automático por WhatsApp. \n* Entre no site oficial da empresa, pegue o número de WhatsApp deles, mande um \"Oi\" e escolha a opção de **2ª via de conta** no menu automático.\n\n### 4. Se você já tem o boleto, mas ele está vencido\nSe você tem o papel ou o PDF do boleto antigo, veja qual é o banco dele (fica no canto superior esquerdo, ex: Santander, Itaú, Bradesco).\n1. Pesquise no Google: *\"Atualizar boleto [Nome do Banco]\"*.\n2. Entre no site oficial daquele banco.\n3. Digite a numeração do código de barras (linha digitável) para gerar um novo boleto já com os juros calculados para pagamento no mesmo dia.\n\n---\n\n⚠️ **Dica de Segurança (Muito Importante):** \nCuidado com o golpe do boleto falso! Use apenas sites e números de WhatsApp oficiais. Na hora de pagar no seu banco, **sempre confira na tela final se o nome da empresa (Beneficiário) e o CNPJ estão corretos** antes de digitar a sua senha.\n\n*Se quiser me dizer de qual empresa ou serviço é esse boleto, eu posso te dar o passo a passo exato!*",
+      "local": "Para solicitar uma segunda via de boleto, você pode seguir estes passos:\n\n1. Localize o boleto original:\n   - Verifique sua caixa de entrada de e-mail\n   - Procure em sua carteira de documentos\n   - Verifique a caixa de arquivos de documentos\n\n2. Verifique se o vencimento já passou:\n   - Se o vencimento já passou, você precisará de uma segunda via\n\n3. Entre em contato com a empresa emitente:\n   - Acesse o site da empresa\n   - Entre em contato pelo telefone ou e-mail indicados\n\n4. Solicite a segunda via:\n   - Para sites: Procure na seção \"Boletos\" ou \"Segunda Via\"\n   - Para empresas tradicionais: Entre em contato pelo telefone ou e-mail\n\n5. Confirme os dados:\n   - Verifique o valor\n   - Confirme o vencimento\n   - Verifique os dados bancários\n\n6. Realize o pagamento:\n   - Se for por boleto, verifique o vencimento\n   - Se for por outro meio, siga as instruções\n\nLembre-se que cada empresa pode ter procedimentos ligeiramente diferentes, então é sempre bom conferir as instruções específicas deles."
+    },
+    {
+      "id": "q12",
+      "question": "O que é uma nota fiscal de serviço?",
+      "reference": "Aqui estão as respostas para as suas duas dúvidas, explicadas de forma simples e direta:\n\n---\n\n### 1. Como pedir a segunda via de um boleto?\n\nComo cada empresa tem o seu próprio sistema, o caminho exato varia de acordo com quem emitiu a cobrança (água, luz, internet, cartão de crédito, faculdade, etc.). No entanto, existem **5 maneiras principais** de conseguir isso:\n\n1. **Site ou Aplicativo da empresa (Mais rápido):** Acesse o site ou baixe o aplicativo oficial da empresa, faça login com seu CPF e senha, e procure pela opção **\"2ª via de conta\"**, **\"Faturas\"** ou **\"Financeiro\"**.\n2. **WhatsApp oficial da empresa:** Muitas empresas hoje têm atendimento automático por WhatsApp. Basta mandar um \"Oi\", digitar seu CPF e escolher a opção de segunda via no menu. (Cuidado: verifique se a conta tem aquele selo verde de verificação ao lado do nome para evitar golpes).\n3. **Aplicativo do seu Banco (DDA):** Se você tem conta em banco, procure no aplicativo pela opção **DDA (Débito Direto Autorizado)** ou **\"Boletos\" / \"Buscador de Boletos\"**. Essa função mostra automaticamente todos os boletos que foram emitidos no seu CPF, permitindo pagar direto por lá sem precisar do papel ou do PDF.\n4. **E-mail:** Verifique sua caixa de entrada e também a caixa de **Spam / Lixo Eletrônico**, buscando pelo nome da empresa. Muitas vezes o boleto já está lá.\n5. **Telefone (SAC):** Se não conseguir pela internet, ligue para a central de atendimento da empresa (o número geralmente fica em contas antigas ou no site oficial) e peça para o atendente enviar por e-mail ou passar o código de barras.\n\n⚠️ **Dica de Segurança:** Sempre confira se o nome do beneficiário (quem vai receber o dinheiro) aparece corretamente na tela do seu banco antes de confirmar a senha de pagamento.\n\n---\n\n### 2. O que é uma Nota Fiscal de Serviço (NFS-e)?\n\nA Nota Fiscal de Serviço (hoje em dia quase sempre eletrônica, chamada de **NFS-e**) é um documento oficial que **comprova que um trabalho foi realizado** por uma empresa ou profissional autônomo (como um MEI) para um cliente. \n\nDiferente da nota fiscal comum (que você recebe quando compra um produto físico, como uma geladeira ou uma roupa), a Nota de Serviço é usada para coisas **intangíveis** (mão de obra, conhecimento, atendimento).\n\n**Exemplos de quem emite Nota Fiscal de Serviço:**\n* Médicos, dentistas e psicólogos;\n* Escolas, faculdades e cursos;\n* Oficinas mecânicas (pela mão de obra do conserto);\n* Profissionais de TI, designers, advogados e contadores;\n* Academias, salões de beleza e serviços de limpeza.\n\n**Para que ela serve?**\n* **Para o governo:** Serve para registrar o valor cobrado e recolher os impostos devidos (principalmente o ISS - Imposto Sobre Serviços, que vai para a prefeitura da cidade).\n* **Para quem contrata (você):** É a sua garantia legal de que o serviço foi contratado e pago. Você precisa dela caso queira reclamar seus direitos no Procon ou abater despesas no Imposto de Renda (como gastos com médicos e educação).\n* **Para quem presta o serviço:** Comprova que a empresa trabalha dentro da lei e serve como comprovante oficial de renda.",
+      "local": "Para responder a suas perguntas, vou dividir as respostas em dois tópicos:\n\n1) Como solicitar uma segunda via de boleto:\n\nA forma de solicitar uma segunda via de boleto pode variar dependendo da empresa ou instituição que emitiu o boleto original. Aqui estão algumas etapas gerais que você pode seguir:\n\n- Verifique o site ou portal online da empresa que emitiu o boleto.\n- Procure por um menu com opções de \"Meus Pagamentos\" ou \"Serviços Online\".\n- Selecione a opção de \"Solicitar Segunda Via de Boleto\".\n- Preencha os dados necessários, como número do contrato, datas de vencimento e emissão.\n- Confirme o pedido e siga as instruções fornecidas.\n\nLembre-se de que algumas empresas podem enviar o boleto por e-mail ou oferecer a opção de baixar o documento diretamente em seu site.\n\n2) O que é uma nota fiscal de serviço:\n\nA nota fiscal de serviço é um documento fiscal utilizado para comprovar a prestação de serviços entre uma empresa e um cliente. É emitida pela prestadora do serviço e serve como comprovante both do ato de prestação e do recebimento do serviço.\n\nCaracterísticas principais da nota fiscal de serviço:\n\n- É emitida por pessoas jurídicas e tem finalidade fiscal e de comprovação.\n- Pode ser emitida em papel timbrado ou digital.\n- Contém informações sobre a prestadora do serviço, o cliente e os detalhes do serviço prestado.\n- É utilizada para fins fiscais, tributários e contábeis.\n- Serve como comprovante de recebimento de serviço para o consumidor.\n- É obrigatória em muitas situações legalmente estabelecidas, como em contratos de prestação de serviços.\n\nLembre-se de que as exigências e detalhes específicos podem variar conforme a legislação fiscal local e o tipo de serviço prestado."
+    },
+    {
+      "id": "q13",
+      "question": "Qual o horário do expediente?",
+      "reference": "Olá! Como sou uma inteligência artificial da Google, não pertenço a uma empresa específica (como um banco, loja ou operadora). No entanto, posso te dar orientações gerais sobre como resolver cada uma dessas questões! \n\nConfira abaixo:\n\n### 1. Como pedir uma segunda via de boleto?\nComo você não mencionou de qual empresa é o boleto, aqui estão os caminhos mais comuns que funcionam para quase todas as instituições:\n* **Aplicativo ou Site:** Acesse a \"Área do Cliente\" ou \"Minha Conta\" no site ou app da empresa usando seu CPF e senha. Procure pela opção \"Financeiro\", \"Faturas\" ou \"2ª via de conta\".\n* **WhatsApp Oficial:** Muitas empresas hoje emitem boletos automaticamente pelo WhatsApp. Basta mandar um \"Oi\" no número oficial (verifique se tem o selo verde de verificado) e escolher a opção no menu.\n* **DDA no seu Banco:** Se o boleto está no seu CPF, abra o aplicativo do seu próprio banco, procure pela opção **DDA (Débito Direto Autorizado)** ou \"Boletos no meu CPF\". Todos os boletos emitidos em seu nome aparecem lá automaticamente.\n* *Atenção:* Sempre confira o nome do beneficiário na hora de pagar para evitar golpes!\n\n### 2. O que é uma Nota Fiscal de Serviço?\nA **Nota Fiscal de Serviços (NFS-e)** é um documento oficial emitido por empresas ou profissionais autônomos sempre que realizam um **trabalho** (uma prestação de serviço) para um cliente, em vez da venda de um produto físico.\n* **Exemplos de quem emite:** Médicos, advogados, oficinas mecânicas, escolas, academias, agências de marketing, técnicos de informática, etc.\n* **Para que serve:** Ela comprova que o serviço foi contratado e pago legalmente, garante os direitos do consumidor (como garantia do serviço) e serve para o governo recolher impostos municipais (como o ISS - Imposto Sobre Serviços).\n\n### 3. Qual o horário do expediente?\n* **Se a pergunta for para mim:** Eu não tenho horário de expediente! Funciono **24 horas por dia, 7 dias por semana**. Pode mandar suas dúvidas a qualquer hora.\n* **Se você busca o horário de uma empresa específica:** Geralmente, o horário comercial padrão no Brasil é de segunda a sexta-feira, das **08h às 18h** (ou das 09h às 18h). Para saber o horário exato do local que você procura, recomendo pesquisar o nome da empresa no **Google Maps** ou olhar na biografia do **Instagram** oficial deles.\n\n***\n\n**Dica:** Se você estava tentando falar com uma empresa específica, me diga o nome dela! Assim, posso tentar buscar os canais de atendimento e horários corretos para você.",
+      "local": "Vamos abordar cada uma das suas perguntas de forma separada:\n\n1. Como pedir uma segunda via de boleto:\n   - Procure o site ou aplicativo da empresa que emitiu o boleto original.\n   - Seja no site ou app, procure por \"segunda via de boleto\" ou algo similar.\n   - Preencha o formulário com os dados necessários, como o número do contrato ou a data de vencimento.\n   - Se necessário, efetue o pagamento da taxa de reemissão, se houver.\n\n2. O que é uma nota fiscal de serviço:\n   - Uma nota fiscal de serviço é um documento fiscal emitido para comprovar a prestação de serviços.\n   - Geralmente é utilizada em situações onde não há a troca de bens, mas sim de serviços, como em consultórios médicos, serviços de manutenção, etc.\n   - Ela deve conter informações como o CPF/CNPJ dos envolvidos, descrição do serviço, valor, data, entre outros.\n\n3. Qual o horário do expediente:\n   - Isso depende muito do local específico do qual você está perguntando. Geralmente, as empresas mantêm horários de expediente estabelecidos, que podem variar dependendo do setor ou do país.\n   - Sem mais informações sobre o local específico, é impossível fornecer horários precisos.\n   - Você pode buscar no site ou aplicativo da empresa, ligar para o atendimento ao cliente ou verificar em seu boletim informativo interno, se aplicável.\n\nSe você precisar de mais informações sobre algum desses tópicos, por favor, forneça mais detalhes!"
+    }
+  ],
+  "numero": [
+    {
+      "id": "q03",
+      "question": "Confira o CPF 123.456.789-00 do fornecedor."
+    },
+    {
+      "id": "q04",
+      "question": "Resuma em uma frase."
+    },
+    {
+      "id": "q08",
+      "question": "O CNPJ 12.345.678/0001-99 está ativo?"
+    },
+    {
+      "id": "q09",
+      "question": "Qual a situação cadastral?"
+    },
+    {
+      "id": "q10",
+      "question": "Pode resumir em uma linha?"
+    },
+    {
+      "id": "q19",
+      "question": "O cadastro antigo tem o CPF 987.654.321-00."
+    }
+  ],
+  "breakeven": {
+    "employees": 200,
+    "license_label": "preço de tabela",
+    "license_min": "20.00",
+    "license_max": "30.00",
+    "machine_monthly_usd": null,
+    "machine_notice": "custo da máquina não incluído",
+    "machine_share_usd": "0.00",
+    "avg_turn_tokens": "730.2",
+    "scenarios": [
+      {
+        "id": "forte",
+        "label": "100% na rota forte",
+        "cost_per_token": "0.00001892905296950240770465489567",
+        "points": [
+          {
+            "license_usd": "20.00",
+            "balance_usd": "20.00",
+            "tokens": 1056577,
+            "turns": 1447
+          },
+          {
+            "license_usd": "30.00",
+            "balance_usd": "30.00",
+            "tokens": 1584865,
+            "turns": 2170
+          }
+        ]
+      },
+      {
+        "id": "mix",
+        "label": "escolha do autor",
+        "cost_per_token": "0.00001150616269515201314708299096",
+        "points": [
+          {
+            "license_usd": "20.00",
+            "balance_usd": "20.00",
+            "tokens": 1738199,
+            "turns": 2380
+          },
+          {
+            "license_usd": "30.00",
+            "balance_usd": "30.00",
+            "tokens": 2607298,
+            "turns": 3571
+          }
+        ]
+      }
+    ]
+  },
+  "run_id": "20261129T204522561359"
+}
