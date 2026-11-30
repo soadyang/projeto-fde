@@ -2,8 +2,8 @@
 
 **Approved**: 2026-11-29 - user: "aprovado."
 **Settled mid-build:** none
-**Review:** pending
-**Fix pass:** pending
+**Review:** sent at a70d21c
+**Fix pass:** done - a página /uso do gestor mostra o custo da máquina e, quando ele não vem, a frase "custo da máquina não incluído"
 
 ## Problem
 

@@ -40,7 +40,6 @@ def render_painel(report: dict) -> str:
                 "</p>",
                 f'<p class="routes" id="company-routes">{_routes(company["turns"])}</p>',
                 '<p class="note">A empresa não tem teto.</p>',
-                _machine(report),
                 "</section>",
             ]
         )
@@ -101,6 +100,7 @@ def _estimated(report: dict) -> str:
     ]
     if report.get("estimated_net_label"):
         parts.append(f'<p id="estimated-net">Saldo estimado: {escape(report["estimated_net_label"])}</p>')
+    parts.append(_machine(report))
     parts.append("</section>")
     return "".join(parts)
 
@@ -440,7 +440,6 @@ SHELL = """<!DOCTYPE html>
         html += '<p class="stat"><span class="num" id="company-tokens">' + data.company.tokens + '</span> tokens <span class="num" id="company-cost">' + esc(data.company.cost_label) + "</span></p>";
         html += '<p class="routes" id="company-routes">' + routes(data.company.turns) + "</p>";
         html += '<p class="note">A empresa não tem teto.</p>';
-        html += machineLine(data);
         html += "</section>";
       }
       if (data.estimated_simples_label) {
@@ -449,6 +448,7 @@ SHELL = """<!DOCTYPE html>
         html += '<p id="estimated-numero">Rota de número: ' + esc(data.estimated_numero_label) + "</p>";
         html += '<p id="estimated-gross">Total bruto: ' + esc(data.estimated_gross_label) + "</p>";
         if (data.estimated_net_label) html += '<p id="estimated-net">Saldo estimado: ' + esc(data.estimated_net_label) + "</p>";
+        html += machineLine(data);
         html += "</section>";
       }
       html += '<section class="block"><h2>' + (role === "gestor" ? "Setor" : "Setores") + "</h2>";

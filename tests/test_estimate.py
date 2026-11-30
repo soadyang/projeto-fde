@@ -79,6 +79,16 @@ def test_estimate_splits_simple_and_number_and_skips_the_strong_route(tmp_path):
         params={"user_email": HELENA, "month": "2026-11"},
     ).json()
     assert gestor["estimated_gross_label"] == "US$ 0,02 estimado"
+    gestor_page = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"}).text
+    gestor_visible = gestor_page.split("<script>")[0]
+    assert "custo da máquina não incluído" in gestor_visible
+    assert "Saldo estimado" not in gestor_visible
+    gestor_stated = client.get(
+        "/uso",
+        params={"user_email": HELENA, "month": "2026-11", "machine_monthly_usd": "100"},
+    ).text.split("<script>")[0]
+    assert "Máquina no mês: US$ 100,00" in gestor_stated
+    assert "Saldo estimado: -US$ 99,98 estimado" in gestor_stated
     other = client.get(
         "/api/uso",
         params={"user_email": IGOR, "month": "2026-11"},
