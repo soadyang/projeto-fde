@@ -16,6 +16,7 @@ from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
+from switch.session import resolve
 from switch.store import Store
 from switch.usage import (
     UsageInputError,
@@ -322,18 +323,26 @@ def _user(request: Request) -> dict:
 
 
 def _viewer_email(request: Request, user_email: str | None) -> str:
-    header = (request.headers.get("x-user-email") or "").strip()
-    if header:
-        return header
-    return (user_email or "").strip()
+    user, _via_cookie = _identity(request, user_email)
+    return user["email"]
 
 
 def _viewer(request: Request, user_email: str | None) -> dict:
-    email = _viewer_email(request, user_email)
-    user = request.app.state.store.user_by_email(email) if email else None
+    user, _via_cookie = _identity(request, user_email)
+    return user
+
+
+def _identity(request: Request, user_email: str | None) -> tuple[dict, bool]:
+    found = getattr(request.state, "switch_identity", None)
+    if found is not None:
+        return found
+    resolved = resolve(request, user_email)
+    user = request.app.state.store.user_by_email(resolved.email) if resolved.email else None
     if user is None:
         raise HTTPException(status_code=403, detail="Não reconheço este usuário.")
-    return user
+    found = (user, resolved.via_cookie)
+    request.state.switch_identity = found
+    return found
 
 
 def _usage(request: Request, month: str | None, machine_raw: str | None, user_email: str | None):

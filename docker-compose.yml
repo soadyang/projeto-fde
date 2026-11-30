@@ -39,6 +39,8 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY}
       LITELLM_BASE_URL: http://litellm:4000
       SWITCH_DB_PATH: /app/data/switch.db
+      OPENWEBUI_BASE_URL: http://open-webui:8080
+      OPENWEBUI_PUBLIC_URL: http://localhost:3000
     volumes:
       - ./data:/app/data
     depends_on:
@@ -63,7 +65,7 @@ services:
       EXTERNAL_DOCUMENT_LOADER_URL: http://switch:8000
       EXTERNAL_DOCUMENT_LOADER_API_KEY: ${SWITCH_API_KEY}
       # Entre com o e-mail do elenco, por exemplo ana@empresa.ficticia. A senha fica só no Open WebUI.
-      WEBUI_BANNERS: '[{"id":"seguranca","type":"warning","title":"Aviso","content":"Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível. <a href=\"http://localhost:8000/uso\" target=\"_blank\">Ver uso e limites</a>","dismissible":false,"timestamp":1}]'
+      WEBUI_BANNERS: '[{"id":"seguranca","type":"warning","title":"Aviso","content":"Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível.","dismissible":false,"timestamp":1},{"id":"menu-switch","type":"info","title":"Menu","content":"<a href=\"http://localhost:8000/uso\">Uso e limites</a> · <a href=\"http://localhost:8000/registros\">Registros</a>","dismissible":false,"timestamp":2}]'
     volumes:
       - open-webui:/app/backend/data
     depends_on:

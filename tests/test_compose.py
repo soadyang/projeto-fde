@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 PHRASE = (
@@ -11,7 +12,29 @@ PHRASE = (
 def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     text = Path("docker-compose.yml").read_text(encoding="utf-8")
     assert PHRASE in text
-    assert '<a href=\\"http://localhost:8000/uso\\" target=\\"_blank\\">Ver uso e limites</a>' in text
+    banners = _banners(text)
+    assert [item["id"] for item in banners] == ["seguranca", "menu-switch"]
+    assert all(item["dismissible"] is False for item in banners)
+    security = banners[0]
+    assert security["type"] == "warning"
+    assert security["content"] == PHRASE
+    assert "<a" not in security["content"]
+    menu = banners[1]
+    assert menu["type"] == "info"
+    assert menu["content"] == (
+        '<a href="http://localhost:8000/uso">Uso e limites</a> · '
+        '<a href="http://localhost:8000/registros">Registros</a>'
+    )
+    assert 'target="_blank"' not in menu["content"]
+    switch = text.split("  switch:", 1)[1].split("  open-webui:", 1)[0]
+    assert "OPENWEBUI_BASE_URL: http://open-webui:8080" in switch
+    assert "OPENWEBUI_PUBLIC_URL: http://localhost:3000" in switch
+    depends = switch.split("depends_on:", 1)[1].split("volumes:", 1)[0]
+    assert "open-webui" not in depends
+    assert 'ENABLE_CHANNELS: "True"' in text
+    for line in text.splitlines():
+        if any(word in line for word in ("KEY", "PASSWORD", "SECRET")):
+            assert "${" in line
     for flag in (
         "OPENAI_API_BASE_URL: http://switch:8000/v1",
         'ENABLE_FORWARD_USER_INFO_HEADERS: "True"',
@@ -33,3 +56,10 @@ def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     example = Path(".env.example").read_text(encoding="utf-8")
     secret_lines = [line for line in example.splitlines() if line.startswith("GEMINI_API_KEY=")]
     assert secret_lines == ["GEMINI_API_KEY="]
+
+
+def _banners(text: str) -> list:
+    line = next(item for item in text.splitlines() if "WEBUI_BANNERS:" in item)
+    raw = line.split(":", 1)[1].strip()
+    assert raw.startswith("'") and raw.endswith("'")
+    return json.loads(raw[1:-1])
