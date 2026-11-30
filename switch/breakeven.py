@@ -6,11 +6,13 @@ EXCEEDS = "máquina sozinha já excede a licença"
 TABLE_PRICE = "preço de tabela"
 AUTHOR_CHOICE = "escolha do autor"
 ALL_STRONG = "100% na rota forte"
+ALL_SIMPLE = "100% na rota simples"
 
 
 def breakeven(
     *,
     strong_cost_per_token,
+    simple_cost_per_token,
     mix_cost_per_token,
     avg_turn_tokens,
     employees=200,
@@ -42,6 +44,7 @@ def breakeven(
         "avg_turn_tokens": format(turn, "f"),
         "scenarios": [
             _scenario("forte", ALL_STRONG, strong_cost_per_token, low, high, share, turn),
+            _scenario("simples", ALL_SIMPLE, simple_cost_per_token, low, high, share, turn),
             _scenario("mix", AUTHOR_CHOICE, mix_cost_per_token, low, high, share, turn),
         ],
     }

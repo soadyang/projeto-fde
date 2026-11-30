@@ -8,7 +8,7 @@ from pathlib import Path
 
 from switch.breakeven import breakeven, render_breakeven
 from switch.gateway import GatewayError
-from switch.medicao import load_items, main
+from switch.medicao import load_items, main, measure, render_report
 from switch.pricing import cost_usd
 from switch.router import CNPJ_RE, CPF_RE, decide
 from switch.store import Store
@@ -160,6 +160,7 @@ def test_measurement_does_not_write_usage_events(tmp_path, monkeypatch, capsys):
 def test_breakeven_for_the_table_price_and_a_machine():
     result = breakeven(
         strong_cost_per_token=Decimal("0.000010"),
+        simple_cost_per_token=Decimal("0.000001"),
         mix_cost_per_token=Decimal("0.000005"),
         avg_turn_tokens=Decimal("1000"),
         employees=200,
@@ -170,7 +171,7 @@ def test_breakeven_for_the_table_price_and_a_machine():
     assert result["license_label"] == "preço de tabela"
     assert result["machine_notice"] is None
     assert result["machine_share_usd"] == "2.00"
-    forte, mix = result["scenarios"]
+    forte, _simple, mix = result["scenarios"]
     assert forte["label"] == "100% na rota forte"
     assert forte["points"][0]["balance_usd"] == "18.00"
     assert forte["points"][0]["tokens"] == 1_800_000
@@ -191,6 +192,7 @@ def test_breakeven_for_the_table_price_and_a_machine():
 def test_machine_above_the_license_does_not_divide():
     result = breakeven(
         strong_cost_per_token=Decimal("0.000010"),
+        simple_cost_per_token=Decimal("0.000010"),
         mix_cost_per_token=Decimal("0.000010"),
         avg_turn_tokens=1000,
         machine_monthly_usd="5000",
@@ -209,6 +211,7 @@ def test_machine_above_the_license_does_not_divide():
 def test_omitted_machine_is_named_and_counted_as_zero():
     result = breakeven(
         strong_cost_per_token=Decimal("0.000010"),
+        simple_cost_per_token=Decimal("0.000010"),
         mix_cost_per_token=Decimal("0.000010"),
         avg_turn_tokens=1000,
     )
@@ -220,6 +223,127 @@ def test_omitted_machine_is_named_and_counted_as_zero():
     text = render_breakeven(result)
     assert "custo da máquina não incluído" in text
     assert "Parcela da máquina" not in text
+
+
+def test_simple_extreme_sits_between_strong_and_author():
+    result = breakeven(
+        strong_cost_per_token=Decimal("0.000010"),
+        simple_cost_per_token=Decimal("0.000001"),
+        mix_cost_per_token=Decimal("0.000005"),
+        avg_turn_tokens=1000,
+        license_min="20",
+        license_max="30",
+    )
+    assert [item["label"] for item in result["scenarios"]] == [
+        "100% na rota forte",
+        "100% na rota simples",
+        "escolha do autor",
+    ]
+    text = render_breakeven(result)
+    assert (
+        "100% na rota simples: 20.000.000 a 30.000.000 tokens por pessoa no mês, "
+        "cerca de 20.000 a 30.000 turnos."
+    ) in text
+    assert "custo da máquina não incluído" in text
+
+
+def test_pass_b_prices_one_simple_turn_at_the_cheap_rate(tmp_path):
+    path = tmp_path / "turns.json"
+    path.write_text(
+        json.dumps(
+            {
+                "conversations": [
+                    {
+                        "id": "c",
+                        "turns": [
+                            {"id": "s1", "question": "Qual o prazo?"},
+                            {"id": "f1", "question": "Revise este contrato"},
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    class Gateway:
+        def complete(self, model_id, messages):
+            if model_id == "cheap-gemini":
+                return "barata", 500, 200
+            return "outra", 100, 50
+
+    report = measure(
+        load_items(path),
+        Gateway(),
+        employees=200,
+        license_min="20",
+        license_max="30",
+        machine_monthly_usd=None,
+    )
+    priced = cost_usd("cheap-gemini", 500, 200)
+    bucket = report["passes"]["B"]["by_route"]["simples"]
+    assert priced == Decimal("0.000425")
+    assert Decimal(bucket["cost_usd"]) == priced
+    assert bucket["tokens"] == 700
+    simple = next(item for item in report["breakeven"]["scenarios"] if item["label"] == "100% na rota simples")
+    assert Decimal(simple["cost_per_token"]) == priced / Decimal(bucket["tokens"])
+
+
+def test_report_labels_the_simple_answer_and_leaves_number_out(tmp_path):
+    path = tmp_path / "pair.json"
+    path.write_text(
+        json.dumps(
+            {
+                "conversations": [
+                    {
+                        "id": "c",
+                        "turns": [
+                            {"id": "s1", "question": "Qual o prazo?"},
+                            {"id": "n1", "question": "Confira o CPF 123.456.789-00"},
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    report = measure(
+        load_items(path),
+        Spy(),
+        employees=200,
+        license_min="20",
+        license_max="30",
+        machine_monthly_usd=None,
+    )
+    text = render_report(report)
+    quality = text.split("## Qualidade da rota simples")[1].split("## Ponto de empate")[0]
+    pair = report["quality"][0]
+    assert pair["id"] == "s1"
+    assert f"Resposta na rota simples: {pair['local']}" in quality
+    assert "n1" not in quality
+    assert "Resposta na máquina" not in text
+
+
+def test_simple_extreme_says_zero_without_simple_tokens(tmp_path):
+    path = tmp_path / "forte.json"
+    path.write_text(
+        json.dumps(
+            {"conversations": [{"id": "c", "turns": [{"id": "f1", "question": "Revise este contrato"}]}]}
+        ),
+        encoding="utf-8",
+    )
+    report = measure(
+        load_items(path),
+        Spy(),
+        employees=200,
+        license_min="20",
+        license_max="30",
+        machine_monthly_usd=None,
+    )
+    assert report["passes"]["B"]["by_route"]["simples"]["tokens"] == 0
+    text = render_breakeven(report["breakeven"])
+    line = next(item for item in text.splitlines() if item.startswith("100% na rota simples:"))
+    assert "o custo medido por token é zero" in line
 
 
 def _cli(args):

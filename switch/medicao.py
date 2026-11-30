@@ -9,7 +9,7 @@ from pathlib import Path
 from switch.breakeven import breakeven, render_breakeven
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.pricing import cost_usd
-from switch.router import STRONG_MODEL, decide
+from switch.router import CHEAP_MODEL, STRONG_MODEL, decide
 from switch.usage import format_usd
 
 
@@ -124,9 +124,18 @@ def measure(items, gateway, *, employees, license_min, license_max, machine_mont
     cost_b = sum((Decimal(call["cost_usd"]) for call in passagem_b), Decimal("0"))
     strong_cost = (cost_a / Decimal(tokens_a)) if tokens_a else Decimal("0")
     mix_cost = (cost_b / Decimal(tokens_b)) if tokens_b else Decimal("0")
+    simple_cost = Decimal("0")
+    simple_tokens = 0
+    for call in passagem_b:
+        if call["route"] != "simples":
+            continue
+        simple_tokens += call["total_tokens"]
+        simple_cost += cost_usd(CHEAP_MODEL, call["prompt_tokens"], call["completion_tokens"])
+    simple_cost_per_token = (simple_cost / Decimal(simple_tokens)) if simple_tokens else Decimal("0")
     avg_turn = (Decimal(tokens_b) / Decimal(len(items))) if items else Decimal("0")
     point = breakeven(
         strong_cost_per_token=strong_cost,
+        simple_cost_per_token=simple_cost_per_token,
         mix_cost_per_token=mix_cost,
         avg_turn_tokens=avg_turn,
         employees=employees,
@@ -191,7 +200,7 @@ def render_report(report: dict) -> str:
                 f"### {pair['id']}",
                 pair["question"],
                 f"Referência forte: {pair['reference']}",
-                f"Resposta na máquina: {pair['local']}",
+                f"Resposta na rota simples: {pair['local']}",
                 "",
             ]
         )
