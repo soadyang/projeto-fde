@@ -7,3 +7,7 @@ model_list:
     litellm_params:
       model: gemini/gemini-4-carbon
       api_key: os.environ/GEMINI_API_KEY
+  - model_name: cheap-gemini
+    litellm_params:
+      model: gemini/gemini-3.1-flash-lite
+      api_key: os.environ/GEMINI_API_KEY

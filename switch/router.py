@@ -21,6 +21,7 @@ KEYWORDS = (
 
 SIMPLE_LIMIT = 200
 LOCAL_MODEL = "local-qwen"
+CHEAP_MODEL = "cheap-gemini"
 STRONG_MODEL = "strong-gemini"
 
 
@@ -36,7 +37,7 @@ def decide(message: str, attachment_text: str | None, history: list[str]) -> Dec
     if reason:
         return Decision("numero", reason, LOCAL_MODEL)
     if _is_simple(message or "", attachment_text):
-        return Decision("simples", "pedido curto e direto", LOCAL_MODEL)
+        return Decision("simples", "pedido curto e direto", CHEAP_MODEL)
     return Decision("forte", "nenhum dos dois", STRONG_MODEL)
 
 

@@ -10,6 +10,7 @@ from switch.limits import (
     AT_LIMIT_COLAB,
     AT_LIMIT_GESTOR,
     COLAB_NO_LIMIT,
+    COUNTER_PREFIX,
     GESTOR_NO_LIMIT,
     NO_CAP,
     WARNING,
@@ -268,6 +269,22 @@ def test_gestor_distributes_limits_inside_the_reserve(tmp_path):
     assert admin_target.status_code == 422
 
 
+def test_limit_phrases_stay_character_for_character():
+    assert COUNTER_PREFIX == "Limite do mês (rota forte): "
+    assert WARNING == "Aviso: você atingiu 80% do seu limite mensal na rota forte."
+    assert AT_LIMIT_COLAB == (
+        "Você atingiu 100% do seu limite mensal na rota forte. "
+        "Peça aumento ao gestor do seu setor."
+    )
+    assert AT_LIMIT_GESTOR == (
+        "Você atingiu 100% do seu limite mensal na rota forte. "
+        "Ajuste seu limite ou use a reserva na página de uso."
+    )
+    assert GESTOR_NO_LIMIT == "Defina seu limite na página de uso antes de usar a rota forte."
+    assert COLAB_NO_LIMIT == "Seu gestor ainda não definiu o seu limite."
+    assert NO_CAP == "O administrador ainda não definiu o teto do setor."
+
+
 def test_strong_route_stops_without_a_cap_or_a_limit(tmp_path):
     gateway = Tokens()
     client, store, _gateway = _client(tmp_path, gateway)
@@ -283,24 +300,41 @@ def test_strong_route_stops_without_a_cap_or_a_limit(tmp_path):
     assert "contrato" not in stored
     assert "Revise" not in blocked.text
 
-    simple = _ask(client, "Qual a diferença entre nota de débito e crédito?")
+    simple = _ask(client, "Qual o prazo de emissão?")
     assert simple.status_code == 200
     assert "Rota: simples" in simple.text
-    assert gateway.calls == ["local-qwen"]
+    assert "Modelo: cheap-gemini" in simple.text
+    assert gateway.calls == ["cheap-gemini"]
+    ana = store.user_by_email(ANA)
+    assert store.account(ana["id"])["spent"] == 0
     number = _ask(client, "Confira o CPF 123.456.789-00")
     assert number.status_code == 200
     assert "Rota: número" in number.text
+    assert "Modelo: local-qwen" in number.text
+    assert store.account(ana["id"])["spent"] == 0
 
     helena = _ask(client, "Revise este contrato", email=HELENA)
     assert helena.status_code == 429
     assert helena.json()["detail"] == NO_CAP
-    assert gateway.calls == ["local-qwen", "local-qwen"]
+    assert gateway.calls == ["cheap-gemini", "local-qwen"]
+    helena_simple = _ask(client, "Qual o prazo de emissão?", email=HELENA)
+    assert helena_simple.status_code == 200
+    assert "Modelo: cheap-gemini" in helena_simple.text
+    helena_user = store.user_by_email(HELENA)
+    assert store.account(helena_user["id"])["spent"] == 0
+    assert gateway.calls == ["cheap-gemini", "local-qwen", "cheap-gemini"]
+    con = sqlite3.connect(tmp_path / "switch.db")
+    blocks = con.execute(
+        "SELECT COUNT(*) FROM usage_events WHERE event_type = 'blocked_by_limit'"
+    ).fetchone()[0]
+    con.close()
+    assert blocks == 2
 
     assert _put_cap(client, 10000).status_code == 200
     own = _ask(client, "Revise este contrato", email=HELENA)
     assert own.status_code == 429
     assert own.json()["detail"] == GESTOR_NO_LIMIT
-    assert gateway.calls == ["local-qwen", "local-qwen"]
+    assert gateway.calls == ["cheap-gemini", "local-qwen", "cheap-gemini"]
 
 
 def test_only_the_strong_route_spends_the_limit_and_eighty_warns(tmp_path):
@@ -312,6 +346,7 @@ def test_only_the_strong_route_spends_the_limit_and_eighty_warns(tmp_path):
     gateway.prompt, gateway.completion = 500, 0
     simple = _ask(client, "Qual a diferença entre nota de débito e crédito?")
     assert simple.status_code == 200
+    assert "Modelo: cheap-gemini" in simple.text
     assert "Limite do mês (rota forte): 0 / 1000 tokens (0%)" in simple.text
     assert "Aviso:" not in simple.text
 
@@ -328,7 +363,7 @@ def test_only_the_strong_route_spends_the_limit_and_eighty_warns(tmp_path):
     assert "Limite do mês (rota forte): 800 / 1000 tokens (80%)" in visible
     assert WARNING in visible
     assert "Rota: forte" in visible
-    assert gateway.calls[-1] == "strong-gemini"
+    assert gateway.calls == ["cheap-gemini", "strong-gemini", "strong-gemini"]
 
 
 def test_next_month_starts_at_zero_and_keeps_the_limit(tmp_path):
@@ -509,14 +544,25 @@ def test_strong_route_blocks_at_one_hundred_percent(tmp_path):
     number = _ask(client, "Confira o CPF 123.456.789-00")
     assert number.status_code == 200
     assert "Rota: número" in number.text
+    assert "Modelo: local-qwen" in number.text
+    after_number = client.get("/api/uso", params={"user_email": ANA, "month": "2026-11"}).json()
+    assert after_number["person"]["spent_strong_tokens"] == 1050
     simple = _ask(client, "Qual o prazo de emissão?")
     assert simple.status_code == 200
     assert "Rota: simples" in simple.text
+    assert "Modelo: cheap-gemini" in simple.text
     body = client.get("/api/uso", params={"user_email": ANA, "month": "2026-11"}).json()
     assert body["person"]["spent_strong_tokens"] == 1050
     assert body["person"]["percent"] == 105
     assert body["person"]["state"] == "bloqueado"
-    assert gateway.calls == ["strong-gemini", "local-qwen", "local-qwen"]
+    assert gateway.calls == ["strong-gemini", "local-qwen", "cheap-gemini"]
+    con = sqlite3.connect(tmp_path / "switch.db")
+    blocks = con.execute(
+        "SELECT COUNT(*) FROM usage_events WHERE event_type = 'blocked_by_limit' AND user_id = (SELECT id FROM users WHERE email = ?)",
+        (ANA,),
+    ).fetchone()[0]
+    con.close()
+    assert blocks == 1
 
     helena_block = _ask(client, "Revise este contrato", email=HELENA)
     assert helena_block.status_code == 200

@@ -25,6 +25,10 @@ def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     litellm = Path("litellm/config.yaml").read_text(encoding="utf-8")
     assert "ollama_chat/qwen2.5:7b" in litellm
     assert "gemini/gemini-4-carbon" in litellm
+    assert "model_name: cheap-gemini" in litellm
+    assert "model: gemini/gemini-3.1-flash-lite" in litellm
+    api_keys = [line.strip() for line in litellm.splitlines() if "api_key" in line]
+    assert api_keys == ["api_key: os.environ/GEMINI_API_KEY", "api_key: os.environ/GEMINI_API_KEY"]
     example = Path(".env.example").read_text(encoding="utf-8")
     secret_lines = [line for line in example.splitlines() if line.startswith("GEMINI_API_KEY=")]
     assert secret_lines == ["GEMINI_API_KEY="]

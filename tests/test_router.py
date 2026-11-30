@@ -53,7 +53,7 @@ def test_short_direct_request_is_simples():
     assert len(SHORT) == 48
     decision = decide(SHORT, None, [])
     assert decision.route == "simples"
-    assert decision.model_id == "local-qwen"
+    assert decision.model_id == "cheap-gemini"
     assert decision.reason == "pedido curto e direto"
 
 

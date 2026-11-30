@@ -92,18 +92,23 @@ def test_two_passes_price_the_switch_and_pair_only_the_simple_route(tmp_path):
     assert set(numero).isdisjoint(pair["id"] for pair in body["quality"])
     assert {call["model_id"] for call in body["passes"]["A"]["calls"]} == {"strong-gemini"}
     for call in body["passes"]["B"]["calls"]:
-        if call["route"] in ("numero", "simples"):
+        if call["route"] == "numero":
             assert call["model_id"] == "local-qwen"
             assert call["cost_usd"] == "0.000000"
+        elif call["route"] == "simples":
+            priced = cost_usd("cheap-gemini", call["prompt_tokens"], call["completion_tokens"])
+            assert call["model_id"] == "cheap-gemini"
+            assert call["cost_usd"] == f"{priced:.6f}"
         else:
             assert call["model_id"] == "strong-gemini"
     each = cost_usd("strong-gemini", 100, 50)
+    cheap = cost_usd("cheap-gemini", 100, 50)
     fortes = sum(1 for decision in decisions if decision.route == "forte")
     assert Decimal(body["passes"]["A"]["cost_usd"]) == each * 20
-    assert Decimal(body["passes"]["B"]["cost_usd"]) == each * fortes
+    assert Decimal(body["passes"]["B"]["cost_usd"]) == each * fortes + cheap * len(simple)
     by_route = body["passes"]["B"]["by_route"]
     assert Decimal(by_route["número"]["cost_usd"]) == 0
-    assert Decimal(by_route["simples"]["cost_usd"]) == 0
+    assert Decimal(by_route["simples"]["cost_usd"]) == cheap * len(simple)
     assert sum(bucket["turns"] for bucket in by_route.values()) == 20
     assert sum(bucket["tokens"] for bucket in by_route.values()) == body["passes"]["B"]["tokens"]
     measured = Decimal(body["passes"]["A"]["cost_usd"]) / Decimal(body["passes"]["A"]["tokens"])

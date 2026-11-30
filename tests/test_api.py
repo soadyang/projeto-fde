@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from decimal import Decimal
 
 import httpx
 import pytest
@@ -7,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from switch.api import create_app
 from switch.gateway import GatewayError, LiteLLMGateway
+from switch.pricing import cost_usd
 from tests.pdf_bytes import empty_pdf, pdf_with_text
 
 KEY = "test-key"
@@ -43,7 +45,11 @@ class SpyGateway:
 
 
 class BoomGateway:
+    def __init__(self):
+        self.calls = []
+
     def complete(self, model_id, messages):
+        self.calls.append(model_id)
         raise GatewayError("falhou")
 
 
@@ -145,7 +151,7 @@ def test_number_route_is_answered_once_and_stored_without_the_text(world):
     assert row["prompt_tokens"] == 4
     assert row["completion_tokens"] == 6
     assert row["total_tokens"] == 10
-    assert row["cost_usd"] == 0
+    assert f"{row['cost_usd']:.6f}" == "0.000000"
     stored = _blob(rows)
     assert marker not in stored
     assert "texto da resposta" not in stored
@@ -159,7 +165,7 @@ def test_stream_carries_the_same_footer(world):
     assert "text/event-stream" in response.headers["content-type"]
     assert "Rota: simples" in response.text
     assert "Motivo: pedido curto e direto" in response.text
-    assert "Modelo: local-qwen" in response.text
+    assert "Modelo: cheap-gemini" in response.text
     assert "Tokens: 4 + 6 = 10" in response.text
     assert response.text.strip().endswith("data: [DONE]")
     _, rows = _events(db_path)
@@ -217,7 +223,7 @@ def test_denied_sector_and_admin_stop_before_the_model(world):
     assert admin.status_code == 403
     allowed = _ask(client, "Qual a diferença entre nota de débito e crédito?", email=GESTOR)
     assert allowed.status_code == 200
-    assert gateway.calls[0][0] == "local-qwen"
+    assert gateway.calls[0][0] == "cheap-gemini"
     assert len(gateway.calls) == 1
     _, rows = _events(db_path)
     denied = [row for row in rows if row["event_type"] == "access_denied"]
@@ -235,12 +241,37 @@ def test_unknown_user_is_401_and_writes_nothing(world):
     assert _events(db_path)[1] == []
 
 
+def test_simple_route_records_the_cheap_rate(tmp_path):
+    question = "Qual a diferença entre nota de débito e crédito?"
+    for prompt, completion, expected in (
+        (500, 200, Decimal("0.000425")),
+        (0, 0, Decimal("0.000000")),
+    ):
+        gateway = SpyGateway(prompt=prompt, completion=completion, text="nota")
+        db_path = tmp_path / f"simples-{prompt}.db"
+        app = create_app(db_path=db_path, gateway=gateway, api_key=KEY)
+        client = TestClient(app)
+        response = _ask(client, question)
+        assert response.status_code == 200
+        visible = response.json()["choices"][0]["message"]["content"]
+        assert "Rota: simples" in visible
+        assert "Motivo: pedido curto e direto" in visible
+        assert "Modelo: cheap-gemini" in visible
+        assert gateway.calls[0][0] == "cheap-gemini"
+        _, rows = _events(db_path)
+        assert rows[0]["model_id"] == "cheap-gemini"
+        assert cost_usd("cheap-gemini", prompt, completion) == expected
+        assert f"{rows[0]['cost_usd']:.6f}" == f"{expected:.6f}"
+
+
 def test_gateway_failure_is_502_without_a_turn(world):
     client, _, db_path = world
-    client.app.state.gateway = BoomGateway()
+    boom = BoomGateway()
+    client.app.state.gateway = boom
     response = _ask(client, "Qual a diferença entre nota de débito e crédito?")
     assert response.status_code == 502
     assert response.json()["detail"] == "Não foi possível obter resposta do modelo agora. Tente novamente."
+    assert boom.calls == ["cheap-gemini"]
     assert _events(db_path)[1] == []
 
 
