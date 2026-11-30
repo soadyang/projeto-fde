@@ -387,6 +387,11 @@
 		return items[id];
 	};
 
+	const withMonth = (href: string, month: string | null) => {
+		if ((href !== '/uso' && href !== '/registros') || !month) return href;
+		return `${href}?month=${encodeURIComponent(month)}`;
+	};
+
 	const initPinnedMenuSortable = () => {
 		const el = document.getElementById('pinned-menu-items-list');
 		if (el && !$mobile) {
@@ -1310,11 +1315,11 @@
 												? 'sidebar-registros-button'
 												: undefined}
 										class=" cursor-pointer flex size-8 items-center justify-center transition group"
-										href={meta.href}
+										href={withMonth(meta.href, $page.url.searchParams.get('month'))}
 										on:click={async (e) => {
 											e.stopImmediatePropagation();
 											e.preventDefault();
-											goto(meta.href);
+											goto(withMonth(meta.href, $page.url.searchParams.get('month')));
 											itemClickHandler();
 										}}
 										draggable="true"
@@ -1570,7 +1575,7 @@
 														? 'sidebar-registros-button'
 														: `sidebar-${itemId}-button`}
 											class="grow flex items-center space-x-2 rounded-xl px-2 py-1.5 transition hover:bg-base-100 dark:hover:bg-base-900"
-											href={meta.href}
+											href={withMonth(meta.href, $page.url.searchParams.get('month'))}
 											on:click={itemClickHandler}
 											draggable="true"
 											aria-label={itemId === 'uso' || itemId === 'registros'
