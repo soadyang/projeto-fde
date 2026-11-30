@@ -12,12 +12,22 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from switch.auth import allowed
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
-from switch.page import render_page
+from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
 from switch.store import Store
-from switch.usage import UsageInputError, parse_machine, parse_month, present, report, scope_snapshot
+from switch.usage import (
+    UsageInputError,
+    parse_event_type,
+    parse_machine,
+    parse_month,
+    parse_route_filter,
+    present,
+    present_registros,
+    report,
+    scope_snapshot,
+)
 
 MODEL_SECTOR = {
     "setor-financeiro": "financeiro",
@@ -183,6 +193,29 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         except LimitRejected as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
+    @app.get("/api/registros")
+    def api_registros(
+        request: Request,
+        month: str | None = None,
+        event_type: str | None = None,
+        route: str | None = None,
+        user_email: str | None = None,
+    ):
+        return _registros(request, month, event_type, route, user_email)
+
+    @app.get("/registros")
+    def registros_page(
+        request: Request,
+        month: str | None = None,
+        event_type: str | None = None,
+        route: str | None = None,
+        user_email: str | None = None,
+    ):
+        payload = _registros(request, month, event_type, route, user_email)
+        return HTMLResponse(
+            render_registros(payload, user_email=_viewer_email(request, user_email))
+        )
+
     @app.get("/uso")
     def uso_page(
         request: Request,
@@ -287,6 +320,25 @@ def _usage(request: Request, month: str | None, machine_raw: str | None, user_em
         machine_monthly_usd=machine,
     )
     return present(payload, viewer)
+
+
+def _registros(request, month, event_type, route, user_email):
+    viewer = _viewer(request, user_email)
+    try:
+        month_key = parse_month(month)
+        kind = parse_event_type(event_type)
+        chosen = parse_route_filter(route)
+    except UsageInputError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
+    payload = report(
+        snap["sectors"],
+        snap["users"],
+        snap["events"],
+        month=month_key,
+        machine_monthly_usd=None,
+    )
+    return present_registros(payload, viewer, kind, chosen)
 
 
 async def _object_body(request: Request) -> dict:

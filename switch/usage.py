@@ -218,6 +218,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         route = event.get("route")
         event_rows.append(
             {
+                "id": event.get("id"),
                 "created_at": event.get("created_at") or "",
                 "when": _when(event.get("created_at") or ""),
                 "name": event.get("user_name") or "",
@@ -294,6 +295,42 @@ def _estimate(events, machine: Decimal | None) -> dict:
         result["estimated_net_usd"] = f"{net:.6f}"
         result["estimated_net_label"] = f"{format_usd(net)} estimado"
     return result
+
+
+def parse_event_type(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    if value not in EVENT_LABEL:
+        raise UsageInputError("Informe um tipo de registro válido.")
+    return value
+
+
+def parse_route_filter(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    if value not in ROUTES:
+        raise UsageInputError("Informe uma rota válida.")
+    return value
+
+
+def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None) -> dict:
+    events = payload["events"]
+    if event_type:
+        events = [event for event in events if event.get("event_type") == event_type]
+    if route:
+        events = [event for event in events if event.get("route") == route]
+    if viewer["role"] == "colaborador":
+        events = [
+            {key: value for key, value in event.items() if key not in ("cost_usd", "cost_label")}
+            for event in events
+        ]
+    return {
+        "viewer": _viewer_dict(viewer),
+        "month": payload["month"],
+        "event_type": event_type,
+        "route": route,
+        "events": events,
+    }
 
 
 def scope_snapshot(snap: dict, viewer: dict) -> dict:

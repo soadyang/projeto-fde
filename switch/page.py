@@ -1,4 +1,5 @@
 from html import escape
+from urllib.parse import urlencode
 
 from switch.usage import SAFETY
 
@@ -15,6 +16,8 @@ def render_page(report: dict, *, user_email: str, machine_query: str) -> str:
         page = page.replace("__EYEBROW__", "Administrador" if role == "admin" else "Gestor")
         page = page.replace("__PAINEL__", render_painel(report))
         machine = escape(machine_query, quote=True)
+    records = "/registros?" + urlencode({"user_email": user_email, "month": report["month"]})
+    page = page.replace("__REGISTROS__", escape(records, quote=True))
     page = page.replace("__SAFETY__", escape(SAFETY))
     page = page.replace("__EMAIL__", escape(user_email, quote=True))
     page = page.replace("__MACHINE__", machine)
@@ -378,6 +381,7 @@ SHELL = """<!DOCTYPE html>
     <h1>__TITLE__</h1>
     <p class="safety">__SAFETY__</p>
     <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
+    <p class="links"><a href="__REGISTROS__">Registros</a></p>
     <div id="painel">__PAINEL__</div>
   </main>
   <script>
@@ -647,6 +651,7 @@ COLAB_SHELL = """<!DOCTYPE html>
     <h1>Seu uso</h1>
     <p class="safety">__SAFETY__</p>
     <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
+    <p class="links"><a href="__REGISTROS__">Registros</a></p>
     <div id="painel">__PAINEL__</div>
   </main>
   <script>
@@ -699,3 +704,207 @@ COLAB_SHELL = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def render_registros(report: dict, *, user_email: str) -> str:
+    role = report.get("viewer", {}).get("role", "admin")
+    show_cost = role != "colaborador"
+    shell = REGISTROS_SHELL if show_cost else REGISTROS_COLAB
+    uso = "/uso?" + urlencode({"user_email": user_email, "month": report["month"]})
+    page = shell
+    page = page.replace("__EMAIL__", escape(user_email, quote=True))
+    page = page.replace("__MONTH__", escape(report["month"]))
+    page = page.replace("__USO__", escape(uso, quote=True))
+    page = page.replace("__TYPE__", _options(_TYPE_OPTIONS, report.get("event_type")))
+    page = page.replace("__ROUTE__", _options(_ROUTE_OPTIONS, report.get("route")))
+    page = page.replace("__ROWS__", _record_rows(report["events"], show_cost=show_cost))
+    return page
+
+
+def _options(options, current) -> str:
+    chosen = current or ""
+    parts = []
+    for value, label in options:
+        selected = " selected" if value == chosen else ""
+        parts.append(
+            f'<option value="{escape(value, quote=True)}"{selected}>{escape(label)}</option>'
+        )
+    return "".join(parts)
+
+
+def _record_rows(events, *, show_cost: bool) -> str:
+    if not events:
+        colspan = 9 if show_cost else 8
+        return f'<tr><td colspan="{colspan}">Nenhum registro neste mês.</td></tr>'
+    rows = []
+    for event in events:
+        cells = [
+            escape(event["when"]),
+            escape(event["name"]),
+            escape(event["sector"]),
+            escape(event["event_label"]),
+            escape(event["route_label"]),
+            escape(event["route_reason"]),
+            escape(event["model_id"]),
+            escape(event["tokens_label"]),
+        ]
+        if show_cost:
+            cells.append(escape(event["cost_label"]))
+        rows.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>")
+    return "".join(rows)
+
+
+_TYPE_OPTIONS = (
+    ("", "Todos os tipos"),
+    ("turn", "turno"),
+    ("blocked_by_limit", "bloqueado por limite"),
+    ("access_denied", "entrada recusada"),
+    ("attachment_rejected", "anexo recusado"),
+)
+_ROUTE_OPTIONS = (
+    ("", "Todas as rotas"),
+    ("numero", "número"),
+    ("simples", "simples"),
+    ("forte", "forte"),
+)
+
+_REGISTROS_CSS = """
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: "Geist", system-ui, sans-serif; --font-serif: "Instrument Serif", serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); font-size: 15px; line-height: 1.45; }
+    .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 28px 28px 48px; min-width: 0; }
+    h1 { font-family: var(--font-serif); font-weight: 400; font-size: 2rem; margin-bottom: 1rem; }
+    a { color: var(--color-accent); }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.8rem 0 1rem; align-items: end; }
+    label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); display: block; margin-bottom: 0.25rem; }
+    input, select { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); border: 1px solid var(--color-muted); border-radius: 4px; padding: 0.3rem 0.45rem; }
+    .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: max-content; min-width: 100%; }
+    th, td { text-align: left; padding: 0.3rem 0.85rem 0.3rem 0; white-space: nowrap; vertical-align: baseline; }
+    th { color: var(--color-muted); font-weight: 500; font-size: 0.78rem; }
+    .num { font-family: var(--font-mono); }
+"""
+
+_REGISTROS_HEAD = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registros</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>__CSS__</style>
+</head>
+<body data-user-email="__EMAIL__">
+  <main class="wrap">
+    <h1>Registros</h1>
+    <p class="links"><a id="back-uso" href="__USO__">Uso e limites</a></p>
+    <div class="filters">
+      <p><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
+      <p><label for="event_type">Tipo</label><select id="event_type">__TYPE__</select></p>
+      <p><label for="route">Rota</label><select id="route">__ROUTE__</select></p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Quando</th><th>Quem</th><th>Setor</th><th>Tipo</th><th>Rota</th><th>Motivo</th><th>Modelo</th><th>Tokens</th>__COST_HEAD__
+        </tr></thead>
+        <tbody id="rows">__ROWS__</tbody>
+      </table>
+    </div>
+  </main>
+"""
+
+
+def _registros_shell(script: str, cost_head: str) -> str:
+    page = _REGISTROS_HEAD.replace("__CSS__", _REGISTROS_CSS) + script
+    return page.replace("__COST_HEAD__", cost_head)
+
+
+REGISTROS_SHELL = _registros_shell(
+    """
+  <script>
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch];
+      });
+    }
+    function row(event) {
+      return "<tr><td>" + esc(event.when) + "</td><td>" + esc(event.name) + "</td><td>" + esc(event.sector) + "</td><td>" + esc(event.event_label) + "</td><td>" + esc(event.route_label) + "</td><td>" + esc(event.route_reason) + "</td><td>" + esc(event.model_id) + "</td><td class=\\"num\\">" + esc(event.tokens_label) + "</td><td class=\\"num\\">" + esc(event.cost_label) + "</td></tr>";
+    }
+    function reloadRecords() {
+      var params = new URLSearchParams();
+      params.set("month", document.getElementById("month").value);
+      var kind = document.getElementById("event_type").value;
+      var route = document.getElementById("route").value;
+      var email = document.body.dataset.userEmail || "";
+      if (email) params.set("user_email", email);
+      if (kind) params.set("event_type", kind);
+      if (route) params.set("route", route);
+      var url = new URL(window.location.href);
+      ["month", "event_type", "route"].forEach(function (key) { url.searchParams.delete(key); });
+      params.forEach(function (value, key) { if (key !== "user_email") url.searchParams.set(key, value); });
+      history.replaceState(null, "", url);
+      fetch("/api/registros?" + params.toString()).then(function (response) {
+        if (!response.ok) return;
+        response.json().then(function (data) {
+          var html = data.events.length ? data.events.map(row).join("") : '<tr><td colspan="9">Nenhum registro neste mês.</td></tr>';
+          document.getElementById("rows").innerHTML = html;
+        });
+      });
+    }
+    document.getElementById("month").addEventListener("change", reloadRecords);
+    document.getElementById("event_type").addEventListener("change", reloadRecords);
+    document.getElementById("route").addEventListener("change", reloadRecords);
+  </script>
+</body>
+</html>
+""",
+    "<th>Custo</th>",
+)
+
+REGISTROS_COLAB = _registros_shell(
+    """
+  <script>
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch];
+      });
+    }
+    function row(event) {
+      return "<tr><td>" + esc(event.when) + "</td><td>" + esc(event.name) + "</td><td>" + esc(event.sector) + "</td><td>" + esc(event.event_label) + "</td><td>" + esc(event.route_label) + "</td><td>" + esc(event.route_reason) + "</td><td>" + esc(event.model_id) + "</td><td class=\\"num\\">" + esc(event.tokens_label) + "</td></tr>";
+    }
+    function reloadRecords() {
+      var params = new URLSearchParams();
+      params.set("month", document.getElementById("month").value);
+      var kind = document.getElementById("event_type").value;
+      var route = document.getElementById("route").value;
+      var email = document.body.dataset.userEmail || "";
+      if (email) params.set("user_email", email);
+      if (kind) params.set("event_type", kind);
+      if (route) params.set("route", route);
+      var url = new URL(window.location.href);
+      ["month", "event_type", "route"].forEach(function (key) { url.searchParams.delete(key); });
+      params.forEach(function (value, key) { if (key !== "user_email") url.searchParams.set(key, value); });
+      history.replaceState(null, "", url);
+      fetch("/api/registros?" + params.toString()).then(function (response) {
+        if (!response.ok) return;
+        response.json().then(function (data) {
+          var html = data.events.length ? data.events.map(row).join("") : '<tr><td colspan="8">Nenhum registro neste mês.</td></tr>';
+          document.getElementById("rows").innerHTML = html;
+        });
+      });
+    }
+    document.getElementById("month").addEventListener("change", reloadRecords);
+    document.getElementById("event_type").addEventListener("change", reloadRecords);
+    document.getElementById("route").addEventListener("change", reloadRecords);
+  </script>
+</body>
+</html>
+""",
+    "",
+)
+
