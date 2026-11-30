@@ -2,8 +2,8 @@
 
 **Approved**: 2026-11-29 - user: "aprovo"
 **Settled mid-build:** none
-**Review:** ainda não enviado
-**Fix pass:** ainda não feito
+**Review:** sent at 5b25737
+**Fix pass:** done - o teste do config exige gemini/gemini-3.1-flash-lite e a chave por variável na mesma entrada de cheap-gemini
 
 ## Problem
 
