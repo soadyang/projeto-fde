@@ -11,3 +11,5 @@ medicoes/
 node_modules/
 build/
 .svelte-kit/
+open-webui/static/pyodide/*
+!open-webui/static/pyodide/pyodide-lock.json
