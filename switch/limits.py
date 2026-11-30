@@ -7,6 +7,14 @@ NO_CAP_PAGE = "o administrador ainda não definiu o teto do setor"
 COLAB_NO_LIMIT = "Seu gestor ainda não definiu o seu limite."
 GESTOR_NO_LIMIT = "Defina seu limite na página de uso antes de usar a rota forte."
 WARNING = "Aviso: você atingiu 80% do seu limite mensal na rota forte."
+AT_LIMIT_COLAB = (
+    "Você atingiu 100% do seu limite mensal na rota forte. "
+    "Peça aumento ao gestor do seu setor."
+)
+AT_LIMIT_GESTOR = (
+    "Você atingiu 100% do seu limite mensal na rota forte. "
+    "Ajuste seu limite ou use a reserva na página de uso."
+)
 COUNTER_PREFIX = "Limite do mês (rota forte): "
 
 
@@ -79,13 +87,27 @@ def assert_limit_fits(
             )
 
 
-def forte_block(role: str, cap, limit) -> str | None:
+def limit_state(pct) -> str | None:
+    if pct is None:
+        return None
+    if pct >= 100:
+        return "bloqueado"
+    if pct >= 80:
+        return "acima de 80%"
+    return None
+
+
+def forte_block(role: str, cap, limit, spent: int = 0) -> str | None:
     if role == "colaborador" and limit is None:
         return COLAB_NO_LIMIT
     if cap is None:
         return NO_CAP
     if limit is None:
         return GESTOR_NO_LIMIT
+    if spent >= limit:
+        if role == "gestor":
+            return AT_LIMIT_GESTOR
+        return AT_LIMIT_COLAB
     return None
 
 

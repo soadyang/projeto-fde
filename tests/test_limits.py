@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 
 from switch.api import create_app
 from switch.limits import (
+    AT_LIMIT_COLAB,
+    AT_LIMIT_GESTOR,
     COLAB_NO_LIMIT,
     GESTOR_NO_LIMIT,
     NO_CAP,
@@ -460,6 +462,105 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
     assert missing.status_code == 403
     unknown = client.get("/uso", params={"user_email": "ninguem@empresa.ficticia"})
     assert unknown.status_code == 403
+
+
+def _seed_strong(store, email, tokens, hour=12):
+    user = store.user_by_email(email)
+    sector = store.sector_by_slug(user["sector_slug"])
+    store.add_event(
+        user_id=user["id"],
+        sector_id=sector["id"],
+        event_type="turn",
+        route="forte",
+        route_reason="nenhum dos dois",
+        model_id="strong-gemini",
+        prompt_tokens=tokens,
+        completion_tokens=0,
+        cost_usd=0,
+        at=datetime(2026, 11, 20, hour, tzinfo=TZ),
+    )
+
+
+def test_strong_route_blocks_at_one_hundred_percent(tmp_path):
+    gateway = Tokens(prompt=100, completion=0)
+    client, store, _gateway = _client(tmp_path, gateway)
+    assert _put_cap(client, 10000).status_code == 200
+    assert _put_limit(client, ANA, 1000).status_code == 200
+    assert _put_limit(client, HELENA, 1000).status_code == 200
+    _seed_strong(store, ANA, 950)
+    crossing = _ask(client, "Revise este contrato")
+    assert crossing.status_code == 200
+    assert "1050 / 1000 tokens (105%)" in crossing.text
+    blocked = _ask(client, "Revise este contrato MARCA-BLOQUEIO")
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"] == AT_LIMIT_COLAB
+    assert gateway.calls == ["strong-gemini"]
+    con = sqlite3.connect(tmp_path / "switch.db")
+    rows = list(con.execute(
+        "SELECT event_type, route, route_reason FROM usage_events WHERE user_id = (SELECT id FROM users WHERE email = ?)",
+        (ANA,),
+    ))
+    blob = str(list(con.execute("SELECT * FROM usage_events")))
+    con.close()
+    assert ("blocked_by_limit", "forte", "bloqueado por limite") in rows
+    assert "MARCA-BLOQUEIO" not in blob
+    assert "contrato" not in blob
+
+    number = _ask(client, "Confira o CPF 123.456.789-00")
+    assert number.status_code == 200
+    assert "Rota: número" in number.text
+    simple = _ask(client, "Qual o prazo de emissão?")
+    assert simple.status_code == 200
+    assert "Rota: simples" in simple.text
+    body = client.get("/api/uso", params={"user_email": ANA, "month": "2026-11"}).json()
+    assert body["person"]["spent_strong_tokens"] == 1050
+    assert body["person"]["percent"] == 105
+    assert body["person"]["state"] == "bloqueado"
+    assert gateway.calls == ["strong-gemini", "local-qwen", "local-qwen"]
+
+    helena_block = _ask(client, "Revise este contrato", email=HELENA)
+    assert helena_block.status_code == 200
+    _seed_strong(store, HELENA, 1000, hour=15)
+    again = _ask(client, "Revise este contrato", email=HELENA)
+    assert again.status_code == 429
+    assert again.json()["detail"] == AT_LIMIT_GESTOR
+
+
+def test_a_zero_limit_blocks_the_first_strong_question(tmp_path):
+    gateway = Tokens()
+    client, _store, _gateway = _client(tmp_path, gateway)
+    assert _put_cap(client, 10000).status_code == 200
+    assert _put_limit(client, ANA, 0).status_code == 200
+    blocked = _ask(client, "Revise este contrato")
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"] == AT_LIMIT_COLAB
+    assert gateway.calls == []
+
+
+def test_usage_page_names_eighty_and_blocked(tmp_path):
+    client, store, _gateway = _client(tmp_path)
+    assert _put_cap(client, 10000).status_code == 200
+    assert _put_limit(client, ANA, 1000).status_code == 200
+    assert _put_limit(client, BRUNO, 1000).status_code == 200
+    assert _put_limit(client, HELENA, 1000).status_code == 200
+    _seed_strong(store, ANA, 1050)
+    _seed_strong(store, BRUNO, 850, hour=13)
+    _seed_strong(store, HELENA, 790, hour=14)
+    admin = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"}).text
+    assert "1050 / 1000 (105%) bloqueado" in admin
+    assert "850 / 1000 (85%) acima de 80%" in admin
+    assert "790 / 1000 (79%)" in admin
+    assert "790 / 1000 (79%) acima de 80%" not in admin
+    gestor = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"}).text
+    assert "bloqueado" in gestor
+    assert "acima de 80%" in gestor
+    ana = client.get("/uso", params={"user_email": ANA, "month": "2026-11"}).text
+    assert "105%" in ana
+    assert "bloqueado" in ana
+    assert "US$" not in ana
+    bruno = client.get("/api/uso", params={"user_email": BRUNO, "month": "2026-11"}).json()
+    assert bruno["person"]["percent"] == 85
+    assert bruno["person"]["state"] == "acima de 80%"
 
 
 def test_fresh_seed_starts_without_caps(tmp_path):

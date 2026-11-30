@@ -7,6 +7,7 @@ from switch.limits import (
     NO_CAP_PAGE,
     WARNING,
     effective,
+    limit_state,
     month_distributed,
     percent,
 )
@@ -167,8 +168,11 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["monthly_limit_tokens"] = base_limit
             row["effective_limit_tokens"] = limit
             row["spent_strong_tokens"] = spent
+            state = limit_state(pct)
             row["percent"] = pct
-            row["percent_label"] = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
+            row["state"] = state
+            label = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
+            row["percent_label"] = label if not state else f"{label} {state}"
             row["warning"] = WARNING if pct is not None and pct >= 80 else None
             people.append(row)
         people.sort(key=lambda row: (-row["tokens"], row["name"].casefold()))
@@ -321,6 +325,7 @@ def _colaborador(payload: dict, view: dict) -> dict:
             "monthly_limit_tokens": found.get("monthly_limit_tokens"),
             "effective_limit_tokens": found.get("effective_limit_tokens"),
             "percent": found.get("percent"),
+            "state": found.get("state"),
             "notice": notice,
             "warning": found.get("warning"),
         },

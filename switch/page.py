@@ -161,6 +161,8 @@ def render_colaborador(report: dict) -> str:
             f'{person["effective_limit_tokens"]} tokens ({person["percent"]}%)'
             "</p>"
         )
+    if person.get("state"):
+        parts.append(f'<p class="note" id="limit-state">{escape(person["state"])}</p>')
     if person.get("warning"):
         parts.append(f'<p class="note" id="limit-warning">{escape(person["warning"])}</p>')
     parts.append(f'<p class="routes" id="own-routes">{_routes(person["turns"])}</p>')
@@ -638,6 +640,7 @@ COLAB_SHELL = """<!DOCTYPE html>
       } else {
         html += '<p class="stat" id="limit-counter">Limite do mês (rota forte): ' + person.spent_strong_tokens + " / " + person.effective_limit_tokens + " tokens (" + person.percent + "%)</p>";
       }
+      if (person.state) html += '<p class="note" id="limit-state">' + esc(person.state) + "</p>";
       if (person.warning) html += '<p class="note" id="limit-warning">' + esc(person.warning) + "</p>";
       html += '<p class="routes" id="own-routes">número ' + person.turns.numero + " · simples " + person.turns.simples + " · forte " + person.turns.forte + "</p>";
       html += '</section><section class="block"><h2>Turnos</h2>';

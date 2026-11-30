@@ -103,7 +103,7 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         decision = decide(question, attachment, history)
         if decision.route == "forte":
             account = app.state.store.account(user["id"])
-            blocked = forte_block(user["role"], account["cap"], account["limit"])
+            blocked = forte_block(user["role"], account["cap"], account["limit"], account["spent"])
             if blocked:
                 app.state.store.add_event(
                     user_id=user["id"],
