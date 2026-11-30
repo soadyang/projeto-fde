@@ -24,7 +24,7 @@ def _client(tmp_path):
     return TestClient(app), app.state.store
 
 
-def _turn(store, email, route, prompt, completion, cost=0):
+def _turn(store, email, route, prompt, completion, cost=0, model_id="local-qwen", at=WHEN):
     user = store.user_by_email(email)
     sector = store.sector_by_slug(user["sector_slug"])
     store.add_event(
@@ -33,11 +33,11 @@ def _turn(store, email, route, prompt, completion, cost=0):
         event_type="turn",
         route=route,
         route_reason="pedido curto e direto",
-        model_id="local-qwen",
+        model_id=model_id,
         prompt_tokens=prompt,
         completion_tokens=completion,
         cost_usd=cost,
-        at=WHEN,
+        at=at,
     )
 
 
@@ -110,6 +110,50 @@ def test_estimate_splits_simple_and_number_and_skips_the_strong_route(tmp_path):
     assert "estimado" not in own
     assert "US$" not in own
     assert "Saldo" not in own
+
+
+def test_recorded_cost_sets_the_savings_and_models_keep_their_lines(tmp_path):
+    client, store = _client(tmp_path)
+    september = datetime(2026, 9, 18, 12, tzinfo=TZ)
+    october = datetime(2026, 10, 18, 12, tzinfo=TZ)
+    august = datetime(2026, 8, 18, 12, tzinfo=TZ)
+    _turn(store, ANA, "simples", 500, 200, cost=0.000425, model_id="cheap-gemini", at=september)
+    _turn(store, ANA, "forte", 1000, 500, cost=0, model_id="strong-gemini", at=september)
+    _turn(store, ANA, "simples", 500, 200, at=october)
+    _turn(store, ANA, "numero", 1000, 500, at=august)
+    _turn(store, ANA, "simples", 500, 200, cost=0.000425, model_id="cheap-gemini")
+    _turn(store, ANA, "simples", 500, 200)
+
+    new = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-09"}).json()
+    assert new["estimated_simples_label"] == "US$ 0,005575 estimado"
+    assert new["estimated_numero_label"] == "US$ 0,00 estimado"
+    assert new["estimated_gross_label"] == "US$ 0,005575 estimado"
+    new_page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-09"}).text
+    assert "Rota simples: US$ 0,005575 estimado" in new_page
+
+    old = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-10"}).json()
+    assert old["estimated_simples_label"] == "US$ 0,006 estimado"
+    old_page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-10"}).text
+    assert "Rota simples: US$ 0,006 estimado" in old_page
+
+    number = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-08"}).json()
+    assert number["estimated_numero_label"] == "US$ 0,014 estimado"
+    number_page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-08"}).text
+    assert "Rota de número: US$ 0,014 estimado" in number_page
+
+    for email in (ADMIN, HELENA):
+        body = client.get("/api/uso", params={"user_email": email, "month": "2026-11"}).json()
+        models = {row["model_id"]: row for row in body["models"]}
+        assert models["cheap-gemini"]["cost_usd"] == "0.000425"
+        assert models["cheap-gemini"]["cost_label"] == "US$ 0,000425"
+        assert models["cheap-gemini"]["turns"]["simples"] == 1
+        assert models["local-qwen"]["cost_usd"] == "0.000000"
+        assert models["local-qwen"]["cost_label"] == "US$ 0,00"
+        assert models["local-qwen"]["turns"]["simples"] == 1
+        page = client.get("/uso", params={"user_email": email, "month": "2026-11"}).text
+        assert "cheap-gemini" in page
+        assert "US$ 0,000425" in page
+        assert "local-qwen" in page
 
 
 def test_estimate_subtracts_the_real_cost():
