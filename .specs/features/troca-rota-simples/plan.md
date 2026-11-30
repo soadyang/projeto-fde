@@ -144,10 +144,10 @@ O cálculo do ponto de empate e o texto do relatório passam a nomear o uso todo
 
 ## Differences from the source
 
+Em 29/11/2026, depois da aprovação, o PRD foi alinhado à AD-014. A rota simples no modelo barato não gasta o limite e continua quando a rota forte para.
+
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
-| A rota simples no modelo barato passa a gastar o limite e para junto com a rota paga | A rota simples responde sempre, não move o contador, e só a rota forte gasta e trava | y - AD-014 |
-| Aos 100%, sem limite ou sem teto, seguem as rotas respondidas na máquina | A rota simples segue nesses três estados, em `cheap-gemini`, fora da máquina. A rota de número segue em `local-qwen` | y - AD-014 |
 | A medição de 29/11 mostra a resposta da rota simples vinda da máquina | O turno novo mostra `cheap-gemini`. O arquivo `medicoes/20261129T204522561359.md` não é reescrito | y - AD-014 |
 
 ## Sources
