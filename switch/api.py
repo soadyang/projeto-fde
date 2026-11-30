@@ -7,6 +7,7 @@ from urllib.parse import unquote
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 
 from switch.auth import allowed
@@ -16,7 +17,7 @@ from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
-from switch.session import resolve
+from switch.session import public_url, resolve
 from switch.store import Store
 from switch.usage import (
     UsageInputError,
@@ -62,6 +63,13 @@ class AttachmentCache:
 
 def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
     app = FastAPI()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[public_url()],
+        allow_credentials=True,
+        allow_methods=["GET", "PUT", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-User-Email"],
+    )
     store = Store(db_path)
     store.init()
     app.state.store = store
