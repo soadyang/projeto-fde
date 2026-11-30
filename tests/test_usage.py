@@ -253,24 +253,18 @@ def test_month_filter_changes_every_figure(tmp_path):
     assert "Nenhum registro neste mês." in blank.text
 
 
-def test_other_profiles_cannot_read_usage(tmp_path):
+def test_unknown_viewer_cannot_read_usage(tmp_path):
     client, store = _client(tmp_path)
     _seed_example(store)
     cases = [
-        {"params": {"user_email": ANA, "month": "2026-11"}},
-        {"params": {"user_email": GESTOR, "month": "2026-11"}},
         {"params": {"month": "2026-11"}},
         {"params": {"user_email": "ninguem@empresa.ficticia", "month": "2026-11"}},
-        {
-            "headers": {"X-User-Email": GESTOR},
-            "params": {"user_email": ADMIN, "month": "2026-11"},
-        },
     ]
     for path in ("/api/uso", "/uso"):
         for case in cases:
             response = client.get(path, **case)
             assert response.status_code == 403
-            assert response.json()["detail"] == "Só o administrador vê o uso da empresa."
+            assert response.json()["detail"] == "Não reconheço este usuário."
             assert "800" not in response.text
             assert "0,006" not in response.text
             assert SAFETY not in response.text

@@ -11,6 +11,7 @@ PHRASE = (
 def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     text = Path("docker-compose.yml").read_text(encoding="utf-8")
     assert PHRASE in text
+    assert '<a href=\\"http://localhost:8000/uso\\" target=\\"_blank\\">Ver uso e limites</a>' in text
     for flag in (
         "OPENAI_API_BASE_URL: http://switch:8000/v1",
         'ENABLE_FORWARD_USER_INFO_HEADERS: "True"',

@@ -73,6 +73,26 @@ def _blob(rows):
     return json.dumps(rows, ensure_ascii=False)
 
 
+def _grant(client, email=ANA, sector="financeiro", cap=100000, limit=100000):
+    gestor = {
+        "financeiro": GESTOR,
+        "juridico": "gestor.juridico@empresa.ficticia",
+        "rh": "gestor.rh@empresa.ficticia",
+    }[sector]
+    cap_resp = client.put(
+        f"/api/setores/{sector}/teto",
+        params={"user_email": ADMIN},
+        json={"monthly_cap_tokens": cap},
+    )
+    assert cap_resp.status_code == 200, cap_resp.text
+    limit_resp = client.put(
+        f"/api/pessoas/{email}/limite",
+        params={"user_email": gestor},
+        json={"monthly_limit_tokens": limit},
+    )
+    assert limit_resp.status_code == 200, limit_resp.text
+
+
 def _ask(client, content, email=ANA, model="setor-financeiro", stream=False):
     return client.post(
         "/v1/chat/completions",
@@ -172,6 +192,7 @@ def test_strong_route_uses_the_official_price(world, tmp_path):
     db_path = tmp_path / "forte.db"
     app = create_app(db_path=db_path, gateway=gateway, api_key=KEY)
     client = TestClient(app)
+    _grant(client)
     response = _ask(client, "Revise este contrato e aponte riscos trabalhistas")
     assert response.status_code == 200
     visible = response.json()["choices"][0]["message"]["content"]
@@ -225,6 +246,7 @@ def test_gateway_failure_is_502_without_a_turn(world):
 
 def test_text_pdf_is_extracted_and_other_files_are_refused(world):
     client, gateway, db_path = world
+    _grant(client)
     good = pdf_with_text("Contrato de prestacao de servicos")
     accepted = client.put(
         "/process",
@@ -281,6 +303,7 @@ def test_text_pdf_is_extracted_and_other_files_are_refused(world):
 
 def test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload(world):
     client, gateway, _db_path = world
+    _grant(client)
     payload = pdf_with_text("Prestacao de servicos entre as partes por doze meses.")
     loaded = client.put(
         "/process",

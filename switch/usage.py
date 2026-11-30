@@ -2,6 +2,15 @@ import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from switch.limits import (
+    COLAB_NO_LIMIT,
+    NO_CAP_PAGE,
+    WARNING,
+    effective,
+    month_distributed,
+    percent,
+)
+
 SAFETY = (
     "Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, "
     "a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há "
@@ -16,6 +25,7 @@ EVENT_LABEL = {
     "turn": "turno",
     "access_denied": "entrada recusada",
     "attachment_rejected": "anexo recusado",
+    "blocked_by_limit": "bloqueado por limite",
 }
 _QUANT = Decimal("0.000001")
 
@@ -96,11 +106,31 @@ def _when(value: str) -> str:
     return value
 
 
+def _strong_spent(events) -> dict:
+    spent: dict = {}
+    for event in events:
+        if event.get("event_type") != "turn" or event.get("route") != "forte":
+            continue
+        user_id = event.get("user_id")
+        spent[user_id] = spent.get(user_id, 0) + int(event.get("total_tokens") or 0)
+    return spent
+
+
+def _viewer_dict(viewer: dict) -> dict:
+    return {
+        "email": viewer["email"],
+        "name": viewer["name"],
+        "role": viewer["role"],
+        "sector_slug": viewer.get("sector_slug"),
+    }
+
+
 def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal | None) -> dict:
     turns = [event for event in events if event.get("event_type") == "turn"]
     by_sector: dict = {}
     by_user: dict = {}
     by_model: dict = {}
+    strong = _strong_spent(events)
     for event in turns:
         by_sector.setdefault(event.get("sector_id"), []).append(event)
         by_user.setdefault(event.get("user_id"), []).append(event)
@@ -115,6 +145,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         bucket = _blank()
         for event in by_sector.get(sector["id"], []):
             _add(bucket, event)
+        pairs = []
         people = []
         for user in users:
             if user.get("sector_id") != sector["id"] or user.get("role") == "admin":
@@ -123,15 +154,37 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             for event in by_user.get(user["id"], []):
                 if event.get("sector_id") == sector["id"]:
                     _add(person, event)
+            base_limit = user.get("monthly_limit_tokens")
+            bonus = int(user.get("bonus_tokens") or 0)
+            pairs.append((base_limit, bonus))
+            limit = effective(base_limit, bonus)
+            spent = strong.get(user["id"], 0)
+            pct = None if limit is None else percent(spent, limit)
             row = _public(person)
             row["name"] = user["name"]
             row["email"] = user["email"]
+            row["role"] = user.get("role")
+            row["monthly_limit_tokens"] = base_limit
+            row["effective_limit_tokens"] = limit
+            row["spent_strong_tokens"] = spent
+            row["percent"] = pct
+            row["percent_label"] = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
+            row["warning"] = WARNING if pct is not None and pct >= 80 else None
             people.append(row)
         people.sort(key=lambda row: (-row["tokens"], row["name"].casefold()))
+        base_cap = sector.get("monthly_cap_tokens")
+        sector_bonus = int(sector.get("bonus_tokens") or 0)
+        room = effective(base_cap, sector_bonus)
+        distributed = month_distributed(pairs)
         public = _public(bucket)
         public["name"] = sector["name"]
         public["slug"] = sector["slug"]
         public["people"] = people
+        public["monthly_cap_tokens"] = base_cap
+        public["effective_cap_tokens"] = room
+        public["distributed_tokens"] = distributed
+        public["reserve_tokens"] = None if room is None else room - distributed
+        public["cap_notice"] = NO_CAP_PAGE if base_cap is None else None
         public["notice"] = EMPTY_MONTH if sum(public["turns"].values()) == 0 else None
         sector_rows.append(public)
     sector_rows.sort(key=lambda row: (row["notice"] is not None, row["name"].casefold()))
@@ -200,4 +253,76 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         "sectors": sector_rows,
         "models": model_rows,
         "events": event_rows,
+    }
+
+
+def scope_snapshot(snap: dict, viewer: dict) -> dict:
+    role = viewer["role"]
+    if role == "admin":
+        return snap
+    sector_id = viewer.get("sector_id")
+    snap["sectors"] = [sector for sector in snap["sectors"] if sector["id"] == sector_id]
+    if role == "gestor":
+        snap["users"] = [user for user in snap["users"] if user.get("sector_id") == sector_id]
+        snap["events"] = [event for event in snap["events"] if event.get("sector_id") == sector_id]
+        return snap
+    snap["users"] = [user for user in snap["users"] if user["id"] == viewer["id"]]
+    snap["events"] = [event for event in snap["events"] if event.get("user_id") == viewer["id"]]
+    return snap
+
+
+def present(payload: dict, viewer: dict) -> dict:
+    view = _viewer_dict(viewer)
+    if viewer["role"] == "colaborador":
+        return _colaborador(payload, view)
+    payload["viewer"] = view
+    if viewer["role"] == "gestor":
+        payload.pop("company", None)
+    return payload
+
+
+def _colaborador(payload: dict, view: dict) -> dict:
+    found = None
+    for sector in payload["sectors"]:
+        for person in sector["people"]:
+            if person["email"].casefold() == view["email"].casefold():
+                found = person
+                break
+    if found is None:
+        found = {
+            "name": view["name"],
+            "email": view["email"],
+            "tokens": 0,
+            "turns": {route: 0 for route in ROUTES},
+            "spent_strong_tokens": 0,
+            "monthly_limit_tokens": None,
+            "effective_limit_tokens": None,
+            "percent": None,
+            "warning": None,
+        }
+    events = []
+    for event in payload["events"]:
+        if event["email"].casefold() != view["email"].casefold():
+            continue
+        events.append(
+            {key: value for key, value in event.items() if key not in ("cost_usd", "cost_label")}
+        )
+    notice = COLAB_NO_LIMIT if found.get("monthly_limit_tokens") is None else None
+    return {
+        "viewer": view,
+        "month": payload["month"],
+        "safety": payload["safety"],
+        "person": {
+            "name": found["name"],
+            "email": found["email"],
+            "tokens": found["tokens"],
+            "turns": found["turns"],
+            "spent_strong_tokens": found.get("spent_strong_tokens", 0),
+            "monthly_limit_tokens": found.get("monthly_limit_tokens"),
+            "effective_limit_tokens": found.get("effective_limit_tokens"),
+            "percent": found.get("percent"),
+            "notice": notice,
+            "warning": found.get("warning"),
+        },
+        "events": events,
     }

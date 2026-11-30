@@ -3,6 +3,15 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+from switch.limits import (
+    LimitRejected,
+    assert_cap_fits,
+    assert_limit_fits,
+    base_distributed,
+    effective,
+    month_distributed,
+)
+
 SECTORS = (
     ("financeiro", "Financeiro"),
     ("juridico", "Jurídico"),
@@ -44,37 +53,20 @@ class Store:
             con.close()
 
     def init(self) -> None:
+        self._widen_events()
         with self._session() as con:
-            con.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS sectors (
-                    id INTEGER PRIMARY KEY,
-                    slug TEXT NOT NULL UNIQUE,
-                    name TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS users (
-                    id INTEGER PRIMARY KEY,
-                    email TEXT NOT NULL UNIQUE,
-                    name TEXT NOT NULL,
-                    role TEXT NOT NULL CHECK (role IN ('admin', 'gestor', 'colaborador')),
-                    sector_id INTEGER REFERENCES sectors(id)
-                );
-                CREATE TABLE IF NOT EXISTS usage_events (
-                    id INTEGER PRIMARY KEY,
-                    created_at TEXT NOT NULL,
-                    month_key TEXT NOT NULL,
-                    user_id INTEGER NOT NULL REFERENCES users(id),
-                    sector_id INTEGER REFERENCES sectors(id),
-                    event_type TEXT NOT NULL CHECK (event_type IN ('turn', 'access_denied', 'attachment_rejected')),
-                    route TEXT CHECK (route IS NULL OR route IN ('numero', 'simples', 'forte')),
-                    route_reason TEXT,
-                    model_id TEXT,
-                    prompt_tokens INTEGER,
-                    completion_tokens INTEGER,
-                    total_tokens INTEGER,
-                    cost_usd REAL
-                );
-                """
+            con.executescript(_SCHEMA)
+            _ensure_column(
+                con,
+                "sectors",
+                "monthly_cap_tokens",
+                "monthly_cap_tokens INTEGER CHECK (monthly_cap_tokens IS NULL OR monthly_cap_tokens >= 0)",
+            )
+            _ensure_column(
+                con,
+                "users",
+                "monthly_limit_tokens",
+                "monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0)",
             )
             for slug, name in SECTORS:
                 con.execute(
@@ -92,11 +84,46 @@ class Store:
                     (email, name, role, sector_id),
                 )
 
+    def _widen_events(self) -> None:
+        if not self.path.exists():
+            return
+        con = sqlite3.connect(self.path, isolation_level=None)
+        try:
+            row = con.execute(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'usage_events'"
+            ).fetchone()
+            if row is None or "blocked_by_limit" in row[0]:
+                return
+            # SQLite não altera CHECK: recria a tabela e copia as linhas.
+            con.execute("PRAGMA foreign_keys = OFF")
+            con.executescript(_EVENTS_REBUILD)
+        finally:
+            con.close()
+
+    @contextmanager
+    def immediate(self):
+        con = sqlite3.connect(self.path, isolation_level=None)
+        con.row_factory = sqlite3.Row
+        con.execute("PRAGMA foreign_keys = ON")
+        try:
+            con.execute("BEGIN IMMEDIATE")
+            yield con
+            con.execute("COMMIT")
+        except Exception:
+            try:
+                con.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            raise
+        finally:
+            con.close()
+
     def user_by_email(self, email: str) -> dict | None:
         with self._session() as con:
             row = con.execute(
                 """
-                SELECT u.id, u.email, u.name, u.role, u.sector_id, s.slug AS sector_slug
+                SELECT u.id, u.email, u.name, u.role, u.sector_id,
+                       u.monthly_limit_tokens, s.slug AS sector_slug
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
                 WHERE lower(u.email) = lower(?)
@@ -109,7 +136,8 @@ class Store:
     def sector_by_slug(self, slug: str) -> dict | None:
         with self._session() as con:
             row = con.execute(
-                "SELECT id, slug, name FROM sectors WHERE slug = ?", (slug,)
+                "SELECT id, slug, name, monthly_cap_tokens FROM sectors WHERE slug = ?",
+                (slug,),
             ).fetchone()
             found = dict(row) if row else None
         return found
@@ -155,16 +183,138 @@ class Store:
                 ),
             )
 
+    def set_cap(self, sector_id: int, tokens: int, *, month_key: str | None = None) -> dict:
+        month = month_key or _month_now()
+        with self.immediate() as con:
+            people, user_bonus, sector_bonus = _distribution(con, sector_id)
+            months = _months_touched(month, user_bonus, sector_bonus)
+            assert_cap_fits(
+                tokens,
+                base_distributed(row["monthly_limit_tokens"] for row in people),
+                [
+                    (
+                        month_distributed(_pairs(people, user_bonus, item)),
+                        sector_bonus.get(item, 0),
+                    )
+                    for item in months
+                ],
+            )
+            con.execute(
+                "UPDATE sectors SET monthly_cap_tokens = ? WHERE id = ?",
+                (tokens, sector_id),
+            )
+            return _sector_summary(con, sector_id, month)
+
+    def set_limit(self, user_id: int, tokens: int | None, *, month_key: str | None = None) -> dict:
+        month = month_key or _month_now()
+        with self.immediate() as con:
+            target = con.execute(
+                """
+                SELECT id, email, role, sector_id, monthly_limit_tokens
+                FROM users WHERE id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            if target is None:
+                raise LookupError(user_id)
+            if target["role"] == "admin" or target["sector_id"] is None:
+                raise LimitRejected("O administrador não tem limite neste setor.")
+            sector_id = target["sector_id"]
+            cap = con.execute(
+                "SELECT monthly_cap_tokens FROM sectors WHERE id = ?",
+                (sector_id,),
+            ).fetchone()["monthly_cap_tokens"]
+            people, user_bonus, sector_bonus = _distribution(con, sector_id)
+            others = [row for row in people if row["id"] != user_id]
+            months = _months_touched(month, user_bonus, sector_bonus)
+            own_bonus = {
+                key[1]: amount
+                for key, amount in user_bonus.items()
+                if key[0] == user_id
+            }
+            assert_limit_fits(
+                tokens,
+                cap,
+                base_distributed(row["monthly_limit_tokens"] for row in others),
+                [
+                    (
+                        month_distributed(_pairs(others, user_bonus, item)),
+                        own_bonus.get(item, 0),
+                        sector_bonus.get(item, 0),
+                    )
+                    for item in months
+                ],
+            )
+            con.execute(
+                "UPDATE users SET monthly_limit_tokens = ? WHERE id = ?",
+                (tokens, user_id),
+            )
+            summary = _sector_summary(con, sector_id, month)
+            return {
+                "email": target["email"],
+                "monthly_limit_tokens": tokens,
+                "effective_limit_tokens": effective(tokens, own_bonus.get(month, 0)),
+                "sector": summary,
+            }
+
+    def account(self, user_id: int, month_key: str | None = None) -> dict:
+        month = month_key or _month_now()
+        with self._session() as con:
+            row = con.execute(
+                """
+                SELECT u.role, u.monthly_limit_tokens AS base_limit, u.sector_id,
+                       s.monthly_cap_tokens AS base_cap
+                FROM users u
+                LEFT JOIN sectors s ON s.id = u.sector_id
+                WHERE u.id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            user_bonus = con.execute(
+                """
+                SELECT COALESCE(SUM(tokens), 0) AS tokens
+                FROM user_month_bonuses
+                WHERE user_id = ? AND month_key = ?
+                """,
+                (user_id, month),
+            ).fetchone()["tokens"]
+            sector_bonus = 0
+            if row["sector_id"] is not None:
+                sector_bonus = con.execute(
+                    """
+                    SELECT COALESCE(SUM(tokens), 0) AS tokens
+                    FROM sector_month_bonuses
+                    WHERE sector_id = ? AND month_key = ?
+                    """,
+                    (row["sector_id"], month),
+                ).fetchone()["tokens"]
+            spent = con.execute(
+                """
+                SELECT COALESCE(SUM(total_tokens), 0) AS spent
+                FROM usage_events
+                WHERE user_id = ? AND month_key = ? AND event_type = 'turn' AND route = 'forte'
+                """,
+                (user_id, month),
+            ).fetchone()["spent"]
+        return {
+            "cap": effective(row["base_cap"], sector_bonus),
+            "limit": effective(row["base_limit"], user_bonus),
+            "spent": int(spent),
+            "role": row["role"],
+        }
+
     def snapshot(self, month_key: str) -> dict:
         with self._session() as con:
             sectors = [
                 dict(row)
-                for row in con.execute("SELECT id, slug, name FROM sectors")
+                for row in con.execute(
+                    "SELECT id, slug, name, monthly_cap_tokens FROM sectors"
+                )
             ]
             users = [
                 dict(row)
                 for row in con.execute(
-                    "SELECT id, email, name, role, sector_id FROM users"
+                    "SELECT id, email, name, role, sector_id, monthly_limit_tokens FROM users"
                 )
             ]
             events = [
@@ -184,4 +334,185 @@ class Store:
                     (month_key,),
                 )
             ]
+            user_bonus = {
+                row["user_id"]: int(row["tokens"])
+                for row in con.execute(
+                    """
+                    SELECT user_id, SUM(tokens) AS tokens
+                    FROM user_month_bonuses
+                    WHERE month_key = ?
+                    GROUP BY user_id
+                    """,
+                    (month_key,),
+                )
+            }
+            sector_bonus = {
+                row["sector_id"]: int(row["tokens"])
+                for row in con.execute(
+                    """
+                    SELECT sector_id, SUM(tokens) AS tokens
+                    FROM sector_month_bonuses
+                    WHERE month_key = ?
+                    GROUP BY sector_id
+                    """,
+                    (month_key,),
+                )
+            }
+        for user in users:
+            user["bonus_tokens"] = user_bonus.get(user["id"], 0)
+        for sector in sectors:
+            sector["bonus_tokens"] = sector_bonus.get(sector["id"], 0)
         return {"sectors": sectors, "users": users, "events": events}
+
+
+def _month_now() -> str:
+    return datetime.now().astimezone().strftime("%Y-%m")
+
+
+def _ensure_column(con, table: str, column: str, ddl: str) -> None:
+    names = {row[1] for row in con.execute(f"PRAGMA table_info({table})")}
+    if column not in names:
+        con.execute(f"ALTER TABLE {table} ADD COLUMN {ddl}")
+
+
+def _distribution(con, sector_id: int):
+    people = con.execute(
+        """
+        SELECT id, monthly_limit_tokens
+        FROM users
+        WHERE sector_id = ? AND role != 'admin'
+        """,
+        (sector_id,),
+    ).fetchall()
+    user_bonus = {
+        (row["user_id"], row["month_key"]): int(row["tokens"])
+        for row in con.execute(
+            """
+            SELECT user_id, month_key, SUM(tokens) AS tokens
+            FROM user_month_bonuses
+            WHERE sector_id = ?
+            GROUP BY user_id, month_key
+            """,
+            (sector_id,),
+        )
+    }
+    sector_bonus = {
+        row["month_key"]: int(row["tokens"])
+        for row in con.execute(
+            """
+            SELECT month_key, SUM(tokens) AS tokens
+            FROM sector_month_bonuses
+            WHERE sector_id = ?
+            GROUP BY month_key
+            """,
+            (sector_id,),
+        )
+    }
+    return people, user_bonus, sector_bonus
+
+
+def _pairs(people, user_bonus, month: str):
+    return [
+        (row["monthly_limit_tokens"], user_bonus.get((row["id"], month), 0))
+        for row in people
+    ]
+
+
+def _months_touched(month: str, user_bonus, sector_bonus) -> set[str]:
+    months = {month}
+    months.update(key[1] for key in user_bonus)
+    months.update(sector_bonus)
+    return months
+
+
+def _sector_summary(con, sector_id: int, month: str) -> dict:
+    cap = con.execute(
+        "SELECT monthly_cap_tokens FROM sectors WHERE id = ?",
+        (sector_id,),
+    ).fetchone()["monthly_cap_tokens"]
+    people, user_bonus, sector_bonus = _distribution(con, sector_id)
+    bonus = sector_bonus.get(month, 0)
+    room = effective(cap, bonus)
+    distributed = month_distributed(_pairs(people, user_bonus, month))
+    return {
+        "monthly_cap_tokens": cap,
+        "effective_cap_tokens": room,
+        "distributed_tokens": distributed,
+        "reserve_tokens": None if room is None else room - distributed,
+    }
+
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS sectors (
+    id INTEGER PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    monthly_cap_tokens INTEGER CHECK (monthly_cap_tokens IS NULL OR monthly_cap_tokens >= 0)
+);
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('admin', 'gestor', 'colaborador')),
+    sector_id INTEGER REFERENCES sectors(id),
+    monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0)
+);
+CREATE TABLE IF NOT EXISTS usage_events (
+    id INTEGER PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    month_key TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    sector_id INTEGER REFERENCES sectors(id),
+    event_type TEXT NOT NULL CHECK (event_type IN ('turn', 'access_denied', 'attachment_rejected', 'blocked_by_limit')),
+    route TEXT CHECK (route IS NULL OR route IN ('numero', 'simples', 'forte')),
+    route_reason TEXT,
+    model_id TEXT,
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    total_tokens INTEGER,
+    cost_usd REAL
+);
+CREATE TABLE IF NOT EXISTS sector_month_bonuses (
+    id INTEGER PRIMARY KEY,
+    sector_id INTEGER NOT NULL REFERENCES sectors(id),
+    month_key TEXT NOT NULL,
+    tokens INTEGER NOT NULL CHECK (tokens > 0),
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_month_bonuses (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    sector_id INTEGER NOT NULL REFERENCES sectors(id),
+    month_key TEXT NOT NULL,
+    tokens INTEGER NOT NULL CHECK (tokens > 0),
+    created_at TEXT NOT NULL
+);
+"""
+
+_EVENTS_REBUILD = """
+CREATE TABLE usage_events_next (
+    id INTEGER PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    month_key TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    sector_id INTEGER REFERENCES sectors(id),
+    event_type TEXT NOT NULL CHECK (event_type IN ('turn', 'access_denied', 'attachment_rejected', 'blocked_by_limit')),
+    route TEXT CHECK (route IS NULL OR route IN ('numero', 'simples', 'forte')),
+    route_reason TEXT,
+    model_id TEXT,
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    total_tokens INTEGER,
+    cost_usd REAL
+);
+INSERT INTO usage_events_next (
+    id, created_at, month_key, user_id, sector_id, event_type, route,
+    route_reason, model_id, prompt_tokens, completion_tokens, total_tokens, cost_usd
+)
+SELECT
+    id, created_at, month_key, user_id, sector_id, event_type, route,
+    route_reason, model_id, prompt_tokens, completion_tokens, total_tokens, cost_usd
+FROM usage_events;
+DROP TABLE usage_events;
+ALTER TABLE usage_events_next RENAME TO usage_events;
+"""

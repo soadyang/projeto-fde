@@ -4,30 +4,45 @@ from switch.usage import SAFETY
 
 
 def render_page(report: dict, *, user_email: str, machine_query: str) -> str:
-    page = SHELL
+    role = report.get("viewer", {}).get("role", "admin")
+    if role == "colaborador":
+        page = COLAB_SHELL
+        page = page.replace("__PAINEL__", render_colaborador(report))
+        machine = ""
+    else:
+        page = SHELL
+        page = page.replace("__TITLE__", "Uso da empresa" if role == "admin" else "Uso do setor")
+        page = page.replace("__EYEBROW__", "Administrador" if role == "admin" else "Gestor")
+        page = page.replace("__PAINEL__", render_painel(report))
+        machine = escape(machine_query, quote=True)
     page = page.replace("__SAFETY__", escape(SAFETY))
     page = page.replace("__EMAIL__", escape(user_email, quote=True))
-    page = page.replace("__MACHINE__", escape(machine_query, quote=True))
+    page = page.replace("__MACHINE__", machine)
     page = page.replace("__MONTH__", escape(report["month"]))
-    page = page.replace("__PAINEL__", render_painel(report))
     return page
 
 
 def render_painel(report: dict) -> str:
-    company = report["company"]
-    parts = [
-        '<section class="block" id="company">',
-        "<h2>Empresa</h2>",
-        '<p class="stat">',
-        f'<span class="num" id="company-tokens">{company["tokens"]}</span> tokens ',
-        f'<span class="num" id="company-cost">{escape(company["cost_label"])}</span>',
-        "</p>",
-        f'<p class="routes" id="company-routes">{_routes(company["turns"])}</p>',
-        '<p class="note">A empresa não tem teto.</p>',
-        _machine(report),
-        "</section>",
-        '<section class="block"><h2>Setores</h2>',
-    ]
+    role = report.get("viewer", {}).get("role", "admin")
+    parts = ['<p class="form-error" id="form-error"></p>']
+    if "company" in report:
+        company = report["company"]
+        parts.extend(
+            [
+                '<section class="block" id="company">',
+                "<h2>Empresa</h2>",
+                '<p class="stat">',
+                f'<span class="num" id="company-tokens">{company["tokens"]}</span> tokens ',
+                f'<span class="num" id="company-cost">{escape(company["cost_label"])}</span>',
+                "</p>",
+                f'<p class="routes" id="company-routes">{_routes(company["turns"])}</p>',
+                '<p class="note">A empresa não tem teto.</p>',
+                _machine(report),
+                "</section>",
+            ]
+        )
+    heading = "Setor" if role == "gestor" else "Setores"
+    parts.append(f'<section class="block"><h2>{heading}</h2>')
     for sector in report["sectors"]:
         parts.append(f'<article class="sector" id="sector-{escape(sector["slug"])}">')
         parts.append(f"<h3>{escape(sector['name'])}</h3>")
@@ -38,9 +53,12 @@ def render_painel(report: dict) -> str:
             "</p>"
         )
         parts.append(f'<p class="routes">{_routes(sector["turns"])}</p>')
+        parts.append(_cap_line(sector))
+        if role == "admin":
+            parts.append(_cap_form(sector))
         if sector["notice"]:
             parts.append(f'<p class="empty">{escape(sector["notice"])}</p>')
-        parts.append(_people(sector["people"]))
+        parts.append(_people(sector["people"], editable=role == "gestor"))
         parts.append("</article>")
     parts.append("</section>")
     parts.append('<section class="block"><h2>Modelos</h2>')
@@ -68,12 +86,47 @@ def _machine(report: dict) -> str:
     return f'<p class="note" id="machine">Máquina no mês: {escape(report["machine_label"])}</p>'
 
 
-def _people(people: list) -> str:
+def _cap_line(sector: dict) -> str:
+    slug = escape(sector["slug"])
+    if sector.get("cap_notice"):
+        return f'<p class="note" id="cap-{slug}">{escape(sector["cap_notice"])}</p>'
+    return (
+        f'<p class="note" id="cap-{slug}">'
+        f'Teto {sector["effective_cap_tokens"]} · distribuído {sector["distributed_tokens"]} · '
+        f'reserva {sector["reserve_tokens"]}</p>'
+    )
+
+
+def _cap_form(sector: dict) -> str:
+    slug = escape(sector["slug"], quote=True)
+    current = sector.get("monthly_cap_tokens")
+    value = "" if current is None else str(current)
+    return (
+        '<p class="edit"><label>Teto do setor '
+        f'<input id="cap-input-{slug}" type="number" min="0" step="1" value="{escape(value, quote=True)}">'
+        f'</label> <button type="button" data-save-cap="{slug}">Salvar teto</button></p>'
+    )
+
+
+def _people(people: list, *, editable: bool = False) -> str:
     if not people:
         return ""
     rows = []
     for person in people:
         turns = person["turns"]
+        email = escape(person["email"], quote=True)
+        label = escape(person.get("percent_label") or "sem limite")
+        if editable:
+            current = person.get("monthly_limit_tokens")
+            value = "" if current is None else str(current)
+            limit_cell = (
+                f'<span class="num">{label}</span> '
+                f'<input data-limit-for="{email}" type="number" min="0" step="1" '
+                f'value="{escape(value, quote=True)}"> '
+                f'<button type="button" data-save-limit="{email}">Salvar limite</button>'
+            )
+        else:
+            limit_cell = f'<span class="num">{label}</span>'
         rows.append(
             "<tr>"
             f"<td>{escape(person['name'])} <span class=\"who\">{escape(person['email'])}</span></td>"
@@ -82,12 +135,61 @@ def _people(people: list) -> str:
             f'<td class="num">{turns["numero"]}</td>'
             f'<td class="num">{turns["simples"]}</td>'
             f'<td class="num">{turns["forte"]}</td>'
+            f"<td>{limit_cell}</td>"
             "</tr>"
         )
     return (
         '<div class="table-scroll"><table><thead><tr>'
         "<th>Pessoa</th><th>Tokens</th><th>Custo</th>"
-        "<th>Número</th><th>Simples</th><th>Forte</th>"
+        "<th>Número</th><th>Simples</th><th>Forte</th><th>Limite</th>"
+        "</tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table></div>"
+    )
+
+
+def render_colaborador(report: dict) -> str:
+    person = report["person"]
+    parts = ['<section class="block" id="person">']
+    parts.append(f'<p class="stat" id="own-tokens">{person["tokens"]} tokens no mês</p>')
+    if person.get("notice"):
+        parts.append(f'<p class="note" id="limit-notice">{escape(person["notice"])}</p>')
+    else:
+        parts.append(
+            '<p class="stat" id="limit-counter">'
+            f'Limite do mês (rota forte): {person["spent_strong_tokens"]} / '
+            f'{person["effective_limit_tokens"]} tokens ({person["percent"]}%)'
+            "</p>"
+        )
+    if person.get("warning"):
+        parts.append(f'<p class="note" id="limit-warning">{escape(person["warning"])}</p>')
+    parts.append(f'<p class="routes" id="own-routes">{_routes(person["turns"])}</p>')
+    parts.append("</section>")
+    parts.append('<section class="block"><h2>Turnos</h2>')
+    if report["events"]:
+        parts.append(_own_events(report["events"]))
+    else:
+        parts.append('<p class="empty">Nenhum turno neste mês.</p>')
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def _own_events(events: list) -> str:
+    rows = []
+    for event in events:
+        rows.append(
+            "<tr>"
+            f'<td class="num">{escape(event["when"])}</td>'
+            f"<td>{escape(event['event_label'])}</td>"
+            f"<td>{escape(event['route_label'])}</td>"
+            f"<td>{escape(event['route_reason'])}</td>"
+            f"<td>{escape(event['model_id'])}</td>"
+            f'<td class="num">{escape(event["tokens_label"])}</td>'
+            "</tr>"
+        )
+    return (
+        '<div class="table-scroll"><table class="wide"><thead><tr>'
+        "<th>Quando</th><th>Tipo</th><th>Rota</th><th>Motivo</th><th>Modelo</th><th>Tokens</th>"
         "</tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table></div>"
@@ -146,7 +248,7 @@ SHELL = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uso da empresa</title>
+  <title>__TITLE__</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -226,6 +328,26 @@ SHELL = """<!DOCTYPE html>
       font-size: 1.15rem;
       margin-top: 0.3rem;
     }
+    .edit { margin-top: 0.45rem; }
+    .edit input[type="number"], td input[type="number"] {
+      font-family: var(--font-mono);
+      width: 7.5rem;
+      color: var(--color-ink);
+      background: var(--color-paper);
+      border: 1px solid var(--color-muted);
+      border-radius: 4px;
+      padding: 0.25rem 0.4rem;
+    }
+    button {
+      font-family: var(--font-sans);
+      color: var(--color-paper);
+      background: var(--color-ink);
+      border: 0;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+    }
+    .form-error { color: var(--color-accent); min-height: 1.2em; margin: 0 0 0.6rem; }
     .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; margin-top: 0.45rem; }
     table { border-collapse: collapse; width: max-content; min-width: 100%; }
     th, td { text-align: left; padding: 0.3rem 0.85rem 0.3rem 0; white-space: nowrap; vertical-align: baseline; }
@@ -234,8 +356,8 @@ SHELL = """<!DOCTYPE html>
 </head>
 <body data-user-email="__EMAIL__" data-machine="__MACHINE__">
   <main class="wrap">
-    <p class="eyebrow">Administrador</p>
-    <h1>Uso da empresa</h1>
+    <p class="eyebrow">__EYEBROW__</p>
+    <h1>__TITLE__</h1>
     <p class="safety">__SAFETY__</p>
     <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
     <div id="painel">__PAINEL__</div>
@@ -253,32 +375,55 @@ SHELL = """<!DOCTYPE html>
       if (data.machine_notice) return '<p class="note" id="machine">' + esc(data.machine_notice) + "</p>";
       return '<p class="note" id="machine">Máquina no mês: ' + esc(data.machine_label) + "</p>";
     }
-    function peopleTable(people) {
+    function capLine(sector) {
+      if (sector.cap_notice) return '<p class="note" id="cap-' + esc(sector.slug) + '">' + esc(sector.cap_notice) + "</p>";
+      return '<p class="note" id="cap-' + esc(sector.slug) + '">Teto ' + sector.effective_cap_tokens + " · distribuído " + sector.distributed_tokens + " · reserva " + sector.reserve_tokens + "</p>";
+    }
+    function capForm(sector) {
+      var value = sector.monthly_cap_tokens == null ? "" : String(sector.monthly_cap_tokens);
+      return '<p class="edit"><label>Teto do setor <input id="cap-input-' + esc(sector.slug) + '" type="number" min="0" step="1" value="' + esc(value) + '"></label> <button type="button" data-save-cap="' + esc(sector.slug) + '">Salvar teto</button></p>';
+    }
+    function peopleTable(people, editable) {
       if (!people.length) return "";
-      var html = '<div class="table-scroll"><table><thead><tr><th>Pessoa</th><th>Tokens</th><th>Custo</th><th>Número</th><th>Simples</th><th>Forte</th></tr></thead><tbody>';
+      var html = '<div class="table-scroll"><table><thead><tr><th>Pessoa</th><th>Tokens</th><th>Custo</th><th>Número</th><th>Simples</th><th>Forte</th><th>Limite</th></tr></thead><tbody>';
       people.forEach(function (person) {
+        var label = esc(person.percent_label || "sem limite");
+        var limitCell = '<span class="num">' + label + "</span>";
+        if (editable) {
+          var value = person.monthly_limit_tokens == null ? "" : String(person.monthly_limit_tokens);
+          limitCell += ' <input data-limit-for="' + esc(person.email) + '" type="number" min="0" step="1" value="' + esc(value) + '">';
+          limitCell += ' <button type="button" data-save-limit="' + esc(person.email) + '">Salvar limite</button>';
+        }
         html += "<tr><td>" + esc(person.name) + ' <span class="who">' + esc(person.email) + "</span></td>";
         html += '<td class="num">' + person.tokens + "</td>";
         html += '<td class="num">' + esc(person.cost_label) + "</td>";
         html += '<td class="num">' + person.turns.numero + "</td>";
         html += '<td class="num">' + person.turns.simples + "</td>";
-        html += '<td class="num">' + person.turns.forte + "</td></tr>";
+        html += '<td class="num">' + person.turns.forte + "</td>";
+        html += "<td>" + limitCell + "</td></tr>";
       });
       return html + "</tbody></table></div>";
     }
     function renderPainel(data) {
-      var html = '<section class="block" id="company"><h2>Empresa</h2>';
-      html += '<p class="stat"><span class="num" id="company-tokens">' + data.company.tokens + '</span> tokens <span class="num" id="company-cost">' + esc(data.company.cost_label) + "</span></p>";
-      html += '<p class="routes" id="company-routes">' + routes(data.company.turns) + "</p>";
-      html += '<p class="note">A empresa não tem teto.</p>';
-      html += machineLine(data);
-      html += '</section><section class="block"><h2>Setores</h2>';
+      var role = data.viewer ? data.viewer.role : "admin";
+      var html = '<p class="form-error" id="form-error"></p>';
+      if (data.company) {
+        html += '<section class="block" id="company"><h2>Empresa</h2>';
+        html += '<p class="stat"><span class="num" id="company-tokens">' + data.company.tokens + '</span> tokens <span class="num" id="company-cost">' + esc(data.company.cost_label) + "</span></p>";
+        html += '<p class="routes" id="company-routes">' + routes(data.company.turns) + "</p>";
+        html += '<p class="note">A empresa não tem teto.</p>';
+        html += machineLine(data);
+        html += "</section>";
+      }
+      html += '<section class="block"><h2>' + (role === "gestor" ? "Setor" : "Setores") + "</h2>";
       data.sectors.forEach(function (sector) {
         html += '<article class="sector" id="sector-' + esc(sector.slug) + '"><h3>' + esc(sector.name) + "</h3>";
         html += '<p class="stat"><span class="num">' + sector.tokens + '</span> tokens <span class="num">' + esc(sector.cost_label) + "</span></p>";
         html += '<p class="routes">' + routes(sector.turns) + "</p>";
+        html += capLine(sector);
+        if (role === "admin") html += capForm(sector);
         if (sector.notice) html += '<p class="empty">' + esc(sector.notice) + "</p>";
-        html += peopleTable(sector.people);
+        html += peopleTable(sector.people, role === "gestor");
         html += "</article>";
       });
       html += '</section><section class="block"><h2>Modelos</h2>';
@@ -305,13 +450,214 @@ SHELL = """<!DOCTYPE html>
       html += "</section>";
       return html;
     }
-    document.getElementById("month").addEventListener("change", function (event) {
+    function authQuery() {
       var params = new URLSearchParams();
-      params.set("month", event.target.value);
       var email = document.body.dataset.userEmail || "";
-      var machine = document.body.dataset.machine || "";
       if (email) params.set("user_email", email);
+      return params;
+    }
+    function showError(message) {
+      var el = document.getElementById("form-error");
+      if (el) el.textContent = message;
+    }
+    function reloadPainel() {
+      var params = authQuery();
+      params.set("month", document.getElementById("month").value);
+      var machine = document.body.dataset.machine || "";
       if (machine) params.set("machine_monthly_usd", machine);
+      return fetch("/api/uso?" + params.toString()).then(function (response) {
+        if (!response.ok) return;
+        return response.json().then(function (data) {
+          document.getElementById("painel").innerHTML = renderPainel(data);
+          var url = new URL(window.location.href);
+          url.searchParams.set("month", data.month);
+          history.replaceState(null, "", url);
+        });
+      });
+    }
+    function wholeTokens(raw) {
+      var text = String(raw == null ? "" : raw).trim();
+      if (!/^\\d+$/.test(text)) return null;
+      return Number(text);
+    }
+    function putJson(url, body) {
+      var params = authQuery();
+      return fetch(url + "?" + params.toString(), {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) {
+            showError(data.detail || "Não deu para salvar.");
+            return;
+          }
+          return reloadPainel();
+        });
+      });
+    }
+    document.getElementById("month").addEventListener("change", reloadPainel);
+    document.getElementById("painel").addEventListener("click", function (event) {
+      var capBtn = event.target.closest("[data-save-cap]");
+      if (capBtn) {
+        var slug = capBtn.getAttribute("data-save-cap");
+        var capInput = document.getElementById("cap-input-" + slug);
+        var cap = wholeTokens(capInput ? capInput.value : "");
+        if (cap == null) {
+          showError("Informe um número inteiro de tokens.");
+          return;
+        }
+        putJson("/api/setores/" + encodeURIComponent(slug) + "/teto", {monthly_cap_tokens: cap});
+        return;
+      }
+      var limitBtn = event.target.closest("[data-save-limit]");
+      if (!limitBtn) return;
+      var email = limitBtn.getAttribute("data-save-limit");
+      var limitInput = document.querySelector('[data-limit-for="' + email + '"]');
+      var raw = limitInput ? String(limitInput.value).trim() : "";
+      var payload = {monthly_limit_tokens: raw === "" ? null : wholeTokens(raw)};
+      if (raw !== "" && payload.monthly_limit_tokens == null) {
+        showError("Informe um número inteiro de tokens.");
+        return;
+      }
+      putJson("/api/pessoas/" + encodeURIComponent(email) + "/limite", payload);
+    });
+  </script>
+</body>
+</html>
+"""
+
+COLAB_SHELL = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seu uso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: "Geist", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", "Noto Serif", serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .wrap {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 28px 28px 48px;
+      min-width: 0;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.4rem;
+    }
+    h1, h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    h1 { font-size: 2rem; margin-bottom: 1rem; }
+    h2 { font-size: 1.45rem; margin-bottom: 0.6rem; }
+    .safety {
+      max-width: 68ch;
+      padding-left: 0.9rem;
+      border-left: 3px solid var(--color-accent);
+      margin-bottom: 1.25rem;
+    }
+    .month { margin-bottom: 1.25rem; }
+    .month label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-right: 0.5rem;
+    }
+    input[type="month"] {
+      font-family: var(--font-sans);
+      color: var(--color-ink);
+      background: var(--color-paper);
+      border: 1px solid var(--color-muted);
+      border-radius: 4px;
+      padding: 0.3rem 0.45rem;
+    }
+    input[type="month"]:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+    .block { margin-bottom: 1.5rem; min-width: 0; }
+    .stat { margin: 0.15rem 0; }
+    .num { font-family: var(--font-mono); }
+    .routes { color: var(--color-muted); }
+    .note, .empty {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      margin-top: 0.3rem;
+    }
+    .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; margin-top: 0.45rem; }
+    table { border-collapse: collapse; width: max-content; min-width: 100%; }
+    th, td { text-align: left; padding: 0.3rem 0.85rem 0.3rem 0; white-space: nowrap; vertical-align: baseline; }
+    th { color: var(--color-muted); font-weight: 500; font-size: 0.78rem; }
+  </style>
+</head>
+<body data-user-email="__EMAIL__" data-machine="__MACHINE__">
+  <main class="wrap">
+    <p class="eyebrow">Colaborador</p>
+    <h1>Seu uso</h1>
+    <p class="safety">__SAFETY__</p>
+    <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
+    <div id="painel">__PAINEL__</div>
+  </main>
+  <script>
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch];
+      });
+    }
+    function renderPainel(data) {
+      var person = data.person;
+      var html = '<section class="block" id="person">';
+      html += '<p class="stat" id="own-tokens">' + person.tokens + " tokens no mês</p>";
+      if (person.notice) {
+        html += '<p class="note" id="limit-notice">' + esc(person.notice) + "</p>";
+      } else {
+        html += '<p class="stat" id="limit-counter">Limite do mês (rota forte): ' + person.spent_strong_tokens + " / " + person.effective_limit_tokens + " tokens (" + person.percent + "%)</p>";
+      }
+      if (person.warning) html += '<p class="note" id="limit-warning">' + esc(person.warning) + "</p>";
+      html += '<p class="routes" id="own-routes">número ' + person.turns.numero + " · simples " + person.turns.simples + " · forte " + person.turns.forte + "</p>";
+      html += '</section><section class="block"><h2>Turnos</h2>';
+      if (!data.events.length) {
+        html += '<p class="empty">Nenhum turno neste mês.</p>';
+      } else {
+        html += '<div class="table-scroll"><table class="wide"><thead><tr><th>Quando</th><th>Tipo</th><th>Rota</th><th>Motivo</th><th>Modelo</th><th>Tokens</th></tr></thead><tbody>';
+        data.events.forEach(function (event) {
+          html += '<tr><td class="num">' + esc(event.when) + "</td><td>" + esc(event.event_label) + "</td><td>" + esc(event.route_label) + "</td><td>" + esc(event.route_reason) + "</td><td>" + esc(event.model_id) + '</td><td class="num">' + esc(event.tokens_label) + "</td></tr>";
+        });
+        html += "</tbody></table></div>";
+      }
+      html += "</section>";
+      return html;
+    }
+    document.getElementById("month").addEventListener("change", function () {
+      var params = new URLSearchParams();
+      params.set("month", document.getElementById("month").value);
+      var email = document.body.dataset.userEmail || "";
+      if (email) params.set("user_email", email);
       fetch("/api/uso?" + params.toString()).then(function (response) {
         if (!response.ok) return;
         response.json().then(function (data) {

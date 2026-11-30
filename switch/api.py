@@ -11,12 +11,13 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 
 from switch.auth import allowed
 from switch.gateway import GatewayError, LiteLLMGateway
+from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
 from switch.store import Store
-from switch.usage import UsageInputError, parse_machine, parse_month, report
+from switch.usage import UsageInputError, parse_machine, parse_month, present, report, scope_snapshot
 
 MODEL_SECTOR = {
     "setor-financeiro": "financeiro",
@@ -100,6 +101,18 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
             )
 
         decision = decide(question, attachment, history)
+        if decision.route == "forte":
+            account = app.state.store.account(user["id"])
+            blocked = forte_block(user["role"], account["cap"], account["limit"])
+            if blocked:
+                app.state.store.add_event(
+                    user_id=user["id"],
+                    sector_id=sector["id"],
+                    event_type="blocked_by_limit",
+                    route="forte",
+                    route_reason="bloqueado por limite",
+                )
+                raise HTTPException(status_code=429, detail=blocked)
         return await _complete(
             app,
             body,
@@ -136,6 +149,40 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
     ):
         return _usage(request, month, machine_monthly_usd, user_email)
 
+    @app.put("/api/setores/{slug}/teto")
+    async def put_cap(request: Request, slug: str, user_email: str | None = None):
+        viewer = _viewer(request, user_email)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail="Só o administrador define o teto do setor.")
+        sector = request.app.state.store.sector_by_slug(slug)
+        if sector is None:
+            raise HTTPException(status_code=404, detail="Este setor não existe.")
+        body = await _object_body(request)
+        try:
+            tokens = parse_token_amount(body.get("monthly_cap_tokens"), allow_null=False)
+            return request.app.state.store.set_cap(sector["id"], tokens)
+        except LimitRejected as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+
+    @app.put("/api/pessoas/{email}/limite")
+    async def put_limit(request: Request, email: str, user_email: str | None = None):
+        viewer = _viewer(request, user_email)
+        if viewer["role"] != "gestor":
+            raise HTTPException(status_code=403, detail="Só o gestor do setor define o limite.")
+        target = request.app.state.store.user_by_email(email)
+        if target is None:
+            raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
+        if target["role"] == "admin":
+            raise HTTPException(status_code=422, detail="O administrador não tem limite neste setor.")
+        if target["sector_id"] != viewer["sector_id"]:
+            raise HTTPException(status_code=403, detail="Só o gestor do setor define o limite.")
+        body = await _object_body(request)
+        try:
+            tokens = parse_token_amount(body.get("monthly_limit_tokens"), allow_null=True)
+            return request.app.state.store.set_limit(target["id"], tokens)
+        except LimitRejected as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+
     @app.get("/uso")
     def uso_page(
         request: Request,
@@ -148,7 +195,7 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
             render_page(
                 payload,
                 user_email=_viewer_email(request, user_email),
-                machine_query=payload["machine_monthly_usd"] or "",
+                machine_query=payload.get("machine_monthly_usd") or "",
             )
         )
 
@@ -164,7 +211,6 @@ async def _complete(app, body, model, messages, model_id, record):
     visible = text
     if record is not None:
         user, sector, decision = record
-        visible = text + footer(decision, prompt_tokens, completion_tokens, total)
         app.state.store.add_event(
             user_id=user["id"],
             sector_id=sector["id"],
@@ -176,6 +222,11 @@ async def _complete(app, body, model, messages, model_id, record):
             completion_tokens=completion_tokens,
             cost_usd=float(cost_usd(decision.model_id, prompt_tokens, completion_tokens)),
         )
+        account = app.state.store.account(user["id"])
+        counter, warning = usage_counter(
+            user["role"], account["cap"], account["limit"], account["spent"]
+        )
+        visible = text + footer(decision, prompt_tokens, completion_tokens, total, counter, warning)
     if body.get("stream") is True:
         return StreamingResponse(_sse(visible, model), media_type="text/event-stream")
     return _completion(visible, model, prompt_tokens, completion_tokens, total)
@@ -212,28 +263,40 @@ def _viewer_email(request: Request, user_email: str | None) -> str:
     return (user_email or "").strip()
 
 
-def _require_admin(request: Request, user_email: str | None) -> None:
+def _viewer(request: Request, user_email: str | None) -> dict:
     email = _viewer_email(request, user_email)
     user = request.app.state.store.user_by_email(email) if email else None
-    if user is None or user["role"] != "admin":
-        raise HTTPException(status_code=403, detail="Só o administrador vê o uso da empresa.")
+    if user is None:
+        raise HTTPException(status_code=403, detail="Não reconheço este usuário.")
+    return user
 
 
 def _usage(request: Request, month: str | None, machine_raw: str | None, user_email: str | None):
-    _require_admin(request, user_email)
+    viewer = _viewer(request, user_email)
     try:
         month_key = parse_month(month)
         machine = parse_machine(machine_raw)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
-    snap = request.app.state.store.snapshot(month_key)
-    return report(
+    snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
+    payload = report(
         snap["sectors"],
         snap["users"],
         snap["events"],
         month=month_key,
         machine_monthly_usd=machine,
     )
+    return present(payload, viewer)
+
+
+async def _object_body(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=422, detail="Informe um número inteiro de tokens.") from None
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail="Informe um número inteiro de tokens.")
+    return body
 
 
 async def _json_body(request: Request) -> dict:
@@ -276,13 +339,17 @@ def _content(message) -> str:
 ROUTE_LABEL = {"numero": "número", "simples": "simples", "forte": "forte"}
 
 
-def footer(decision, prompt_tokens: int, completion_tokens: int, total: int) -> str:
-    return (
+def footer(decision, prompt_tokens: int, completion_tokens: int, total: int, counter: str, warning: str | None) -> str:
+    text = (
         f"\n\nRota: {ROUTE_LABEL[decision.route]}\n"
         f"Motivo: {decision.reason}\n"
         f"Modelo: {decision.model_id}\n"
-        f"Tokens: {prompt_tokens} + {completion_tokens} = {total}"
+        f"Tokens: {prompt_tokens} + {completion_tokens} = {total}\n"
+        f"{counter}"
     )
+    if warning:
+        text += f"\n{warning}"
+    return text
 
 
 def _completion(text, model, prompt_tokens, completion_tokens, total) -> dict:
