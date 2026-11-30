@@ -13,21 +13,40 @@ def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     text = Path("docker-compose.yml").read_text(encoding="utf-8")
     assert PHRASE in text
     banners = _banners(text)
-    assert [item["id"] for item in banners] == ["seguranca", "menu-switch"]
+    assert [item["id"] for item in banners] == ["seguranca"]
+    assert "menu-switch" not in text
+    assert "ghcr.io/open-webui/open-webui:main" not in text
     assert all(item["dismissible"] is False for item in banners)
     security = banners[0]
     assert security["type"] == "warning"
     assert security["title"] == "Aviso"
     assert security["content"] == PHRASE
     assert "<a" not in security["content"]
-    menu = banners[1]
-    assert menu["type"] == "info"
-    assert menu["title"] == "Menu"
-    assert menu["content"] == (
-        '<a href="http://localhost:8000/uso">Uso e limites</a> · '
-        '<a href="http://localhost:8000/registros">Registros</a>'
-    )
-    assert 'target="_blank"' not in menu["content"]
+    webui = text.split("  open-webui:", 1)[1]
+    assert "build: ./open-webui" in webui
+    assert "image:" not in webui.split("environment:", 1)[0]
+    assert "open-webui:/app/backend/data" in webui
+    for flag in (
+        'ENABLE_OLLAMA_API: "false"',
+        'ENABLE_NOTES: "false"',
+        'ENABLE_CODE_EXECUTION: "false"',
+        'ENABLE_CODE_INTERPRETER: "false"',
+        'ENABLE_COMMUNITY_SHARING: "false"',
+        'ENABLE_API_KEYS: "${ENABLE_API_KEYS:-false}"',
+        'ENABLE_WEB_SEARCH: "false"',
+        'ENABLE_IMAGE_GENERATION: "false"',
+        'USER_PERMISSIONS_WORKSPACE_MODELS_ACCESS: "false"',
+        'USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ACCESS: "false"',
+        'USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS: "false"',
+        'USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS: "false"',
+        'USER_PERMISSIONS_WORKSPACE_SKILLS_ACCESS: "false"',
+        'USER_PERMISSIONS_CHAT_CONTROLS: "false"',
+        'USER_PERMISSIONS_CHAT_EXPORT: "false"',
+        'USER_PERMISSIONS_CHAT_IMPORT: "false"',
+        'USER_PERMISSIONS_CHAT_FILE_UPLOAD: "true"',
+        "WEBUI_SECRET_KEY_FILE: ${WEBUI_SECRET_KEY_FILE:-/app/backend/data/.webui_secret_key}",
+    ):
+        assert flag in webui
     switch = text.split("  switch:", 1)[1].split("  open-webui:", 1)[0]
     assert "OPENWEBUI_BASE_URL: http://open-webui:8080" in switch
     assert "OPENWEBUI_PUBLIC_URL: http://localhost:3000" in switch

@@ -8,3 +8,6 @@ data/*
 !data/conjunto_medicao.json
 medicoes/
 *.db
+node_modules/
+build/
+.svelte-kit/
