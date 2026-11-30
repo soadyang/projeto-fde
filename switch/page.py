@@ -1,7 +1,80 @@
 from html import escape
 from urllib.parse import urlencode
 
+from switch.session import public_url
 from switch.usage import SAFETY
+
+_ROLE = {
+    "admin": "Administrador",
+    "gestor": "Gestor",
+    "colaborador": "Colaborador",
+}
+
+
+def _qs(user_email: str, month: str) -> str:
+    pairs = {}
+    if user_email:
+        pairs["user_email"] = user_email
+    if month:
+        pairs["month"] = month
+    encoded = urlencode(pairs)
+    return f"?{encoded}" if encoded else ""
+
+
+def _menu_link(href: str, label: str, *, current: bool, link_id: str | None) -> str:
+    ident = f' id="{link_id}"' if link_id else ""
+    current_attr = ' aria-current="page"' if current else ""
+    return f'<a{ident} href="{escape(href, quote=True)}"{current_attr}>{label}</a>'
+
+
+def _menu(report: dict, user_email: str, *, active: str) -> str:
+    viewer = report.get("viewer") or {}
+    name = viewer.get("name") or ""
+    role = _ROLE.get(viewer.get("role"), "")
+    month = report.get("month") or ""
+    uso = "/uso" + _qs(user_email, month)
+    registros = "/registros" + _qs(user_email, month)
+    who = escape(f"{name} · {role}")
+    links = (
+        f'<a href="{escape(public_url(), quote=True)}">Chat</a>'
+        + _menu_link(
+            uso,
+            "Uso e limites",
+            current=active == "uso",
+            link_id=None if active == "uso" else "back-uso",
+        )
+        + _menu_link(
+            registros,
+            "Registros",
+            current=active == "registros",
+            link_id="nav-registros" if active == "uso" else None,
+        )
+        + f'<span class="whoami">{who}</span>'
+    )
+    return _MENU_STYLE + f'<nav class="menu" aria-label="Menu">{links}</nav>'
+
+
+_MENU_STYLE = """<style>
+.menu { display: flex; flex-wrap: wrap; gap: 0.75rem 1.1rem; align-items: baseline; margin: 0 0 1.25rem; max-width: 100%; }
+.menu a { color: var(--color-accent); white-space: nowrap; }
+.menu a[aria-current="page"] { color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.whoami { margin-left: auto; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.78rem; }
+</style>
+"""
+
+_MONTH_SCRIPT = """<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var month = document.getElementById("month");
+  var link = document.getElementById("nav-registros") || document.getElementById("back-uso");
+  if (!month || !link) return;
+  month.addEventListener("change", function () {
+    var url = new URL(link.getAttribute("href"), window.location.href);
+    url.searchParams.set("month", month.value);
+    link.setAttribute("href", url.pathname + url.search);
+  });
+});
+</script>
+"""
 
 
 def render_page(report: dict, *, user_email: str, machine_query: str) -> str:
@@ -16,13 +89,12 @@ def render_page(report: dict, *, user_email: str, machine_query: str) -> str:
         page = page.replace("__EYEBROW__", "Administrador" if role == "admin" else "Gestor")
         page = page.replace("__PAINEL__", render_painel(report))
         machine = escape(machine_query, quote=True)
-    records = "/registros?" + urlencode({"user_email": user_email, "month": report["month"]})
-    page = page.replace("__REGISTROS__", escape(records, quote=True))
+    page = page.replace("__MENU__", _menu(report, user_email, active="uso"))
     page = page.replace("__SAFETY__", escape(SAFETY))
     page = page.replace("__EMAIL__", escape(user_email, quote=True))
     page = page.replace("__MACHINE__", machine)
     page = page.replace("__MONTH__", escape(report["month"]))
-    return page
+    return page.replace("</body>", _MONTH_SCRIPT + "</body>", 1)
 
 
 def render_painel(report: dict) -> str:
@@ -381,11 +453,11 @@ SHELL = """<!DOCTYPE html>
 </head>
 <body data-user-email="__EMAIL__" data-machine="__MACHINE__">
   <main class="wrap">
+    __MENU__
     <p class="eyebrow">__EYEBROW__</p>
     <h1>__TITLE__</h1>
     <p class="safety">__SAFETY__</p>
     <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
-    <p class="links"><a href="__REGISTROS__">Registros</a></p>
     <div id="painel">__PAINEL__</div>
   </main>
   <script>
@@ -677,11 +749,11 @@ COLAB_SHELL = """<!DOCTYPE html>
 </head>
 <body data-user-email="__EMAIL__" data-machine="__MACHINE__">
   <main class="wrap">
+    __MENU__
     <p class="eyebrow">Colaborador</p>
     <h1>Seu uso</h1>
     <p class="safety">__SAFETY__</p>
     <p class="month"><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
-    <p class="links"><a href="__REGISTROS__">Registros</a></p>
     <div id="painel">__PAINEL__</div>
   </main>
   <script>
@@ -740,15 +812,14 @@ def render_registros(report: dict, *, user_email: str) -> str:
     role = report.get("viewer", {}).get("role", "admin")
     show_cost = role != "colaborador"
     shell = REGISTROS_SHELL if show_cost else REGISTROS_COLAB
-    uso = "/uso?" + urlencode({"user_email": user_email, "month": report["month"]})
     page = shell
+    page = page.replace("__MENU__", _menu(report, user_email, active="registros"))
     page = page.replace("__EMAIL__", escape(user_email, quote=True))
     page = page.replace("__MONTH__", escape(report["month"]))
-    page = page.replace("__USO__", escape(uso, quote=True))
     page = page.replace("__TYPE__", _options(_TYPE_OPTIONS, report.get("event_type")))
     page = page.replace("__ROUTE__", _options(_ROUTE_OPTIONS, report.get("route")))
     page = page.replace("__ROWS__", _record_rows(report["events"], show_cost=show_cost))
-    return page
+    return page.replace("</body>", _MONTH_SCRIPT + "</body>", 1)
 
 
 def _options(options, current) -> str:
@@ -830,8 +901,8 @@ _REGISTROS_HEAD = """<!DOCTYPE html>
 </head>
 <body data-user-email="__EMAIL__">
   <main class="wrap">
+    __MENU__
     <h1>Registros</h1>
-    <p class="links"><a id="back-uso" href="__USO__">Uso e limites</a></p>
     <div class="filters">
       <p><label for="month">Mês</label><input id="month" type="month" value="__MONTH__"></p>
       <p><label for="event_type">Tipo</label><select id="event_type">__TYPE__</select></p>

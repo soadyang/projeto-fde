@@ -245,8 +245,9 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         user_email: str | None = None,
     ):
         payload = _registros(request, month, event_type, route, user_email)
+        viewer, via_cookie = _identity(request, user_email)
         return HTMLResponse(
-            render_registros(payload, user_email=_viewer_email(request, user_email))
+            render_registros(payload, user_email="" if via_cookie else viewer["email"])
         )
 
     @app.get("/uso")
@@ -257,10 +258,11 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         user_email: str | None = None,
     ):
         payload = _usage(request, month, machine_monthly_usd, user_email)
+        viewer, via_cookie = _identity(request, user_email)
         return HTMLResponse(
             render_page(
                 payload,
-                user_email=_viewer_email(request, user_email),
+                user_email="" if via_cookie else viewer["email"],
                 machine_query=payload.get("machine_monthly_usd") or "",
             )
         )
@@ -320,11 +322,6 @@ def _user(request: Request) -> dict:
     if user is None:
         raise HTTPException(status_code=401, detail="Não reconheço este usuário.")
     return user
-
-
-def _viewer_email(request: Request, user_email: str | None) -> str:
-    user, _via_cookie = _identity(request, user_email)
-    return user["email"]
 
 
 def _viewer(request: Request, user_email: str | None) -> dict:
