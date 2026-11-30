@@ -41,6 +41,7 @@ def render_painel(report: dict) -> str:
                 "</section>",
             ]
         )
+    parts.append(_estimated(report))
     heading = "Setor" if role == "gestor" else "Setores"
     parts.append(f'<section class="block"><h2>{heading}</h2>')
     for sector in report["sectors"]:
@@ -84,6 +85,21 @@ def _machine(report: dict) -> str:
     if report["machine_notice"]:
         return f'<p class="note" id="machine">{escape(report["machine_notice"])}</p>'
     return f'<p class="note" id="machine">Máquina no mês: {escape(report["machine_label"])}</p>'
+
+
+def _estimated(report: dict) -> str:
+    if "estimated_simples_label" not in report:
+        return ""
+    parts = [
+        '<section class="block" id="estimated"><h2>Economia estimada</h2>',
+        f'<p id="estimated-simples">Rota simples: {escape(report["estimated_simples_label"])}</p>',
+        f'<p id="estimated-numero">Rota de número: {escape(report["estimated_numero_label"])}</p>',
+        f'<p id="estimated-gross">Total bruto: {escape(report["estimated_gross_label"])}</p>',
+    ]
+    if report.get("estimated_net_label"):
+        parts.append(f'<p id="estimated-net">Saldo estimado: {escape(report["estimated_net_label"])}</p>')
+    parts.append("</section>")
+    return "".join(parts)
 
 
 def _cap_line(sector: dict) -> str:
@@ -415,6 +431,14 @@ SHELL = """<!DOCTYPE html>
         html += '<p class="routes" id="company-routes">' + routes(data.company.turns) + "</p>";
         html += '<p class="note">A empresa não tem teto.</p>';
         html += machineLine(data);
+        html += "</section>";
+      }
+      if (data.estimated_simples_label) {
+        html += '<section class="block" id="estimated"><h2>Economia estimada</h2>';
+        html += '<p id="estimated-simples">Rota simples: ' + esc(data.estimated_simples_label) + "</p>";
+        html += '<p id="estimated-numero">Rota de número: ' + esc(data.estimated_numero_label) + "</p>";
+        html += '<p id="estimated-gross">Total bruto: ' + esc(data.estimated_gross_label) + "</p>";
+        if (data.estimated_net_label) html += '<p id="estimated-net">Saldo estimado: ' + esc(data.estimated_net_label) + "</p>";
         html += "</section>";
       }
       html += '<section class="block"><h2>' + (role === "gestor" ? "Setor" : "Setores") + "</h2>";

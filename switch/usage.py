@@ -2,6 +2,7 @@ import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from switch.pricing import cost_usd
 from switch.limits import (
     COLAB_NO_LIMIT,
     NO_CAP_PAGE,
@@ -70,7 +71,7 @@ def format_usd(amount: Decimal) -> str:
     frac = frac.rstrip("0")
     if len(frac) < 2:
         frac = frac.ljust(2, "0")
-    return f"US$ {sign}{whole},{frac}"
+    return f"{sign}US$ {whole},{frac}"
 
 
 def _money(value) -> Decimal:
@@ -257,7 +258,42 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         "sectors": sector_rows,
         "models": model_rows,
         "events": event_rows,
+        **_estimate(events, machine_monthly_usd),
     }
+
+
+def _estimate(events, machine: Decimal | None) -> dict:
+    simples = Decimal("0")
+    numero = Decimal("0")
+    for event in events:
+        if event.get("event_type") != "turn" or event.get("route") not in ("simples", "numero"):
+            continue
+        gross = cost_usd(
+            "strong-gemini",
+            int(event.get("prompt_tokens") or 0),
+            int(event.get("completion_tokens") or 0),
+        )
+        delta = gross - _money(event.get("cost_usd"))
+        if event.get("route") == "simples":
+            simples += delta
+        else:
+            numero += delta
+    gross_total = simples + numero
+    result = {
+        "estimated_simples_usd": f"{simples.quantize(_QUANT):.6f}",
+        "estimated_simples_label": f"{format_usd(simples)} estimado",
+        "estimated_numero_usd": f"{numero.quantize(_QUANT):.6f}",
+        "estimated_numero_label": f"{format_usd(numero)} estimado",
+        "estimated_gross_usd": f"{gross_total.quantize(_QUANT):.6f}",
+        "estimated_gross_label": f"{format_usd(gross_total)} estimado",
+        "estimated_net_usd": None,
+        "estimated_net_label": None,
+    }
+    if machine is not None:
+        net = (gross_total - machine).quantize(_QUANT)
+        result["estimated_net_usd"] = f"{net:.6f}"
+        result["estimated_net_label"] = f"{format_usd(net)} estimado"
+    return result
 
 
 def scope_snapshot(snap: dict, viewer: dict) -> dict:

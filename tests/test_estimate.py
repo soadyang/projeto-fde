@@ -1,0 +1,124 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from fastapi.testclient import TestClient
+
+from switch.api import create_app
+from switch.usage import report
+
+ADMIN = "admin@empresa.ficticia"
+ANA = "ana@empresa.ficticia"
+HELENA = "gestor.financeiro@empresa.ficticia"
+IGOR = "gestor.juridico@empresa.ficticia"
+TZ = timezone(timedelta(hours=-3))
+WHEN = datetime(2026, 11, 18, 12, tzinfo=TZ)
+
+
+class _Gateway:
+    def complete(self, model_id, messages):
+        return "texto", 1, 1
+
+
+def _client(tmp_path):
+    app = create_app(db_path=tmp_path / "switch.db", gateway=_Gateway(), api_key="test-key")
+    return TestClient(app), app.state.store
+
+
+def _turn(store, email, route, prompt, completion, cost=0):
+    user = store.user_by_email(email)
+    sector = store.sector_by_slug(user["sector_slug"])
+    store.add_event(
+        user_id=user["id"],
+        sector_id=sector["id"],
+        event_type="turn",
+        route=route,
+        route_reason="pedido curto e direto",
+        model_id="local-qwen",
+        prompt_tokens=prompt,
+        completion_tokens=completion,
+        cost_usd=cost,
+        at=WHEN,
+    )
+
+
+def test_estimate_splits_simple_and_number_and_skips_the_strong_route(tmp_path):
+    client, store = _client(tmp_path)
+    _turn(store, ANA, "simples", 500, 200)
+    _turn(store, ANA, "numero", 1000, 500)
+    _turn(store, ANA, "forte", 500, 200, cost=0.006)
+    body = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-11"}).json()
+    assert body["estimated_simples_label"] == "US$ 0,006 estimado"
+    assert body["estimated_numero_label"] == "US$ 0,014 estimado"
+    assert body["estimated_gross_label"] == "US$ 0,02 estimado"
+    assert body["estimated_net_usd"] is None
+    assert body["machine_notice"] == "custo da máquina não incluído"
+    page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"}).text
+    assert "Rota simples: US$ 0,006 estimado" in page
+    assert "Rota de número: US$ 0,014 estimado" in page
+    assert "Total bruto: US$ 0,02 estimado" in page
+    visible = page.split("<script>")[0]
+    assert "Saldo estimado" not in visible
+    assert page.count("custo da máquina não incluído") == 1
+
+    stated = client.get(
+        "/api/uso",
+        params={"user_email": ADMIN, "month": "2026-11", "machine_monthly_usd": "100"},
+    ).json()
+    assert stated["estimated_net_usd"] == "-99.980000"
+    assert stated["machine_label"] == "US$ 100,00"
+    painted = client.get(
+        "/uso",
+        params={"user_email": ADMIN, "month": "2026-11", "machine_monthly_usd": "100"},
+    ).text
+    assert "Saldo estimado: -US$ 99,98 estimado" in painted.split("<script>")[0]
+    assert "Máquina no mês: US$ 100,00" in painted
+    assert "custo da máquina não incluído" not in painted
+
+    gestor = client.get(
+        "/api/uso",
+        params={"user_email": HELENA, "month": "2026-11"},
+    ).json()
+    assert gestor["estimated_gross_label"] == "US$ 0,02 estimado"
+    other = client.get(
+        "/api/uso",
+        params={"user_email": IGOR, "month": "2026-11"},
+    ).json()
+    assert other["estimated_gross_label"] == "US$ 0,00 estimado"
+    assert other["estimated_net_usd"] is None
+
+    person = client.get(
+        "/api/uso",
+        params={"user_email": ANA, "month": "2026-11", "machine_monthly_usd": "100"},
+    )
+    assert "estimado" not in person.text
+    assert "estimated_net_usd" not in person.json()
+    assert "US$" not in person.text
+    own = client.get(
+        "/uso",
+        params={"user_email": ANA, "month": "2026-11", "machine_monthly_usd": "100"},
+    ).text
+    assert "estimado" not in own
+    assert "US$" not in own
+    assert "Saldo" not in own
+
+
+def test_estimate_subtracts_the_real_cost():
+    event = {
+        "event_type": "turn",
+        "route": "simples",
+        "prompt_tokens": 500,
+        "completion_tokens": 200,
+        "cost_usd": Decimal("0.001"),
+        "total_tokens": 700,
+        "user_id": 1,
+        "sector_id": 1,
+        "model_id": "local-qwen",
+        "user_name": "Ana",
+        "user_email": ANA,
+        "sector_name": "Financeiro",
+        "created_at": "2026-11-18T12:00:00-03:00",
+        "id": 1,
+    }
+    body = report([], [], [event], month="2026-11", machine_monthly_usd=None)
+    assert body["estimated_simples_label"] == "US$ 0,005 estimado"
+    assert body["estimated_numero_label"] == "US$ 0,00 estimado"
