@@ -17,10 +17,12 @@ def test_compose_shows_the_security_phrase_and_the_three_routes_setup():
     assert all(item["dismissible"] is False for item in banners)
     security = banners[0]
     assert security["type"] == "warning"
+    assert security["title"] == "Aviso"
     assert security["content"] == PHRASE
     assert "<a" not in security["content"]
     menu = banners[1]
     assert menu["type"] == "info"
+    assert menu["title"] == "Menu"
     assert menu["content"] == (
         '<a href="http://localhost:8000/uso">Uso e limites</a> · '
         '<a href="http://localhost:8000/registros">Registros</a>'

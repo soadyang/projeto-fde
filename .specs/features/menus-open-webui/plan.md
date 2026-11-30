@@ -2,8 +2,8 @@
 
 **Approved**: 2026-11-30 - user: "Aprovo o plan.md e autorizo o commit local com menus-open-webui/ + STATE.md (AD-015 e AD-016), sem push"
 **Settled mid-build:** none
-**Review:**
-**Fix pass:**
+**Review:** sent at 7628d64
+**Fix pass:** done - os testes passam a exigir a frase literal do 503, um erro de conexão, os títulos dos banners e o listener de mudança do mês. O banner no Open WebUI em execução e o quinto evento de data/switch.db ficam à espera de um sim.
 
 ## Problem
 

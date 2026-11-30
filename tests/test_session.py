@@ -2,7 +2,8 @@ import httpx
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
-from switch.session import UNAVAILABLE
+
+SESSION_DOWN = "Não foi possível confirmar sua sessão no chat agora. Tente novamente."
 
 ANA = "ana@empresa.ficticia"
 HELENA = "gestor.financeiro@empresa.ficticia"
@@ -194,19 +195,26 @@ def test_chat_outage_with_a_cookie_is_503_without_fallback(tmp_path, monkeypatch
     _install(monkeypatch, {"stuck": httpx.TimeoutException("slow")})
     timed_out = _call(client, "get", "/api/uso", "stuck", params={"user_email": ADMIN})
     assert timed_out.status_code == 503
-    assert timed_out.json() == {"detail": UNAVAILABLE}
+    assert timed_out.json() == {"detail": SESSION_DOWN}
     assert "company" not in timed_out.text
     assert ADMIN not in timed_out.text
     assert "US$" not in timed_out.text
     _install(monkeypatch, {"down": (500, {"detail": "boom"})})
     broken = _call(client, "get", "/uso", "down", params={"user_email": ADMIN})
     assert broken.status_code == 503
-    assert broken.json()["detail"] == UNAVAILABLE
+    assert broken.json()["detail"] == SESSION_DOWN
     assert "Financeiro" not in broken.text
     _install(monkeypatch, {"blank": (200, {"email": "  "})})
     blank = _call(client, "get", "/api/uso", "blank", params={"user_email": ADMIN})
     assert blank.status_code == 503
+    assert blank.json()["detail"] == SESSION_DOWN
     assert "company" not in blank.json()
+    _install(monkeypatch, {"offline": httpx.ConnectError("offline")})
+    offline = _call(client, "get", "/api/uso", "offline", params={"user_email": ADMIN})
+    assert offline.status_code == 503
+    assert offline.json()["detail"] == SESSION_DOWN
+    assert "company" not in offline.text
+    assert ADMIN not in offline.text
 
 
 def test_a_new_cookie_is_the_next_profile(tmp_path, monkeypatch):

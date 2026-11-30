@@ -113,13 +113,22 @@ def test_cookie_hides_user_email_and_fallback_keeps_it(tmp_path, monkeypatch):
     assert "month=2026-11" in _nav(sibling.text)
 
 
+def _month_script(html: str) -> str:
+    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+    return next(script for script in scripts if "nav-registros" in script)
+
+
 def test_the_month_control_rewrites_the_sibling_link(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENWEBUI_PUBLIC_URL", CHAT)
     client = _client(tmp_path)
     page = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"}).text
+    script = _month_script(page)
     assert 'id="nav-registros"' in page
-    assert 'url.searchParams.set("month", month.value)' in page
-    assert 'getElementById("nav-registros") || document.getElementById("back-uso")' in page
+    assert 'month.addEventListener("change"' in script
+    assert 'url.searchParams.set("month", month.value)' in script
+    assert 'getElementById("nav-registros") || document.getElementById("back-uso")' in script
     records = client.get("/registros", params={"user_email": ANA, "month": "2026-11"}).text
+    records_script = _month_script(records)
     assert 'id="back-uso"' in records
-    assert 'url.searchParams.set("month", month.value)' in records
+    assert 'month.addEventListener("change"' in records_script
+    assert 'url.searchParams.set("month", month.value)' in records_script
