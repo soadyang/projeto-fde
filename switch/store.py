@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from switch.limits import (
+    NO_CAP,
     LimitRejected,
     assert_cap_fits,
     assert_limit_fits,
@@ -256,6 +257,93 @@ class Store:
                 "effective_limit_tokens": effective(tokens, own_bonus.get(month, 0)),
                 "sector": summary,
             }
+
+    def add_user_bonus(self, user_id: int, tokens: int, month_key: str) -> dict:
+        if tokens <= 0:
+            raise LimitRejected("Informe um bônus maior que zero.")
+        with self.immediate() as con:
+            target = con.execute(
+                """
+                SELECT id, email, role, sector_id, monthly_limit_tokens
+                FROM users WHERE id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            if target is None:
+                raise LookupError(user_id)
+            if target["role"] == "admin" or target["sector_id"] is None:
+                raise LimitRejected("O administrador não tem limite neste setor.")
+            sector_id = target["sector_id"]
+            cap = con.execute(
+                "SELECT monthly_cap_tokens FROM sectors WHERE id = ?",
+                (sector_id,),
+            ).fetchone()["monthly_cap_tokens"]
+            if cap is None:
+                raise LimitRejected(NO_CAP)
+            if target["monthly_limit_tokens"] is None:
+                raise LimitRejected("Esta pessoa ainda não tem limite definido.")
+            people, user_bonus, sector_bonus = _distribution(con, sector_id)
+            room = effective(cap, sector_bonus.get(month_key, 0))
+            reserve = room - month_distributed(_pairs(people, user_bonus, month_key))
+            if tokens > reserve:
+                raise LimitRejected(f"A reserva do setor é {reserve}.")
+            con.execute(
+                """
+                INSERT INTO user_month_bonuses (user_id, sector_id, month_key, tokens, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    user_id,
+                    sector_id,
+                    month_key,
+                    tokens,
+                    datetime.now().astimezone().isoformat(timespec="seconds"),
+                ),
+            )
+            own = con.execute(
+                """
+                SELECT COALESCE(SUM(tokens), 0) AS tokens
+                FROM user_month_bonuses
+                WHERE user_id = ? AND month_key = ?
+                """,
+                (user_id, month_key),
+            ).fetchone()["tokens"]
+            return {
+                "email": target["email"],
+                "tokens": tokens,
+                "month": month_key,
+                "effective_limit_tokens": effective(target["monthly_limit_tokens"], own),
+                "sector": _sector_summary(con, sector_id, month_key),
+            }
+
+    def add_sector_bonus(self, sector_id: int, tokens: int, month_key: str) -> dict:
+        if tokens <= 0:
+            raise LimitRejected("Informe um bônus maior que zero.")
+        with self.immediate() as con:
+            cap = con.execute(
+                "SELECT monthly_cap_tokens FROM sectors WHERE id = ?",
+                (sector_id,),
+            ).fetchone()
+            if cap is None:
+                raise LookupError(sector_id)
+            if cap["monthly_cap_tokens"] is None:
+                raise LimitRejected(NO_CAP)
+            con.execute(
+                """
+                INSERT INTO sector_month_bonuses (sector_id, month_key, tokens, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    sector_id,
+                    month_key,
+                    tokens,
+                    datetime.now().astimezone().isoformat(timespec="seconds"),
+                ),
+            )
+            summary = _sector_summary(con, sector_id, month_key)
+            summary["month"] = month_key
+            summary["tokens"] = tokens
+            return summary
 
     def account(self, user_id: int, month_key: str | None = None) -> dict:
         month = month_key or _month_now()

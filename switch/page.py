@@ -123,7 +123,9 @@ def _cap_form(sector: dict) -> str:
     return (
         '<p class="edit"><label>Teto do setor '
         f'<input id="cap-input-{slug}" type="number" min="0" step="1" value="{escape(value, quote=True)}">'
-        f'</label> <button type="button" data-save-cap="{slug}">Salvar teto</button></p>'
+        f'</label> <button type="button" data-save-cap="{slug}">Salvar teto</button> '
+        f'<label>Bônus do mês <input data-sector-bonus="{slug}" type="number" min="1" step="1"></label> '
+        f'<button type="button" data-save-sector-bonus="{slug}">Subir teto do mês</button></p>'
     )
 
 
@@ -142,7 +144,9 @@ def _people(people: list, *, editable: bool = False) -> str:
                 f'<span class="num">{label}</span> '
                 f'<input data-limit-for="{email}" type="number" min="0" step="1" '
                 f'value="{escape(value, quote=True)}"> '
-                f'<button type="button" data-save-limit="{email}">Salvar limite</button>'
+                f'<button type="button" data-save-limit="{email}">Salvar limite</button> '
+                f'<input data-bonus-for="{email}" type="number" min="1" step="1"> '
+                f'<button type="button" data-save-bonus="{email}">Dar bônus</button>'
             )
         else:
             limit_cell = f'<span class="num">{label}</span>'
@@ -403,7 +407,7 @@ SHELL = """<!DOCTYPE html>
     }
     function capForm(sector) {
       var value = sector.monthly_cap_tokens == null ? "" : String(sector.monthly_cap_tokens);
-      return '<p class="edit"><label>Teto do setor <input id="cap-input-' + esc(sector.slug) + '" type="number" min="0" step="1" value="' + esc(value) + '"></label> <button type="button" data-save-cap="' + esc(sector.slug) + '">Salvar teto</button></p>';
+      return '<p class="edit"><label>Teto do setor <input id="cap-input-' + esc(sector.slug) + '" type="number" min="0" step="1" value="' + esc(value) + '"></label> <button type="button" data-save-cap="' + esc(sector.slug) + '">Salvar teto</button> <label>Bônus do mês <input data-sector-bonus="' + esc(sector.slug) + '" type="number" min="1" step="1"></label> <button type="button" data-save-sector-bonus="' + esc(sector.slug) + '">Subir teto do mês</button></p>';
     }
     function peopleTable(people, editable) {
       if (!people.length) return "";
@@ -415,6 +419,8 @@ SHELL = """<!DOCTYPE html>
           var value = person.monthly_limit_tokens == null ? "" : String(person.monthly_limit_tokens);
           limitCell += ' <input data-limit-for="' + esc(person.email) + '" type="number" min="0" step="1" value="' + esc(value) + '">';
           limitCell += ' <button type="button" data-save-limit="' + esc(person.email) + '">Salvar limite</button>';
+          limitCell += ' <input data-bonus-for="' + esc(person.email) + '" type="number" min="1" step="1">';
+          limitCell += ' <button type="button" data-save-bonus="' + esc(person.email) + '">Dar bônus</button>';
         }
         html += "<tr><td>" + esc(person.name) + ' <span class="who">' + esc(person.email) + "</span></td>";
         html += '<td class="num">' + person.tokens + "</td>";
@@ -510,10 +516,10 @@ SHELL = """<!DOCTYPE html>
       if (!/^\\d+$/.test(text)) return null;
       return Number(text);
     }
-    function putJson(url, body) {
+    function putJson(url, body, method) {
       var params = authQuery();
       return fetch(url + "?" + params.toString(), {
-        method: "PUT",
+        method: method || "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(body)
       }).then(function (response) {
@@ -538,6 +544,30 @@ SHELL = """<!DOCTYPE html>
           return;
         }
         putJson("/api/setores/" + encodeURIComponent(slug) + "/teto", {monthly_cap_tokens: cap});
+        return;
+      }
+      var sectorBonus = event.target.closest("[data-save-sector-bonus]");
+      if (sectorBonus) {
+        var bonusSlug = sectorBonus.getAttribute("data-save-sector-bonus");
+        var sectorInput = document.querySelector('[data-sector-bonus="' + bonusSlug + '"]');
+        var sectorTokens = wholeTokens(sectorInput ? sectorInput.value : "");
+        if (sectorTokens == null || sectorTokens <= 0) {
+          showError("Informe um bônus maior que zero.");
+          return;
+        }
+        putJson("/api/setores/" + encodeURIComponent(bonusSlug) + "/bonus", {tokens: sectorTokens, month: document.getElementById("month").value}, "POST");
+        return;
+      }
+      var bonusBtn = event.target.closest("[data-save-bonus]");
+      if (bonusBtn) {
+        var bonusEmail = bonusBtn.getAttribute("data-save-bonus");
+        var bonusInput = document.querySelector('[data-bonus-for="' + bonusEmail + '"]');
+        var bonusTokens = wholeTokens(bonusInput ? bonusInput.value : "");
+        if (bonusTokens == null || bonusTokens <= 0) {
+          showError("Informe um bônus maior que zero.");
+          return;
+        }
+        putJson("/api/pessoas/" + encodeURIComponent(bonusEmail) + "/bonus", {tokens: bonusTokens, month: document.getElementById("month").value}, "POST");
         return;
       }
       var limitBtn = event.target.closest("[data-save-limit]");

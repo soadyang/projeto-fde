@@ -193,6 +193,38 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         except LimitRejected as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
+    @app.post("/api/pessoas/{email}/bonus")
+    async def post_person_bonus(request: Request, email: str, user_email: str | None = None):
+        viewer = _viewer(request, user_email)
+        if viewer["role"] != "gestor":
+            raise HTTPException(status_code=403, detail="Só o gestor do setor dá o bônus.")
+        target = request.app.state.store.user_by_email(email)
+        if target is None:
+            raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
+        if target["role"] == "admin":
+            raise HTTPException(status_code=422, detail="O administrador não tem limite neste setor.")
+        if target["sector_id"] != viewer["sector_id"]:
+            raise HTTPException(status_code=403, detail="Só o gestor do setor dá o bônus.")
+        tokens, month = await _bonus_input(request)
+        try:
+            return request.app.state.store.add_user_bonus(target["id"], tokens, month)
+        except LimitRejected as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+
+    @app.post("/api/setores/{slug}/bonus")
+    async def post_sector_bonus(request: Request, slug: str, user_email: str | None = None):
+        viewer = _viewer(request, user_email)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail="Só o administrador sobe o teto do mês.")
+        sector = request.app.state.store.sector_by_slug(slug)
+        if sector is None:
+            raise HTTPException(status_code=404, detail="Este setor não existe.")
+        tokens, month = await _bonus_input(request)
+        try:
+            return request.app.state.store.add_sector_bonus(sector["id"], tokens, month)
+        except LimitRejected as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+
     @app.get("/api/registros")
     def api_registros(
         request: Request,
@@ -339,6 +371,16 @@ def _registros(request, month, event_type, route, user_email):
         machine_monthly_usd=None,
     )
     return present_registros(payload, viewer, kind, chosen)
+
+
+async def _bonus_input(request: Request) -> tuple[int, str]:
+    body = await _object_body(request)
+    try:
+        tokens = parse_token_amount(body.get("tokens"), allow_null=False)
+        month = parse_month(body.get("month"))
+    except (LimitRejected, UsageInputError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    return tokens, month
 
 
 async def _object_body(request: Request) -> dict:
