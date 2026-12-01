@@ -295,6 +295,7 @@
 							className="px-[11px] rounded-lg"
 							{banner}
 							on:dismiss={(e) => {
+								if (banner.dismissible === false) return;
 								const bannerId = e.detail;
 
 								if (banner.dismissible) {

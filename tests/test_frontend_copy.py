@@ -40,6 +40,7 @@ def test_the_left_column_keeps_usage_and_records_and_drops_notes():
     hidden = sidebar.split("case 'notes':", 1)[1].split("case 'automations':", 1)[0]
     assert "case 'workspace':" in hidden
     assert "return false" in hidden
+    assert "return true" not in hidden
     assert "enable_notes" not in hidden
     assert "permissions?.workspace" not in hidden
     assert "!['notes', 'workspace', 'uso', 'registros'].includes(id)" in sidebar
@@ -70,3 +71,7 @@ def test_banners_and_models_drop_the_menu_and_the_local_model():
     )
     assert banners[0]["id"] == "seguranca"
     assert banners[0]["content"] == PHRASE
+    banner = (ROOT / "src/lib/components/common/Banner.svelte").read_text(encoding="utf-8")
+    assert "{#if banner.dismissible !== false}" in banner
+    navbar = (ROOT / "src/lib/components/chat/Navbar.svelte").read_text(encoding="utf-8")
+    assert "if (banner.dismissible === false) return;" in navbar

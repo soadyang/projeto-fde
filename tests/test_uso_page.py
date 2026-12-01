@@ -14,6 +14,12 @@ def test_uso_page_keeps_the_chat_contract():
     assert 'id="load-error"' in text
     assert "credentials: 'include'" in text
     assert "user_email" not in text
+    assert "next.searchParams.set('month', month)" in text
+    assert "formError = detailOf(data)" in text
+    assert "/api/setores/${encodeURIComponent(slug)}/teto" in text
+    assert "/api/setores/${encodeURIComponent(slug)}/bonus" in text
+    assert "/api/pessoas/${encodeURIComponent(email)}/limite" in text
+    assert "/api/pessoas/${encodeURIComponent(email)}/bonus" in text
     assert "PUBLIC_SWITCH_URL" in text
     assert PHRASE_FIELD in text
     for label in (

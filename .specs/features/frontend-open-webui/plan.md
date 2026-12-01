@@ -2,8 +2,8 @@
 
 **Approved**: 2026-11-30 - user: "Sim, aprovo o plan.md e autorizo o commit local de frontend-open-webui/ + STATE.md (AD-017), sem push"
 **Settled mid-build:** none
-**Review:**
-**Fix pass:**
+**Review:** sent at d205082
+**Fix pass:** done - a faixa com dismissible false perde o botão de fechar e o clique não a esconde; os testes da coluna, do mês e das telas falham se o workspace voltar para o administrador, se um dos links perder o mês, se a query não for gravada, ou se o custo do colaborador sair do bloco do perfil. O webui.db vivo não foi alterado: alinhar ollama.enable, notes.enable e ui.banners continua à espera de um sim, e a suposição no plano está sem confirmação.
 
 ## Problem
 
