@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { env } from '$env/dynamic/public';
+	import { showSidebar } from '$lib/stores';
 
 	const SWITCH_URL = (env.PUBLIC_SWITCH_URL || 'http://localhost:8000').replace(/\/$/, '');
 	const UNAVAILABLE = 'Não foi possível confirmar sua sessão no chat agora. Tente novamente.';
@@ -145,7 +146,9 @@
 </script>
 
 <div
-	class="min-w-0 flex-1 overflow-x-hidden bg-base-0 dark:bg-base-900 text-base-700 dark:text-base-100 h-full overflow-y-auto px-6 py-6"
+	class="flex flex-col w-full h-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto bg-base-0 dark:bg-base-900 text-base-700 dark:text-base-100 px-6 py-6 {$showSidebar
+		? 'md:max-w-[calc(100%-var(--sidebar-width))]'
+		: ''}"
 >
 	{#if error}
 		<p id="load-error">{error}</p>
