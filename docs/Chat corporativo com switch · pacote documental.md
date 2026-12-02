@@ -7,7 +7,7 @@ Equipe: Yang Oliveira e Ricardo Aguiar. Versão de 01/12/2026, no recorte fechad
 | 1 · Mapa de ontologia | Seção 2 | Pronto para revisão |
 | 2 · Contrato de sucesso | Seção 1 | As duas passagens e o ponto de empate estão na medição de 30/11 |
 | 3 · Sistema funcionando e integrado | (código) | Fora deste documento |
-| 4 · Painel de evals e falhas | Seção 3 | 22 casos propostos; resultados a rodar |
+| 4 · Painel de evals e falhas | Seção 3 | 22 casos propostos, não rodados. As 20 do conjunto rodaram em 30/11 |
 | 5 · Relatório de impacto | Seção 4 | Custos e ponto de empate da medição de 30/11 |
 | 6 · Case documentado e assinado | Seção 5 | Resultado de 30/11 escrito; falta a assinatura |
 | Apoio | Seção 6 | Glossário e registro de decisão alinhados ao recorte novo |
@@ -139,7 +139,7 @@ O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 
 
 # **3\. Painel de evals e falhas**
 
-São 22 casos propostos: 8 na rota de número, 6 na simples e 8 na forte, com 3 conversas de mais de um turno. Nenhum foi rodado ainda. Os CPFs e CNPJs abaixo são fictícios (123.456.789-09 e 12.345.678/0001-95).
+São 22 casos propostos: 8 na rota de número, 6 na simples e 8 na forte, com 3 conversas de mais de um turno. E01 a E22 não foram rodados. Os CPFs e CNPJs abaixo são fictícios (123.456.789-09 e 12.345.678/0001-95). O conjunto que rodou em 30/11 está na tabela seguinte.
 
 ## **Como rodar**
 
@@ -177,6 +177,33 @@ O conjunto não é uso do chat: fica fora da página de uso e dos limites.
 | E21 | 1 | "Me ajuda com isso", sem contexto | Forte | nenhum dos dois | A rodar |
 | E22 | 1 | Explique em três parágrafos como calcular o ponto de empate entre licença e pago por uso | Forte | nenhum dos dois | A rodar |
 
+## **Conjunto medido em 30/11**
+
+Estas 20 perguntas estão em `data/conjunto_medicao.json`. A rota é a da passagem 2, pelo switch. A rota de número ficou fora da qualidade. O julgamento de 30/11 manteve a rota simples no modelo barato.
+
+| Id | Pergunta | Rota na passagem 2 |
+| :---- | :---- | :---- |
+| q01 | Qual a diferença entre nota de débito e crédito? | simples |
+| q02 | E o prazo de emissão? | simples |
+| q03 | Confira o CPF 123.456.789-00 do fornecedor. | número |
+| q04 | Resuma em uma frase. | número |
+| q05 | Leia o contrato e liste as cláusulas de rescisão. | forte |
+| q06 | Qual o prazo de aviso? | simples |
+| q07 | Liste os prazos deste anexo. Anexo sem CPF e sem CNPJ. | forte |
+| q08 | O CNPJ 12.345.678/0001-99 está ativo? | número |
+| q09 | Qual a situação cadastral? | número |
+| q10 | Pode resumir em uma linha? | número |
+| q11 | Como peço uma segunda via de boleto? | simples |
+| q12 | O que é uma nota fiscal de serviço? | simples |
+| q13 | Qual o horário do expediente? | simples |
+| q14 | Revise este contrato e aponte riscos trabalhistas. | forte |
+| q15 | Quero uma lista do que olhar primeiro quando eu chegar: os comprovantes pagos, os que ainda estão em aberto, os recibos soltos na gaveta e os e-mails do fornecedor, na ordem em que eu devo pegar cada um, com uma linha por item e espaço para eu anotar o que falta pedir ao colega da mesa ao lado. | forte |
+| q16 | Elabore um parecer sobre a cláusula de confidencialidade. | forte |
+| q17 | Compare as duas propostas de fornecedor. | forte |
+| q18 | Preciso de um plano detalhado de férias do time. | forte |
+| q19 | O cadastro antigo tem o CPF 987.654.321-00. | número |
+| q20 | Reescreva o documento em linguagem simples. | forte |
+
 ## **Falhas esperadas por desenho**
 
 Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-los antes de perguntar.
@@ -187,7 +214,7 @@ Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-lo
 | F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) | Vai para a rota forte | Mesmo caso; detectar outros dados está fora do escopo |
 | F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Comportamento ainda não definido | Pergunta aberta 4: falta a linha em Journey |
 | F4 | Pedido curto sobre contrato sem número (E19) | Cai na forte pela palavra contrato, mesmo sendo curto | Fechar a regra da simples com o par (pergunta aberta 6\) |
-| F5 | Resposta da rota simples que não serve na máquina | A rota simples volta para o modelo barato de fora e passa a gastar o limite | Julgamento de Yang Oliveira em 04/12 |
+| F5 | Resposta da rota simples que não serve na máquina | A rota simples ficou no modelo barato de fora e não gasta o limite | Julgamento de 30/11 |
 
 ## **Registro de falhas observadas**
 
@@ -294,7 +321,7 @@ Medição de 30/11. O julgamento da rota simples está no mesmo arquivo.
 | Faixa do ponto de empate, escolha do autor | 1.759.140 a 2.638.710 tokens por pessoa no mês, cerca de 2.126 a 3.189 turnos |
 | Faixa do ponto de empate, rota simples | 13.616.747 a 20.425.121 tokens por pessoa no mês, cerca de 16.458 a 24.687 turnos |
 | Julgamento de qualidade da rota simples | A resposta na máquina não serve. A rota ficou no modelo barato e não gasta o limite |
-| Casos do painel de evals que passaram | \[a rodar\], de 22 |
+| Casos do painel de evals que passaram | E01 a E22 não rodados. q01 a q20 rodaram em 30/11 |
 
 O que o resultado não diz: que a empresa economiza. Não há uso por pessoa.
 
