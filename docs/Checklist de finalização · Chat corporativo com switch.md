@@ -1,0 +1,117 @@
+# **Checklist de finalização · Chat corporativo com switch**
+
+Equipe: Yang Oliveira e Ricardo Aguiar. Versão de 01/12/2026. A tag de 12/12/2026 é o que a banca avalia em 15/12/2026; o núcleo precisa estar pronto em 04/12. Este checklist separa o que já existe do que depende de medição, decisão ou construção.
+
+## **Marcos**
+
+| Data | Marco | O que precisa estar pronto | Quem decide |
+| :---- | :---- | :---- | :---- |
+| 04/12/2026 | Núcleo pronto | Três rotas, duas passagens medidas, ponto de empate, frase de segurança e página de uso do administrador; julgamento de qualidade da rota simples | Yang Oliveira |
+| 09/12/2026 | Corte da fila | Cada item da fila que não funcione sai, na ordem, para Fora de escopo com o motivo; depois disso nada novo entra | Yang Oliveira |
+| 12/12/2026 | Tag e case | Tag publicada no repositório; case documentado e assinado entregue (prazo do curso) | Yang Oliveira |
+| 15/12/2026 | Banca | Apresentação e demonstração no Demo Day, das 16h às 21h; formato exato a confirmar | Coordenação |
+
+## **O que já temos**
+
+Tudo abaixo está escrito como rascunho no pacote documental. Os números marcados como \[a medir\] são tratados na seção seguinte.
+
+> * Recorte, regra de corte e datas fechados no PRD de 25/11/2026  
+> * Contrato de sucesso  
+> * Mapa de ontologia  
+> * Painel de evals com 22 casos propostos  
+> * Relatório de impacto, com a fórmula do ponto de empate  
+> * Case documentado  
+> * Glossário e registro de decisão alinhados ao recorte novo  
+> * Apresentação com 10 slides e notas de fala  
+> * Rascunho das respostas do formulário de registro
+
+## **O que falta**
+
+### **Medições (até 04/12)**
+
+> * Valor mensal da máquina: fechado em 29/11. Não há máquina da empresa. A página de uso mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200  
+> * Escolher e registrar o câmbio, já que a licença está em dólar  
+> * Rodar a passagem 1, com o conjunto todo no modelo forte, e registrar o custo  
+> * Rodar a passagem 2, pelo switch, e registrar o custo  
+> * Rodar os 22 casos e comparar a rota obtida com a esperada  
+> * Julgar a qualidade da rota simples nos 6 casos, tendo a passagem 1 como referência  
+> * Medir o tamanho médio de um turno no conjunto  
+> * Fazer o uso de preparação com o elenco: uma pessoa acima de 80%, uma bloqueada, uma sem limite e um setor sem uso
+
+### **Sistema funcionando (entrega 3\)**
+
+> * Núcleo pronto em 04/12: três rotas, duas passagens, ponto de empate, frase de segurança e página de uso do administrador  
+> * Fila, na ordem do corte, até 09/12: bônus; registro em tela própria; perfil de gestor; economia estimada na página de uso; bloqueio aos 100%  
+> * Definir o que a pessoa vê ao enviar arquivo que não é PDF de texto  
+> * Publicar a tag de 12/12/2026
+
+### **Documentos**
+
+> * Trocar cada \[a medir\] e \[a julgar\] pelos valores medidos no contrato, no relatório de impacto, no case e nos slides  
+> * Atualizar "O que foi construído" no case com o que de fato funciona na tag  
+> * Registrar no glossário e decisões o que foi decidido em 04/12 e 09/12, e os itens da fila que passaram a Fora de escopo  
+> * Acrescentar ao painel de evals as falhas reais do uso de preparação  
+> * Conferir que o mapa de ontologia cabe em uma página e o relatório de impacto em uma  
+> * Conferir que a mesma meta e os mesmos números aparecem em todos os documentos e nos slides  
+> * Colher as assinaturas do contrato e do case
+
+### **Apresentação e formulário**
+
+> * Preencher os slides 5, 6, 7 e 10 com os números medidos  
+> * Revisar os slides 9 e 10 no Google Slides  
+> * Ensaiar os 20 minutos: 4 de apresentação, 6 de demonstração e 10 de perguntas  
+> * Definir o plano B para a demonstração se a internet cair  
+> * Completar o formulário de registro: nomes dos integrantes, stack concreta e link do repositório  
+> * Enviar o formulário, uma única vez por grupo
+
+### **Entrega**
+
+> * Exportar o pacote documental em Word ou PDF, no formato que a coordenação pedir  
+> * Subir os documentos ao repositório, na tag de 12/12/2026
+
+## **Decisões em aberto**
+
+As sete primeiras vêm do PRD. As quatro últimas são pontos que encontrei ao cruzar o PRD com o material do curso. Onde o PRD não dá data, a coluna Até quando traz uma sugestão minha, marcada como tal.
+
+| \# | Pergunta | Quem resolve | Até quando | O que trava |
+| :---- | :---- | :---- | :---- | :---- |
+| 1 | O par, Ricardo Aguiar, aceita este corte? Ele pode acrescentar; o veredito não reabre | Ricardo Aguiar | Sem data no PRD; sugestão: antes de 04/12 | Tirar o PRD de draft |
+| 2 | Qual o valor mensal da máquina e a fonte? | Yang Oliveira | Fechada em 29/11 | Não há máquina da empresa. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 |
+| 3 | A resposta dada na máquina serve na rota simples? | Yang Oliveira | Fechada em 29/11, mantida em 30/11 | Não serve. A rota simples fica no modelo barato de fora e não gasta o limite. Só a rota forte gasta |
+| 4 | O que a pessoa vê ao enviar arquivo que não é PDF de texto? | Yang Oliveira | Sem data; sugestão: antes de 09/12 | Falta essa linha em Journey |
+| 5 | Quem assina cada uma das seis entregas? | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: junto com a divisão de trabalho | Divisão do trabalho até a tag |
+| 6 | Regra da rota simples numa frase. Padrão adotado: "pedido curto e direto" | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: antes de 04/12 | Caso E19 do painel de evals |
+| 7 | Primeira entrada num setor sem turnos. Padrão adotado: histórico vazio, e a pessoa pode perguntar | Yang Oliveira | Confirmar | Nada; só fechar |
+| 8 | A banca é de 20 minutos por grupo (PRD) ou de 30 minutos individuais (welcome do curso)? | Coordenação | Antes dos ensaios | Divisão do tempo da apresentação |
+| 9 | Quem assina o case, se a empresa é fictícia? | Coordenação | Antes de 12/12 | Entrega 6 |
+| 10 | Os modelos de fora e o local cumprem o requisito de sistema integrado a um sistema existente? | Coordenação | Antes de 04/12 | Entrega 3 |
+| 11 | O que saiu do escopo antigo quando a rota simples deixou a máquina? | Yang Oliveira | Fechada em 29/11 | Saíram skill, MCP e segunda chamada. A rota simples responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina |
+
+## **Divisão de trabalho**
+
+O PRD só fixa que Yang Oliveira decide nas datas de 04/12 e 09/12 e que Ricardo Aguiar lê o corte. O resto abaixo é sugestão para vocês ajustarem, e responde à pergunta 5\.
+
+| Entrega | Quem faz | Quem revisa |
+| :---- | :---- | :---- |
+| 1 · Mapa de ontologia | Ricardo | Yang |
+| 2 · Contrato de sucesso | Yang | Ricardo |
+| 3 · Sistema funcionando | Yang | Ricardo |
+| 4 · Painel de evals e falhas | Ricardo roda e registra; Yang julga a qualidade da rota simples | Yang e Ricardo |
+| 5 · Relatório de impacto | Yang preenche os números | Ricardo |
+| 6 · Case documentado | Ricardo consolida | Yang |
+| Apresentação final | Yang apresenta | Ricardo ensaia no papel da banca |
+| Formulário de registro e exportação | Ricardo | Yang |
+
+## **Riscos até a banca**
+
+| Risco | O que fazer se acontecer |
+| :---- | :---- |
+| Núcleo não fica pronto em 04/12 | A fila inteira sai de uma vez, como o PRD define; seguir só com o núcleo |
+| Não há máquina da empresa para precificar | A página mostra "custo da máquina não incluído" e o ponto de empate não fabrica esse custo |
+| A rota simples já está no modelo barato de fora | Ela não gasta o limite. Só a rota forte gasta e trava. O extremo do uso todo na rota simples entra no ponto de empate |
+| Alguém divide um preço de máquina por 200 | Essa conta não entra. A demo roda no computador pessoal do autor |
+| A passagem 2 sai mais cara que a 1 | Mostrar o resultado e explicar a causa; não esconder da banca |
+| Internet cai na demonstração | A rota de número continua na máquina. A rota simples e a rota forte precisam da rede; usar o plano B (capturas ou vídeo) para as duas |
+| A banca pergunta por CPF sem pontuação ou outro dado sensível | Mostrar as falhas esperadas por desenho no painel de evals: a garantia cobre só CPF e CNPJ formatados |
+| Formato da banca diferente do PRD | Reajustar a divisão de 4, 6 e 10 minutos assim que a coordenação confirmar |
+
