@@ -46,6 +46,34 @@ colors:
   dark-warning-border: "#5C4A26"
   dark-error-bg: "#3D2524"
   dark-error-border: "#6B3532"
+typography:
+  display:
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 700
+    lineHeight: 1.27
+    fontFeature: "tnum"
+  headline:
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.33
+    fontFeature: "tnum"
+  title:
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.5
+  body:
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.57
+  label:
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.57
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
@@ -113,3 +141,12 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 - **Verde e vermelho** (`*-success`, `*-error`) ficam para erro, sucesso e aviso de sistema e para os deltas ▲▼. Não são série de gráfico, decoração nem acento.
 - **Informação** usa o texto secundário do modo, não azul.
 - **Foco** é `light-focus` (preto) no claro e `dark-focus` (amarelo) no escuro.
+
+## Typography
+
+**Família:** Archivo (SIL OFL 1.1), com Segoe UI e a sans do sistema como reserva. Uma família só faz todos os papéis: título, número, rótulo e texto. Código, SKU e trace id ficam no `fontFamilyCode` do antd.
+
+- **Servida do próprio app.** Um `.woff2` por peso usado (400, 500, 600 e 700), só o subconjunto latin, que cobre os acentos do pt-BR, com `font-display: swap` e a licença ao lado do arquivo. Nada vem de serviço de fontes.
+- **Papéis.** `display` é o título da página e o número principal de um cartão; `headline`, o número de um `Statistic`; `title`, o título de cartão e de seção; `body`, o texto; `label`, a legenda e o metadado. Os valores no frontmatter foram medidos no browser, no `#/indicators`.
+- **Números** em KPI, tabela e delta usam algarismos tabulares (`tnum`), para a coluna não dançar quando o valor muda.
+- **Corpo em 14 px.** É o padrão do antd numa tela densa de trabalho.

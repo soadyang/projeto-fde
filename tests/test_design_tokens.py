@@ -105,6 +105,45 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], dict[str, dict[str, st
     return colors, components
 
 
+TYPOGRAPHY_ROLES = ("display", "headline", "title", "body", "label")
+TYPOGRAPHY_PROPS = ("fontFamily", "fontSize", "fontWeight")
+
+
+def parse_typography(text: str) -> dict[str, dict[str, str]]:
+    """Devolve os papéis de `typography:` do frontmatter (S2, critério 15)."""
+    lines = text.splitlines()
+    end = lines.index("---", 1)
+    roles: dict[str, dict[str, str]] = {}
+    section = None
+    role = None
+    for raw in lines[1:end]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        key, _, value = raw.strip().partition(":")
+        value = value.split(" #", 1)[0].strip().strip('"').strip("'")
+        if indent == 0:
+            section = key
+        elif section == "typography" and indent == 2:
+            role = key
+            roles[role] = {}
+        elif section == "typography" and indent == 4 and role:
+            roles[role][key] = value
+    return roles
+
+
+def typography_failures(roles: dict[str, dict[str, str]]) -> list[str]:
+    out = []
+    for role in TYPOGRAPHY_ROLES:
+        if role not in roles:
+            out.append(f"typography.{role}: falta no frontmatter")
+            continue
+        for prop in TYPOGRAPHY_PROPS:
+            if not roles[role].get(prop):
+                out.append(f"typography.{role}.{prop}: falta")
+    return out
+
+
 def luminance(hex_color: str) -> float:
     channels = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
@@ -234,4 +273,27 @@ def test_missing_key_and_bad_hex_are_named():
     assert key_failures(parsed) == [
         "accent-2: falta no frontmatter",
         "sidebar: '#111' não é #RRGGBB",
+    ]
+
+
+# --- Tipografia (S2) ---------------------------------------------------------
+
+
+def test_design_md_has_every_typography_role():
+    roles = parse_typography(DESIGN_MD.read_text(encoding="utf-8"))
+    assert typography_failures(roles) == []
+
+
+def test_missing_typography_role_and_prop_are_named():
+    text = (
+        "---\nname: teste\ntypography:\n"
+        + "".join(
+            f'  {r}:\n    fontFamily: "X"\n    fontSize: "1rem"\n    fontWeight: 400\n'
+            for r in ("display", "headline", "title", "body")
+        ).replace('  body:\n    fontFamily: "X"\n', "  body:\n")
+        + "---\n"
+    )
+    assert typography_failures(parse_typography(text)) == [
+        "typography.body.fontFamily: falta",
+        "typography.label: falta no frontmatter",
     ]

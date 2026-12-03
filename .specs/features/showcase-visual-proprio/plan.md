@@ -1,7 +1,7 @@
 # Showcase com identidade própria
 
 **Approved**: 2026-12-02 - user: "aprovado, pode seguir com a S1"
-**Settled mid-build:** none
+**Settled mid-build:** S2, fonte: Archivo (SIL OFL 1.1), escolhida entre Archivo, Barlow e Atkinson Hyperlegible Next aplicadas a `#/indicators` em 1440 px - user: "Archivo, pode seguir com a S2" (2026-12-02)
 **Review:**
 **Fix pass:**
 
