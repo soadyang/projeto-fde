@@ -1,7 +1,7 @@
 # Chat corporativo com switch
 
 > Leia este PRD e tome a aposta como fechada. Não a refaça.
-> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine.
+> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine. Em 03/12/2026 o autor decidiu que colaborador e gestor veem o próprio custo, em dólar e em real, no chat e na página de uso.
 
 ## Situation
 
@@ -53,7 +53,8 @@ In:
 - Reserva da rota simples: um modelo barato de fora, pago por uso. O julgamento de 29/11/2026 disse que a resposta dada na máquina não serve, e a rota simples passou para esse modelo.
 - Perfis: três, fixos. O administrador é o time de tecnologia, vê a empresa toda, não tem setor e não pergunta no chat. O gestor de setor vê só o próprio setor e também pergunta. O colaborador vê o próprio consumo e o próprio limite.
 - Elenco: oito pessoas em três setores. Um administrador, três gestores e quatro colaboradores, dois em cada um de dois setores. O terceiro setor fica sem uso. O elenco é o ponto de partida do cadastro. Os 200 colaboradores existem só no cenário, no ponto de empate e no simulador.
-- Contador no chat: os tokens de cada turno, ao lado da rota, e o total da pessoa contra o limite dela.
+- Contador no chat: os tokens de entrada e de saída de cada turno e o custo dele, ao lado da rota, e uma barra com o total da pessoa contra o limite dela. Junto da barra, o total do mês da pessoa em tokens de entrada, tokens de saída e custo.
+- Custo à vista de quem usa: colaborador e gestor veem o próprio custo, por turno no chat e no total do mês na página de uso, para usarem sabendo quanto custa. Ninguém vê o custo de um colega; o gestor continua vendo o do setor e o administrador o da empresa. O custo aparece em dólar e, quando uma cotação do dólar foi informada por quem instala o produto, também em real, com a palavra "estimado" e a cotação à vista. Sem cotação informada, aparece só o dólar.
 - Página de uso: tokens, custo, percentual do limite consumido, turnos por rota, custo por modelo e economia estimada. O alcance de cada perfil está em Journey.
 - Economia estimada: na rota de número, quanto os tokens respondidos na máquina custariam no preço do modelo forte. Na rota simples, a diferença entre o preço do modelo forte e o do barato. Sempre com a palavra "estimado". As duas rotas aparecem separadas. Um turno da rota simples já respondido na máquina continua no preço inteiro do modelo forte. Na mesma tela ficam o custo mensal da máquina e o saldo, quando esse custo for informado.
 - Limite: em tokens por mês. Só a rota forte gasta o limite. O administrador define o teto de cada setor. O gestor define o limite de cada pessoa do setor, e o próprio, dentro do teto. O que ele não distribui é a reserva do setor. Limites e bônus somados nunca passam do teto.
@@ -98,6 +99,8 @@ Out:
 - Teto para a empresa toda - o consumo é pago depois do uso e o administrador é a última parada.
 - Números de exemplo digitados na página de uso - todo token mostrado foi realmente gasto.
 - Ranking, evolução no tempo e comparação entre setores - o ranking já sai da lista por pessoa, e uma empresa fictícia não tem período de uso.
+- Cotação do dólar buscada num serviço de fora - a cotação é informada por quem instala, para o valor em real não mudar entre o ensaio e a banca nem depender de um terceiro.
+- Colaborador vendo o custo de um colega - cada pessoa vê só o próprio custo.
 - Economia dos 200 colaboradores como resultado medido - depende de um uso por pessoa que não existe. O simulador mostra um cenário, com a premissa à vista.
 
 Repositório: privado, por decisão de Yang Oliveira em 02/12/2026. A banca recebe acesso de leitura até a emissão dos certificados, em 18/12/2026.
@@ -121,10 +124,10 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 | Pessoa pesquisa um texto | Procura só nas próprias conversas. | As conversas em que o texto aparece, ou "nada encontrado". |
 | Qualquer pessoa abre "Como funciona" | Mostra a jornada de uma mensagem. | O diagrama e a frase de segurança. |
 | Pessoa abre "Skills corporativas" ou "MCP corporativo" | Nada funciona ali. | Uma tela estática marcada "Em breve". |
-| Colaborador ou gestor entra | Abre o próprio chat. | As suas conversas, e só as suas, e o total dele contra o limite. |
+| Colaborador ou gestor entra | Abre o próprio chat. | As suas conversas, e só as suas, a barra com o total dele contra o limite e o total do mês em tokens de entrada, de saída e custo. |
 | Pessoa entra pela primeira vez, sem conversas | Pode começar uma conversa. | A lista vazia e o campo de pergunta. |
 | Pessoa começa uma conversa nova | A conversa nova não herda nada das anteriores. | Uma conversa vazia. |
-| Pessoa volta a uma conversa antiga | Continua de onde parou, com os turnos anteriores valendo para a rota. | Os turnos daquela conversa, cada um com a rota, o motivo e os tokens. |
+| Pessoa volta a uma conversa antiga | Continua de onde parou, com os turnos anteriores valendo para a rota. | Os turnos daquela conversa, cada um com a rota, o motivo, os tokens de entrada e de saída e o custo. |
 | Administrador tenta perguntar | Não tem chat e não pergunta. | O menu dele não traz o chat. |
 | Pessoa tenta abrir o que não é dela: a conversa de outra pessoa, ou o uso e as conversas de outro setor | É recusada. Nada vira turno. O registro guarda "entrada recusada", com quem e quando, sem texto. | A recusa, sem resposta e sem turno novo. |
 | Pessoa envia uma pergunta | A rota é escolhida na hora. | A rota e o motivo antes de a resposta chegar. |
@@ -146,9 +149,11 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 | Virada do mês | Os contadores zeram e os bônus acabam. Limites e tetos continuam. | Cada pessoa vê o consumo do mês em zero. |
 | Gestor abre as conversas da equipe | Lê as conversas das pessoas do próprio setor. Não pergunta nelas. As dele ninguém mais lê. | Por pessoa, as conversas e os turnos, com o texto, a rota e os tokens. |
 | Gestor de um setor sem colaboradores abre as conversas da equipe | A área mostra o estado vazio. | "Nenhuma conversa na equipe." |
-| Colaborador olha o próprio uso | Vê só o que é dele. | Os seus tokens, o seu limite e os seus turnos no registro. Nenhum valor em dinheiro. |
+| Colaborador olha o próprio uso | Vê só o que é dele. | Os seus tokens, o seu limite, o seu custo do mês e os seus turnos no registro, cada um com o custo. Nenhum valor de outra pessoa. |
 | Gestor abre a página de uso | Vê só o próprio setor. | Por pessoa e no total do setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo e economia estimada. O registro dos turnos do setor. |
 | Administrador abre a página de uso | Vê a empresa toda. | Por setor e no total da empresa: os mesmos números, com o total sem teto. O registro de todos os turnos. |
+| Uma cotação do dólar foi informada | Todo custo mostrado em dólar aparece também em real, calculado por essa cotação. | O valor em real com a palavra "estimado" e a cotação usada. |
+| Nenhuma cotação foi informada | O custo aparece só em dólar. Nenhum valor em real é inventado. | Só o dólar. |
 | Setor sem uso no mês | A página mostra o estado vazio, sem número inventado. | Zero e "nenhum uso neste mês". |
 | Um turno é registrado | Ficam quando foi, quem perguntou, o setor, a rota, o motivo numa frase, o modelo que respondeu, os tokens e o custo. O texto não entra. | Motivos como "havia CPF na mensagem", "pedido curto e direto" ou "nenhum dos dois". |
 | A página mostra a economia estimada | Na rota de número, mostra quanto os tokens respondidos na máquina custariam no modelo forte. Na rota simples, mostra a diferença entre o preço do modelo forte e o do barato. Desconta o custo mensal da máquina quando ele vier informado. | O valor com a palavra "estimado", o custo da máquina e o saldo. Sem valor da máquina, "custo da máquina não incluído". |

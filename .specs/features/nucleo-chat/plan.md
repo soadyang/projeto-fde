@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-03 - user: "eu concordo com os 8 recomendações que voce deu.. [...] de resto eu aprovo como conversado." A aprovação não cobre o valor em dinheiro no chat, que segue como pergunta aberta e trava só esse item da S3.
 **Settled mid-build:** none
-**Pedido somado em 03/12/2026, antes da aprovação:** user: "seria interessante ter uma barra de uso no chat para o usuario ver. ter tabm a quantidade de tokens de saida e de entrada e valor estipulado." A barra está no critério 46. Tokens de entrada e de saída por turno já estavam nos critérios 27 e 33. O "valor estipulado" espera a pergunta aberta.
+**Mudança depois da aprovação:** em 03/12/2026 ele pediu a barra de uso no chat, os tokens de entrada e de saída e o custo em dólar e em real para colaborador e gestor (AD-030, PRD alterado no mesmo dia). Entraram os critérios 17, 35 e 49 e mudaram o 16, o 28 e o 48. Aprovada em 2026-12-03 - user: "aprovo, pode commitar e fazer o push".
 **Review:**
 **Fix pass:**
 
@@ -104,6 +104,7 @@ sequenceDiagram
 | domain | "Quem pergunta" era o e-mail que o cliente mandava; passa a ser a pessoa da sessão. Quem se apoia nisso hoje: `_user` e `_identity` em `switch/api.py:327-350` e `resolve` em `switch/session.py:25-35` |
 | domain | "Conversa anterior" era a lista de mensagens que o cliente mandava; passa a ser os turnos gravados da conversa em que a pessoa está. Quem se apoia: `split_messages` (`api.py:420-429`) e o terceiro argumento de `decide` |
 | stored data | Nada a migrar. `users` ganha uma coluna nula de senha; entram quatro tabelas vazias. `usage_events` não muda e os eventos antigos ficam sem conversa |
+| readers | `GET /api/uso` e `GET /api/registros` passam a devolver ao colaborador o custo dos próprios turnos; hoje `switch/usage.py:322-326` e `384-386` tiram esse campo. Os testes que afirmam "colaborador sem dinheiro" mudam com a afirmação (AD-030) |
 | readers | `GET /api/uso`, `GET /api/registros`, `PUT` de teto e de limite e os dois `POST` de bônus passam a pedir sessão. As páginas da V1 em `/uso` e `/registros` (`switch/page.py`) continuam de pé e passam a abrir só com sessão |
 | tests | `tests/test_session.py` (6), `tests/test_menu.py` (3) e `tests/test_cors.py` (1) provam o cookie do Open WebUI, o e-mail na query e o CORS para a origem dele. Essas afirmações deixam de valer e os testes são reescritos com elas. Os outros arquivos que mandam `user_email` (`test_usage`, `test_limits`, `test_bonus`, `test_estimate`, `test_registros`) trocam só o modo de dizer quem pergunta; o que cada um afirma fica igual |
 | removed | O ramo `### Task:` (`api.py:116-120`). `CORSMiddleware` com `OPENWEBUI_PUBLIC_URL` e a consulta a `OPENWEBUI_BASE_URL` (`session.py`), sem uso depois da sessão própria |
@@ -149,7 +150,7 @@ stateDiagram-v2
 | `GET /api/conversas/{id}` | cookie | título e turnos: pergunta, nome do anexo, resposta, rota, motivo, modelo, tokens | `200`, `401`, `403`, `404` | só quem criou; outra pessoa, 403 |
 | `PUT /api/conversas/{id}/anexo` | bytes do arquivo, `Content-Type`, `X-Filename` | `anexo_id`, `nome` | `200`, `401`, `403`, `404`, `422` | só quem criou; outra pessoa, 403 |
 | `POST /api/conversas/{id}/turnos` | `mensagem`, `anexo_id` opcional | `application/x-ndjson`: linha `rota`, depois linha `resposta` ou `erro` | `200`, `401`, `403`, `404`, `422`, `429` | só quem criou; outra pessoa, 403 |
-| `GET /api/conta` | cookie | limite, gasto na rota forte, percentual, estado, aviso, mensagem | `200`, `401`, `403` | colaborador e gestor; administrador, 403 |
+| `GET /api/conta` | cookie | limite, gasto na rota forte, percentual, estado, aviso, mensagem; total do mês em tokens de entrada, de saída e custo | `200`, `401`, `403` | colaborador e gestor; administrador, 403 |
 | `GET /api/indicadores` | cookie, `month` opcional | os cinco indicadores e a proteção | `200`, `401`, `403`, `422` | administrador; os outros, 403 |
 | `GET /api/uso`, `GET /api/registros`, `PUT /api/setores/{slug}/teto`, `PUT /api/pessoas/{email}/limite`, `POST /api/pessoas/{email}/bonus`, `POST /api/setores/{slug}/bonus` | deixam de aceitar `user_email` e `X-User-Email`; pedem o cookie | sem mudança | os de hoje, mais `401` sem sessão | os de hoje |
 
@@ -165,7 +166,7 @@ stateDiagram-v2
 | 6. Quem serve o front | O `switch` serve `web/dist` em `/` (arquivos estáticos do FastAPI); o `Dockerfile` ganha um estágio de build do front. Em desenvolvimento o Vite repassa `/api` para a porta 8000. Mesma origem, sem CORS | Um serviço `nginx` separado: outra origem, cookie entre origens e CORS de volta |
 | 7. Resposta do turno em duas linhas | `application/x-ndjson`. Linha 1: `{"tipo":"rota","rota":"forte","motivo":"nenhum dos dois","modelo":"strong-gemini"}`, escrita antes da chamada ao modelo. Linha 2: `{"tipo":"resposta","turno":{...},"conta":{...}}` ou `{"tipo":"erro","detalhe":"..."}` | Duas chamadas (prever a rota, depois perguntar): as duas decisões podem divergir se o histórico mudar no meio. SSE: o `EventSource` do browser não faz POST |
 | 8. Arquivo dos evals | `evals/casos.jsonl`, uma linha por caso: `{"id":"E04","turnos":[{"pergunta":"...","anexo":null,"rota_esperada":"numero"}],"falha_conhecida":false}` | Os casos dentro do teste em Python: o painel não teria o que ler, e a banca não acharia o arquivo que o material do curso pede |
-| 9. Variáveis da demo | `SWITCH_DEMO=1` liga o atalho de troca. `SWITCH_DEMO_PASSWORD` dá a senha do elenco na primeira subida. Só os nomes entram no `.env.example` | Senha fixa no código: segredo no repositório |
+| 9. Variáveis da demo | `SWITCH_DEMO=1` liga o atalho de troca. `SWITCH_DEMO_PASSWORD` dá a senha do elenco na primeira subida. `SWITCH_USD_BRL` dá a cotação do dólar em reais, com ponto ou vírgula (AD-030). Só os nomes entram no `.env.example` | Senha fixa no código: segredo no repositório |
 
 - Nada mais nesta mudança é difícil de reverter. `/v1/chat/completions`, `/v1/models` e `/process` ficam como estão, só sem o ramo `### Task:`.
 
@@ -196,13 +197,15 @@ Uma pessoa do elenco entra com senha, vê o uso no alcance do perfil dela e, na 
 13. IF a pessoa digita no endereço a rota de uma tela que não é do perfil dela THEN a tela SHALL mostrar o estado sem permissão, com o motivo e um botão para a primeira tela permitida
 14. WHEN o administrador abre "Uso" THEN a tela SHALL mostrar, do mês corrente, o total da empresa em tokens e em custo, cada setor com tokens, custo e turnos por rota, cada pessoa do setor com tokens, custo e percentual do limite, o custo por modelo e a frase "custo da máquina não incluído"
 15. WHEN o gestor abre "Uso" THEN a tela SHALL mostrar só o setor dele, por pessoa e no total, sem o bloco da empresa
-16. WHEN o colaborador abre "Uso" THEN a tela SHALL mostrar os tokens dele, o limite, o percentual e os turnos por rota, e SHALL NOT mostrar valor em dinheiro
-17. IF um setor não tem turno no mês THEN a tela SHALL mostrar zero e "nenhum uso neste mês"
-18. The "Uso" screen SHALL mostrar, no pé, a frase de segurança como `GET /api/uso` a devolve, caractere por caractere
-19. WHILE os dados do uso carregam the tela SHALL mostrar um `Skeleton` no formato dos blocos; IF um bloco falha THEN só ele SHALL mostrar "Não foi possível carregar. Tentar de novo", com o botão, e o resto SHALL continuar de pé
-20. WHEN a pessoa usa o controle de claro e escuro no cabeçalho THEN a tela SHALL trocar de modo e guardar a escolha no navegador; na primeira visita SHALL abrir no claro
-21. WHEN `docker compose up` termina THEN a porta 8000 do `switch` SHALL servir o front construído na raiz, e `/uso` e `/registros` da V1 SHALL continuar respondendo para quem tem sessão
-22. The entrada and the "Uso" screens SHALL ser usadas no browser em 1440 px e em 390 px, no claro e no escuro, pelos três perfis
+16. WHEN o colaborador abre "Uso" THEN a tela SHALL mostrar os tokens dele, o limite, o percentual, os turnos por rota e o custo dele no mês, e SHALL NOT mostrar tokens nem custo de outra pessoa, do setor ou da empresa
+17. WHEN `SWITCH_USD_BRL` está definida com um número maior que zero THEN todo custo que a API devolve em dólar SHALL vir acompanhado do valor em real, calculado no `switch` por essa cotação, e a tela SHALL mostrá-lo com a palavra "estimado" e a cotação usada; IF a variável não está definida ou não é um número maior que zero THEN a API SHALL devolver só o dólar e a tela SHALL NOT mostrar valor em real
+    - cotação 5,50 e custo US$ 0,009400 → "R$ 0,0517 estimado, cotação de R$ 5,50"; variável ausente → só "US$ 0,0094"; variável "abc" ou "0" → só dólar
+18. IF um setor não tem turno no mês THEN a tela SHALL mostrar zero e "nenhum uso neste mês"
+19. The "Uso" screen SHALL mostrar, no pé, a frase de segurança como `GET /api/uso` a devolve, caractere por caractere
+20. WHILE os dados do uso carregam the tela SHALL mostrar um `Skeleton` no formato dos blocos; IF um bloco falha THEN só ele SHALL mostrar "Não foi possível carregar. Tentar de novo", com o botão, e o resto SHALL continuar de pé
+21. WHEN a pessoa usa o controle de claro e escuro no cabeçalho THEN a tela SHALL trocar de modo e guardar a escolha no navegador; na primeira visita SHALL abrir no claro
+22. WHEN `docker compose up` termina THEN a porta 8000 do `switch` SHALL servir o front construído na raiz, e `/uso` e `/registros` da V1 SHALL continuar respondendo para quem tem sessão
+23. The entrada and the "Uso" screens SHALL ser usadas no browser em 1440 px e em 390 px, no claro e no escuro, pelos três perfis
 
 ### S2: Perguntar nas três rotas, em conversas separadas (P1)
 
@@ -210,37 +213,39 @@ Colaborador e gestor conversam no próprio chat, veem a rota antes da resposta, 
 
 **Acceptance Criteria**
 
-23. WHEN colaborador ou gestor entra THEN a tela SHALL abrir o "Chat" com a lista das conversas dele, da mais recente para a mais antiga, e o campo de pergunta
-24. IF o administrador chama qualquer rota de `/api/conversas` THEN o sistema SHALL responder 403 com "O administrador não pergunta no chat.", gravar `access_denied` e o menu dele SHALL NOT trazer "Chat"
-25. WHILE a pessoa não tem conversa the tela SHALL mostrar um ícone, "Nenhuma conversa ainda. Escreva a primeira pergunta." e o campo ativo; WHEN ela envia THEN a conversa SHALL nascer com essa pergunta
-26. WHEN a pessoa usa "Nova conversa" THEN a tela SHALL abrir uma conversa vazia que não herda nada das outras
+24. WHEN colaborador ou gestor entra THEN a tela SHALL abrir o "Chat" com a lista das conversas dele, da mais recente para a mais antiga, e o campo de pergunta
+25. IF o administrador chama qualquer rota de `/api/conversas` THEN o sistema SHALL responder 403 com "O administrador não pergunta no chat.", gravar `access_denied` e o menu dele SHALL NOT trazer "Chat"
+26. WHILE a pessoa não tem conversa the tela SHALL mostrar um ícone, "Nenhuma conversa ainda. Escreva a primeira pergunta." e o campo ativo; WHEN ela envia THEN a conversa SHALL nascer com essa pergunta
+27. WHEN a pessoa usa "Nova conversa" THEN a tela SHALL abrir uma conversa vazia que não herda nada das outras
     - conversa A tem um CPF formatado no primeiro turno; na conversa B, nova, "Qual o prazo?" → rota simples
-27. WHEN a pessoa abre uma conversa antiga THEN a tela SHALL mostrar os turnos dela em ordem, cada um com a pergunta, o nome do anexo se houve, a resposta, a rota, o motivo, o modelo e os tokens como "entrada + saída = total"
-28. The system SHALL montar a "conversa anterior" a partir dos turnos gravados daquela conversa, e o corpo do pedido SHALL levar só `mensagem` e `anexo_id`
+28. WHEN a pessoa abre uma conversa antiga THEN a tela SHALL mostrar os turnos dela em ordem, cada um com a pergunta, o nome do anexo se houve, a resposta, a rota, o motivo, o modelo, os tokens como "entrada + saída = total" e o custo do turno
+29. The system SHALL montar a "conversa anterior" a partir dos turnos gravados daquela conversa, e o corpo do pedido SHALL levar só `mensagem` e `anexo_id`
     - turno 1 com CPF formatado; a pessoa sai, entra de novo, abre a conversa e envia "Qual o prazo?" → rota de número, "havia CPF na conversa anterior"
-29. WHEN a pessoa envia uma pergunta THEN o sistema SHALL escrever a linha com rota, motivo e modelo antes de chamar o modelo, e a tela SHALL mostrar a rota e o motivo enquanto a resposta não chega
+30. WHEN a pessoa envia uma pergunta THEN o sistema SHALL escrever a linha com rota, motivo e modelo antes de chamar o modelo, e a tela SHALL mostrar a rota e o motivo enquanto a resposta não chega
     - no teste, a primeira linha sai com zero chamadas feitas ao gateway
-30. WHEN a mensagem, o texto do anexo ou um turno anterior da conversa traz CPF ou CNPJ formatado THEN o turno SHALL sair na rota de número, pelo `local-qwen`, e o total da pessoa contra o limite SHALL NOT subir
+31. WHEN a mensagem, o texto do anexo ou um turno anterior da conversa traz CPF ou CNPJ formatado THEN o turno SHALL sair na rota de número, pelo `local-qwen`, e o total da pessoa contra o limite SHALL NOT subir
     - "Confira o CPF 123.456.789-09" → número, "havia CPF na mensagem"; "Confira o CPF 12345678909" → simples
-31. WHEN o pedido é curto e direto, sem esse número e sem anexo THEN o turno SHALL sair na rota simples, pelo `cheap-gemini`, e o total contra o limite SHALL NOT subir
-32. WHEN a pergunta não cai nas duas anteriores THEN o turno SHALL sair na rota forte, pelo `strong-gemini`, e o total contra o limite SHALL subir pelos tokens do turno
-33. WHEN um turno é respondido THEN o sistema SHALL gravar um evento `turn` com quando, quem, setor, rota, motivo, modelo, tokens e custo, sem texto, e um turno com o texto apontando para esse evento; os dois ou nenhum
-34. WHEN a mensagem começa com `### Task:` THEN o sistema SHALL tratá-la como qualquer outra: `decide`, modelo da rota e evento `turn`, na rota nova e em `/v1/chat/completions`
+32. WHEN o pedido é curto e direto, sem esse número e sem anexo THEN o turno SHALL sair na rota simples, pelo `cheap-gemini`, e o total contra o limite SHALL NOT subir
+33. WHEN a pergunta não cai nas duas anteriores THEN o turno SHALL sair na rota forte, pelo `strong-gemini`, e o total contra o limite SHALL subir pelos tokens do turno
+34. WHEN um turno é respondido THEN o sistema SHALL gravar um evento `turn` com quando, quem, setor, rota, motivo, modelo, tokens e custo, sem texto, e um turno com o texto apontando para esse evento; os dois ou nenhum
+35. WHEN a resposta de um turno chega THEN a tela SHALL mostrar no turno os tokens de entrada, os de saída e o custo, iguais aos do evento gravado
+    - turno na rota de número → custo US$ 0,00; turno na rota forte com 1000 tokens de entrada e 500 de saída → US$ 0,014
+36. WHEN a mensagem começa com `### Task:` THEN o sistema SHALL tratá-la como qualquer outra: `decide`, modelo da rota e evento `turn`, na rota nova e em `/v1/chat/completions`
     - "### Task:\nGere um título curto" → rota simples e um evento a mais
-35. WHEN a pessoa anexa um PDF de texto THEN `PUT /api/conversas/{id}/anexo` SHALL devolver o `anexo_id`, a tela SHALL mostrar o nome do arquivo na pergunta, com um controle para tirar antes de enviar, e o texto SHALL valer para a rota daquele turno e, depois, como conversa anterior
+37. WHEN a pessoa anexa um PDF de texto THEN `PUT /api/conversas/{id}/anexo` SHALL devolver o `anexo_id`, a tela SHALL mostrar o nome do arquivo na pergunta, com um controle para tirar antes de enviar, e o texto SHALL valer para a rota daquele turno e, depois, como conversa anterior
     - PDF sem número e "Qual o prazo?" → rota forte; PDF com CNPJ formatado e "Resuma" → número, "havia CNPJ no anexo"
-36. IF o arquivo não é PDF de texto THEN o sistema SHALL responder 422 com "Só aceito PDF de texto. Este arquivo não pôde ser lido.", gravar `attachment_rejected` com quem, setor e quando, e nada SHALL entrar na conversa; a tela SHALL mostrar a frase junto do campo
+38. IF o arquivo não é PDF de texto THEN o sistema SHALL responder 422 com "Só aceito PDF de texto. Este arquivo não pôde ser lido.", gravar `attachment_rejected` com quem, setor e quando, e nada SHALL entrar na conversa; a tela SHALL mostrar a frase junto do campo
     - `.txt` → 422; PDF sem texto extraível → 422; `Content-Type` de PDF com bytes que não começam por `%PDF` → 422
-37. IF a mensagem está vazia e não há anexo THEN o sistema SHALL responder 422 com "Envie uma pergunta." e o botão "Enviar" SHALL ficar desabilitado
-38. IF a pessoa pede uma conversa que é de outra pessoa (abrir, anexar ou perguntar) THEN o sistema SHALL responder 403 com "Esta conversa não é sua.", gravar `access_denied` com quem e quando, sem texto, e SHALL NOT criar turno; IF a conversa não existe THEN SHALL responder 404
+39. IF a mensagem está vazia e não há anexo THEN o sistema SHALL responder 422 com "Envie uma pergunta." e o botão "Enviar" SHALL ficar desabilitado
+40. IF a pessoa pede uma conversa que é de outra pessoa (abrir, anexar ou perguntar) THEN o sistema SHALL responder 403 com "Esta conversa não é sua.", gravar `access_denied` com quem e quando, sem texto, e SHALL NOT criar turno; IF a conversa não existe THEN SHALL responder 404
     - gestor pede a conversa de um colaborador do próprio setor → 403 e um evento
-39. IF o modelo falha depois da linha da rota THEN a segunda linha SHALL ser o erro "Não foi possível obter resposta do modelo agora. Tente novamente.", nada SHALL ser gravado, e a tela SHALL manter a pergunta no campo e mostrar o erro no lugar do turno, com "Tentar de novo"
-40. WHEN a pessoa aperta Enter no campo THEN a pergunta SHALL ser enviada; Shift+Enter SHALL quebrar a linha; WHILE um turno espera resposta o campo e o botão SHALL ficar desabilitados
-41. WHEN a pessoa usa "Segurança" no chat THEN a tela SHALL mostrar a frase de segurança como `GET /api/sessao` a devolve, caractere por caractere
-42. The chat SHALL mostrar a resposta como texto, preservando as quebras de linha
-43. WHILE a conversa é mais alta que a janela the lista de turnos SHALL rolar e o campo SHALL ficar à vista; em 390 px a lista de conversas SHALL abrir por um botão, num painel sobre a conversa
-44. WHILE a lista de conversas ou a conversa carrega the bloco SHALL mostrar um `Skeleton` no formato dele; IF um dos dois falha THEN só ele SHALL mostrar o erro com "Tentar de novo"
-45. The chat SHALL ser usado no browser, com o Compose no ar, em 1440 px e em 390 px, no claro e no escuro: uma pergunta de cada rota, um PDF de texto, um arquivo recusado, uma conversa nova e a volta a uma antiga
+41. IF o modelo falha depois da linha da rota THEN a segunda linha SHALL ser o erro "Não foi possível obter resposta do modelo agora. Tente novamente.", nada SHALL ser gravado, e a tela SHALL manter a pergunta no campo e mostrar o erro no lugar do turno, com "Tentar de novo"
+42. WHEN a pessoa aperta Enter no campo THEN a pergunta SHALL ser enviada; Shift+Enter SHALL quebrar a linha; WHILE um turno espera resposta o campo e o botão SHALL ficar desabilitados
+43. WHEN a pessoa usa "Segurança" no chat THEN a tela SHALL mostrar a frase de segurança como `GET /api/sessao` a devolve, caractere por caractere
+44. The chat SHALL mostrar a resposta como texto, preservando as quebras de linha
+45. WHILE a conversa é mais alta que a janela the lista de turnos SHALL rolar e o campo SHALL ficar à vista; em 390 px a lista de conversas SHALL abrir por um botão, num painel sobre a conversa
+46. WHILE a lista de conversas ou a conversa carrega the bloco SHALL mostrar um `Skeleton` no formato dele; IF um dos dois falha THEN só ele SHALL mostrar o erro com "Tentar de novo"
+47. The chat SHALL ser usado no browser, com o Compose no ar, em 1440 px e em 390 px, no claro e no escuro: uma pergunta de cada rota, um PDF de texto, um arquivo recusado, uma conversa nova e a volta a uma antiga
 
 ### S3: Limite na rota forte (P1)
 
@@ -248,26 +253,27 @@ A pessoa vê o total contra o limite, é avisada aos 80% e parada aos 100%; o ge
 
 **Acceptance Criteria**
 
-46. WHILE a pessoa está no chat the tela SHALL mostrar uma barra de uso com o total dela na rota forte contra o limite, preenchida até o percentual e com o texto "gasto / limite tokens (percentual%)", atualizada depois de cada turno sem recarregar; a barra SHALL mudar para o estado de aviso a partir de 80% e para o de bloqueio em 100%
-    - limite 1000: gasto 250 → barra em 25%; 800 → 80% em aviso; 1000 ou mais → cheia, em bloqueio; sem limite definido → sem barra, só a frase do critério 50
-47. The system SHALL devolver em `GET /api/conta` o mesmo gasto na rota forte que `GET /api/uso` devolve para a mesma pessoa no mesmo mês
-48. WHEN o gasto chega a 80% do limite THEN a tela SHALL mostrar "Aviso: você atingiu 80% do seu limite mensal na rota forte." e nada SHALL ser bloqueado
+48. WHILE a pessoa está no chat the tela SHALL mostrar uma barra de uso com o total dela na rota forte contra o limite, preenchida até o percentual e com o texto "gasto / limite tokens (percentual%)", atualizada depois de cada turno sem recarregar; a barra SHALL mudar para o estado de aviso a partir de 80% e para o de bloqueio em 100%
+    - limite 1000: gasto 250 → barra em 25%; 800 → 80% em aviso; 1000 ou mais → cheia, em bloqueio; sem limite definido → sem barra, só a frase do critério 53
+49. WHILE a pessoa está no chat the tela SHALL mostrar, junto da barra, o total dela no mês em todas as rotas: tokens de entrada, tokens de saída e custo, atualizados depois de cada turno, e iguais aos que "Uso" mostra para a mesma pessoa no mesmo mês
+50. The system SHALL devolver em `GET /api/conta` o mesmo gasto na rota forte que `GET /api/uso` devolve para a mesma pessoa no mesmo mês
+51. WHEN o gasto chega a 80% do limite THEN a tela SHALL mostrar "Aviso: você atingiu 80% do seu limite mensal na rota forte." e nada SHALL ser bloqueado
     - limite 1000: gasto 799 → sem aviso; 800 → aviso; 999 → aviso e a rota forte responde
-49. IF o gasto chegou a 100% do limite e a pergunta cai na rota forte THEN o sistema SHALL responder 429 com a mensagem de `forte_block`, gravar `blocked_by_limit` sem texto, e nada SHALL entrar na conversa; a tela SHALL mostrar a mensagem e manter a pergunta no campo
+52. IF o gasto chegou a 100% do limite e a pergunta cai na rota forte THEN o sistema SHALL responder 429 com a mensagem de `forte_block`, gravar `blocked_by_limit` sem texto, e nada SHALL entrar na conversa; a tela SHALL mostrar a mensagem e manter a pergunta no campo
     - aos 100%, "Qual o prazo?" → rota simples, respondida; aos 100%, pergunta com CPF formatado → rota de número, respondida
-50. WHILE o colaborador não tem limite definido the chat SHALL mostrar "Seu gestor ainda não definiu o seu limite." no lugar do total, e a rota forte SHALL responder 429 com a mesma frase
-51. WHILE o setor não tem teto the rota forte SHALL responder 429 com "O administrador ainda não definiu o teto do setor." a todos do setor, e o gestor SHALL ver em "Limites" "o administrador ainda não definiu o teto do setor"
-52. WHEN o gestor abre "Limites" THEN a tela SHALL mostrar o teto do setor, o que está distribuído e a reserva, e uma linha por pessoa do setor, ele incluído, com o limite em tokens inteiros e o gasto
-53. WHEN o gestor muda o limite de uma pessoa e usa "Salvar" THEN `PUT /api/pessoas/{email}/limite` SHALL gravar, e a tela SHALL mostrar o teto, o distribuído e a reserva que a resposta devolve
-54. IF a soma dos limites passaria do teto THEN o sistema SHALL responder 422 e a tela SHALL mostrar a frase da resposta junto do campo e voltar o valor anterior
+53. WHILE o colaborador não tem limite definido the chat SHALL mostrar "Seu gestor ainda não definiu o seu limite." no lugar do total, e a rota forte SHALL responder 429 com a mesma frase
+54. WHILE o setor não tem teto the rota forte SHALL responder 429 com "O administrador ainda não definiu o teto do setor." a todos do setor, e o gestor SHALL ver em "Limites" "o administrador ainda não definiu o teto do setor"
+55. WHEN o gestor abre "Limites" THEN a tela SHALL mostrar o teto do setor, o que está distribuído e a reserva, e uma linha por pessoa do setor, ele incluído, com o limite em tokens inteiros e o gasto
+56. WHEN o gestor muda o limite de uma pessoa e usa "Salvar" THEN `PUT /api/pessoas/{email}/limite` SHALL gravar, e a tela SHALL mostrar o teto, o distribuído e a reserva que a resposta devolve
+57. IF a soma dos limites passaria do teto THEN o sistema SHALL responder 422 e a tela SHALL mostrar a frase da resposta junto do campo e voltar o valor anterior
     - teto 10000, outros somam 7000: pedir 3000 → grava e a reserva vai a 0; pedir 3001 → 422 "A soma dos limites ficaria em 10001 e o teto do setor é 10000."
-55. WHEN o gestor apaga o limite de uma pessoa e salva THEN ela SHALL ficar sem limite definido e o valor SHALL voltar para a reserva
-56. WHEN o administrador abre "Limites" THEN a tela SHALL mostrar cada setor com o teto e o distribuído; WHEN ele muda o teto e usa "Salvar" THEN `PUT /api/setores/{slug}/teto` SHALL gravar
-57. IF o administrador pede um teto menor que o distribuído THEN o sistema SHALL responder 422 e a tela SHALL mostrar "Já estão distribuídos N tokens neste setor."
-58. IF o colaborador abre a rota de "Limites" THEN a tela SHALL mostrar o estado sem permissão, e `PUT` de limite ou de teto por ele SHALL responder 403
-59. WHEN o mês vira THEN o total da pessoa SHALL voltar a zero e o limite e o teto SHALL continuar
+58. WHEN o gestor apaga o limite de uma pessoa e salva THEN ela SHALL ficar sem limite definido e o valor SHALL voltar para a reserva
+59. WHEN o administrador abre "Limites" THEN a tela SHALL mostrar cada setor com o teto e o distribuído; WHEN ele muda o teto e usa "Salvar" THEN `PUT /api/setores/{slug}/teto` SHALL gravar
+60. IF o administrador pede um teto menor que o distribuído THEN o sistema SHALL responder 422 e a tela SHALL mostrar "Já estão distribuídos N tokens neste setor."
+61. IF o colaborador abre a rota de "Limites" THEN a tela SHALL mostrar o estado sem permissão, e `PUT` de limite ou de teto por ele SHALL responder 403
+62. WHEN o mês vira THEN o total da pessoa SHALL voltar a zero e o limite e o teto SHALL continuar
     - 900 tokens na rota forte em novembro, relógio em dezembro → "0 / 1000 tokens (0%)"
-60. The "Limites" screen and the contador do chat SHALL ser usados no browser em 1440 px e em 390 px, no claro e no escuro: definir um teto, distribuir, estourar a soma, chegar a 80% e a 100% com perguntas de verdade
+63. The "Limites" screen and the contador do chat SHALL ser usados no browser em 1440 px e em 390 px, no claro e no escuro: definir um teto, distribuir, estourar a soma, chegar a 80% e a 100% com perguntas de verdade
 
 ### S4: Painel de indicadores (P1)
 
@@ -275,22 +281,22 @@ O administrador abre o painel e vê cada indicador com baseline, meta e valor me
 
 **Acceptance Criteria**
 
-61. WHEN o administrador entra THEN a tela SHALL abrir "Indicadores"; IF outro perfil chama `GET /api/indicadores` THEN o sistema SHALL responder 403 e o menu dele SHALL NOT trazer o item
-62. The panel SHALL mostrar um cartão por indicador com baseline, meta, valor medido e o estado "meta atingida" ou "meta não atingida", e a frase "As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026."
-63. The "Custo do conjunto pelo switch" card SHALL mostrar baseline US$ 0,492972, meta US$ 0,246486 e medido US$ 0,188126, e um teste SHALL conferir esses três valores contra `medicoes/20261130T081633329158.json`
-64. The "Custo por turno" card SHALL mostrar baseline US$ 0,0246, meta US$ 0,0123, medido US$ 0,0094 e o turno médio de 827 tokens, conferidos pelo mesmo teste
-65. The "Custo por pessoa no mês" card SHALL mostrar baseline "US$ 20 a 30, licença a preço de tabela", meta "até US$ 10" e, como medido, o custo de cada uma das sete pessoas com chat no mês, com a mais cara em destaque
+64. WHEN o administrador entra THEN a tela SHALL abrir "Indicadores"; IF outro perfil chama `GET /api/indicadores` THEN o sistema SHALL responder 403 e o menu dele SHALL NOT trazer o item
+65. The panel SHALL mostrar um cartão por indicador com baseline, meta, valor medido e o estado "meta atingida" ou "meta não atingida", e a frase "As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026."
+66. The "Custo do conjunto pelo switch" card SHALL mostrar baseline US$ 0,492972, meta US$ 0,246486 e medido US$ 0,188126, e um teste SHALL conferir esses três valores contra `medicoes/20261130T081633329158.json`
+67. The "Custo por turno" card SHALL mostrar baseline US$ 0,0246, meta US$ 0,0123, medido US$ 0,0094 e o turno médio de 827 tokens, conferidos pelo mesmo teste
+68. The "Custo por pessoa no mês" card SHALL mostrar baseline "US$ 20 a 30, licença a preço de tabela", meta "até US$ 10" e, como medido, o custo de cada uma das sete pessoas com chat no mês, com a mais cara em destaque
     - a mais cara com US$ 10,00 → meta atingida; com US$ 10,01 → meta não atingida; nenhum turno no mês → "Ainda não medido."
-66. The "Pessoas ativas no mês" card SHALL mostrar baseline 0, meta "6 de 7" e, como medido, quantas pessoas com chat têm ao menos um evento `turn` no mês
+69. The "Pessoas ativas no mês" card SHALL mostrar baseline 0, meta "6 de 7" e, como medido, quantas pessoas com chat têm ao menos um evento `turn` no mês
     - seis pessoas com turno → meta atingida; cinco → não atingida; uma pessoa só com `blocked_by_limit` não conta; o administrador nunca conta
-67. The "Rotas certas nos casos de avaliação" card SHALL mostrar a meta "90% dos casos na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número" e, como medido, quantos dos 22 casos de `evals/casos.jsonl` tiveram todos os turnos na rota esperada ao passar por `decide`, e quantos dos casos de número caíram na rota de número
-68. The repository SHALL ter `evals/casos.jsonl` com os casos E01 a E22 do pacote documental e um teste que passa cada turno por `decide`
+70. The "Rotas certas nos casos de avaliação" card SHALL mostrar a meta "90% dos casos na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número" e, como medido, quantos dos 22 casos de `evals/casos.jsonl` tiveram todos os turnos na rota esperada ao passar por `decide`, e quantos dos casos de número caíram na rota de número
+71. The repository SHALL ter `evals/casos.jsonl` com os casos E01 a E22 do pacote documental e um teste que passa cada turno por `decide`
     - E01 a E08 → todos os turnos com número na rota de número; o conjunto dos casos que não batem é exatamente o dos marcados `falha_conhecida`
-69. IF `evals/casos.jsonl` não pode ser lido THEN o cartão SHALL mostrar "Ainda não medido."
-70. The "Proteção" card SHALL mostrar a meta "nenhum turno com CPF ou CNPJ formatado respondido por modelo de fora", quantos turnos da rota de número no registro foram respondidos por modelo diferente do `local-qwen`, e quantos turnos com CPF ou CNPJ formatado ficaram na máquina
-71. IF um indicador não tem valor medido THEN o cartão SHALL mostrar "Ainda não medido." e SHALL NOT mostrar número
-72. WHILE os indicadores carregam the tela SHALL mostrar um `Skeleton` no formato dos cartões; IF a chamada falha THEN a tela SHALL mostrar o erro no bloco com "Tentar de novo"
-73. The panel SHALL ser usado no browser em 1440 px e em 390 px, no claro e no escuro, e os números de custo por pessoa e de pessoas ativas SHALL bater com os da tela "Uso" no mesmo mês
+72. IF `evals/casos.jsonl` não pode ser lido THEN o cartão SHALL mostrar "Ainda não medido."
+73. The "Proteção" card SHALL mostrar a meta "nenhum turno com CPF ou CNPJ formatado respondido por modelo de fora", quantos turnos da rota de número no registro foram respondidos por modelo diferente do `local-qwen`, e quantos turnos com CPF ou CNPJ formatado ficaram na máquina
+74. IF um indicador não tem valor medido THEN o cartão SHALL mostrar "Ainda não medido." e SHALL NOT mostrar número
+75. WHILE os indicadores carregam the tela SHALL mostrar um `Skeleton` no formato dos cartões; IF a chamada falha THEN a tela SHALL mostrar o erro no bloco com "Tentar de novo"
+76. The panel SHALL ser usado no browser em 1440 px e em 390 px, no claro e no escuro, e os números de custo por pessoa e de pessoas ativas SHALL bater com os da tela "Uso" no mesmo mês
 
 ## Design
 
@@ -320,6 +326,7 @@ Três regras do `DESIGN.md` que pesam aqui: o amarelo é preenchimento com texto
 | Resposta do modelo chegando palavra por palavra | O gateway espera a resposta inteira (`switch/gateway.py:3`). O PRD pede a rota antes da resposta, e isso a linha 1 entrega |
 | Reler o texto das conversas para o indicador de proteção | O PRD manda contar do registro |
 | Seletor de mês em "Uso" e em "Indicadores" | O PRD põe evolução no tempo em Out. As telas mostram o mês corrente |
+| Buscar a cotação do dólar num serviço de fora | AD-030: a cotação é informada em `SWITCH_USD_BRL`. Uma conexão externa pode entrar depois, por quem cuida da infraestrutura, no mesmo ponto |
 | Mudar `decide`, as palavras-chave ou o limite de 200 caracteres | A regra das rotas não se reabre |
 | Trocar o visual do showcase ou instalar algo nele | `CLAUDE.md`: o showcase é referência |
 
@@ -339,13 +346,11 @@ Três regras do `DESIGN.md` que pesam aqui: o amarelo é preenchimento com texto
 | Título da conversa | Os 60 primeiros caracteres da primeira pergunta | A pessoa reconhece a conversa sem ter de dar nome | n |
 | Duração da sessão | 12 horas | Cobre um dia de ensaio e a banca sem pedir senha no meio | n |
 | Um anexo por pergunta | Um | O PRD fala em "um PDF de texto" | n |
+| Custo em dinheiro para quem usa | Colaborador e gestor veem o próprio custo no chat e em "Uso", em dólar e, com cotação informada, em real | AD-030 | y - user, 03/12/2026: "custo em dolar para o gestor e para os usuarios sim. para eles saberem o custo deles e usar conciente." e "pode usar a cotação informada na variável" |
+| Formato do valor em real | Mesma regra do dólar: seis casas no cálculo, zeros finais cortados, no mínimo duas casas | Um turno custa frações de centavo; arredondar a centavos mostraria R$ 0,00 em quase todos | n |
 | Texto da resposta | Texto puro com quebras de linha, sem markdown | Markdown pede biblioteca nova; decide-se com a S2 no browser || y - user, 03/12/2026: "eu concordo com os 8 recomendações que voce deu" |
 
-**Open questions:**
-
-As oito perguntas de 03/12/2026 foram respondidas pelo autor e estão em Assumptions, com a frase dele. Sobra uma, que veio com o pedido da barra de uso no chat:
-
-1. `blocks` o valor em dinheiro no chat (S3); não trava S1, S2 nem o resto da S3. Em 03/12/2026 o autor respondeu: "o limite definido e o valor em dolar/real." O limite definido já está na barra do critério 46. O valor em dinheiro tem dois pontos sem decisão. Primeiro, quem vê: o PRD diz que o colaborador não vê valor em dinheiro, então mostrar a ele pede mudança no PRD pela `tlc-prd`; ao gestor cabe sem mudar o PRD. Segundo, o real: toda a medição está em dólar, e converter pede uma cotação, que seria um número digitado ou uma consulta externa. Recomendação: custo estimado em dólar, só no chat do gestor, sem real.
+**Open questions:** none - all resolved or logged above. As oito perguntas de 03/12/2026 estão em Assumptions com a frase do autor, e o valor em dinheiro virou a AD-030.
 
 ## Prazo e corte
 
