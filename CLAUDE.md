@@ -91,7 +91,7 @@ Segredo não entra no repositório nem no chat. Nome de variável sim. Valor nã
 
 ## Testes
 
-A regra que muda resultado mora numa camada que o teste alcança. O teste afirma o critério, não o que o código aconteceu de fazer. Tela se usa no browser, no tamanho da captura, antes de a fatia ficar pronta. Usar é clicar, digitar, enviar e navegar no app rodando: captura do primeiro paint não conta, e teste de unidade não substitui. Saída do Playwright (capturas, traces, relatórios) não entra no git.
+A regra que muda resultado mora numa camada que o teste alcança. O teste afirma o critério, não o que o código aconteceu de fazer. Conserto de bug começa por um teste que reproduz o bug e termina com ele passando. Teste e exemplo usam dado sintético ou anonimizado. Tela se usa no browser, no tamanho da captura, antes de a fatia ficar pronta. Usar é clicar, digitar, enviar e navegar no app rodando: captura do primeiro paint não conta, e teste de unidade não substitui. Depois da mudança, as telas que leem o mesmo estado (uso, registros) continuam batendo entre si. Saída do Playwright (capturas, traces, relatórios) não entra no git.
 
 Comando de teste: `python -m pytest` na raiz do repositório.
 
