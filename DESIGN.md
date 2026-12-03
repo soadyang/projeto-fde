@@ -1,0 +1,115 @@
+---
+name: Chat corporativo com switch
+description: Preto, amarelo e branco, no claro e no escuro, sobre Ant Design 6
+colors:
+  # Compartilhadas pelos dois modos
+  accent: "#FFD60A"
+  on-accent: "#111111"
+  accent-2: "#FF8A3D"
+  sidebar: "#111111"
+  sidebar-text: "#E8E8E6"
+  sidebar-text-muted: "#9A9A97"
+  # Claro
+  light-canvas: "#F4F4F2"
+  light-surface: "#FFFFFF"
+  light-text: "#141414"
+  light-text-secondary: "#5A5A57"
+  light-border: "#E5E5E1"
+  light-focus: "#141414"
+  light-success: "#1B7A36"
+  light-error: "#C2261F"
+  light-warning: "#8F5E00"
+  light-success-bg: "#E8F5EC"
+  light-success-border: "#B7DFC3"
+  light-info-bg: "#F0F0EE"
+  light-info-border: "#DADAD6"
+  light-warning-bg: "#FFF4DB"
+  light-warning-border: "#F2D9A0"
+  light-error-bg: "#FDECEA"
+  light-error-border: "#F5C2BE"
+  # Escuro
+  dark-canvas: "#1C1E21"
+  dark-surface: "#26292D"
+  dark-surface-raised: "#30343A"
+  dark-text: "#F4F4F2"
+  dark-text-secondary: "#B3B6BA"
+  dark-border: "#3B3F45"
+  dark-focus: "#FFD60A"
+  dark-success: "#5BD98A"
+  dark-error: "#FF7A70"
+  dark-warning: "#FFB547"
+  dark-success-bg: "#1E3326"
+  dark-success-border: "#2E5A3D"
+  dark-info-bg: "#2C2F33"
+  dark-info-border: "#3B3F45"
+  dark-warning-bg: "#3A3020"
+  dark-warning-border: "#5C4A26"
+  dark-error-bg: "#3D2524"
+  dark-error-border: "#6B3532"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+  nav-item-active:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+  nav-item:
+    backgroundColor: "{colors.sidebar}"
+    textColor: "{colors.sidebar-text}"
+  card-highlight-dark:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+  link-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-text}"
+  link-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.accent}"
+  button-danger-light:
+    backgroundColor: "{colors.light-error}"
+    textColor: "#FFFFFF"
+  button-danger-dark:
+    backgroundColor: "{colors.dark-error}"
+    textColor: "{colors.on-accent}"
+  alert-success-light:
+    backgroundColor: "{colors.light-success-bg}"
+    textColor: "{colors.light-text}"
+  alert-info-light:
+    backgroundColor: "{colors.light-info-bg}"
+    textColor: "{colors.light-text}"
+  alert-warning-light:
+    backgroundColor: "{colors.light-warning-bg}"
+    textColor: "{colors.light-text}"
+  alert-error-light:
+    backgroundColor: "{colors.light-error-bg}"
+    textColor: "{colors.light-text}"
+  alert-success-dark:
+    backgroundColor: "{colors.dark-success-bg}"
+    textColor: "{colors.dark-text}"
+  alert-info-dark:
+    backgroundColor: "{colors.dark-info-bg}"
+    textColor: "{colors.dark-text}"
+  alert-warning-dark:
+    backgroundColor: "{colors.dark-warning-bg}"
+    textColor: "{colors.dark-text}"
+  alert-error-dark:
+    backgroundColor: "{colors.dark-error-bg}"
+    textColor: "{colors.dark-text}"
+---
+
+# Design System: Chat corporativo com switch
+
+## Overview
+
+Preto, amarelo e branco. No claro, a lateral é preta e o conteúdo é branco, com o item ativo do menu numa pílula amarela. No escuro, o fundo é grafite e o cartão em destaque de cada tela é amarelo. Os componentes vêm do Ant Design 6; este arquivo dá os valores que o `theme.token` e o `theme.components` recebem.
+
+O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `python -m pytest`: texto 4,5:1 e foco 3:1 (WCAG 2.2). Uma cor nova ou um componente novo neste frontmatter passa pelo mesmo teste.
+
+## Colors
+
+- **Amarelo (`accent`)** é preenchimento: botão primário, item ativo do menu, cartão em destaque no escuro, primeira série de gráfico. O texto sobre ele é `on-accent`. Como texto, o amarelo só aparece sobre fundo escuro (`sidebar`, `dark-surface`); sobre superfície clara, link, aba ativa e item selecionado usam `light-text`.
+- **Laranja (`accent-2`)** é a segunda série de gráfico.
+- **Lateral (`sidebar`)** é preta nos dois modos, um passo abaixo do grafite do conteúdo no escuro.
+- **Verde e vermelho** (`*-success`, `*-error`) ficam para erro, sucesso e aviso de sistema e para os deltas ▲▼. Não são série de gráfico, decoração nem acento.
+- **Informação** usa o texto secundário do modo, não azul.
+- **Foco** é `light-focus` (preto) no claro e `dark-focus` (amarelo) no escuro.

@@ -1,0 +1,237 @@
+"""Contraste dos tokens de cor do DESIGN.md (plano showcase-visual-proprio, S1).
+
+Lê o frontmatter do DESIGN.md na raiz sem dependência nova: só o subconjunto
+`chave: "#RRGGBB"` em `colors:` e `prop: "{colors.x}"` em `components:`.
+Contraste conforme WCAG 2.2: texto 4,5:1, foco (não-texto) 3:1.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+DESIGN_MD = Path(__file__).resolve().parent.parent / "DESIGN.md"
+
+REQUIRED_KEYS = (
+    "accent",
+    "on-accent",
+    "accent-2",
+    "sidebar",
+    "sidebar-text",
+    "sidebar-text-muted",
+    "light-canvas",
+    "light-surface",
+    "light-text",
+    "light-text-secondary",
+    "light-border",
+    "light-focus",
+    "light-success",
+    "light-error",
+    "light-warning",
+    "dark-canvas",
+    "dark-surface",
+    "dark-surface-raised",
+    "dark-text",
+    "dark-text-secondary",
+    "dark-border",
+    "dark-focus",
+    "dark-success",
+    "dark-error",
+    "dark-warning",
+)
+
+# (texto, fundo): mínimo 4,5:1
+TEXT_PAIRS = (
+    ("light-text", "light-surface"),
+    ("light-text-secondary", "light-surface"),
+    ("light-success", "light-surface"),
+    ("light-error", "light-surface"),
+    ("light-text", "light-canvas"),
+    ("on-accent", "accent"),
+    ("sidebar-text", "sidebar"),
+    ("accent", "sidebar"),
+    ("dark-text", "dark-surface"),
+    ("dark-text-secondary", "dark-surface"),
+    ("accent", "dark-surface"),
+    ("dark-success", "dark-surface"),
+    ("dark-error", "dark-surface"),
+)
+
+# (foco, fundo): mínimo 3:1
+FOCUS_PAIRS = (
+    ("light-focus", "light-surface"),
+    ("dark-focus", "dark-surface"),
+)
+
+TEXT_MIN = 4.5
+NON_TEXT_MIN = 3.0
+
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+REF = re.compile(r"^\{colors\.([a-z0-9-]+)\}$")
+
+
+def parse_frontmatter(text: str) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """Devolve (colors, components) do frontmatter YAML do DESIGN.md."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("DESIGN.md sem frontmatter: a primeira linha precisa ser ---")
+    try:
+        end = lines.index("---", 1)
+    except ValueError as exc:
+        raise ValueError("frontmatter do DESIGN.md sem o --- de fechamento") from exc
+
+    colors: dict[str, str] = {}
+    components: dict[str, dict[str, str]] = {}
+    section = None
+    component = None
+    for raw in lines[1:end]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        key, _, value = raw.strip().partition(":")
+        value = value.split(" #", 1)[0].strip().strip('"').strip("'")
+        if indent == 0:
+            section = key
+            component = None
+        elif section == "colors" and indent == 2:
+            colors[key] = value
+        elif section == "components" and indent == 2:
+            component = key
+            components[component] = {}
+        elif section == "components" and indent == 4 and component:
+            components[component][key] = value
+    return colors, components
+
+
+def luminance(hex_color: str) -> float:
+    channels = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a: str, b: str) -> float:
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def key_failures(colors: dict[str, str]) -> list[str]:
+    out = []
+    for key in REQUIRED_KEYS:
+        if key not in colors:
+            out.append(f"{key}: falta no frontmatter")
+        elif not HEX.match(colors[key]):
+            out.append(f"{key}: {colors[key]!r} não é #RRGGBB")
+    return out
+
+
+def pair_failures(colors: dict[str, str], pairs, minimum: float) -> list[str]:
+    out = []
+    for fg, bg in pairs:
+        if fg not in colors or bg not in colors:
+            continue  # key_failures já nomeia a chave que falta
+        ratio = contrast(colors[fg], colors[bg])
+        if ratio < minimum:
+            out.append(f"{fg} sobre {bg}: {ratio:.2f}:1, mínimo {minimum}:1")
+    return out
+
+
+def resolve(value: str, colors: dict[str, str]) -> str | None:
+    match = REF.match(value)
+    if match:
+        return colors.get(match.group(1))
+    return value if HEX.match(value) else None
+
+
+def component_failures(colors: dict[str, str], components: dict[str, dict[str, str]]) -> list[str]:
+    out = []
+    for name, props in components.items():
+        if "textColor" not in props or "backgroundColor" not in props:
+            continue
+        fg = resolve(props["textColor"], colors)
+        bg = resolve(props["backgroundColor"], colors)
+        if fg is None or bg is None:
+            out.append(f"{name}: cor que não resolve ({props['textColor']} sobre {props['backgroundColor']})")
+            continue
+        ratio = contrast(fg, bg)
+        if ratio < TEXT_MIN:
+            out.append(f"{name}: {ratio:.2f}:1, mínimo {TEXT_MIN}:1")
+    return out
+
+
+def _frontmatter(colors: dict[str, str], components: str = "") -> str:
+    body = "\n".join(f'  {k}: "{v}"' for k, v in colors.items())
+    return f"---\nname: teste\ncolors:\n{body}\n{components}---\n"
+
+
+# --- O DESIGN.md do repositório ---------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def design():
+    assert DESIGN_MD.exists(), "DESIGN.md não existe na raiz"
+    return parse_frontmatter(DESIGN_MD.read_text(encoding="utf-8"))
+
+
+def test_design_md_has_every_color_key_as_hex(design):
+    colors, _ = design
+    assert key_failures(colors) == []
+
+
+def test_design_md_text_pairs_reach_4_5(design):
+    colors, _ = design
+    assert pair_failures(colors, TEXT_PAIRS, TEXT_MIN) == []
+
+
+def test_design_md_focus_pairs_reach_3(design):
+    colors, _ = design
+    assert pair_failures(colors, FOCUS_PAIRS, NON_TEXT_MIN) == []
+
+
+def test_design_md_components_have_readable_text(design):
+    colors, components = design
+    assert components, "DESIGN.md sem components:"
+    assert component_failures(colors, components) == []
+
+
+# --- A regra, provada nos dois lados do limite -------------------------------
+
+
+def test_text_pair_at_4_54_passes():
+    colors = {"light-text": "#767676", "light-surface": "#FFFFFF"}
+    assert pair_failures(colors, [("light-text", "light-surface")], TEXT_MIN) == []
+
+
+def test_text_pair_at_4_48_fails_naming_pair_and_ratio():
+    colors = {"light-text": "#777777", "light-surface": "#FFFFFF"}
+    assert pair_failures(colors, [("light-text", "light-surface")], TEXT_MIN) == [
+        "light-text sobre light-surface: 4.48:1, mínimo 4.5:1"
+    ]
+
+
+def test_focus_below_3_fails_naming_pair():
+    colors = {"light-focus": "#FFD60A", "light-surface": "#FFFFFF"}
+    failures = pair_failures(colors, FOCUS_PAIRS[:1], NON_TEXT_MIN)
+    assert len(failures) == 1 and failures[0].startswith("light-focus sobre light-surface")
+
+
+def test_yellow_link_on_light_surface_fails_and_dark_text_passes():
+    colors = {"accent": "#FFD60A", "light-text": "#141414", "light-surface": "#FFFFFF"}
+    yellow = _frontmatter(
+        colors,
+        'components:\n  link-light:\n    textColor: "{colors.accent}"\n    backgroundColor: "{colors.light-surface}"\n',
+    )
+    dark = yellow.replace("{colors.accent}", "{colors.light-text}")
+    assert component_failures(*parse_frontmatter(yellow))[0].startswith("link-light:")
+    assert component_failures(*parse_frontmatter(dark)) == []
+
+
+def test_missing_key_and_bad_hex_are_named():
+    colors = {k: "#000000" for k in REQUIRED_KEYS if k != "accent-2"}
+    colors["sidebar"] = "#111"
+    parsed, _ = parse_frontmatter(_frontmatter(colors))
+    assert key_failures(parsed) == [
+        "accent-2: falta no frontmatter",
+        "sidebar: '#111' não é #RRGGBB",
+    ]
