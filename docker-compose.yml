@@ -39,56 +39,10 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY}
       LITELLM_BASE_URL: http://litellm:4000
       SWITCH_DB_PATH: /app/data/switch.db
-      OPENWEBUI_BASE_URL: http://open-webui:8080
-      OPENWEBUI_PUBLIC_URL: http://localhost:3000
     volumes:
       - ./data:/app/data
     depends_on:
       - litellm
 
-  open-webui:
-    build: ./open-webui
-    ports:
-      - "3000:8080"
-    environment:
-      OPENAI_API_BASE_URL: http://switch:8000/v1
-      OPENAI_API_KEY: ${SWITCH_API_KEY}
-      ENABLE_FORWARD_USER_INFO_HEADERS: "True"
-      ENABLE_CHANNELS: "True"
-      ENABLE_TITLE_GENERATION: "false"
-      ENABLE_TAGS_GENERATION: "false"
-      ENABLE_FOLLOW_UP_GENERATION: "false"
-      ENABLE_SEARCH_QUERY_GENERATION: "false"
-      BYPASS_EMBEDDING_AND_RETRIEVAL: "True"
-      RAG_FULL_CONTEXT: "True"
-      CONTENT_EXTRACTION_ENGINE: external
-      EXTERNAL_DOCUMENT_LOADER_URL: http://switch:8000
-      EXTERNAL_DOCUMENT_LOADER_API_KEY: ${SWITCH_API_KEY}
-      WEBUI_SECRET_KEY_FILE: ${WEBUI_SECRET_KEY_FILE:-/app/backend/data/.webui_secret_key}
-      ENABLE_OLLAMA_API: "false"
-      ENABLE_NOTES: "false"
-      ENABLE_CODE_EXECUTION: "false"
-      ENABLE_CODE_INTERPRETER: "false"
-      ENABLE_COMMUNITY_SHARING: "false"
-      ENABLE_API_KEYS: "${ENABLE_API_KEYS:-false}"
-      ENABLE_WEB_SEARCH: "false"
-      ENABLE_IMAGE_GENERATION: "false"
-      USER_PERMISSIONS_WORKSPACE_MODELS_ACCESS: "false"
-      USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ACCESS: "false"
-      USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS: "false"
-      USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS: "false"
-      USER_PERMISSIONS_WORKSPACE_SKILLS_ACCESS: "false"
-      USER_PERMISSIONS_CHAT_CONTROLS: "false"
-      USER_PERMISSIONS_CHAT_EXPORT: "false"
-      USER_PERMISSIONS_CHAT_IMPORT: "false"
-      USER_PERMISSIONS_CHAT_FILE_UPLOAD: "true"
-      # Entre com o e-mail do elenco, por exemplo ana@empresa.ficticia. A senha fica só no Open WebUI.
-      WEBUI_BANNERS: '[{"id":"seguranca","type":"warning","title":"Aviso","content":"Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível.","dismissible":false,"timestamp":1}]'
-    volumes:
-      - open-webui:/app/backend/data
-    depends_on:
-      - switch
-
 volumes:
   ollama:
-  open-webui:

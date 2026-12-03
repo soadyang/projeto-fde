@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+import switch.store
 from switch.api import create_app
 from switch.limits import AT_LIMIT_COLAB, NO_CAP
 
@@ -70,7 +71,7 @@ def _seed(store, email, tokens, when):
 
 
 def test_person_bonus_comes_from_the_reserve_and_reopens_the_route(tmp_path):
-    now = datetime.now().astimezone()
+    now = switch.store.datetime.now().astimezone()
     month = now.strftime("%Y-%m")
     gateway = Tokens()
     client, store = _client(tmp_path, gateway)

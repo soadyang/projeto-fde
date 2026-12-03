@@ -6,10 +6,22 @@ __pycache__/
 .pytest_cache/
 data/*
 !data/conjunto_medicao.json
-medicoes/
 *.db
 node_modules/
-build/
-.svelte-kit/
-open-webui/static/pyodide/*
-!open-webui/static/pyodide/pyodide-lock.json
+.playwright-mcp/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Material de referência local e instruções só da máquina (ver CLAUDE.md)
+showcase/
+design-system/
+.claude/skills/*-design-system/
+CLAUDE.local.md
+.claude/settings.local.json
+docs/*.pdf
+
+# Sincronização de pasta
+.tmp.drivedownload/
+.tmp.driveupload/

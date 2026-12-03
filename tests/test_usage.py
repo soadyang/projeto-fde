@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+import switch.store
 from switch.api import create_app
 from switch.pricing import cost_usd
 from switch.usage import report
@@ -310,7 +311,7 @@ def test_bad_month_and_machine_are_422(tmp_path):
 
 def test_omitted_month_is_the_current_one(tmp_path):
     client, store = _client(tmp_path)
-    month = datetime.now().astimezone().strftime("%Y-%m")
+    month = switch.store.datetime.now().astimezone().strftime("%Y-%m")
     ana = store.user_by_email(ANA)
     financeiro = store.sector_by_slug("financeiro")
     store.add_event(

@@ -1,6 +1,6 @@
 # **Business case e plano de adoção · Chat corporativo com switch**
 
-Versão de 01/12/2026. Equipe: Yang Oliveira e Ricardo Aguiar. Este documento junta o business case do projeto e o plano de adoção nos sete campos da aula 9\. A empresa do projeto é fictícia e não tem uso medido, então não há nenhum resultado de adoção: o que segue define como a adoção seria planejada e medida. Valores ainda não medidos aparecem como \[a medir\]; o que é proposta minha aparece como "proposta".
+Versão de 01/12/2026. Autor: Yang Oliveira. Este documento junta o business case do projeto e o plano de adoção nos sete campos da aula 9\. A empresa do projeto é fictícia e não tem uso medido, então não há nenhum resultado de adoção: o que segue define como a adoção seria planejada e medida. Valores ainda não medidos aparecem como \[a medir\]; o que é proposta minha aparece como "proposta".
 
 ## **1\. Resumo do business case**
 
@@ -106,6 +106,5 @@ Proposta; o elenco do projeto tem 8 pessoas em 3 setores, sendo que o terceiro f
 ## **4\. Pendências para fechar**
 
 > * As duas passagens e o ponto de empate já estão na medição de 30/11. Os \[a medir\] que restam são de adoção, e a empresa é fictícia  
-> * Validar o mapa de stakeholders e a proposta de ondas com Ricardo Aguiar  
 > * Decidir quem seria o champion e o dono interno numa empresa real  
 > * Confirmar com a coordenação se o plano de adoção entra como entrega ou como parte do case

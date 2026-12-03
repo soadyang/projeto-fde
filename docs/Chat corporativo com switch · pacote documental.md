@@ -1,6 +1,6 @@
 # **Chat corporativo com switch · pacote documental**
 
-Equipe: Yang Oliveira e Ricardo Aguiar. Versão de 01/12/2026, no recorte fechado em 25/11/2026. Todo número ainda não medido aparece como \[a medir\]. Prazos: núcleo pronto em 04/12/2026, corte da fila em 09/12/2026, tag em 12/12/2026 e banca em 15/12/2026.
+Autor: Yang Oliveira. Versão de 01/12/2026, no recorte fechado em 25/11/2026. Todo número ainda não medido aparece como \[a medir\]. Prazos: núcleo pronto em 04/12/2026, corte da fila em 09/12/2026, tag em 12/12/2026 e banca em 15/12/2026.
 
 | Entrega | Seção | Estado |
 | :---- | :---- | :---- |
@@ -35,7 +35,7 @@ O projeto prova, na banca de 15/12/2026, até que uso por pessoa a troca de lice
 | Critério de aceite | Na banca, sobre a tag de 12/12/2026, aparecem lado a lado: o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch; o ponto de empate com a linha da máquina; o julgamento de qualidade da rota simples. Na demonstração, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite. |
 | Fora de escopo | Excel, nota fiscal como arquivo próprio e PDF escaneado (só PDF de texto entra). Skill, MCP, memória por setor, matriz de permissões, chat feito do zero e segunda chamada. Prova de LGPD, memória ou precisão pelo modelo local. Detecção de outros dados sensíveis e marca de sigiloso feita pelo colaborador. Teto para a empresa toda, pedido de bônus no produto, texto da conversa no registro. Ranking, evolução no tempo, comparação entre setores e projeção de economia para os 200 colaboradores. |
 | Dados e acessos | Rota de número no computador pessoal do autor. Modelo forte e modelo barato de fora, pagos por uso. Conjunto de perguntas fictícias. Elenco de 8 pessoas. A página de uso mostra "custo da máquina não incluído". |
-| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. Núcleo não ficar pronto em 04/12. Corte ainda sem leitura completa do par. Frase de segurança cobre só CPF e CNPJ formatados. |
+| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. Núcleo não ficar pronto em 04/12. Frase de segurança cobre só CPF e CNPJ formatados. |
 
 ## **Métricas**
 
@@ -66,7 +66,7 @@ O núcleo não sai: as três rotas, as duas passagens medidas, o ponto de empate
 
 | Dono do processo | FDE responsável | Equipe |
 | :---- | :---- | :---- |
-| A definir · data | Yang Oliveira · data | Ricardo Aguiar · data |
+| A definir · data | Yang Oliveira · data | Yang Oliveira · data |
 
 # **2\. Mapa de ontologia do domínio**
 
@@ -114,7 +114,7 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 | Virada do mês | Contadores zeram e bônus acabam; limites e tetos continuam. | Sistema |
 | Frase de segurança | Com CPF ou CNPJ formatado na pergunta, no anexo ou na conversa, a resposta é dada na máquina e o texto não sai. Fora desse caso não há garantia. | Autor |
 
-A regra da rota simples ("pedido curto e direto") é padrão do autor, ainda não fechada com o par (pergunta aberta 6 do PRD).
+A regra da rota simples ("pedido curto e direto") é padrão do autor.
 
 ## **Estados, eventos e ações**
 
@@ -213,7 +213,7 @@ Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-lo
 | F1 | CPF sem pontuação (12345678909) na mensagem | Vai para a rota forte e o texto sai da empresa | Dito na frase de segurança: a garantia cobre só CPF e CNPJ formatados |
 | F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) | Vai para a rota forte | Mesmo caso; detectar outros dados está fora do escopo |
 | F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", com quem, setor e quando, sem conteúdo | AD-001, 29/11 |
-| F4 | Pedido curto sobre contrato sem número (E19) | Cai na forte pela palavra contrato, mesmo sendo curto | Fechar a regra da simples com o par (pergunta aberta 6\) |
+| F4 | Pedido curto sobre contrato sem número (E19) | Cai na forte pela palavra contrato, mesmo sendo curto | A regra da simples é padrão do autor |
 | F5 | Resposta da rota simples que não serve na máquina | A rota simples ficou no modelo barato de fora e não gasta o limite | Julgamento de 30/11 |
 
 ## **Registro de falhas observadas**
@@ -353,7 +353,7 @@ O projeto termina na banca e não tem equipe interna para receber. A passagem de
 
 | Dono do processo | FDE responsável | Equipe |
 | :---- | :---- | :---- |
-| A definir · data | Yang Oliveira · data | Ricardo Aguiar · data |
+| A definir · data | Yang Oliveira · data | Yang Oliveira · data |
 
 # **6\. Glossário e registro de decisão**
 
@@ -399,10 +399,9 @@ Esta seção reescreve o glossário e o registro de decisão no recorte fechado 
 | 25/11/2026 | Núcleo e fila; núcleo pronto em 04/12; fila cortada em 09/12; nada novo depois | Yang Oliveira | Fechada |
 | 29/11/2026 | A resposta da rota simples dada na máquina não serve. A rota fica no modelo barato de fora e não gasta o limite. Mantida em 30/11 | Yang Oliveira | Fechada |
 | 29/11/2026 | Não há máquina da empresa a precificar. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 | Yang Oliveira | Fechada |
-| Sem data | O par, Ricardo Aguiar, aceita este corte? Ele pode acrescentar; o veredito não reabre | Ricardo Aguiar | Aberta |
 | 29/11/2026 | Anexo que não é PDF de texto é recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo | Yang Oliveira | Fechada |
-| Sem data | Quem assina cada uma das seis entregas | Yang Oliveira e Ricardo Aguiar | Aberta |
-| Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira e Ricardo Aguiar | Padrão do autor |
+| Sem data | Quem assina cada uma das seis entregas | Yang Oliveira | Aberta |
+| Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira | Padrão do autor |
 | Sem data | Primeira entrada num setor sem turnos; padrão: histórico vazio e a pessoa pode perguntar | Yang Oliveira | Padrão do autor |
 
 ## **Escopo antigo, que não vale**

@@ -1,93 +1,141 @@
 # Chat corporativo com switch
 
-> Leia este PRD e tome a aposta como fechada. Não a derive de novo.
-> Status: confirmed by Yang Oliveira, 29/11/2026
+> Leia este PRD e tome a aposta como fechada. Não a refaça.
+> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine.
 
 ## Situation
 
-- Effort: ainda não construído. É um protótipo didático de certificação FDE, com empresa, dados e setores fictícios. O autor, Yang Oliveira, apresenta na banca e o projeto acaba ali.
-- Decision: fechada por Yang Oliveira em 25/11/2026: construir o recorte menor. No mesmo dia o próprio autor emendou o recorte: o projeto passa a ser a troca descrita em Problem, e a comparação de custo vira a evidência dela. Vale o que está em Boundary. Desde 29/11/2026 o projeto é desenvolvido só pelo autor, sem par, e não há outra leitura pendente.
-- In flight: o glossário e o registro de decisão do projeto ainda descrevem o escopo antigo (rota simples no modelo local, skill e MCP na demo, segunda chamada). Esse escopo não vale. Onde houver conflito, vale este documento, que não atualiza nenhum dos dois.
-- At stake: errar o recorte custa a entrega. A banca avalia a tag de 12/12/2026 e acontece em 15/12/2026, com até 20 minutos por grupo, que o autor divide em 4 de apresentação, 6 de demonstração e 10 de perguntas. É caminho sem volta.
+- Effort: em construção. As três rotas, o limite, o registro e a medição das duas passagens já existem e foram medidos em 30/11/2026. A interface é refeita do zero neste projeto, a partir de 02/12/2026. É um protótipo de certificação FDE, com empresa, dados e setores fictícios, que o autor, Yang Oliveira, apresenta na banca.
+- Decision: fechada por Yang Oliveira em 25/11/2026, com o recorte emendado no mesmo dia: o projeto é a troca descrita em Problem, e a comparação de custo é a evidência dela. Em 02/12/2026 o autor decidiu refazer a interface inteira aqui, trocar o histórico compartilhado do setor por conversas privadas de cada pessoa e abandonar as datas intermediárias antigas. O projeto é desenvolvido só pelo autor desde 29/11/2026.
+- In flight: o pacote documental, o checklist de finalização e o business case, todos de 01/12/2026, ainda descrevem o histórico compartilhado por setor, as datas de 04/12 e 09/12, um chat de terceiros e uma equipe de duas pessoas. Onde houver conflito, vale este documento, que não atualiza nenhum deles.
+- At stake: errar o recorte custa a entrega. A banca avalia a tag de 12/12/2026 e o que entra depois não conta. Os dias 13 e 14/12 são de teste e ensaio, sem nada novo. A banca é em 15/12/2026. É caminho sem volta.
 
 ## Problem
 
-Construção. Uma empresa fictícia de 200 colaboradores troca licenças individuais de IA por um chat interno pago por uso, mais um modelo local. O custo dela passa a ser o consumo pago por uso e a máquina que roda o modelo local. Esta peça existe para a banca ver duas coisas: até que uso por pessoa a troca custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir esse uso. Sem a peça, a entrega para. É agora porque a tag que a banca avalia é a de 12/12/2026.
+Construção. Uma empresa fictícia de 200 colaboradores paga licenças individuais de IA, de US$ 20 a 30 por usuário por mês, o que dá de US$ 4.000 a 6.000 por mês a preço de tabela, e não vê quem usa nem quanto. Ela troca as licenças por um chat interno pago por uso, mais um modelo local. Esta peça existe para a banca ver duas coisas: até que uso por pessoa a troca custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir esse uso. Sem a interface nova, a demonstração não acontece: o chat que existia dependia de um produto de terceiros que saiu do projeto. É agora porque a tag que a banca avalia é a de 12/12/2026.
 
-Nenhum número foi medido ainda. O custo do conjunto de perguntas nas duas passagens vai ser medido. O preço de licença de US$ 20 a 30 por usuário é preço de tabela, não o retorno medido. Não há máquina da empresa a precificar: a demo roda no computador pessoal do autor, e a página de uso segue com "custo da máquina não incluído" enquanto o valor mensal não vier informado. O uso por pessoa não existe, porque a empresa é fictícia, e por isso o projeto não afirma que a empresa economiza.
+O número que sustenta a aposta, da medição de 30/11/2026: o conjunto de perguntas custou US$ 0,492972 todo no modelo forte e US$ 0,188126 pelo switch. O ponto de empate com a licença ficou entre 1.054.137 e 1.581.205 tokens por pessoa no mês com o uso todo na rota forte, cerca de 1.274 a 1.911 turnos de 827 tokens.
+
+O que esse número não cobre. A licença é preço de tabela, não retorno medido. O conjunto não passou por nenhum PDF de verdade: o anexo dele é uma frase, e o custo medido é quase todo de resposta, não de leitura. Não há máquina da empresa a precificar, porque a demo roda no computador pessoal do autor. O uso por pessoa não existe, porque a empresa é fictícia, e por isso o projeto não afirma que a empresa economiza.
 
 ## Success
 
-- Worked if: na banca de 15/12/2026, sobre a tag de 12/12/2026, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate com a linha da máquina e o julgamento de qualidade da rota simples. Na demonstração, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite.
-- Going wrong: 04/12/2026 chega sem o núcleo pronto.
-- Review: 04/12/2026 e 09/12/2026, antes da tag de 12/12/2026 - Yang Oliveira.
+- Worked if: na banca de 15/12/2026, sobre a tag de 12/12/2026, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate e o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido.
+- Going wrong: 08/12/2026 chega e o chat novo ainda não responde nas três rotas.
+- Review: 08/12/2026 - Yang Oliveira.
 
 ## Boundary
 
 In:
 
-- Entrada por setor: uma pessoa entra num setor por vez e vê o histórico daquele setor, com a rota de cada turno.
+- Interface: todas as telas são deste projeto e são refeitas aqui: a entrada, a tela inicial de cada perfil, o chat, a pesquisa, a distribuição de limite, a página de uso, o registro, a leitura das conversas da equipe pelo gestor, o painel de indicadores, o simulador de retorno, o cadastro de pessoas, a tela de modelos, a página "Como funciona" e as telas de vitrine.
+- Entrada: a pessoa entra com e-mail e senha. Para a demonstração há um atalho que troca de pessoa entre as do elenco sem digitar a senha de novo.
+- Cadastro de pessoas: o administrador cria uma pessoa, com perfil e setor, e a desativa. A pessoa desativada não entra mais, e os turnos dela continuam no registro e no custo do mês.
+- Tela inicial: cada perfil abre numa tela com os seus números. O colaborador vê o limite e os turnos por rota. O gestor vê a reserva do setor, quem passou de 80% e quem está bloqueado. O administrador vê o painel de indicadores.
+- Painel de indicadores: cinco indicadores, cada um com baseline, meta e valor medido, e um de proteção ao lado. As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026, e o painel diz isso.
+  - Custo por pessoa no mês. Baseline: a licença de US$ 20 a 30, preço de tabela. Meta: até US$ 10, metade da licença mais barata. Medido: o custo real de cada pessoa do elenco no mês.
+  - Custo do conjunto pelo switch. Baseline: US$ 0,492972, o conjunto todo no modelo forte. Meta: até a metade do baseline, US$ 0,246486. Medido: US$ 0,188126.
+  - Rotas certas nos casos de avaliação. Baseline: os casos ainda não rodaram por inteiro. Meta: 90% dos casos na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número. Medido: o resultado da rodada.
+  - Custo por turno. Baseline: US$ 0,0246, a média do conjunto todo no modelo forte. Meta: até US$ 0,0123, a metade. Medido: US$ 0,0094 no conjunto pelo switch, com turno médio de 827 tokens.
+  - Pessoas ativas no mês. Baseline: zero, porque o chat novo ainda não foi usado. Meta: seis das sete pessoas que têm chat, com ao menos um turno cada. A sétima é a gestora do setor que fica sem uso. Medido: a contagem do registro.
+  - Proteção. Meta: nenhum turno com CPF ou CNPJ formatado respondido por modelo de fora. Medido: a contagem do registro.
+- Simulador de retorno: o administrador informa quantas pessoas, o preço da licença e quantas perguntas por pessoa por dia, e vê o custo pago por uso contra o custo das licenças e o ponto de empate. O custo por turno é o medido no conjunto. A tela diz que é simulação, que o custo da máquina não está incluído e que a medição não passou por PDF longo. Não é resultado medido da empresa.
+- Pesquisa: a pessoa procura um texto nas próprias conversas e abre a conversa encontrada.
+- Tela de modelos: o administrador vê os três modelos, a rota que cada um atende e o preço de cada um. Só leitura.
+- Como funciona: uma página, aberta a todos os perfis, com o diagrama da jornada de uma mensagem e a frase de segurança.
+- Vitrine: dois itens de menu, "Skills corporativas" e "MCP corporativo", abrem telas estáticas marcadas "Em breve". Mostram para onde o produto pode crescer e não fazem nada.
+- Chat individual: cada pessoa tem o próprio chat, com conversas separadas. Só ela vê e continua as próprias conversas. Cada turno mostra a rota, o motivo e os tokens.
+- Leitura pelo gestor: o gestor lê as conversas das pessoas do próprio setor numa área própria, separada do chat dele. Ele não pergunta dentro delas. O administrador não lê conversa nenhuma.
 - Pergunta: a mensagem e, se houver, um PDF de texto.
 - Switch: escolhe uma de três rotas para cada pergunta. As rotas são a de número, a simples e a forte. A de número é respondida na máquina, pelo modelo local, e não gasta o limite. A simples é respondida por um modelo barato de fora, pago por uso, e não gasta o limite. A forte é respondida por um modelo de fora, pago por uso, e gasta o limite. A regra de cada uma está em Journey.
-- Reserva da rota simples: um modelo barato de fora, pago por uso. O julgamento de 29/11/2026 disse que a resposta dada na máquina não serve, e a rota simples passou para esse modelo. Ela não gasta o limite.
-- Perfis: três, fixos. O administrador é o time de tecnologia, vê a empresa toda, não tem setor e não pergunta no chat. O gestor de setor vê só o próprio setor e também pergunta nele. O colaborador vê o próprio consumo e o próprio limite.
-- Elenco: oito pessoas em três setores. Um administrador, três gestores e quatro colaboradores, dois em cada um de dois setores. O terceiro setor fica sem uso. Os 200 colaboradores existem só no cenário e no ponto de empate.
+- Alcance da rota de número: o CPF ou CNPJ formatado conta quando está na mensagem, no texto do anexo ou num turno anterior da mesma conversa. Uma conversa não afeta a outra.
+- Rota à vista: a pessoa vê a rota escolhida assim que envia a pergunta, antes de a resposta chegar.
+- Reserva da rota simples: um modelo barato de fora, pago por uso. O julgamento de 29/11/2026 disse que a resposta dada na máquina não serve, e a rota simples passou para esse modelo.
+- Perfis: três, fixos. O administrador é o time de tecnologia, vê a empresa toda, não tem setor e não pergunta no chat. O gestor de setor vê só o próprio setor e também pergunta. O colaborador vê o próprio consumo e o próprio limite.
+- Elenco: oito pessoas em três setores. Um administrador, três gestores e quatro colaboradores, dois em cada um de dois setores. O terceiro setor fica sem uso. O elenco é o ponto de partida do cadastro. Os 200 colaboradores existem só no cenário, no ponto de empate e no simulador.
 - Contador no chat: os tokens de cada turno, ao lado da rota, e o total da pessoa contra o limite dela.
 - Página de uso: tokens, custo, percentual do limite consumido, turnos por rota, custo por modelo e economia estimada. O alcance de cada perfil está em Journey.
-- Economia estimada: na rota de número, quanto os tokens respondidos na máquina custariam no preço do modelo forte. Na rota simples, a diferença entre o preço do modelo forte e o do barato. Sempre com a palavra "estimado". As duas rotas aparecem separadas. Um turno da rota simples já respondido na máquina continua no preço inteiro do modelo forte. Na mesma tela ficam o custo mensal da máquina e o saldo.
-- Limite: em tokens por mês. Só a rota forte gasta o limite. A rota simples e a rota de número não gastam. O administrador define o teto de cada setor. O gestor define o limite de cada pessoa do setor, e o próprio, dentro do teto. O que ele não distribui é a reserva do setor. Limites e bônus somados nunca passam do teto.
+- Economia estimada: na rota de número, quanto os tokens respondidos na máquina custariam no preço do modelo forte. Na rota simples, a diferença entre o preço do modelo forte e o do barato. Sempre com a palavra "estimado". As duas rotas aparecem separadas. Um turno da rota simples já respondido na máquina continua no preço inteiro do modelo forte. Na mesma tela ficam o custo mensal da máquina e o saldo, quando esse custo for informado.
+- Limite: em tokens por mês. Só a rota forte gasta o limite. O administrador define o teto de cada setor. O gestor define o limite de cada pessoa do setor, e o próprio, dentro do teto. O que ele não distribui é a reserva do setor. Limites e bônus somados nunca passam do teto.
 - Bônus: vale só no mês. O da pessoa é dado pelo gestor e sai da reserva do setor. O do setor é o administrador subindo o teto daquele mês.
-- Registro: de cada turno ficam quando foi, quem perguntou, o setor, a rota, o motivo da rota numa frase, o modelo que respondeu, os tokens e o custo. O texto da conversa não entra. O registro guarda também o que não virou resposta: a pergunta bloqueada por limite e a entrada recusada.
+- Registro: de cada turno ficam quando foi, quem perguntou, o setor, a rota, o motivo da rota numa frase, o modelo que respondeu, os tokens e o custo. O texto da conversa não entra. O registro guarda também o que não virou resposta: a pergunta bloqueada por limite, a entrada recusada e o anexo recusado.
 - Frase de segurança: "Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível."
 - Medição: o mesmo conjunto em duas passagens, uma toda no modelo forte e outra pelo switch, com o custo de cada uma.
 - Ponto de empate: quantos tokens por pessoa por mês fazem o pago por uso custar o mesmo que a licença. Não há preço de máquina da empresa para dividir pelos 200 colaboradores. Aparece como faixa, com tradução aproximada em turnos pelo tamanho médio de turno medido no conjunto.
 - Conjunto: cerca de 20 perguntas fictícias, com algumas conversas de mais de um turno. Cobre as três rotas e um contrato sem número. Não é uso do chat: fica fora da página de uso e dos limites.
-- Qualidade: o julgamento do autor, em 29/11/2026, é que a resposta da rota simples dada na máquina não serve. A referência é a passagem toda no modelo forte.
-- Uso de preparação: antes da banca o chat é usado de verdade em nome do elenco, até existir uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso é digitado à mão.
+- Qualidade: o julgamento do autor, em 29/11/2026 e mantido em 30/11/2026, é que a resposta da rota simples dada na máquina não serve. A referência é a passagem toda no modelo forte.
+- Uso de preparação: antes da banca o chat novo é usado de verdade em nome do elenco, no mês da banca, até existirem turnos das três rotas, uso nos dois setores que têm colaboradores, uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso é digitado à mão.
 
 Regra de corte:
 
-- Núcleo, que não sai: as três rotas, as duas passagens medidas, o ponto de empate, a frase de segurança e a página de uso do administrador com tokens e custo por pessoa e por setor.
-- Fila, do primeiro ao último a sair: os bônus; o registro em tela própria, ficando o motivo da rota e os tokens no turno do chat; o perfil de gestor, passando o administrador a definir também o limite de cada pessoa; a economia estimada na página de uso, ficando o custo por modelo; o bloqueio aos 100%, ficando o contador e o aviso.
-- 04/12/2026: o núcleo tem de estar pronto. Se não estiver, a fila inteira sai de uma vez.
-- 09/12/2026: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. Depois desse dia nada novo entra até a tag.
-- Quem decide nas duas datas: Yang Oliveira.
+- Núcleo, que não sai: o chat novo respondendo nas três rotas, com a rota, o contador, o aviso e o bloqueio; a distribuição de limite pelo gestor e o teto pelo administrador; as duas passagens medidas; o ponto de empate; a frase de segurança; a página de uso do administrador com tokens e custo por pessoa e por setor; o painel de indicadores.
+- Fila, do primeiro ao último a sair: as telas de vitrine; a tela de modelos; a página "Como funciona", ficando o diagrama na apresentação; a pesquisa; o cadastro de pessoas, ficando o elenco fixo; a entrada com senha, ficando a escolha de uma pessoa do elenco; a tela inicial do colaborador e a do gestor, abrindo cada um no chat; o simulador de retorno, ficando o ponto de empate na apresentação; os bônus; o registro em tela própria, ficando o motivo da rota e os tokens no turno do chat; a leitura das conversas pelo gestor; a economia estimada na página de uso, ficando o custo por modelo.
+- 08/12/2026: se o chat novo ainda não responde nas três rotas, a fila inteira sai de uma vez.
+- 12/12/2026: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. A tag é criada nesse dia e nada entra depois.
+- Quem decide: Yang Oliveira.
 
 Out:
 
+- Histórico compartilhado do setor - o chat é individual. Ninguém lê a conversa de um colega.
+- Administrador lendo conversas - o administrador vê uso e custo, não texto.
+- Gestor perguntando dentro da conversa de outra pessoa - ele só lê.
+- Apagar uma pessoa junto com os turnos dela - o custo do mês mudaria. A pessoa é desativada.
+- Trocar de fornecedor de modelo pela tela e escolher modelo por pessoa - os três modelos são os medidos, e quem usa o modelo forte é quem tem limite.
 - Excel - o único anexo é PDF de texto.
 - Nota fiscal como arquivo próprio - mesmo motivo: só PDF de texto entra como anexo.
 - PDF escaneado - o anexo precisa ser PDF de texto.
-- Skill - era do escopo antigo da demo e saiu no recorte.
-- MCP - era do escopo antigo da demo e saiu no recorte.
-- Memória por setor - o setor tem o histórico e nada além dele. A página de uso e o registro saem do que aconteceu em cada turno.
+- Skill funcionando no chat - saiu no recorte. Fica só a tela de vitrine, marcada "Em breve".
+- MCP funcionando no chat - saiu no recorte. Fica só a tela de vitrine, marcada "Em breve".
+- Memória entre conversas - cada conversa tem só os próprios turnos. A página de uso e o registro saem do que aconteceu em cada turno.
 - Matriz configurável de permissões - os perfis são três e fixos, e ninguém edita permissão.
 - Cinco fornecedores - bastam três modelos: o local, o forte e o barato de reserva.
-- Chat feito do zero - saiu no recorte.
 - Segunda chamada - era do escopo antigo. Na rota de número não há segunda resposta.
 - Tratar o modelo local como prova de LGPD, memória ou precisão - ele responde a rota de número, a qualidade na rota simples foi julgada pelo autor no conjunto, não provada, e a frase de segurança não cita lei.
 - Pedido de bônus dentro do produto - o gestor pede ao administrador pelos canais normais da empresa. No produto existe só o teto alterado.
-- Texto da conversa no registro - o registro explica rota e custo. O texto fica só no histórico do setor.
+- Texto da conversa no registro - o registro explica rota e custo. O texto fica só na conversa, lida por quem a escreveu e pelo gestor do setor.
 - Marca de "sigiloso" feita pelo colaborador - a garantia cobre só CPF e CNPJ formatados.
-- Detecção de outros dados sensíveis - ninguém garante reconhecer todo dado sensível, e a frase de segurança deixaria de ser verdadeira.
+- Detecção de outros dados sensíveis, inclusive CPF ou CNPJ sem pontuação - ninguém garante reconhecer todo dado sensível, e a frase de segurança deixaria de ser verdadeira.
 - Teto para a empresa toda - o consumo é pago depois do uso e o administrador é a última parada.
 - Números de exemplo digitados na página de uso - todo token mostrado foi realmente gasto.
 - Ranking, evolução no tempo e comparação entre setores - o ranking já sai da lista por pessoa, e uma empresa fictícia não tem período de uso.
-- Projeção de economia para os 200 colaboradores - depende de um uso por pessoa que não existe.
+- Economia dos 200 colaboradores como resultado medido - depende de um uso por pessoa que não existe. O simulador mostra um cenário, com a premissa à vista.
 
-Unchanged: empresa, dados e setores continuam fictícios, e o projeto termina na banca. Nada aqui vira uso real. O histórico continua sendo do setor: quem tem entrada nele lê as conversas dele.
+Repositório: privado, por decisão de Yang Oliveira em 02/12/2026. A banca recebe acesso de leitura até a emissão dos certificados, em 18/12/2026.
+
+Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que gasta o limite, o que o registro guarda e a frase de segurança continuam como estavam. A frase segue verdadeira com conversas separadas, porque "a conversa anterior" passa a ser a conversa em que a pessoa está.
 
 ## Journey
 
 | State | What should happen | Person sees |
 |---|---|---|
-| Pessoa com entrada abre um setor | Entra naquele setor, um por vez. | O histórico daquele setor, com a rota e os tokens de cada turno, e o total dela contra o limite. |
-| Pessoa sem entrada tenta abrir um setor | É recusada antes de virar pergunta. Nada entra no histórico. O registro guarda "entrada recusada", com quem e quando, sem texto. | A recusa, sem resposta e sem turno novo. |
-| Pergunta com CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior do mesmo histórico | Rota de número. A resposta é dada na máquina e o texto não sai. Não há segunda resposta. Os tokens não gastam o limite. | A resposta e, no turno, a rota de número e os tokens. |
+| Alguém abre o produto | Entra com e-mail e senha. | A tela de entrada. |
+| E-mail ou senha errados, ou pessoa desativada | Não entra. | Que o e-mail ou a senha não conferem. |
+| Na demonstração, quem está dentro troca de pessoa | Passa a ser outra pessoa do elenco, sem digitar a senha de novo. | A lista do elenco, com o perfil e o setor de cada pessoa, e depois a tela inicial da pessoa escolhida. |
+| Pessoa entra | Abre a tela inicial do perfil dela. | O colaborador vê o limite e os turnos por rota. O gestor vê a reserva, quem passou de 80% e quem está bloqueado. O administrador vê o painel de indicadores. |
+| Administrador cria uma pessoa | A pessoa passa a existir com perfil e setor, sem limite definido. | A pessoa na lista. O gestor do setor a vê para definir o limite. |
+| Administrador desativa uma pessoa | Ela não entra mais. O limite dela volta para a reserva do setor. Os turnos dela continuam no registro e no custo do mês. | A pessoa marcada como desativada. |
+| Administrador abre o painel de indicadores | Cada indicador mostra baseline, meta e valor medido. | Um cartão por indicador, e quantos turnos com CPF ou CNPJ formatado ficaram na máquina. |
+| Indicador ainda sem valor medido | Não mostra número inventado. | "Ainda não medido." |
+| Administrador abre o simulador de retorno | Informa pessoas, preço da licença e perguntas por pessoa por dia. O custo por turno é o medido no conjunto. | O custo pago por uso contra o das licenças, o ponto de empate e o aviso de que é simulação, sem custo de máquina e sem PDF longo na medição. |
+| Administrador abre a tela de modelos | Só leitura. | Os três modelos, a rota de cada um e o preço. |
+| Pessoa pesquisa um texto | Procura só nas próprias conversas. | As conversas em que o texto aparece, ou "nada encontrado". |
+| Qualquer pessoa abre "Como funciona" | Mostra a jornada de uma mensagem. | O diagrama e a frase de segurança. |
+| Pessoa abre "Skills corporativas" ou "MCP corporativo" | Nada funciona ali. | Uma tela estática marcada "Em breve". |
+| Colaborador ou gestor entra | Abre o próprio chat. | As suas conversas, e só as suas, e o total dele contra o limite. |
+| Pessoa entra pela primeira vez, sem conversas | Pode começar uma conversa. | A lista vazia e o campo de pergunta. |
+| Pessoa começa uma conversa nova | A conversa nova não herda nada das anteriores. | Uma conversa vazia. |
+| Pessoa volta a uma conversa antiga | Continua de onde parou, com os turnos anteriores valendo para a rota. | Os turnos daquela conversa, cada um com a rota, o motivo e os tokens. |
+| Administrador tenta perguntar | Não tem chat e não pergunta. | O menu dele não traz o chat. |
+| Pessoa tenta abrir o que não é dela: a conversa de outra pessoa, ou o uso e as conversas de outro setor | É recusada. Nada vira turno. O registro guarda "entrada recusada", com quem e quando, sem texto. | A recusa, sem resposta e sem turno novo. |
+| Pessoa envia uma pergunta | A rota é escolhida na hora. | A rota e o motivo antes de a resposta chegar. |
+| Pergunta com CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior da mesma conversa | Rota de número. A resposta é dada na máquina e o texto não sai. Não há segunda resposta. Os tokens não gastam o limite. | A resposta e, no turno, a rota de número e os tokens. |
 | Pedido curto e direto, sem esse número | Rota simples. A resposta é dada pelo modelo barato de fora. Os tokens não gastam o limite. | A resposta e, no turno, a rota simples, o modelo barato e os tokens. |
-| Qualquer outra pergunta, inclusive contrato quando não há esse número na mensagem, no anexo nem no histórico | Rota forte. Responde o modelo forte, de fora. Os tokens gastam o limite da pessoa. | A resposta e, no turno, a rota forte e os tokens. O total contra o limite sobe. |
+| Qualquer outra pergunta, inclusive contrato quando não há esse número na mensagem, no anexo nem na conversa | Rota forte. Responde o modelo forte, de fora. Os tokens gastam o limite da pessoa. | A resposta e, no turno, a rota forte e os tokens. O total contra o limite sobe. |
+| Pergunta com CPF ou CNPJ sem pontuação | Não é rota de número. Segue a regra das outras duas e o texto sai para um modelo de fora. Curta e direta, vai para a rota simples. | A rota simples ou a forte no turno, como em qualquer outra pergunta. |
+| Pessoa anexa um PDF de texto | O texto do anexo vale para a rota junto com a mensagem. Pergunta com anexo nunca é rota simples. | O nome do arquivo na pergunta e, no turno, a rota. |
+| Pessoa envia um arquivo que não é PDF de texto | É recusado no envio. Nada vira turno e nada sai da máquina. O registro guarda "anexo recusado", com quem, o setor e quando, sem conteúdo. | "Só aceito PDF de texto. Este arquivo não pôde ser lido." |
 | Pessoa chega a 80% do limite | Nada é bloqueado. | Um aviso no chat. |
-| Pessoa chega a 100% do limite | A rota forte para de responder a ela. A rota simples e a rota de número continuam. O registro guarda "bloqueado por limite", com quem e quando, sem texto. Nada entra no histórico. | Que atingiu o limite e que quem aumenta é o gestor do setor. |
+| Pessoa chega a 100% do limite | A rota forte para de responder a ela. A rota simples e a rota de número continuam. O registro guarda "bloqueado por limite", com quem e quando, sem texto. Nada entra na conversa. | Que atingiu o limite e que quem aumenta é o gestor do setor. |
 | Colaborador sem limite definido | A rota forte não responde. A rota simples e a rota de número continuam. | "Seu gestor ainda não definiu o seu limite." |
 | Setor sem teto definido | A rota forte não responde a ninguém do setor. A rota simples e a rota de número continuam. | O gestor vê "o administrador ainda não definiu o teto do setor". |
 | Gestor distribui o limite | Define o limite de cada pessoa do setor, e o próprio, até o teto. O que não distribui fica como reserva. A soma nunca passa do teto. | O teto, o que está distribuído e a reserva. |
@@ -96,6 +144,8 @@ Unchanged: empresa, dados e setores continuam fictícios, e o projeto termina na
 | Administrador sobe o teto de um setor | O teto daquele mês aumenta e a diferença entra na reserva. Não há teto para a empresa toda. | O administrador vê o novo teto. O gestor vê a reserva maior. |
 | Administrador tenta baixar o teto para menos do que já está distribuído | Não consegue. Primeiro o gestor reduz os limites. | O administrador vê quanto do teto está distribuído. |
 | Virada do mês | Os contadores zeram e os bônus acabam. Limites e tetos continuam. | Cada pessoa vê o consumo do mês em zero. |
+| Gestor abre as conversas da equipe | Lê as conversas das pessoas do próprio setor. Não pergunta nelas. As dele ninguém mais lê. | Por pessoa, as conversas e os turnos, com o texto, a rota e os tokens. |
+| Gestor de um setor sem colaboradores abre as conversas da equipe | A área mostra o estado vazio. | "Nenhuma conversa na equipe." |
 | Colaborador olha o próprio uso | Vê só o que é dele. | Os seus tokens, o seu limite e os seus turnos no registro. Nenhum valor em dinheiro. |
 | Gestor abre a página de uso | Vê só o próprio setor. | Por pessoa e no total do setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo e economia estimada. O registro dos turnos do setor. |
 | Administrador abre a página de uso | Vê a empresa toda. | Por setor e no total da empresa: os mesmos números, com o total sem teto. O registro de todos os turnos. |
@@ -103,15 +153,12 @@ Unchanged: empresa, dados e setores continuam fictícios, e o projeto termina na
 | Um turno é registrado | Ficam quando foi, quem perguntou, o setor, a rota, o motivo numa frase, o modelo que respondeu, os tokens e o custo. O texto não entra. | Motivos como "havia CPF na mensagem", "pedido curto e direto" ou "nenhum dos dois". |
 | A página mostra a economia estimada | Na rota de número, mostra quanto os tokens respondidos na máquina custariam no modelo forte. Na rota simples, mostra a diferença entre o preço do modelo forte e o do barato. Desconta o custo mensal da máquina quando ele vier informado. | O valor com a palavra "estimado", o custo da máquina e o saldo. Sem valor da máquina, "custo da máquina não incluído". |
 | O conjunto passa todo no modelo forte | O custo dessa passagem é medido. As respostas viram a referência de qualidade. Nada disso entra na página de uso nem nos limites. | Autor e banca veem o custo da passagem. |
-| O mesmo conjunto passa pelo switch | O custo dessa passagem é medido. A rota de número não tem custo por uso. A rota simples tem o custo do modelo barato. A economia aparece separada por rota e com o custo mensal da máquina descontado. A rota de número fica fora da qualidade. | Autor e banca veem os dois custos lado a lado. |
-| O ponto de empate é mostrado | Mostra quantos tokens por pessoa por mês empatam com a licença. Um extremo é o uso todo na rota forte. A mistura do conjunto aparece como um ponto, marcada como escolha do autor. Uso respondido na máquina só carrega o custo da máquina. Sem esse valor, o ponto de empate não fabrica o custo. | Autor e banca veem a faixa na apresentação, com a licença marcada como preço de tabela. Não é tela de nenhum perfil. |
-| O autor julga a qualidade | O autor, em 29/11/2026, diz que a resposta da rota simples dada na máquina não serve. A referência é a passagem toda no modelo forte. | A banca vê o julgamento ao lado do custo. |
-| O julgamento diz que a resposta dada na máquina não serve | A rota simples passa para o modelo barato de fora e não gasta o limite. Só a rota forte gasta o limite e para. A economia estimada da rota simples fica a diferença entre o preço do modelo forte e o do barato. A frase de segurança não muda. | O turno da rota simples mostra o modelo barato. O ponto de empate ganha o extremo do uso todo na rota simples. |
+| O mesmo conjunto passa pelo switch | O custo dessa passagem é medido. A rota de número não tem custo por uso. A rota simples tem o custo do modelo barato. A rota de número fica fora da qualidade. | Autor e banca veem os dois custos lado a lado. |
+| O ponto de empate é mostrado | Mostra quantos tokens por pessoa por mês empatam com a licença. Um extremo é o uso todo na rota forte, o outro é o uso todo na rota simples. A mistura do conjunto aparece como um ponto, marcada como escolha do autor. Sem valor de máquina, o ponto de empate não fabrica esse custo. | Autor e banca veem a faixa na apresentação, com a licença marcada como preço de tabela. |
+| O autor julga a qualidade | A resposta da rota simples dada na máquina não serve. A rota simples fica no modelo barato de fora. A referência é a passagem toda no modelo forte. | A banca vê o julgamento ao lado do custo. |
 
 ## Open questions
 
-1. Qual é o valor mensal da máquina, e qual é a fonte? - fechada em 29/11/2026 por Yang Oliveira: não há máquina da empresa a precificar; a demo roda no computador pessoal dele. Não entra preço de tabela para os 200 colaboradores. A página de uso segue com "custo da máquina não incluído" enquanto `machine_monthly_usd` não for informado.
-2. A resposta dada na máquina serve na rota simples? - fechada em 29/11/2026: não serve. Yang Oliveira aceitou a recomendação a partir de `medicoes/20261129T204522561359.md`. Em q01 e q02 a resposta local inverte quem emite a nota de débito e o efeito no saldo. A rota simples passa para o modelo barato de fora e não gasta o limite. Só a rota forte gasta e trava. A economia estimada dela fica a diferença entre o preço do modelo forte e o do barato. A frase de segurança não muda. O plano dessa troca está aprovado.
-3. O que a pessoa vê ao enviar um arquivo que não é PDF de texto? - não decidido. Falta essa linha em Journey.
-4. Regra da rota simples, numa frase que a pessoa entenderia - padrão adotado: "pedido curto e direto".
-5. Primeira entrada num setor ainda sem turnos - padrão adotado: a pessoa vê o histórico vazio e pode perguntar.
+1. O colaborador é avisado de que o gestor lê as conversas dele? - padrão adotado: sim, com um aviso fixo no chat.
+2. Como a apresentação divide o tempo? - padrão adotado: o do material do curso, com 10 minutos de apresentação (2 de dor e problema, 4 de demonstração, 2 de indicadores, 2 de falhas e passagem de bastão) e 10 de perguntas.
+3. Regra da rota simples, numa frase que a pessoa entenderia - padrão adotado: "pedido curto e direto".

@@ -1,6 +1,6 @@
 # **Checklist de finalização · Chat corporativo com switch**
 
-Equipe: Yang Oliveira e Ricardo Aguiar. Versão de 01/12/2026. A tag de 12/12/2026 é o que a banca avalia em 15/12/2026; o núcleo precisa estar pronto em 04/12. Este checklist separa o que já existe do que depende de medição, decisão ou construção.
+Autor: Yang Oliveira. Versão de 01/12/2026. A tag de 12/12/2026 é o que a banca avalia em 15/12/2026; o núcleo precisa estar pronto em 04/12. Este checklist separa o que já existe do que depende de medição, decisão ou construção.
 
 ## **Marcos**
 
@@ -71,12 +71,12 @@ As sete primeiras vêm do PRD. As quatro últimas são pontos que encontrei ao c
 
 | \# | Pergunta | Quem resolve | Até quando | O que trava |
 | :---- | :---- | :---- | :---- | :---- |
-| 1 | O par, Ricardo Aguiar, aceita este corte? Ele pode acrescentar; o veredito não reabre | Ricardo Aguiar | Sem data no PRD; sugestão: antes de 04/12 | Tirar o PRD de draft |
+| 1 | Leitura do corte por um par | Yang Oliveira | Encerrada em 29/11 | Nada. O projeto é desenvolvido só pelo autor |
 | 2 | Qual o valor mensal da máquina e a fonte? | Yang Oliveira | Fechada em 29/11 | Não há máquina da empresa. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 |
 | 3 | A resposta dada na máquina serve na rota simples? | Yang Oliveira | Fechada em 29/11, mantida em 30/11 | Não serve. A rota simples fica no modelo barato de fora e não gasta o limite. Só a rota forte gasta |
 | 4 | O que a pessoa vê ao enviar arquivo que não é PDF de texto? | Yang Oliveira | Fechada em 29/11 | Recusado no envio com "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo (AD-001) |
-| 5 | Quem assina cada uma das seis entregas? | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: junto com a divisão de trabalho | Divisão do trabalho até a tag |
-| 6 | Regra da rota simples numa frase. Padrão adotado: "pedido curto e direto" | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: antes de 04/12 | Caso E19 do painel de evals |
+| 5 | Quem assina cada uma das seis entregas? | Yang Oliveira | Sem data; sugestão: junto com a divisão de trabalho | Divisão do trabalho até a tag |
+| 6 | Regra da rota simples numa frase. Padrão adotado: "pedido curto e direto" | Yang Oliveira | Sem data; sugestão: antes de 04/12 | Caso E19 do painel de evals |
 | 7 | Primeira entrada num setor sem turnos. Padrão adotado: histórico vazio, e a pessoa pode perguntar | Yang Oliveira | Confirmar | Nada; só fechar |
 | 8 | A banca é de 20 minutos por grupo (PRD) ou de 30 minutos individuais (welcome do curso)? | Coordenação | Antes dos ensaios | Divisão do tempo da apresentação |
 | 9 | Quem assina o case, se a empresa é fictícia? | Coordenação | Antes de 12/12 | Entrega 6 |
@@ -85,18 +85,18 @@ As sete primeiras vêm do PRD. As quatro últimas são pontos que encontrei ao c
 
 ## **Divisão de trabalho**
 
-O PRD só fixa que Yang Oliveira decide nas datas de 04/12 e 09/12 e que Ricardo Aguiar lê o corte. O resto abaixo é sugestão para vocês ajustarem, e responde à pergunta 5\.
+O projeto é desenvolvido só por Yang Oliveira, que faz e revisa as seis entregas. A tabela responde à pergunta 5\.
 
 | Entrega | Quem faz | Quem revisa |
 | :---- | :---- | :---- |
-| 1 · Mapa de ontologia | Ricardo | Yang |
-| 2 · Contrato de sucesso | Yang | Ricardo |
-| 3 · Sistema funcionando | Yang | Ricardo |
-| 4 · Painel de evals e falhas | Ricardo roda e registra; Yang julga a qualidade da rota simples | Yang e Ricardo |
-| 5 · Relatório de impacto | Yang preenche os números | Ricardo |
-| 6 · Case documentado | Ricardo consolida | Yang |
-| Apresentação final | Yang apresenta | Ricardo ensaia no papel da banca |
-| Formulário de registro e exportação | Ricardo | Yang |
+| 1 · Mapa de ontologia | Yang | Yang |
+| 2 · Contrato de sucesso | Yang | Yang |
+| 3 · Sistema funcionando | Yang | Yang |
+| 4 · Painel de evals e falhas | Yang roda, registra e julga a qualidade da rota simples | Yang |
+| 5 · Relatório de impacto | Yang preenche os números | Yang |
+| 6 · Case documentado | Yang consolida | Yang |
+| Apresentação final | Yang apresenta | Yang ensaia sozinho |
+| Formulário de registro e exportação | Yang | Yang |
 
 ## **Riscos até a banca**
 

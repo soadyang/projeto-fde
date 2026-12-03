@@ -8,7 +8,7 @@
       "installedAt": "2026-11-21T19:36:19.190Z",
       "updatedAt": "2026-11-21T19:36:19.190Z",
       "agents": [
-        "cursor"
+        "claude-code"
       ],
       "method": "copy",
       "global": false
@@ -20,7 +20,7 @@
       "installedAt": "2026-11-21T19:36:19.218Z",
       "updatedAt": "2026-11-21T19:36:19.218Z",
       "agents": [
-        "cursor"
+        "claude-code"
       ],
       "method": "copy",
       "global": false
@@ -32,7 +32,7 @@
       "installedAt": "2026-11-25T23:46:00.000Z",
       "updatedAt": "2026-11-25T23:46:00.000Z",
       "agents": [
-        "cursor"
+        "claude-code"
       ],
       "method": "copy",
       "global": false
@@ -44,7 +44,7 @@
       "installedAt": "2026-11-25T23:52:00.000Z",
       "updatedAt": "2026-11-25T23:52:00.000Z",
       "agents": [
-        "cursor"
+        "claude-code"
       ],
       "method": "copy",
       "global": false
@@ -56,79 +56,7 @@
       "installedAt": "2026-11-26T00:09:00.000Z",
       "updatedAt": "2026-11-26T00:09:00.000Z",
       "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail": {
-      "name": "ponytail",
-      "source": "local",
-      "contentHash": "d36a6160bf4d42fd16fba7dd6071e69d2faae30bcb18ea22ffae75aa092c8451",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail-audit": {
-      "name": "ponytail-audit",
-      "source": "local",
-      "contentHash": "d0009419017fea5f4e5e7c060b7579da97f8c2f9748dbb83efd40b301316585a",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail-debt": {
-      "name": "ponytail-debt",
-      "source": "local",
-      "contentHash": "353ec80954c8eeb662d763b3b3e9c55fcc6f274c8d6a9a2977356abcfc8c4051",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail-gain": {
-      "name": "ponytail-gain",
-      "source": "local",
-      "contentHash": "7d969d0f676d20c6fcdbbbc4d8a226d33dec6ab6e33b7cf912d74ecb480ce88d",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail-help": {
-      "name": "ponytail-help",
-      "source": "local",
-      "contentHash": "f65b5971cfa80c114c35549ec450550fa771328880565fff8b769cc9065f3481",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
-      ],
-      "method": "copy",
-      "global": false
-    },
-    "ponytail-review": {
-      "name": "ponytail-review",
-      "source": "local",
-      "contentHash": "92dbc8974e7dd73b8d121233564981dca2d12776e02919e1936ae9223f8b24a6",
-      "installedAt": "2026-11-26T00:09:00.000Z",
-      "updatedAt": "2026-11-26T00:09:00.000Z",
-      "agents": [
-        "cursor"
+        "claude-code"
       ],
       "method": "copy",
       "global": false
