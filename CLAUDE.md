@@ -13,7 +13,7 @@ A interface está aberta desde 02/12/2026. As telas são deste projeto. A regra 
 
 ## O que o spec-lean conduz
 
-Spec-lean conduz: um plano a partir do PRD, fatias verticais, uma revisão no fim. Spec-driven entra quando a feature não cabe nesse plano e nessas fatias.
+Spec-lean conduz: um plano a partir do PRD, fatias verticais, uma revisão no fim. Feature que não cabe nesse plano e nessas fatias se divide em mais de uma rodada.
 
 Plano aprovado por escrito, fatia vertical, commit da fatia, um revisor que não escreveu o código, um passe de correção. O revisor é um subagente novo (Agent tool). Os arquivos da rodada são `request.md`, `plan.md`, `review.md` e `.specs/STATE.md`. O chat não substitui esses arquivos.
 
@@ -45,7 +45,7 @@ Fica, já testado na V1: Docker Compose, o pacote `switch` em Python (rotas, lim
 
 Stack: React + `antd` 6 + `motion` + `@ant-design/charts`, em TypeScript com Vite, numa pasta própria que consome a API do `switch`. Idioma pt-BR, `antd/es/locale/pt_BR`.
 
-- **Componente vem do antd.** Nunca escrever à mão o que o antd oferece. Confirmar a API pelo MCP `antd` ou pela skill `antd-component-lookup` antes de usar uma prop.
+- **Componente vem do antd.** Nunca escrever à mão o que o antd oferece. Confirmar a API pelo MCP `antd` ou pela skill `antd` antes de usar uma prop.
 - **Armadilha de versão.** O showcase declara `antd` `^6.7.0` e o MCP `antd` responde pela documentação do antd 6 (`@ant-design/cli@6.7.2`), não pela versão instalada no front. Uma prop só conta como confirmada nos tipos instalados do front (`node_modules/antd/es/<componente>/*.d.ts`), ou no showcase quando a versão do `antd` for a mesma. Prop só do v6 (`Masonry`, `Tag.CheckableTagGroup`, `Alert title`, `Drawer size`, `styles.container`) pede essa conferência. O `antd_changelog` do MCP não serve de prova de diferença entre versões.
 - **Identidade própria.** A base é preto, amarelo e branco, tirada das imagens em `design-system/referencias/`. O claro segue a referência `12181e09…` (lateral preta, conteúdo branco). O escuro segue a `original-e2e8e565…` (grafite, cards amarelos em destaque). O amarelo é preenchimento com texto preto; como texto, só sobre fundo escuro. O resto da paleta, a fonte e as formas são livres, dentro do antd e do motion. Os tokens estão no `DESIGN.md` e no tema do showcase, que são a fonte do `src/theme/` do front. Nunca hex solto no componente, nunca o azul padrão do antd, nunca logotipo ou marca de terceiros.
 - **Ícones** só de `@ant-design/icons`. Sem emoji.
@@ -102,19 +102,20 @@ A skill entra quando a situação dela chega. Ninguém precisa nomeá-la. Só va
 | Situação | Skill |
 | --- | --- |
 | Feature a construir | `tlc-spec-lean` |
-| A feature não cabe num plano e em fatias | `tlc-spec-driven` |
 | O PRD precisa ser escrito ou alterado | `tlc-prd` |
 | Frase que a pessoa vê na tela, texto que a banca lê, descrição de pull request, mensagem de commit ou comentário de revisão | `humanizer` |
 | Pull request no GitHub | `the-judge` |
+| README ou documento da entrega da banca | `docs-writer` |
+| Conferir o que foi feito contra o PRD, antes da tag | `spec-driven-eval` (só roda quando o usuário chama `/spec-driven-eval`) |
+| Auditar o harness (`CLAUDE.md`, regras, skills) | `harness-eval` |
 | O trabalho precisa de um diagrama | `diagram-design` |
 | Paleta, fonte, `DESIGN.md`, crítica ou polimento visual | `impeccable` |
-| Componente, prop ou demo do antd | `antd`, `antd-component-lookup` |
-| Token ou `ConfigProvider` do antd | `antd-theme-customization` |
+| Componente, prop, demo, token ou `ConfigProvider` do antd | `antd` |
 | Tela com animação, gesto ou transição | `motion` |
 | Teste da tela no browser | `playwright-best-practices` |
 | Acessibilidade da tela | `accessibility` |
 | Performance de tela em React | `react-best-practices` |
-| Decisão fraca, termo solto, ou fato fora do repositório | `the-fool`, `the-jury`, `grilling`, `grill-with-docs`, `research`, `domain-modeling` |
+| Decisão fraca, termo solto, ou fato fora do repositório | `the-fool`, `the-jury`, `grilling`, `research`, `domain-modeling` |
 
 `humanizer` vale na frase da tela, no texto da banca, na descrição de pull request, na mensagem de commit e no comentário de revisão no PR, e não reescreve o PRD. Nesses três últimos ele é o último passo antes de o texto sair, também quando quem escreveu foi outra skill (`the-judge`), e nunca muda o sentido de uma decisão, de um critério ou de um número. Não vale para `request.md`, `plan.md`, `review.md` nem `STATE.md`, que seguem o formato do `tlc-spec-lean`. `the-fool` e `the-jury` entram numa decisão fraca, não como passo final de toda fatia.
 

@@ -12,6 +12,7 @@ node_modules/
 test-results/
 playwright-report/
 blob-report/
+.harness-eval/
 playwright/.cache/
 
 # Material de referência local e instruções só da máquina (ver CLAUDE.md)
