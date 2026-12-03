@@ -1,6 +1,6 @@
 # **Chat corporativo com switch · pacote documental**
 
-Autor: Yang Oliveira. Versão de 01/12/2026, no recorte fechado em 25/11/2026. Todo número ainda não medido aparece como \[a medir\]. Prazos: núcleo pronto em 04/12/2026, corte da fila em 09/12/2026, tag em 12/12/2026 e banca em 15/12/2026.
+Autor: Yang Oliveira. Versão de 02/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Todo número ainda não medido aparece como \[a medir\]. Prazos: revisão em 08/12/2026, tag em 12/12/2026, teste e ensaio em 13 e 14/12 e banca em 15/12/2026.
 
 | Entrega | Seção | Estado |
 | :---- | :---- | :---- |
@@ -20,46 +20,52 @@ O projeto prova, na banca de 15/12/2026, até que uso por pessoa a troca de lice
 | :---- | :---- |
 | Projeto | Chat corporativo com switch |
 | Cliente | Empresa fictícia de 200 colaboradores |
-| Dono do processo | A definir (pergunta aberta 5 do PRD) |
+| Dono do processo | A definir |
 | FDE responsável | Yang Oliveira |
-| Data e versão | 01/12/2026 · versão 1, rascunho |
+| Data e versão | 01/12/2026 · versão 1, rascunho. Revisto em 02/12/2026 |
 
 ## **O que combinamos**
 
 | Campo | Preencha aqui |
 | :---- | :---- |
 | Problema | Uma empresa troca licenças individuais de IA por um chat interno pago por uso, mais um modelo local na rota de número. O custo que a banca compara é o das duas passagens. Não há preço de máquina da empresa. A banca vê até que uso por pessoa o pago por uso custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir esse uso. |
-| Usuários | Colaborador: vê o próprio consumo e o próprio limite. Gestor de setor: vê e limita o próprio setor e também pergunta nele. Administrador (time de tecnologia): vê a empresa toda, não tem setor e não pergunta. Elenco: 8 pessoas em 3 setores; o terceiro setor fica sem uso. |
+| Usuários | Colaborador: tem o próprio chat, com conversas que só ele continua, e vê o próprio consumo e o próprio limite. Gestor de setor: vê e limita o próprio setor, pergunta no próprio chat e lê as conversas do setor sem perguntar nelas. Administrador (time de tecnologia): vê a empresa toda, não tem setor, não pergunta e não lê conversa. Elenco: 8 pessoas em 3 setores; o terceiro setor fica sem uso. |
 | Linha de base | Licença individual de US\$ 20 a 30 por usuário por mês: preço de tabela, não retorno medido. Passagem 1, tudo no modelo forte, medição de 30/11: US\$ 0,492972. Passagem 2, pelo switch: US\$ 0,188126. Não há máquina da empresa para precificar. Uso por pessoa: não existe, porque a empresa é fictícia. |
 | Métrica e meta | Ver a tabela de métricas abaixo. Prazo: tag de 12/12/2026, banca em 15/12/2026. |
-| Critério de aceite | Na banca, sobre a tag de 12/12/2026, aparecem lado a lado: o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch; o ponto de empate com a linha da máquina; o julgamento de qualidade da rota simples. Na demonstração, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite. |
-| Fora de escopo | Excel, nota fiscal como arquivo próprio e PDF escaneado (só PDF de texto entra). Skill, MCP, memória por setor, matriz de permissões, chat feito do zero e segunda chamada. Prova de LGPD, memória ou precisão pelo modelo local. Detecção de outros dados sensíveis e marca de sigiloso feita pelo colaborador. Teto para a empresa toda, pedido de bônus no produto, texto da conversa no registro. Ranking, evolução no tempo, comparação entre setores e projeção de economia para os 200 colaboradores. |
+| Critério de aceite | Na banca, sobre a tag de 12/12/2026, aparecem lado a lado: o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch; o ponto de empate; o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido. |
+| Fora de escopo | Excel, nota fiscal como arquivo próprio e PDF escaneado (só PDF de texto entra). Skill e MCP funcionando no chat (ficam só as telas de vitrine, marcadas "Em breve"), memória entre conversas, matriz de permissões e segunda chamada. Histórico compartilhado do setor, administrador lendo conversas, troca de fornecedor pela tela e modelo por pessoa. Prova de LGPD, memória ou precisão pelo modelo local. Detecção de outros dados sensíveis e marca de sigiloso feita pelo colaborador. Teto para a empresa toda, pedido de bônus no produto, texto da conversa no registro. Ranking, evolução no tempo, comparação entre setores e projeção de economia para os 200 colaboradores. |
 | Dados e acessos | Rota de número no computador pessoal do autor. Modelo forte e modelo barato de fora, pagos por uso. Conjunto de perguntas fictícias. Elenco de 8 pessoas. A página de uso mostra "custo da máquina não incluído". |
-| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. Núcleo não ficar pronto em 04/12. Frase de segurança cobre só CPF e CNPJ formatados. |
+| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. O chat novo não responder nas três rotas em 08/12. Frase de segurança cobre só CPF e CNPJ formatados. |
 
 ## **Métricas**
 
 | Tipo | Métrica | Linha de base | Meta | Fonte |
 | :---- | :---- | :---- | :---- | :---- |
 | Norte | Ponto de empate: tokens por pessoa por mês em que o pago por uso custa o mesmo que a licença. Sem preço de máquina, a conta não divide nada por 200 | Licença de US\$ 20 a 30 (tabela) | Faixa medida em 30/11, sem afirmar economia | Medição de 30/11 |
-| Entrada | Custo do conjunto: passagem 1 (tudo no forte) contra passagem 2 (switch) | US\$ 0,492972 e US\$ 0,188126 | As duas passagens lado a lado | Medição de 30/11 |
+| Entrada | Custo do conjunto: passagem 1 (tudo no forte) contra passagem 2 (switch) | US\$ 0,492972 | Até a metade, US\$ 0,246486. Medido: US\$ 0,188126 | Medição de 30/11 |
+| Entrada | Custo por turno | US\$ 0,0246, a média do conjunto todo no modelo forte | Até US\$ 0,0123. Medido: US\$ 0,0094 pelo switch | Medição de 30/11 |
+| Entrada | Custo por pessoa no mês | Licença de US\$ 20 a 30 (tabela) | Até US\$ 10 | Custo real do elenco no mês |
+| Entrada | Rotas certas nos casos de avaliação | Os casos ainda não rodaram por inteiro | 90% na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número | Painel de evals |
+| Entrada | Pessoas ativas no mês | Zero, porque o chat novo ainda não foi usado | Seis das sete pessoas que têm chat, com ao menos um turno | Registro |
 | Entrada | Turnos da passagem 2 respondidos na máquina, só a rota de número | 6 de 20 turnos, 2536 tokens, US\$ 0,00 | Registrar o que a medição mostrou | Medição de 30/11 |
 | Proteção | Qualidade da rota simples, no conjunto, com a passagem 1 como referência | A resposta na máquina não serve | A rota simples fica no modelo barato e não gasta o limite | Julgamento do autor, 30/11 |
 | Proteção | Frase de segurança continua verdadeira | Não testada | Nenhum caso com CPF ou CNPJ formatado sai para modelo de fora | Painel de evals |
 | Proteção | Limites e bônus somados passam do teto | Não testado | Nunca | Registro de turnos e limites |
 
+As metas de custo do conjunto, custo por turno, custo por pessoa, rotas certas e pessoas ativas foram fixadas em 02/12/2026, depois da medição de 30/11, e o painel do produto diz isso.
+
 ## **Regra de corte**
 
-O núcleo não sai: as três rotas, as duas passagens medidas, o ponto de empate, a frase de segurança e a página de uso do administrador com tokens e custo por pessoa e por setor. Em 04/12/2026 ele tem de estar pronto; se não estiver, a fila inteira sai de uma vez. Em 09/12/2026 sai, na ordem, cada item da fila que não funcione para quem ele serve: bônus; registro em tela própria; perfil de gestor; economia estimada na página de uso; bloqueio aos 100%. Depois disso nada novo entra até a tag. Quem decide nas duas datas: Yang Oliveira.
+O núcleo não sai: o chat novo respondendo nas três rotas, com a rota, o contador, o aviso e o bloqueio; a distribuição de limite pelo gestor e o teto pelo administrador; as duas passagens medidas; o ponto de empate; a frase de segurança; a página de uso do administrador com tokens e custo por pessoa e por setor; o painel de indicadores. Em 08/12/2026, se o chat novo ainda não responde nas três rotas, a fila inteira sai de uma vez. Em 12/12/2026 sai, na ordem, cada item da fila que não funcione para quem ele serve: telas de vitrine; tela de modelos; página "Como funciona"; pesquisa; cadastro de pessoas; entrada com senha; tela inicial do colaborador e do gestor; simulador de retorno; bônus; registro em tela própria; leitura das conversas pelo gestor; economia estimada na página de uso. A tag é criada nesse dia e nada entra depois. Quem decide nas duas datas: Yang Oliveira.
 
 ## **Acompanhamento da meta**
 
 | Data | Métrica medida | Valor | Meta | Comentário |
 | :---- | :---- | :---- | :---- | :---- |
-| 04/12/2026 | Núcleo pronto | \[a medir\] | Pronto | Se faltar, a fila inteira sai de uma vez |
-| 04/12/2026 | Valor mensal da máquina, com fonte | Sem máquina da empresa | Página com "custo da máquina não incluído" | Fechado em 29/11. O ponto de empate não fabrica esse custo |
-| 04/12/2026 | Julgamento de qualidade da rota simples | Não serve na máquina | Rota simples no modelo barato, sem gastar o limite | Fechado em 30/11 |
-| 09/12/2026 | Itens da fila funcionando | \[a medir\] | Cada item funcionando para quem serve | O que falhar vai para Fora de escopo, com o motivo |
+| 29/11/2026 | Valor mensal da máquina, com fonte | Sem máquina da empresa | Página com "custo da máquina não incluído" | Fechado. O ponto de empate não fabrica esse custo |
+| 30/11/2026 | Julgamento de qualidade da rota simples | Não serve na máquina | Rota simples no modelo barato, sem gastar o limite | Fechado |
+| 08/12/2026 | Chat novo respondendo nas três rotas | \[a medir\] | Responde | Se faltar, a fila inteira sai de uma vez |
+| 12/12/2026 | Itens da fila funcionando | \[a medir\] | Cada item funcionando para quem serve | O que falhar vai para Fora de escopo, com o motivo |
 | 12/12/2026 | Tag publicada | \[a medir\] | Tag que a banca avalia | Depois disso nada novo entra |
 
 ## **Assinaturas**
@@ -76,10 +82,10 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 
 | Objeto | Identidade | O que carrega | Dono |
 | :---- | :---- | :---- | :---- |
-| Pessoa | id da pessoa (8 no elenco) | Perfil e setor; o administrador não tem setor | Administrador |
-| Setor | id do setor (3; o terceiro fica sem uso) | Histórico, teto do mês e reserva | Gestor do setor |
-| Entrada | pessoa \+ setor | Quem pode abrir o histórico daquele setor | Administrador |
-| Turno | id do turno | Pergunta, resposta, rota, modelo e tokens; o texto fica só no histórico do setor | Setor |
+| Pessoa | id da pessoa (8 no elenco) | Perfil, setor e se está ativa; o administrador não tem setor | Administrador |
+| Setor | id do setor (3; o terceiro fica sem uso) | Teto do mês e reserva | Gestor do setor |
+| Conversa | id da conversa | Os turnos de uma pessoa. Só ela continua; o gestor do setor lê | Pessoa |
+| Turno | id do turno | Pergunta, resposta, rota, modelo e tokens; o texto fica só na conversa | Pessoa |
 | Rota | número, simples ou forte | Regra de escolha e se gasta limite | Switch |
 | Modelo | local, forte ou barato (reserva) | Preço por token; o local não tem custo por uso | Administrador |
 | Limite | pessoa \+ mês | Tokens por mês; só a rota paga gasta | Gestor |
@@ -93,9 +99,11 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 
 | De | Para | Cardinalidade | Observação |
 | :---- | :---- | :---- | :---- |
-| Pessoa | Setor, por Entrada | 1:N no elenco | Cada pessoa tem entrada num setor; a ligação por Entrada comporta mais de um (leitura a confirmar) |
+| Pessoa | Setor | N:1 | Cada pessoa tem um setor; o administrador não tem |
+| Pessoa | Conversa | 1:N | Cada pessoa tem as próprias conversas, e uma não afeta a outra |
+| Conversa | Turno | 1:N | Os turnos anteriores da mesma conversa valem para a rota |
 | Pessoa | Turno | 1:N | Quem perguntou |
-| Setor | Turno | 1:N | O histórico é do setor |
+| Setor | Turno | 1:N | O turno conta no uso do setor de quem perguntou |
 | Turno | Rota | N:1 | Uma rota por turno |
 | Turno | Modelo | N:1 | O modelo que respondeu |
 | Turno | Registro | 1:1 | O registro também existe sem turno: entrada recusada, bloqueio por limite e anexo recusado |
@@ -107,7 +115,7 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 
 | Regra | Condição e ação | Dono |
 | :---- | :---- | :---- |
-| Switch | CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior do histórico: rota de número. Pedido curto e direto sem esse número: rota simples. Qualquer outra: rota forte. | Autor |
+| Switch | CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior da mesma conversa: rota de número. Pedido curto e direto sem esse número: rota simples. Qualquer outra: rota forte. | Autor |
 | Onde cada rota responde | Número na máquina. Simples no modelo barato de fora. Nenhuma das duas gasta o limite. Forte em modelo de fora, e gasta o limite. | Autor |
 | Limite | Aos 80% um aviso; aos 100% a rota forte para, e a simples e a de número continuam; sem limite definido, a rota forte não responde. | Gestor |
 | Teto | Limites e bônus somados nunca passam do teto; o teto não baixa abaixo do que já foi distribuído; sem teto, a rota forte não responde ao setor. | Administrador |
@@ -122,9 +130,9 @@ O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 
 
 | Perfil | Faz | Vê |
 | :---- | :---- | :---- |
-| Colaborador | Pergunta no setor em que tem entrada | O próprio consumo, limite e turnos; nenhum valor em dinheiro |
-| Gestor de setor | Pergunta; distribui o limite de cada pessoa e o próprio até o teto; dá bônus da reserva | Só o próprio setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo, economia estimada e registro |
-| Administrador | Define o teto de cada setor e sobe o teto do mês; não pergunta | A empresa toda, com o total sem teto, e o registro de todos os turnos |
+| Colaborador | Pergunta no próprio chat e pesquisa nas próprias conversas | As suas conversas, o próprio consumo, limite e turnos; nenhum valor em dinheiro |
+| Gestor de setor | Pergunta no próprio chat; distribui o limite de cada pessoa e o próprio até o teto; dá bônus da reserva; lê as conversas do setor sem perguntar nelas | Só o próprio setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo, economia estimada, registro e as conversas da equipe |
+| Administrador | Define o teto de cada setor e sobe o teto do mês; cria e desativa pessoas; não pergunta | A empresa toda, com o total sem teto, o registro de todos os turnos e o painel de indicadores. Não lê conversa nenhuma |
 
 ## **Decisões**
 
@@ -135,7 +143,7 @@ O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 
 | Limite de cada pessoa | Gestor | Página de uso | Sim |
 | Bônus | Gestor | Reserva e limite do mês | Vale só no mês |
 | A rota simples responde no modelo barato | Yang Oliveira, em 29/11, mantida em 30/11 | Medição de 30/11 | Não. Não gasta o limite |
-| Corte da fila | Yang Oliveira, em 04/12 e 09/12 | Registro de decisão | Não depois de 09/12 |
+| Corte da fila | Yang Oliveira, em 08/12 e 12/12 | Registro de decisão | Não depois de 12/12 |
 
 # **3\. Painel de evals e falhas**
 
@@ -291,9 +299,10 @@ A empresa precisa saber até que uso por pessoa a troca custa o mesmo que a lice
 
 ## **O que foi construído**
 
-O recorte abaixo é o fechado em 25/11/2026. O uso do elenco em dezembro está na seção Uso de preparação.
+O recorte abaixo é o fechado em 25/11/2026 e atualizado em 02/12/2026. O switch, o limite, o registro e a medição existem e estão testados. A interface é refeita neste projeto desde 02/12, porque a primeira versão dependia de um chat de terceiros, que saiu. O uso do elenco em dezembro está na seção Uso de preparação.
 
-> * Chat por setor: a pessoa entra num setor por vez e vê o histórico dele, com a rota e os tokens de cada turno.  
+> * Chat individual: cada pessoa tem o próprio chat, com conversas separadas, e cada turno mostra a rota, o motivo e os tokens. O gestor lê as conversas do próprio setor numa área separada.  
+> * Entrada com e-mail e senha, cadastro de pessoas, tela inicial por perfil, painel de indicadores, simulador de retorno, pesquisa, tela de modelos e a página "Como funciona", na ordem da regra de corte.  
 > * Switch com três rotas: número (CPF ou CNPJ formatado) na máquina; simples (pedido curto e direto) no modelo barato de fora, sem gastar o limite; forte, no modelo de fora, e é a única que gasta o limite.  
 > * Limite em tokens por mês. Só a rota forte gasta. Teto por setor, reserva e bônus do mês.  
 > * Três perfis fixos: administrador, gestor de setor e colaborador, cada um com o seu alcance.  
@@ -306,8 +315,10 @@ O recorte abaixo é o fechado em 25/11/2026. O uso do elenco em dezembro está n
 | :---- | :---- | :---- |
 | 25/11/2026 | Construir o recorte menor e fazer da troca o projeto, com a comparação de custo como evidência | Errar o recorte custa a entrega; a banca avalia a tag de 12/12 |
 | 25/11/2026 | Três modelos bastam: local, forte e um barato de reserva | Cinco fornecedores não aumentam a evidência |
-| 04/12 e 09/12 | Corte da fila, na ordem, e núcleo que não sai | Proteger o que a banca precisa ver |
 | 30/11/2026 | A rota simples fica no modelo barato de fora e não gasta o limite | A resposta dada na máquina não serviu. Só a rota forte gasta o limite |
+| 02/12/2026 | A interface é refeita por inteiro neste projeto, e o chat passa a ser individual e privado | O chat que existia dependia de um produto de terceiros, que saiu do projeto |
+| 02/12/2026 | As datas de 04/12 e 09/12 deixam de valer. Revisão em 08/12, corte da fila e tag em 12/12 | A interface nova recomeça do zero a dez dias da tag |
+| 08/12 e 12/12 | Corte da fila, na ordem, e núcleo que não sai | Proteger o que a banca precisa ver |
 
 ## **Resultado medido**
 
@@ -327,7 +338,7 @@ O que o resultado não diz: que a empresa economiza. Não há uso por pessoa dos
 
 ## **Uso de preparação**
 
-Leitura de 02/12/2026, pela API, com o e-mail de cada pessoa. É o uso do elenco no chat. Não foi digitado à mão. Fica fora do ponto de empate e não é uso dos 200 colaboradores.
+Leitura de 02/12/2026, pela API, com o e-mail de cada pessoa. É o uso do elenco no chat da primeira versão, e será refeito no chat novo antes da banca. Não foi digitado à mão. Fica fora do ponto de empate e não é uso dos 200 colaboradores.
 
 | Quem | O que a API mostrou |
 | :---- | :---- |
@@ -357,7 +368,7 @@ O projeto termina na banca e não tem equipe interna para receber. A passagem de
 
 # **6\. Glossário e registro de decisão**
 
-Esta seção reescreve o glossário e o registro de decisão no recorte fechado em 25/11/2026. Onde houver conflito com o escopo antigo, vale o PRD.
+Esta seção reescreve o glossário e o registro de decisão no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito com o escopo antigo, vale o PRD.
 
 ## **Glossário**
 
@@ -375,9 +386,9 @@ Esta seção reescreve o glossário e o registro de decisão no recorte fechado 
 | Teto | Tokens por mês de um setor, definidos pelo administrador. Não há teto para a empresa toda |
 | Reserva do setor | O que o gestor não distribuiu do teto |
 | Bônus | Extra que vale só no mês: da pessoa (gestor, tirado da reserva) ou do setor (administrador sobe o teto) |
-| Entrada | Permissão de abrir o histórico de um setor |
+| Entrada | A pessoa entra com e-mail e senha. Na demonstração há um atalho que troca de pessoa entre as do elenco |
 | Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
-| Histórico do setor | Onde fica o texto da conversa; quem tem entrada lê |
+| Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas; o gestor do setor lê, e o administrador não |
 | Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado |
 | Conjunto | Perguntas fictícias para medir custo e qualidade. Fora da página de uso e dos limites |
 | Passagem | Uma execução inteira do conjunto: a 1 toda no modelo forte, a 2 pelo switch |
@@ -396,14 +407,19 @@ Esta seção reescreve o glossário e o registro de decisão no recorte fechado 
 | 25/11/2026 | Três perfis fixos; elenco de 8 pessoas em 3 setores | Yang Oliveira | Fechada |
 | 25/11/2026 | Três modelos: local, forte e barato de reserva | Yang Oliveira | Fechada |
 | 25/11/2026 | A única garantia é a frase de segurança; nada de detectar outros dados sensíveis | Yang Oliveira | Fechada |
-| 25/11/2026 | Núcleo e fila; núcleo pronto em 04/12; fila cortada em 09/12; nada novo depois | Yang Oliveira | Fechada |
+| 25/11/2026 | Núcleo e fila; núcleo pronto em 04/12; fila cortada em 09/12; nada novo depois | Yang Oliveira | Datas substituídas em 02/12 |
 | 29/11/2026 | A resposta da rota simples dada na máquina não serve. A rota fica no modelo barato de fora e não gasta o limite. Mantida em 30/11 | Yang Oliveira | Fechada |
 | 29/11/2026 | Não há máquina da empresa a precificar. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 | Yang Oliveira | Fechada |
 | 29/11/2026 | Anexo que não é PDF de texto é recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo | Yang Oliveira | Fechada |
+| 02/12/2026 | A interface é refeita por inteiro neste projeto. O chat é individual e privado; o gestor lê as conversas do próprio setor e o administrador não lê nenhuma | Yang Oliveira | Fechada |
+| 02/12/2026 | Revisão em 08/12, corte da fila e tag em 12/12, teste e ensaio em 13 e 14/12, banca em 15/12 | Yang Oliveira | Fechada |
+| 02/12/2026 | Entram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a tela de modelos, a página "Como funciona" e as telas de vitrine | Yang Oliveira | Fechada |
+| 02/12/2026 | As metas dos indicadores foram fixadas depois da medição de 30/11 | Yang Oliveira | Fechada |
+| 02/12/2026 | O repositório é privado, com leitura para a banca até 18/12/2026 | Yang Oliveira | Fechada |
 | Sem data | Quem assina cada uma das seis entregas | Yang Oliveira | Aberta |
 | Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira | Padrão do autor |
-| Sem data | Primeira entrada num setor sem turnos; padrão: histórico vazio e a pessoa pode perguntar | Yang Oliveira | Padrão do autor |
+| 02/12/2026 | Primeira entrada, sem conversas: a pessoa vê a lista vazia e o campo de pergunta | Yang Oliveira | Fechada |
 
 ## **Escopo antigo, que não vale**
 
-O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.
+O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo, e das duas primeiras ficam só as telas de vitrine. Em 02/12 saíram também o histórico compartilhado do setor e o chat de terceiros da primeira versão. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.

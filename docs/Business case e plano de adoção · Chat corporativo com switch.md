@@ -1,6 +1,6 @@
 # **Business case e plano de adoção · Chat corporativo com switch**
 
-Versão de 01/12/2026. Autor: Yang Oliveira. Este documento junta o business case do projeto e o plano de adoção nos sete campos da aula 9\. A empresa do projeto é fictícia e não tem uso medido, então não há nenhum resultado de adoção: o que segue define como a adoção seria planejada e medida. Valores ainda não medidos aparecem como \[a medir\]; o que é proposta minha aparece como "proposta".
+Versão de 02/12/2026, alinhada ao PRD atualizado nesse dia. Autor: Yang Oliveira. Este documento junta o business case do projeto e o plano de adoção nos sete campos da aula 9\. A empresa do projeto é fictícia e não tem uso medido, então não há nenhum resultado de adoção: o que segue define como a adoção seria planejada e medida. Valores ainda não medidos aparecem como \[a medir\]; o que é proposta minha aparece como "proposta".
 
 ## **1\. Resumo do business case**
 
@@ -26,9 +26,9 @@ Escolha do autor: 1.759.140 a 2.638.710 tokens por pessoa no mês, cerca de 2.12
 
 | Quem usa | Em que momento | O que muda na tarefa |
 | :---- | :---- | :---- |
-| Colaborador (maioria dos 200\) | Ao perguntar ou ao enviar um anexo de PDF de texto no chat do setor | Troca a ferramenta individual pelo chat interno; passa a ver o próprio consumo e o limite, com aviso aos 80% |
-| Gestor de setor | No início do mês e quando alguém chega perto do limite | Distribui o limite de cada pessoa até o teto e dá bônus da reserva |
-| Administrador (time de tecnologia) | No início do mês e na revisão de custo | Define o teto de cada setor e confere o uso e o custo da empresa toda |
+| Colaborador (maioria dos 200\) | Ao perguntar ou ao enviar um anexo de PDF de texto no próprio chat | Troca a ferramenta individual pelo chat interno, com conversas que só ele continua; passa a ver o próprio consumo e o limite, com aviso aos 80% |
+| Gestor de setor | No início do mês e quando alguém chega perto do limite | Distribui o limite de cada pessoa até o teto e dá bônus da reserva. Lê as conversas do próprio setor numa área separada, sem perguntar nelas |
+| Administrador (time de tecnologia) | No início do mês e na revisão de custo | Define o teto de cada setor, cria e desativa pessoas e confere o uso e o custo da empresa toda. Não lê conversa nenhuma |
 
 Fluxo do colaborador: pergunta, o switch escolhe a rota (número, simples ou forte), a resposta vem com a rota e os tokens. A rota de número responde na máquina e não gasta o limite. A rota simples responde no modelo barato de fora e não gasta o limite. A rota forte gasta o limite.
 
@@ -67,16 +67,16 @@ O projeto não tem usuários reais; o desenho abaixo vale para uma empresa real 
 
 ### **2.5 Métricas de adoção**
 
-Todas ficam definidas e sem valor: o PRD deixa evolução no tempo fora do escopo e a empresa é fictícia.
+O PRD deixa evolução no tempo fora do escopo e a empresa é fictícia, então as métricas de adoção ficam definidas e quase todas sem valor. Três delas aparecem também no painel de indicadores do produto, com baseline, meta e valor medido. As metas foram fixadas em 02/12/2026, depois da medição de 30/11.
 
 | Métrica | Como medir | Linha de base | Fonte |
 | :---- | :---- | :---- | :---- |
-| Uso no fluxo | Pessoas com pelo menos um turno no mês, e turnos por pessoa | \[a medir\] | Registro de turnos |
+| Uso no fluxo | Pessoas com pelo menos um turno no mês, e turnos por pessoa | Zero, porque o chat novo ainda não foi usado. Meta: seis das sete pessoas do elenco que têm chat | Registro de turnos |
 | Rejeição | Pedidos de bônus ou de aumento de limite por pessoa | \[a medir\] | Gestor |
 | Tempo de revisão | Tempo do gestor para distribuir limites no início do mês | \[a medir\] | Gestor |
 | Volta ao processo antigo | Pedidos de licença individual depois da troca | \[a medir\] | Administrador |
-| Resultado contra baseline | Custo por pessoa contra a licença de US\$ 20 a 30, pelo ponto de empate | Licença de tabela | Passagens 1 e 2. A página mostra "custo da máquina não incluído" |
-| Proteção | Casos com CPF ou CNPJ formatado que saíram para modelo de fora | Nenhum aceito | Painel de evals |
+| Resultado contra baseline | Custo por pessoa contra a licença de US\$ 20 a 30, pelo ponto de empate | Licença de tabela. Meta: até US\$ 10 por pessoa no mês, metade da licença mais barata | Passagens 1 e 2 e o custo real do elenco no mês. A página mostra "custo da máquina não incluído" |
+| Proteção | Turnos com CPF ou CNPJ formatado respondidos por modelo de fora | Nenhum aceito | Contagem do registro e painel de evals |
 
 ### **2.6 Rollout em ondas**
 
