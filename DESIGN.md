@@ -11,7 +11,7 @@ colors:
   sidebar-text-muted: "#9A9A97"
   # Tons de categoria (tag, pastilha de ícone): texto sobre a superfície e sobre a tinta de 16% dele
   light-tone-amber: "#7A5700"
-  light-tone-orange: "#A84300"
+  light-tone-orange: "#9A3D00"
   light-tone-slate: "#4B5058"
   dark-tone-slate: "#A3A8AF"
   # Fundo amarelado de seleção (linha marcada, botão primário filled): tinta de 16% do accent
@@ -300,6 +300,13 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 - **Don't** dar sombra a cartão em repouso.
 - **Don't** abrir seção com rótulo pequeno em caixa alta acima do título. O título basta.
 - **Don't** usar emoji, ícone fora de `@ant-design/icons` ou marca de terceiros.
+
+### Desvios do showcase
+
+O showcase ainda carrega dois pontos que este arquivo não adota. Ao copiar um padrão de lá, siga a regra daqui:
+
+- **Sobretítulo em caixa alta.** O `SectionTitle` de `showcase/src/components/PageHeader.tsx` põe um rótulo pequeno em maiúsculas acima do título de seção ("FINANCEIRO", "TOPOLOGIA"). A regra é o Don't acima: o título basta.
+- **Número do KPI.** O `StatCard` desenha o número em 32 px; o papel `display` é 30 px.
 
 ## Gate
 

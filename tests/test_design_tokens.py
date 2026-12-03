@@ -77,6 +77,26 @@ TEXT_PAIRS = (
     ("accent", "dark-accent-bg"),
 )
 
+# (tom, fundo): o tom como texto sobre a tinta de 16% dele, pousada no fundo (Tag, contador,
+# pastilha). Mínimo 4,5:1.
+TINT_ALPHA = 0.16
+TONE_ON_TINT_PAIRS = (
+    ("light-text", "light-surface"),
+    ("light-text", "light-canvas"),
+    ("light-tone-amber", "light-surface"),
+    ("light-tone-amber", "light-canvas"),
+    ("light-tone-orange", "light-surface"),
+    ("light-tone-orange", "light-canvas"),
+    ("light-tone-slate", "light-surface"),
+    ("light-tone-slate", "light-canvas"),
+    ("accent", "dark-surface"),
+    ("accent", "dark-canvas"),
+    ("accent-2", "dark-surface"),
+    ("accent-2", "dark-canvas"),
+    ("dark-tone-slate", "dark-surface"),
+    ("dark-tone-slate", "dark-canvas"),
+)
+
 # (foco, fundo): mínimo 3:1
 FOCUS_PAIRS = (
     ("light-focus", "light-surface"),
@@ -186,11 +206,33 @@ def key_failures(colors: dict[str, str]) -> list[str]:
 def pair_failures(colors: dict[str, str], pairs, minimum: float) -> list[str]:
     out = []
     for fg, bg in pairs:
-        if fg not in colors or bg not in colors:
-            continue  # key_failures já nomeia a chave que falta
+        missing = [k for k in (fg, bg) if k not in colors]
+        if missing:
+            out.append(f"{fg} sobre {bg}: chave ausente ({', '.join(missing)})")
+            continue
         ratio = contrast(colors[fg], colors[bg])
         if ratio < minimum:
             out.append(f"{fg} sobre {bg}: {ratio:.2f}:1, mínimo {minimum}:1")
+    return out
+
+
+def blend(fg: str, bg: str, alpha: float) -> str:
+    """Cor de `fg` com opacidade `alpha` pousada sobre `bg`, como #RRGGBB."""
+    f = [int(fg[i : i + 2], 16) for i in (1, 3, 5)]
+    b = [int(bg[i : i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * alpha + y * (1 - alpha)):02X}" for x, y in zip(f, b))
+
+
+def tone_on_tint_failures(colors: dict[str, str], pairs=TONE_ON_TINT_PAIRS) -> list[str]:
+    out = []
+    for tone, base in pairs:
+        missing = [k for k in (tone, base) if k not in colors]
+        if missing:
+            out.append(f"{tone} sobre a tinta dele em {base}: chave ausente ({', '.join(missing)})")
+            continue
+        ratio = contrast(colors[tone], blend(colors[tone], colors[base], TINT_ALPHA))
+        if ratio < TEXT_MIN:
+            out.append(f"{tone} sobre a tinta dele em {base}: {ratio:.2f}:1, mínimo {TEXT_MIN}:1")
     return out
 
 
@@ -362,3 +404,20 @@ def test_design_md_component_radii_resolve():
 def test_unknown_radius_is_named():
     components = {"card": {"rounded": "{rounded.xl}"}}
     assert rounded_failures({"sm": "8px"}, components) == ["card: rounded '{rounded.xl}' não existe em rounded:"]
+
+
+def test_design_md_tones_read_on_their_own_tint(design):
+    colors, _ = design
+    assert tone_on_tint_failures(colors) == []
+
+
+def test_tone_too_light_for_its_tint_is_named():
+    # O laranja de antes (#A84300) passava sobre a superfície e caía a 4,36:1 sobre a tinta no canvas.
+    colors = {"light-tone-orange": "#A84300", "light-canvas": "#F4F4F2"}
+    fails = tone_on_tint_failures(colors, (("light-tone-orange", "light-canvas"),))
+    assert fails == ["light-tone-orange sobre a tinta dele em light-canvas: 4.36:1, mínimo 4.5:1"]
+
+
+def test_pair_with_missing_key_is_named():
+    fails = pair_failures({"light-text": "#141414"}, (("light-text", "light-accent-bg"),), TEXT_MIN)
+    assert fails == ["light-text sobre light-accent-bg: chave ausente (light-accent-bg)"]
