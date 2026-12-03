@@ -110,4 +110,5 @@ docs/          business case, pacote documental, pesquisa de modelo e diagramas
 - [Decisões](.specs/STATE.md): cada decisão tomada no caminho, com o motivo e a data.
 - [Jornada de uma mensagem](docs/diagramas/jornada-da-mensagem.html): o diagrama do caminho de uma pergunta.
 - [Pesquisa do modelo pago](docs/pesquisa-modelo-pago.md): como o modelo da rota forte foi escolhido.
+- [DESIGN.md](DESIGN.md): a identidade visual (cores, fontes, formas) e o critério que decide quando uma tela está pronta.
 - [CLAUDE.md](CLAUDE.md): as regras que o assistente de código segue neste repositório.
