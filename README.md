@@ -1,6 +1,6 @@
 # Chat corporativo com switch
 
-[![Testes](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+[![Testes](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml)
 
 Protótipo de um chat interno de IA pago por uso, para uma empresa fictícia de 200 colaboradores que hoje paga licenças individuais de US$ 20 a 30 por pessoa por mês. Cada pergunta passa por um switch que escolhe uma de três rotas, e a empresa vê, limita e confere o uso de cada pessoa e de cada setor.
 
