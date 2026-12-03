@@ -15,6 +15,10 @@
     "context7": {
       "command": "npx",
       "args": ["-y", "@upstash/context7-mcp@4.9.2"]
+    },
+    "agent-skills": {
+      "command": "npx",
+      "args": ["-y", "@tech-leads-club/agent-skills-mcp@0.1.12"]
     }
   }
 }
