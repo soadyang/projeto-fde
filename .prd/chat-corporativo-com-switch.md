@@ -7,7 +7,7 @@
 
 - Effort: em construção. As três rotas, o limite, o registro e a medição das duas passagens já existem e foram medidos em 30/11/2026. A interface é refeita do zero neste projeto, a partir de 02/12/2026. É um protótipo de certificação FDE, com empresa, dados e setores fictícios, que o autor, Yang Oliveira, apresenta na banca.
 - Decision: fechada por Yang Oliveira em 25/11/2026, com o recorte emendado no mesmo dia: o projeto é a troca descrita em Problem, e a comparação de custo é a evidência dela. Em 02/12/2026 o autor decidiu refazer a interface inteira aqui, trocar o histórico compartilhado do setor por conversas privadas de cada pessoa e abandonar as datas intermediárias antigas. O projeto é desenvolvido só pelo autor desde 29/11/2026.
-- In flight: o pacote documental, o checklist de finalização e o business case, todos de 01/12/2026, ainda descrevem o histórico compartilhado por setor, as datas de 04/12 e 09/12, um chat de terceiros e uma equipe de duas pessoas. Onde houver conflito, vale este documento, que não atualiza nenhum deles.
+- In flight: o pacote documental, o checklist de finalização e o business case foram alinhados a este documento em 02/12/2026. Eles descrevem o chat individual, a interface feita neste projeto, a revisão em 08/12 e a tag em 12/12. Onde ainda houver conflito, vale este documento. A análise do PRD de 02/12/2026 e a pesquisa do modelo pago são registros datados e não foram atualizadas.
 - At stake: errar o recorte custa a entrega. A banca avalia a tag de 12/12/2026 e o que entra depois não conta. Os dias 13 e 14/12 são de teste e ensaio, sem nada novo. A banca é em 15/12/2026. É caminho sem volta.
 
 ## Problem
