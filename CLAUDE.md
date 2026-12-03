@@ -125,6 +125,6 @@ A skill entra quando a situação dela chega. Ninguém precisa nomeá-la. Só va
 - Servidores MCP: `.mcp.json` na raiz. O Claude Code pede aprovação na primeira sessão.
 - Instruções só da máquina: `CLAUDE.local.md`, fora do git. Guarda o que depende do material de referência local.
 
-## Repositório público
+## Repositório independente
 
 O projeto é independente. Nenhum arquivo versionado cita empresa, cliente, marca ou projeto de terceiros, nem traz logotipo, token de marca ou dado deles. O que foi reaproveitado de trabalho anterior entra como padrão técnico, sem o nome da origem. Antes de um commit, conferir o que vai entrar com `git status` e procurar esses nomes no que está no stage.
