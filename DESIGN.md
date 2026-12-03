@@ -9,6 +9,14 @@ colors:
   sidebar: "#111111"
   sidebar-text: "#E8E8E6"
   sidebar-text-muted: "#9A9A97"
+  # Tons de categoria (tag, pastilha de ícone): texto sobre a superfície e sobre a tinta de 16% dele
+  light-tone-amber: "#7A5700"
+  light-tone-orange: "#A84300"
+  light-tone-slate: "#4B5058"
+  dark-tone-slate: "#A3A8AF"
+  # Fundo amarelado de seleção (linha marcada, botão primário filled): tinta de 16% do accent
+  light-accent-bg: "#FFF8D8"
+  dark-accent-bg: "#494527"
   # Claro
   light-canvas: "#F4F4F2"
   light-surface: "#FFFFFF"
@@ -74,19 +82,43 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.57
+rounded:
+  sm: "8px"
+  lg: "16px"
+  card: "24px"
+  pill: "999px"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
+    rounded: "{rounded.pill}"
   nav-item-active:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
+    rounded: "{rounded.pill}"
+  card-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-text}"
+    rounded: "{rounded.card}"
+  card-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.dark-text}"
+    rounded: "{rounded.card}"
+  input-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-text}"
+    rounded: "{rounded.sm}"
+  tag-light:
+    backgroundColor: "{colors.light-info-bg}"
+    textColor: "{colors.light-text}"
+    rounded: "{rounded.pill}"
   nav-item:
     backgroundColor: "{colors.sidebar}"
     textColor: "{colors.sidebar-text}"
   card-highlight-dark:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
+    rounded: "{rounded.card}"
   link-light:
     backgroundColor: "{colors.light-surface}"
     textColor: "{colors.light-text}"
@@ -150,3 +182,15 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 - **Papéis.** `display` é o título da página e o número principal de um cartão; `headline`, o número de um `Statistic`; `title`, o título de cartão e de seção; `body`, o texto; `label`, a legenda e o metadado. Os valores no frontmatter foram medidos no browser, no `#/indicators`.
 - **Números** em KPI, tabela e delta usam algarismos tabulares (`tnum`), para a coluna não dançar quando o valor muda.
 - **Corpo em 14 px.** É o padrão do antd numa tela densa de trabalho.
+
+## Shapes
+
+- **Pílula (`pill`)** em botão, tag e item ativo do menu.
+- **Cartão (`card`)** com 24 px; popover, modal e painel usam `lg` (16 px); campo e controle pequeno usam `sm` (8 px).
+
+## Components
+
+- **Cartão focal.** No escuro, o KPI principal de cada tela é um cartão amarelo (`card-highlight-dark`) com texto `on-accent`; os outros ficam em `dark-surface`. No claro, todos os cartões são brancos.
+- **Tons de categoria.** Tag e pastilha de ícone usam um tom (`brand`, `info`, `amber`, `orange`, `slate`) como texto sobre a tinta de 16% dele. No claro os tons são os `light-tone-*`, a tinta e o grafite; no escuro, o amarelo, o laranja, o cinza e o `dark-tone-slate`.
+- **Gráficos.** Amarelo é a primeira série e laranja a segunda; depois vêm os neutros. A rampa sequencial vai do amarelo claro ao âmbar. Verde e vermelho só aparecem como estado e delta.
+- **Lateral.** Ícones neutros em `sidebar-text`; o item ativo é a pílula amarela.

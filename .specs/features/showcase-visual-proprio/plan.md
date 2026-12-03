@@ -1,7 +1,7 @@
 # Showcase com identidade própria
 
 **Approved**: 2026-12-02 - user: "aprovado, pode seguir com a S1"
-**Settled mid-build:** S2, fonte: Archivo (SIL OFL 1.1), escolhida entre Archivo, Barlow e Atkinson Hyperlegible Next aplicadas a `#/indicators` em 1440 px - user: "Archivo, pode seguir com a S2" (2026-12-02)
+**Settled mid-build:** S2, fonte: Archivo (SIL OFL 1.1), escolhida entre Archivo, Barlow e Atkinson Hyperlegible Next aplicadas a `#/indicators` em 1440 px - user: "Archivo, pode seguir com a S2" (2026-12-02); S3, decididas pelo construtor a partir das referências binding e da AD-021 ("o resto da paleta ... livre"): (a) no claro todos os cartões são brancos, o cartão focal amarelo é só do escuro (referência `12181e09…`); (b) os ícones da lateral ficam neutros, sem cor por grupo; (c) os acentos de categoria viram cinco tons (`brand`, `info`, `amber`, `orange`, `slate`), com `light-tone-*`, `dark-tone-slate` e a seleção amarelada `*-accent-bg` no `DESIGN.md`; `forest` e `rose` saem: onde eram estado passam ao token de sucesso ou erro, onde eram decoração passam a um tom; (d) no escuro, um passo de algoritmo devolve `colorPrimary`, `colorError`, `colorSuccess` e `colorWarning` ao valor do `DESIGN.md`, que o `darkAlgorithm` do antd trocava pelo tom 7 da paleta dele; (e) no claro, os variantes não sólidos do botão primário, o `Radio` e o item horizontal do `Menu` usam o texto do modo, por CSS no `html[data-mode]` onde o antd não tem token
 **Review:**
 **Fix pass:**
 

@@ -57,6 +57,24 @@ TEXT_PAIRS = (
     ("accent", "dark-surface"),
     ("dark-success", "dark-surface"),
     ("dark-error", "dark-surface"),
+    # Tons de categoria (S3): texto de tag e ícone de pastilha
+    ("light-tone-amber", "light-surface"),
+    ("light-tone-orange", "light-surface"),
+    ("light-tone-slate", "light-surface"),
+    ("dark-tone-slate", "dark-surface"),
+    ("accent-2", "dark-surface"),
+    # Estado sobre o próprio fundo (tag, alerta) e texto sobre a seleção amarelada (S3)
+    ("light-error", "light-error-bg"),
+    ("light-success", "light-success-bg"),
+    ("light-warning", "light-warning-bg"),
+    ("dark-error", "dark-error-bg"),
+    ("dark-success", "dark-success-bg"),
+    ("dark-warning", "dark-warning-bg"),
+    ("light-text-secondary", "light-accent-bg"),
+    ("light-success", "light-accent-bg"),
+    ("dark-text-secondary", "dark-accent-bg"),
+    ("dark-success", "dark-accent-bg"),
+    ("accent", "dark-accent-bg"),
 )
 
 # (foco, fundo): mínimo 3:1
@@ -297,3 +315,50 @@ def test_missing_typography_role_and_prop_are_named():
         "typography.body.fontFamily: falta",
         "typography.label: falta no frontmatter",
     ]
+
+
+# --- Formas (S3) -------------------------------------------------------------
+
+
+def parse_rounded(text: str) -> dict[str, str]:
+    lines = text.splitlines()
+    end = lines.index("---", 1)
+    out: dict[str, str] = {}
+    section = None
+    for raw in lines[1:end]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        key, _, value = raw.strip().partition(":")
+        if indent == 0:
+            section = key
+        elif section == "rounded" and indent == 2:
+            out[key] = value.strip().strip('"')
+    return out
+
+
+def rounded_failures(rounded: dict[str, str], components: dict[str, dict[str, str]]) -> list[str]:
+    out = []
+    for name, props in components.items():
+        ref = props.get("rounded")
+        if ref is None:
+            continue
+        match = re.match(r"^\{rounded\.([a-z0-9-]+)\}$", ref)
+        if not match or match.group(1) not in rounded:
+            out.append(f"{name}: rounded {ref!r} não existe em rounded:")
+    return out
+
+
+def test_design_md_component_radii_resolve():
+    text = DESIGN_MD.read_text(encoding="utf-8")
+    rounded = parse_rounded(text)
+    _, components = parse_frontmatter(text)
+    assert rounded, "DESIGN.md sem rounded:"
+    for name in ("button-primary", "card-light", "input-light", "tag-light"):
+        assert "rounded" in components.get(name, {}), f"{name} sem rounded"
+    assert rounded_failures(rounded, components) == []
+
+
+def test_unknown_radius_is_named():
+    components = {"card": {"rounded": "{rounded.xl}"}}
+    assert rounded_failures({"sm": "8px"}, components) == ["card: rounded '{rounded.xl}' não existe em rounded:"]
