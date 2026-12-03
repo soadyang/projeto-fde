@@ -90,6 +90,8 @@ Havendo um pull request, a skill `the-judge` revisa o diff. Ela olha o PR. O rev
 
 Segredo não entra no repositório nem no chat. Nome de variável sim. Valor não.
 
+O `scripts/report_issue.py` da skill `diagram-design` não roda neste projeto, nem como rascunho: ele busca e abre issue pública no repositório da skill com a conta do `gh`, e a limpeza dele não reconhece nome de projeto ou de empresa. Problema com a skill fica anotado no `review.md` ou no `STATE.md`. Relatar lá fora é decisão do usuário, com o texto que ele aprovar.
+
 ## Testes
 
 A regra que muda resultado mora numa camada que o teste alcança. O teste afirma o critério, não o que o código aconteceu de fazer. Conserto de bug começa por um teste que reproduz o bug e termina com ele passando. Teste e exemplo usam dado sintético ou anonimizado. Tela se usa no browser, no tamanho da captura, antes de a fatia ficar pronta. Usar é clicar, digitar, enviar e navegar no app rodando: captura do primeiro paint não conta, e teste de unidade não substitui. Depois da mudança, as telas que leem o mesmo estado (uso, registros) continuam batendo entre si. Saída do Playwright (capturas, traces, relatórios) não entra no git.
