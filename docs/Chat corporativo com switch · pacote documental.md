@@ -35,7 +35,7 @@ O projeto prova, na banca de 15/12/2026, até que uso por pessoa a troca de lice
 | Critério de aceite | Na banca, sobre a tag de 12/12/2026, aparecem lado a lado: o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch; o ponto de empate com a linha da máquina; o julgamento de qualidade da rota simples. Na demonstração, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite. |
 | Fora de escopo | Excel, nota fiscal como arquivo próprio e PDF escaneado (só PDF de texto entra). Skill, MCP, memória por setor, matriz de permissões, chat feito do zero e segunda chamada. Prova de LGPD, memória ou precisão pelo modelo local. Detecção de outros dados sensíveis e marca de sigiloso feita pelo colaborador. Teto para a empresa toda, pedido de bônus no produto, texto da conversa no registro. Ranking, evolução no tempo, comparação entre setores e projeção de economia para os 200 colaboradores. |
 | Dados e acessos | Rota de número no computador pessoal do autor. Modelo forte e modelo barato de fora, pagos por uso. Conjunto de perguntas fictícias. Elenco de 8 pessoas. A página de uso mostra "custo da máquina não incluído". |
-| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. Núcleo não ficar pronto em 04/12. Corte ainda sem leitura completa do par. Frase de segurança cobre só CPF e CNPJ formatados. Linha de Journey para arquivo que não é PDF de texto ainda não existe (pergunta aberta 4). |
+| Riscos conhecidos | Não há máquina da empresa, e o ponto de empate não fabrica esse custo. A rota simples ficou no modelo barato de fora e não gasta o limite. Núcleo não ficar pronto em 04/12. Corte ainda sem leitura completa do par. Frase de segurança cobre só CPF e CNPJ formatados. |
 
 ## **Métricas**
 
@@ -98,7 +98,7 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 | Setor | Turno | 1:N | O histórico é do setor |
 | Turno | Rota | N:1 | Uma rota por turno |
 | Turno | Modelo | N:1 | O modelo que respondeu |
-| Turno | Registro | 1:1 | O registro também existe sem turno: entrada recusada e bloqueio por limite |
+| Turno | Registro | 1:1 | O registro também existe sem turno: entrada recusada, bloqueio por limite e anexo recusado |
 | Pessoa | Limite | 1:1 por mês | Pode estar indefinido |
 | Setor | Teto | 1:1 por mês | Pode estar indefinido |
 | Pessoa | Bônus | 1:N por mês | Soma-se ao limite só no mês |
@@ -108,8 +108,8 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 | Regra | Condição e ação | Dono |
 | :---- | :---- | :---- |
 | Switch | CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior do histórico: rota de número. Pedido curto e direto sem esse número: rota simples. Qualquer outra: rota forte. | Autor |
-| Onde cada rota responde | Número e simples na máquina, sem gastar limite. Forte em modelo de fora, gasta limite. | Autor |
-| Limite | Aos 80% um aviso; aos 100% a rota forte para e as da máquina continuam; sem limite definido, a rota forte não responde. | Gestor |
+| Onde cada rota responde | Número na máquina. Simples no modelo barato de fora. Nenhuma das duas gasta o limite. Forte em modelo de fora, e gasta o limite. | Autor |
+| Limite | Aos 80% um aviso; aos 100% a rota forte para, e a simples e a de número continuam; sem limite definido, a rota forte não responde. | Gestor |
 | Teto | Limites e bônus somados nunca passam do teto; o teto não baixa abaixo do que já foi distribuído; sem teto, a rota forte não responde ao setor. | Administrador |
 | Virada do mês | Contadores zeram e bônus acabam; limites e tetos continuam. | Sistema |
 | Frase de segurança | Com CPF ou CNPJ formatado na pergunta, no anexo ou na conversa, a resposta é dada na máquina e o texto não sai. Fora desse caso não há garantia. | Autor |
@@ -118,7 +118,7 @@ A regra da rota simples ("pedido curto e direto") é padrão do autor, ainda nã
 
 ## **Estados, eventos e ações**
 
-O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 80%, entre 80% e 100% (com aviso) e bloqueada na rota forte. O registro guarda três eventos: turno respondido, entrada recusada e bloqueio por limite, nenhum deles com o texto da conversa.
+O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 80%, entre 80% e 100% (com aviso) e bloqueada na rota forte. O registro guarda turno respondido, entrada recusada, bloqueio por limite e anexo recusado, nenhum deles com o texto da conversa.
 
 | Perfil | Faz | Vê |
 | :---- | :---- | :---- |
@@ -134,7 +134,7 @@ O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 
 | Teto do setor | Administrador | Página de uso | Sim, subindo; baixar só até o distribuído |
 | Limite de cada pessoa | Gestor | Página de uso | Sim |
 | Bônus | Gestor | Reserva e limite do mês | Vale só no mês |
-| A resposta da máquina serve na rota simples | Yang Oliveira, em 04/12 | Painel de evals | Sim: entra o modelo barato de reserva |
+| A rota simples responde no modelo barato | Yang Oliveira, em 29/11, mantida em 30/11 | Medição de 30/11 | Não. Não gasta o limite |
 | Corte da fila | Yang Oliveira, em 04/12 e 09/12 | Registro de decisão | Não depois de 09/12 |
 
 # **3\. Painel de evals e falhas**
@@ -145,7 +145,7 @@ São 22 casos propostos: 8 na rota de número, 6 na simples e 8 na forte, com 3 
 
 > 1. Passagem 1: o conjunto todo no modelo forte. Medir o custo e guardar as respostas como referência de qualidade.  
 > 2. Passagem 2: o mesmo conjunto pelo switch. Medir o custo e comparar a rota obtida com a esperada.  
-> 3. Nas 6 perguntas da rota simples, julgar se a resposta dada na máquina serve, tendo a passagem 1 como referência. A rota de número fica fora do julgamento de qualidade.  
+> 3. Nas 6 perguntas da rota simples, a resposta dada na máquina não serve. Julgamento de 29/11, mantido em 30/11. A rota simples fica no modelo barato e não gasta o limite. A rota de número fica fora da qualidade.  
 > 4. Medir o tamanho médio de um turno no conjunto, para traduzir o ponto de empate em turnos.
 
 O conjunto não é uso do chat: fica fora da página de uso e dos limites.
@@ -212,7 +212,7 @@ Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-lo
 | :---- | :---- | :---- | :---- |
 | F1 | CPF sem pontuação (12345678909) na mensagem | Vai para a rota forte e o texto sai da empresa | Dito na frase de segurança: a garantia cobre só CPF e CNPJ formatados |
 | F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) | Vai para a rota forte | Mesmo caso; detectar outros dados está fora do escopo |
-| F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Comportamento ainda não definido | Pergunta aberta 4: falta a linha em Journey |
+| F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", com quem, setor e quando, sem conteúdo | AD-001, 29/11 |
 | F4 | Pedido curto sobre contrato sem número (E19) | Cai na forte pela palavra contrato, mesmo sendo curto | Fechar a regra da simples com o par (pergunta aberta 6\) |
 | F5 | Resposta da rota simples que não serve na máquina | A rota simples ficou no modelo barato de fora e não gasta o limite | Julgamento de 30/11 |
 
@@ -291,11 +291,11 @@ A empresa precisa saber até que uso por pessoa a troca custa o mesmo que a lice
 
 ## **O que foi construído**
 
-Em 01/12/2026 o protótipo ainda não estava construído; esta seção descreve o recorte fechado em 25/11/2026 e deve ser atualizada com o que estiver funcionando na tag.
+O recorte abaixo é o fechado em 25/11/2026. O uso do elenco em dezembro está na seção Uso de preparação.
 
 > * Chat por setor: a pessoa entra num setor por vez e vê o histórico dele, com a rota e os tokens de cada turno.  
 > * Switch com três rotas: número (CPF ou CNPJ formatado) na máquina; simples (pedido curto e direto) no modelo barato de fora, sem gastar o limite; forte, no modelo de fora, e é a única que gasta o limite.  
-> * Limite em tokens por mês, que só a rota paga gasta; teto por setor, reserva e bônus do mês.  
+> * Limite em tokens por mês. Só a rota forte gasta. Teto por setor, reserva e bônus do mês.  
 > * Três perfis fixos: administrador, gestor de setor e colaborador, cada um com o seu alcance.  
 > * Página de uso e registro de cada turno, sem o texto da conversa.  
 > * Medição: o mesmo conjunto de perguntas em duas passagens e o ponto de empate.
@@ -323,7 +323,27 @@ Medição de 30/11. O julgamento da rota simples está no mesmo arquivo.
 | Julgamento de qualidade da rota simples | A resposta na máquina não serve. A rota ficou no modelo barato e não gasta o limite |
 | Casos do painel de evals que passaram | E01 a E22 não rodados. q01 a q20 rodaram em 30/11 |
 
-O que o resultado não diz: que a empresa economiza. Não há uso por pessoa.
+O que o resultado não diz: que a empresa economiza. Não há uso por pessoa dos 200 colaboradores.
+
+## **Uso de preparação**
+
+Leitura de 02/12/2026, pela API, com o e-mail de cada pessoa. É o uso do elenco no chat. Não foi digitado à mão. Fica fora do ponto de empate e não é uso dos 200 colaboradores.
+
+| Quem | O que a API mostrou |
+| :---- | :---- |
+| Financeiro | Teto de 10.000 tokens |
+| Jurídico | Teto de 10.000 tokens |
+| RH | Sem teto e sem uso |
+| Helena Prado | Limite 2.000. 1.894/2.000 (94%), com o aviso de 80% |
+| Igor Bastos | Limite 2.000 |
+| Ana Lima | Limite 2.500. 2.584/2.500 (103%), bloqueada na rota forte |
+| Carla Nunes | Limite 2.500 |
+| Bruno Dias | Sem limite |
+| Diego Paz | Sem limite |
+| Lúcia Mendes | Sem limite |
+| Novembro | 2.295 tokens |
+
+Helena está acima de 80% e vê o aviso. Ana passou de 100% e a rota forte parou para ela. Bruno, Diego e Lúcia seguem sem limite. O RH segue sem teto e sem uso.
 
 ## **Handover**
 
@@ -345,20 +365,20 @@ Esta seção reescreve o glossário e o registro de decisão no recorte fechado 
 | :---- | :---- |
 | Switch | Componente que escolhe uma de três rotas para cada pergunta |
 | Rota de número | Pergunta, anexo ou conversa com CPF ou CNPJ formatado. Respondida na máquina; o texto não sai; não gasta limite |
-| Rota simples | Pedido curto e direto, sem esse número. Respondida na máquina; não gasta limite. "Curto e direto" é padrão do autor |
+| Rota simples | Pedido curto e direto, sem esse número. Respondida pelo modelo barato de fora; não gasta limite. "Curto e direto" é padrão do autor |
 | Rota forte | Qualquer outra pergunta, inclusive contrato sem número. Respondida por modelo de fora, pago por uso; gasta limite |
 | Modelo local, forte e barato | Os três modelos do projeto. O barato é reserva da rota simples |
-| Reserva da rota simples | Modelo barato de fora. Só entra se o julgamento disser que a resposta dada na máquina não serve |
+| Reserva da rota simples | Modelo barato de fora, pago por uso. O julgamento de 29/11 passou a rota simples para esse modelo. Não gasta o limite |
 | Turno | Uma pergunta e a sua resposta, com rota, modelo, tokens e custo |
 | Token | Unidade de consumo medida e cobrada |
-| Limite | Tokens por mês de cada pessoa. Só a rota paga gasta |
+| Limite | Tokens por mês de cada pessoa. Só a rota forte gasta |
 | Teto | Tokens por mês de um setor, definidos pelo administrador. Não há teto para a empresa toda |
 | Reserva do setor | O que o gestor não distribuiu do teto |
 | Bônus | Extra que vale só no mês: da pessoa (gestor, tirado da reserva) ou do setor (administrador sobe o teto) |
 | Entrada | Permissão de abrir o histórico de um setor |
 | Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
 | Histórico do setor | Onde fica o texto da conversa; quem tem entrada lê |
-| Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada e bloqueio por limite |
+| Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado |
 | Conjunto | Perguntas fictícias para medir custo e qualidade. Fora da página de uso e dos limites |
 | Passagem | Uma execução inteira do conjunto: a 1 toda no modelo forte, a 2 pelo switch |
 | Ponto de empate | Tokens por pessoa por mês em que o pago por uso custa o mesmo que a licença. Sem preço de máquina, a conta não divide nada por 200 |
@@ -377,14 +397,14 @@ Esta seção reescreve o glossário e o registro de decisão no recorte fechado 
 | 25/11/2026 | Três modelos: local, forte e barato de reserva | Yang Oliveira | Fechada |
 | 25/11/2026 | A única garantia é a frase de segurança; nada de detectar outros dados sensíveis | Yang Oliveira | Fechada |
 | 25/11/2026 | Núcleo e fila; núcleo pronto em 04/12; fila cortada em 09/12; nada novo depois | Yang Oliveira | Fechada |
-| 04/12/2026 | A resposta dada na máquina serve na rota simples? | Yang Oliveira | Aberta |
-| 04/12/2026 | Valor mensal da máquina, com fonte | Yang Oliveira | Aberta |
+| 29/11/2026 | A resposta da rota simples dada na máquina não serve. A rota fica no modelo barato de fora e não gasta o limite. Mantida em 30/11 | Yang Oliveira | Fechada |
+| 29/11/2026 | Não há máquina da empresa a precificar. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 | Yang Oliveira | Fechada |
 | Sem data | O par, Ricardo Aguiar, aceita este corte? Ele pode acrescentar; o veredito não reabre | Ricardo Aguiar | Aberta |
-| Sem data | O que a pessoa vê ao enviar arquivo que não é PDF de texto | Yang Oliveira | Aberta |
+| 29/11/2026 | Anexo que não é PDF de texto é recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo | Yang Oliveira | Fechada |
 | Sem data | Quem assina cada uma das seis entregas | Yang Oliveira e Ricardo Aguiar | Aberta |
 | Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira e Ricardo Aguiar | Padrão do autor |
 | Sem data | Primeira entrada num setor sem turnos; padrão: histórico vazio e a pessoa pode perguntar | Yang Oliveira | Padrão do autor |
 
 ## **Escopo antigo, que não vale**
 
-O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo. Uma dúvida fica: o recorte novo também responde a rota simples na máquina, então convém confirmar com o autor o que, na "rota simples no modelo local", foi o que saiu.
+O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.

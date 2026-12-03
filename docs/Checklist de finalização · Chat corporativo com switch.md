@@ -13,7 +13,7 @@ Equipe: Yang Oliveira e Ricardo Aguiar. Versão de 01/12/2026. A tag de 12/12/20
 
 ## **O que já temos**
 
-Tudo abaixo está escrito como rascunho no pacote documental. Os números marcados como \[a medir\] são tratados na seção seguinte.
+O recorte, os documentos, a medição de 30/11 e o uso de preparação de dezembro estão no pacote documental. Os números marcados como \[a medir\] são tratados na seção seguinte.
 
 > * Recorte, regra de corte e datas fechados no PRD de 25/11/2026  
 > * Contrato de sucesso  
@@ -22,6 +22,8 @@ Tudo abaixo está escrito como rascunho no pacote documental. Os números marcad
 > * Relatório de impacto, com a fórmula do ponto de empate  
 > * Case documentado  
 > * Glossário e registro de decisão alinhados ao recorte novo  
+> * Medição de 30/11, conjunto q01–q20. Passagem 1, tudo no modelo forte: US\$ 0,492972. Passagem 2, pelo switch: US\$ 0,188126. Turno médio de 827 tokens. A resposta da rota simples na máquina não serve. A rota fica no modelo barato de fora e não gasta o limite  
+> * Uso de preparação em dezembro, lido pela API, com o e-mail de cada pessoa. Financeiro e Jurídico com teto de 10.000. Helena e Igor com limite de 2.000; Helena em 1.894/2.000 (94%), com o aviso de 80%. Ana e Carla com limite de 2.500; Ana em 2.584/2.500 (103%), bloqueada. Bruno, Diego e Lúcia sem limite. RH sem teto e sem uso. Novembro segue com 2.295 tokens  
 > * Apresentação com 10 slides e notas de fala  
 > * Rascunho das respostas do formulário de registro
 
@@ -31,18 +33,12 @@ Tudo abaixo está escrito como rascunho no pacote documental. Os números marcad
 
 > * Valor mensal da máquina: fechado em 29/11. Não há máquina da empresa. A página de uso mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200  
 > * Escolher e registrar o câmbio, já que a licença está em dólar  
-> * Rodar a passagem 1, com o conjunto todo no modelo forte, e registrar o custo  
-> * Rodar a passagem 2, pelo switch, e registrar o custo  
-> * Rodar os 22 casos e comparar a rota obtida com a esperada  
-> * Julgar a qualidade da rota simples nos 6 casos, tendo a passagem 1 como referência  
-> * Medir o tamanho médio de um turno no conjunto  
-> * Fazer o uso de preparação com o elenco: uma pessoa acima de 80%, uma bloqueada, uma sem limite e um setor sem uso
+> * Rodar os 22 casos E01–E22 e comparar a rota obtida com a esperada. q01–q20 já rodaram em 30/11
 
 ### **Sistema funcionando (entrega 3\)**
 
 > * Núcleo pronto em 04/12: três rotas, duas passagens, ponto de empate, frase de segurança e página de uso do administrador  
 > * Fila, na ordem do corte, até 09/12: bônus; registro em tela própria; perfil de gestor; economia estimada na página de uso; bloqueio aos 100%  
-> * Definir o que a pessoa vê ao enviar arquivo que não é PDF de texto  
 > * Publicar a tag de 12/12/2026
 
 ### **Documentos**
@@ -78,7 +74,7 @@ As sete primeiras vêm do PRD. As quatro últimas são pontos que encontrei ao c
 | 1 | O par, Ricardo Aguiar, aceita este corte? Ele pode acrescentar; o veredito não reabre | Ricardo Aguiar | Sem data no PRD; sugestão: antes de 04/12 | Tirar o PRD de draft |
 | 2 | Qual o valor mensal da máquina e a fonte? | Yang Oliveira | Fechada em 29/11 | Não há máquina da empresa. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 |
 | 3 | A resposta dada na máquina serve na rota simples? | Yang Oliveira | Fechada em 29/11, mantida em 30/11 | Não serve. A rota simples fica no modelo barato de fora e não gasta o limite. Só a rota forte gasta |
-| 4 | O que a pessoa vê ao enviar arquivo que não é PDF de texto? | Yang Oliveira | Sem data; sugestão: antes de 09/12 | Falta essa linha em Journey |
+| 4 | O que a pessoa vê ao enviar arquivo que não é PDF de texto? | Yang Oliveira | Fechada em 29/11 | Recusado no envio com "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo (AD-001) |
 | 5 | Quem assina cada uma das seis entregas? | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: junto com a divisão de trabalho | Divisão do trabalho até a tag |
 | 6 | Regra da rota simples numa frase. Padrão adotado: "pedido curto e direto" | Yang Oliveira e Ricardo Aguiar | Sem data; sugestão: antes de 04/12 | Caso E19 do painel de evals |
 | 7 | Primeira entrada num setor sem turnos. Padrão adotado: histórico vazio, e a pessoa pode perguntar | Yang Oliveira | Confirmar | Nada; só fechar |

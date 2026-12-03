@@ -76,7 +76,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 960 592" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="jornada-da-mensagem-title jornada-da-mensagem-desc">
         <title id="jornada-da-mensagem-title">A jornada de uma mensagem</title>
-        <desc id="jornada-da-mensagem-desc">Fluxograma em que a pergunta passa pelo switch e segue por uma de três rotas: a de número e a simples são respondidas na máquina e não gastam o limite, e a forte só responde se a pessoa tem saldo no limite do mês; a resposta vira um turno no histórico do setor e, sem o texto, entra no registro, que também guarda o bloqueio por limite.</desc>
+        <desc id="jornada-da-mensagem-desc">Fluxograma em que a pergunta passa pelo switch e segue por uma de três rotas: a de número é respondida na máquina, a simples pelo modelo barato de fora, e nenhuma das duas gasta o limite; a forte só responde se a pessoa tem saldo no limite do mês; a resposta vira um turno no histórico do setor e, sem o texto, entra no registro, que também guarda o bloqueio por limite.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -152,11 +152,11 @@
         <text x="136" y="321" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Rota de número</text>
         <text x="136" y="337" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">não gasta o limite</text>
 
-        <!-- Step: Rota simples (responde na máquina) -->
+        <!-- Step: Rota simples (modelo barato de fora) -->
         <rect x="296" y="296" width="160" height="56" rx="6" fill="#f5f5f5"/>
-        <rect x="296" y="296" width="160" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="296" y="296" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="376" y="321" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Rota simples</text>
-        <text x="376" y="337" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">não gasta o limite</text>
+        <text x="376" y="337" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">barato de fora</text>
 
         <!-- Step: Rota forte -->
         <rect x="576" y="296" width="160" height="56" rx="6" fill="#f5f5f5"/>
@@ -193,7 +193,7 @@
 
         <!-- Annotation callout (top-right margin): o que o limite faz -->
         <text x="920" y="52" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="end">aos 80% a pessoa vê um aviso;</text>
-        <text x="920" y="70" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="end">sem saldo, só a máquina responde</text>
+        <text x="920" y="70" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="end">sem saldo, a rota forte para</text>
         <path d="M 836 80 Q 780 100 714 149" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
         <circle cx="712" cy="151" r="2" fill="#2d3142"/>
 

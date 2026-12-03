@@ -9,7 +9,7 @@ Decisões já tomadas para este repositório. O método de construir uma feature
 3. Este arquivo — base, GitHub e o que está instalado.
 4. `tlc-spec-lean` — como a feature é planejada, fatiada, commitada e revisada.
 
-Pergunta de produto fica nas três que o PRD deixou abertas. Boundary e Journey não se reabrem aqui.
+Pergunta de produto não reabre o que o PRD já fechou. Boundary e Journey não se reabrem aqui.
 
 ## O que o spec-lean conduz
 
@@ -23,7 +23,7 @@ Uma mudança de até três arquivos, sem porta sem volta, pode pular o `plan.md`
 
 O chat é o Open WebUI, na interface dele. O gateway é o LiteLLM. O modelo da máquina sobe no Ollama. A regra das três rotas é deste projeto e fica na frente do LiteLLM.
 
-Sem RAG. A demo roda na máquina local. O valor mensal da máquina continua a pergunta em aberto do PRD: preço de tabela para os 200 colaboradores.
+Sem RAG. A demo roda na máquina local, no computador pessoal do autor. Não há máquina da empresa a precificar, nem preço de tabela para os 200 colaboradores. Sem `machine_monthly_usd`, a página de uso mostra "custo da máquina não incluído".
 
 ## GitHub
 
@@ -41,7 +41,7 @@ Comando de teste: `python -m pytest` na raiz do repositório. Lint e build não 
 
 ## Ainda vazio
 
-Camadas e injeção de dependência. O formato da página de uso ficou na fatia do núcleo: `GET /uso` e `GET /api/uso`, administrador por `X-User-Email` ou `user_email`. Onde a sessão parou está em `.specs/STATE.md`, AD-007.
+Camadas e injeção de dependência. O formato da página de uso ficou na fatia do núcleo: `GET /uso` e `GET /api/uso`, administrador por `X-User-Email` ou `user_email`. A decisão vigente do frontend está em `.specs/STATE.md`, AD-017.
 
 ## Skills deste repositório
 
