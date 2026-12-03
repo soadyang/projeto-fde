@@ -47,11 +47,11 @@ Stack: React + `antd` 6 + `motion` + `@ant-design/charts`, em TypeScript com Vit
 
 - **Componente vem do antd.** Nunca escrever à mão o que o antd oferece. Confirmar a API pelo MCP `antd` ou pela skill `antd-component-lookup` antes de usar uma prop.
 - **Armadilha de versão.** O showcase declara `antd` `^6.7.0` e o MCP `antd` responde pela documentação do antd 6 (`@ant-design/cli@6.7.2`), não pela versão instalada no front. Uma prop só conta como confirmada nos tipos instalados do front (`node_modules/antd/es/<componente>/*.d.ts`), ou no showcase quando a versão do `antd` for a mesma. Prop só do v6 (`Masonry`, `Tag.CheckableTagGroup`, `Alert title`, `Drawer size`, `styles.container`) pede essa conferência. O `antd_changelog` do MCP não serve de prova de diferença entre versões.
-- **Identidade própria.** A base é preto, amarelo e branco, tirada das imagens em `design-system/referencias/`. O claro segue a referência `12181e09…` (lateral preta, conteúdo branco). O escuro segue a `original-e2e8e565…` (grafite, cards amarelos em destaque). O amarelo é preenchimento com texto preto; como texto, só sobre fundo escuro. O resto da paleta, a fonte e as formas são livres, dentro do antd e do motion. Os tokens novos vão para um `DESIGN.md` e para o tema do showcase, que viram a fonte do `src/theme/` do front. Até lá, o design system de referência que está na máquina é só referência de estrutura e sai quando o tema novo estiver pronto; os caminhos e a skill dele estão no `CLAUDE.local.md`. Nunca hex solto no componente, nunca o azul padrão do antd, nunca logotipo ou marca de terceiros.
+- **Identidade própria.** A base é preto, amarelo e branco, tirada das imagens em `design-system/referencias/`. O claro segue a referência `12181e09…` (lateral preta, conteúdo branco). O escuro segue a `original-e2e8e565…` (grafite, cards amarelos em destaque). O amarelo é preenchimento com texto preto; como texto, só sobre fundo escuro. O resto da paleta, a fonte e as formas são livres, dentro do antd e do motion. Os tokens estão no `DESIGN.md` e no tema do showcase, que são a fonte do `src/theme/` do front. Nunca hex solto no componente, nunca o azul padrão do antd, nunca logotipo ou marca de terceiros.
 - **Ícones** só de `@ant-design/icons`. Sem emoji.
 - **Gráficos** só com `@ant-design/charts`, tema por `showcase/src/theme/chart-theme.ts`.
 - **Animação** com `motion` só onde o antd não anima (rota, entrada ao rolar, gesto). Não reanimar Modal, Drawer, Dropdown, Collapse ou message. Respeitar `prefers-reduced-motion`. Nunca importar `framer-motion`.
-- **Ambição:** tela só com `Card` + `Table` está inacabada. Cada tela tem um elemento focal, estados de carregando, vazio e erro, hover e foco visíveis, claro e escuro. O carregando é um `Skeleton` no formato da tela. O vazio traz um ícone e o próximo passo. O erro é por bloco, não por página. O Gate da skill do design system de referência (`CLAUDE.local.md`) decide se a tela está pronta até o `DESIGN.md` trazer o seu.
+- **Ambição:** tela só com `Card` + `Table` está inacabada. Cada tela tem um elemento focal, estados de carregando, vazio e erro, hover e foco visíveis, claro e escuro. O carregando é um `Skeleton` no formato da tela. O vazio traz um ícone e o próximo passo. O erro é por bloco, não por página. O Gate do `DESIGN.md` decide se a tela está pronta.
 - **Plano de tela.** O `plan.md` de uma feature com tela tem duas seções a mais. `## Design`: o elemento focal (o que se lê em dois segundos), os padrões do showcase compostos (arquivo:linha), o motion usado e os estados. `## Sources`: cada componente e prop usados, com onde foram confirmados (arquivo:linha do showcase, tipos instalados ou MCP `antd`). Componente ou prop sem confirmação ali não está pronto.
 
 ### impeccable
@@ -108,7 +108,6 @@ A skill entra quando a situação dela chega. Ninguém precisa nomeá-la. Só va
 | Pull request no GitHub | `the-judge` |
 | O trabalho precisa de um diagrama | `diagram-design` |
 | Paleta, fonte, `DESIGN.md`, crítica ou polimento visual | `impeccable` |
-| Estrutura do tema e Gate da tela, até o `DESIGN.md` existir | a skill do design system de referência, nomeada no `CLAUDE.local.md` |
 | Componente, prop ou demo do antd | `antd`, `antd-component-lookup` |
 | Token ou `ConfigProvider` do antd | `antd-theme-customization` |
 | Tela com animação, gesto ou transição | `motion` |

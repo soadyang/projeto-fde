@@ -87,6 +87,12 @@ rounded:
   lg: "16px"
   card: "24px"
   pill: "999px"
+spacing:
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  card: "20px"
+  lg: "24px"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
@@ -182,11 +188,49 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 - **Papéis.** `display` é o título da página e o número principal de um cartão; `headline`, o número de um `Statistic`; `title`, o título de cartão e de seção; `body`, o texto; `label`, a legenda e o metadado. Os valores no frontmatter foram medidos no browser, no `#/indicators`.
 - **Números** em KPI, tabela e delta usam algarismos tabulares (`tnum`), para a coluna não dançar quando o valor muda.
 - **Corpo em 14 px.** É o padrão do antd numa tela densa de trabalho.
+- **Título da página** é o `Typography.Title` nível 2 em 700 (`display`); título de seção, nível 4.
+
+**A Regra da Família Única.** Archivo em tudo. Fonte do sistema só aparece como reserva enquanto o `.woff2` carrega.
+
+## Layout
+
+Tela de trabalho densa: lateral fixa à esquerda, cabeçalho fixo no topo, conteúdo em grade de 24 colunas do antd (`Row`/`Col`).
+
+- **Lateral.** `Layout.Sider` de 264 px aberta, 84 px recolhida e 0 no celular. Recolhe sozinha abaixo do breakpoint `lg` (992 px); abaixo de `md` (768 px) some e volta pelo botão do cabeçalho. Fica `sticky` com a altura da janela, rola por dentro e leva, de cima para baixo: a marca (68 px de altura), a linha-assinatura amarelo → laranja (3 px), o menu, o botão de recolher e o cartão de perfil.
+- **Itens do menu.** 44 px de altura, 12 px de margem lateral, ícone numa pastilha de 30 px. O título de grupo vai em 11 px.
+- **Cabeçalho.** `Layout.Header` `sticky` na superfície do modo, com 1 px de `colorBorderSecondary` embaixo, 16 px de respiro lateral e 16 px entre os controles. Leva o botão de recolher, a busca de telas (até 340 px, some no celular), o seletor de perfil, o claro/escuro, os alertas e o avatar.
+- **Conteúdo.** Largura máxima de 1440 px, centralizado. Respiro de 16 px em cima, 24 px nos lados e 48 px embaixo; no celular, 12 / 16 / 40 px.
+- **Cabeçalho da página.** Breadcrumb (grupo e tela) com 4 px abaixo; depois o título à esquerda e as ações à direita, alinhados pela base, com quebra e 12 px de vão, e 20 px até o primeiro bloco. Seção nova abre com 32 px acima e 14 px abaixo do título.
+- **Grade.** O vão padrão é 16 px nos dois eixos (`gutter={[16, 16]}`). Grupos compactos (filtros, pastilhas) usam 12 ou 8 px; grade de pouca coisa e respiro largo, 24 px.
+- **Ritmo.** Os passos usados são os do frontmatter `spacing`: 8, 12, 16, 20 e 24 px. Cartão de KPI tem 20 px de miolo; tabela e lista dentro de cartão vão sem miolo (`padding: 0`) e o próprio componente dá o respiro.
+- **1440 px.** Lateral aberta, busca no cabeçalho, KPIs em linha (quatro por fileira), gráfico e tabela lado a lado quando a grade pede.
+- **390 px.** Lateral em 0, sem busca no cabeçalho (o Ctrl K e o botão flutuante continuam), seletor de perfil só com o ícone, colunas empilhadas em largura cheia. Breakpoints vêm do `Grid.useBreakpoint` do antd, nunca de media query solta.
+
+**A Regra da Grade do antd.** Distância entre blocos sai do `gutter` e do `Flex gap`. Margem avulsa entre cartões é exceção.
+
+## Elevation & Depth
+
+Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, não de sombra. No claro, o conteúdo branco (`light-surface`) assenta sobre o `light-canvas`; no escuro, `dark-surface` sobre `dark-canvas`, e o que flutua (popover, dropdown, modal) sobe para `dark-surface-raised` (`colorBgElevated`). Cartão em repouso não tem sombra; ganha altura só no hover, pelo deslocamento do `motion` (ver Components).
+
+### Shadow Vocabulary
+
+- **Flutuante** (`token.boxShadowSecondary`): barra de seleção, barra de "alterações não salvas", cartão sobre tela de login e balão sobre canvas. Só o que flutua acima do conteúdo.
+- **Sobre mídia** (`token.boxShadowTertiary`): controle e visualizador sobre imagem ou canvas.
+- **Pastilha ativa** (`box-shadow: 0 6px 18px -6px currentColor`): só a pastilha do item selecionado na lateral.
+- **Anel de estado** (`box-shadow: 0 0 0 4px` com a tinta de 18 a 25% do amarelo): nó em execução, ponto em movimento num fluxo.
+- **Marca de linha** (`box-shadow: inset 3px 0 0` com o acento da tela): linha de tabela em hover ou em alerta. Fica na primeira célula.
+
+**A Regra do Vidro no Preto.** Vidro (fundo branco de 6 a 7%, borda branca de 10 a 14%, `backdrop-filter: blur(12–14px)`) só existe sobre fundo preto: o cartão de perfil da lateral e os cartões da tela de login. Sobre superfície clara ou grafite, não.
+
+**A Regra da Sombra Herdada.** Sombra sai dos tokens do antd (`boxShadowSecondary`, `boxShadowTertiary`). Valor de sombra escrito à mão fica para os quatro papéis acima.
 
 ## Shapes
 
 - **Pílula (`pill`)** em botão, tag e item ativo do menu.
 - **Cartão (`card`)** com 24 px; popover, modal e painel usam `lg` (16 px); campo e controle pequeno usam `sm` (8 px).
+- **Redondo** no botão de ícone do cabeçalho, no avatar e no botão ↗ do KPI (32 px).
+- **Pastilha de ícone** na lateral com cantos de 9 px, a única exceção à escala; dentro do conteúdo, a pastilha segue `sm`.
+- **Borda** de 1 px em `*-border`, sem traço grosso. O amarelo não vira contorno fino no claro: rádio e caixa marcados ficam em preto.
 
 ## Components
 
@@ -194,3 +238,84 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 - **Tons de categoria.** Tag e pastilha de ícone usam um tom (`brand`, `info`, `amber`, `orange`, `slate`) como texto sobre a tinta de 16% dele. No claro os tons são os `light-tone-*`, a tinta e o grafite; no escuro, o amarelo, o laranja, o cinza e o `dark-tone-slate`.
 - **Gráficos.** Amarelo é a primeira série e laranja a segunda; depois vêm os neutros. A rampa sequencial vai do amarelo claro ao âmbar. Verde e vermelho só aparecem como estado e delta.
 - **Lateral.** Ícones neutros em `sidebar-text`; o item ativo é a pílula amarela.
+
+### Botões
+
+- **Forma:** pílula (`pill`) em todos os tamanhos.
+- **Primário:** amarelo com texto `on-accent` (`button-primary`). Um por bloco.
+- **Padrão:** borda `*-border`; no hover, borda e texto vão para `light-text` no claro e para o amarelo no escuro.
+- **Variantes não sólidas do primário** (contorno, tracejado, preenchido, texto, link): no claro usam o texto do modo, nunca o amarelo.
+- **Perigo:** `button-danger-light` (branco sobre vermelho) e `button-danger-dark` (preto sobre o vermelho claro do escuro).
+
+### Cartões
+
+- **Canto:** `card` (24 px). **Fundo:** `card-light` ou `card-dark`; o focal do escuro é `card-highlight-dark`.
+- **Borda:** 1 px `*-border`; o cartão amarelo vai sem borda.
+- **Miolo:** 20 px no KPI; 0 quando o conteúdo é tabela ou lista.
+- **KPI:** rótulo em `body` 500 no texto secundário, botão redondo ↗ que gira 45° no hover, número em 700 com algarismos tabulares que conta até o valor ao entrar na tela, e a pílula de variação com seta de `@ant-design/icons` (verde ou vermelho; no cartão amarelo, tinta de `on-accent`).
+
+### Campos
+
+- **Forma:** `sm` (8 px), fundo da superfície (`input-light`).
+- **Hover:** borda no texto secundário. **Foco:** borda e contorno no `*-focus` (preto no claro, amarelo no escuro).
+- **Placeholder:** texto secundário do modo, que passa de 4,5:1.
+
+### Navegação
+
+- **Lateral:** preta nos dois modos, com o `Menu` em `theme="dark"`. Item em `sidebar-text`, hover em branco com fundo branco de 6%, título de grupo em caixa alta em `sidebar-text-muted`. O item ativo ganha a pílula amarela, que desliza entre os itens (`layoutId` do `motion`, mola sem quique), texto `on-accent` em 600. O foco na lateral é amarelo.
+- **Abas:** no claro, aba ativa e barra em `light-text`; no escuro, em amarelo.
+- **Paginação:** página ativa em amarelo com texto `on-accent`.
+
+### Estados de bloco
+
+- **Carregando:** `Skeleton` com o desenho do bloco.
+- **Vazio:** `Empty` com a frase do que falta e, quando há, o botão do próximo passo.
+- **Erro:** `Alert` ou `Result` dentro do bloco que falhou; o resto da tela segue de pé.
+- **Sem permissão:** `Result` 403 com o motivo e duas saídas (ir para uma tela permitida ou trocar o perfil).
+
+### Movimento
+
+- **Entrada de rota:** sobe 8 px e aparece em 0,3 s; sai em 0,16 s.
+- **Entrada ao rolar:** blocos sobem 16 px em 0,45 s, com 60 ms de atraso por índice, uma vez só.
+- **Hover:** cartão sobe 3 a 4 px numa mola sem quique (`bounce: 0`, 0,25 s).
+- **Curva:** `cubic-bezier(0.22, 1, 0.36, 1)` em tudo que não é mola.
+- Com `prefers-reduced-motion`, a contagem vai direto ao valor e os deslocamentos do hover da lateral somem. Modal, Drawer, Dropdown, Collapse e message ficam com a animação do antd.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** tirar toda cor de `palette` (`antd-theme.ts`), de `useAccents()` ou do `token` do antd, que espelham este frontmatter.
+- **Do** usar o amarelo como preenchimento com `on-accent` por cima; como texto, só sobre `sidebar` ou `dark-surface`.
+- **Do** dar a cada tela um elemento focal: no escuro, o cartão amarelo; no claro, o maior número da tela.
+- **Do** separar blocos com o `gutter` de 16 px e abrir a página pelo cabeçalho de título + ações.
+- **Do** usar algarismos tabulares em todo número que muda.
+
+### Don't:
+
+- **Don't** usar o azul padrão do antd, nem como informação: informação é o texto secundário.
+- **Don't** pôr amarelo como texto, link, aba ativa ou contorno fino sobre superfície clara.
+- **Don't** usar verde ou vermelho como série de gráfico, acento ou decoração.
+- **Don't** pôr vidro ou blur fora do fundo preto.
+- **Don't** dar sombra a cartão em repouso.
+- **Don't** abrir seção com rótulo pequeno em caixa alta acima do título. O título basta.
+- **Don't** usar emoji, ícone fora de `@ant-design/icons` ou marca de terceiros.
+
+## Gate
+
+Uma tela está pronta quando todos os itens abaixo passam.
+
+- [ ] **Tema.** A tela roda dentro do `ConfigProvider` com o tema deste arquivo (`antdTheme(mode)`), em `pt_BR`. Nenhum azul padrão do antd aparece, em nenhum estado.
+- [ ] **Fonte.** Archivo carregada do próprio app (`.woff2` local); nada de serviço de fontes.
+- [ ] **Cor.** Nenhum hex, `rgb()` ou nome de cor solto no código da tela. Cor vem do `token`, da `palette` ou de `useAccents()`.
+- [ ] **Carregando.** `Skeleton` no formato da tela ou do bloco.
+- [ ] **Vazio.** Ícone e o próximo passo.
+- [ ] **Erro.** Por bloco, não por página.
+- [ ] **Sem permissão.** Onde a rota ou a ação depende de perfil, a explicação e uma saída.
+- [ ] **Interação.** Hover e foco visíveis em todo controle; a tela inteira se usa pelo teclado (Tab, Enter, Esc).
+- [ ] **Modos.** Claro e escuro conferidos os dois, com o elemento focal em cada um.
+- [ ] **Contraste.** Texto 4,5:1 e não-texto (foco, borda de controle, ícone) 3:1. Par de cor novo entra no frontmatter e passa por `tests/test_design_tokens.py`.
+- [ ] **Texto.** pt-BR, sem emoji.
+- [ ] **Ícones.** Só de `@ant-design/icons`.
+- [ ] **Movimento.** Só com `motion`, só onde o antd não anima, e respeitando `prefers-reduced-motion`.
+- [ ] **No browser.** O fluxo foi usado com Playwright no app rodando (clicar, digitar, enviar, navegar) em 1440 px e em 390 px. Captura do primeiro paint não conta.
