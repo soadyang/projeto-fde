@@ -37,6 +37,7 @@ Nota de config (02/12/2026): entraram em `.claude/skills/` as skills `security-t
 
 ## Próxima sessão
 
+0. Corrigir este arquivo, a pedido do autor em 02/12/2026: o repositório já tem commits (`242fc5f`, o primeiro, e `ec03bbb`), no `main` e sem remoto. A AD-023 ainda diz "`git init` feito, sem commit" e o item 5 abaixo ainda pede para conferir o primeiro commit. A licença continua sem decisão.
 1. Ler `CLAUDE.md`, as AD-018 a AD-021 e as imagens em `design-system/referencias/`.
 2. Aprovar os MCPs `antd`, `motion` e `playwright` quando o Claude Code pedir.
 3. Escrever o `plan.md` do novo visual do showcase (spec-lean): paleta clara e escura com contraste conferido, fonte pela `impeccable typeset`, raios, sombras, menu lateral, tema antd e tema dos gráficos, remoção da troca Platform/Global, `DESIGN.md`, e a saída do design system de referência. Esperar o ok antes de editar.
