@@ -216,13 +216,12 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 
 - **Flutuante** (`token.boxShadowSecondary`): barra de seleção, barra de "alterações não salvas", cartão sobre tela de login e balão sobre canvas. Só o que flutua acima do conteúdo.
 - **Sobre mídia** (`token.boxShadowTertiary`): controle e visualizador sobre imagem ou canvas.
-- **Pastilha ativa** (`box-shadow: 0 6px 18px -6px currentColor`): só a pastilha do item selecionado na lateral.
 - **Anel de estado** (`box-shadow: 0 0 0 4px` com a tinta de 18 a 25% do amarelo): nó em execução, ponto em movimento num fluxo.
 - **Marca de linha** (`box-shadow: inset 3px 0 0` com o acento da tela): linha de tabela em hover ou em alerta. Fica na primeira célula.
 
 **A Regra do Vidro no Preto.** Vidro (fundo branco de 6 a 7%, borda branca de 10 a 14%, `backdrop-filter: blur(12–14px)`) só existe sobre fundo preto: o cartão de perfil da lateral e os cartões da tela de login. Sobre superfície clara ou grafite, não.
 
-**A Regra da Sombra Herdada.** Sombra sai dos tokens do antd (`boxShadowSecondary`, `boxShadowTertiary`). Valor de sombra escrito à mão fica para os quatro papéis acima.
+**A Regra da Sombra Herdada.** Sombra sai dos tokens do antd (`boxShadowSecondary`, `boxShadowTertiary`). Valor de sombra escrito à mão fica para os três papéis acima.
 
 ## Shapes
 
