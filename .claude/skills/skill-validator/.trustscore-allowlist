@@ -1,2 +1,2 @@
 scripts/selftest.py:HARDCODED_SECRET # fixture de mutante do selftest: chave falsa gravada numa pasta temporária para provar que o scorer detecta segredo hardcoded
-scripts/selftest.py:REMOTE_CODE_EXEC # fixture de mutante do selftest: strings "curl | sh" gravadas numa pasta temporária para provar que o scorer detecta download piped para o shell
+scripts/selftest.py:REMOTE_CODE_EXEC # fixture de mutante do selftest: comando de instalação remota gravado numa pasta temporária para provar que o scorer detecta download piped para o shell
