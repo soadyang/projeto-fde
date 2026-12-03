@@ -262,7 +262,7 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 
 ### Navegação
 
-- **Lateral:** preta nos dois modos, com o `Menu` em `theme="dark"`. Item em `sidebar-text`, hover em branco com fundo branco de 6%, título de grupo em caixa alta em `sidebar-text-muted`. O item ativo ganha a pílula amarela, que desliza entre os itens (`layoutId` do `motion`, mola sem quique), texto `on-accent` em 600. O foco na lateral é amarelo.
+- **Lateral:** preta nos dois modos, com o `Menu` em `theme="dark"`. Item em `sidebar-text`, hover em branco com fundo branco de 6%, título de grupo em caixa alta em `sidebar-text-muted`. O item ativo ganha a pílula amarela, que desliza entre os itens (`layoutId` do `motion`, mola sem quique), texto `on-accent` em 600. Sobre a pílula, a pastilha do ícone e o selo "novo" ficam em `on-accent` com o desenho em amarelo: o item ativo tem um amarelo só. O foco na lateral é amarelo.
 - **Abas:** no claro, aba ativa e barra em `light-text`; no escuro, em amarelo.
 - **Paginação:** página ativa em amarelo com texto `on-accent`.
 
