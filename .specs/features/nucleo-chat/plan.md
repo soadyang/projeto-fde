@@ -347,7 +347,7 @@ Três regras do `DESIGN.md` que pesam aqui: o amarelo é preenchimento com texto
 | Duração da sessão | 12 horas | Cobre um dia de ensaio e a banca sem pedir senha no meio | n |
 | Um anexo por pergunta | Um | O PRD fala em "um PDF de texto" | n |
 | Custo em dinheiro para quem usa | Colaborador e gestor veem o próprio custo no chat e em "Uso", em dólar e, com cotação informada, em real | AD-030 | y - user, 03/12/2026: "custo em dolar para o gestor e para os usuarios sim. para eles saberem o custo deles e usar conciente." e "pode usar a cotação informada na variável" |
-| Formato do valor em real | Mesma regra do dólar: seis casas no cálculo, zeros finais cortados, no mínimo duas casas | Um turno custa frações de centavo; arredondar a centavos mostraria R$ 0,00 em quase todos | n |
+| Formato do valor em real | Mesma regra do dólar: seis casas no cálculo, zeros finais cortados, no mínimo duas casas | Um turno custa frações de centavo; arredondar a centavos mostraria R$ 0,00 em quase todos | y - user, 03/12/2026: "o real com mais de duas casas serve" |
 | Texto da resposta | Texto puro com quebras de linha, sem markdown | Markdown pede biblioteca nova; decide-se com a S2 no browser || y - user, 03/12/2026: "eu concordo com os 8 recomendações que voce deu" |
 
 **Open questions:** none - all resolved or logged above. As oito perguntas de 03/12/2026 estão em Assumptions com a frase do autor, e o valor em dinheiro virou a AD-030.
