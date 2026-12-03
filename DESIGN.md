@@ -196,8 +196,8 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 
 Tela de trabalho densa: lateral fixa à esquerda, cabeçalho fixo no topo, conteúdo em grade de 24 colunas do antd (`Row`/`Col`).
 
-- **Lateral.** `Layout.Sider` de 264 px aberta, 84 px recolhida e 0 no celular. Recolhe sozinha abaixo do breakpoint `lg` (992 px); abaixo de `md` (768 px) some e volta pelo botão do cabeçalho. Fica `sticky` com a altura da janela, rola por dentro e leva, de cima para baixo: a marca (68 px de altura), a linha-assinatura amarelo → laranja (3 px), o menu, o botão de recolher e o cartão de perfil.
-- **Itens do menu.** 44 px de altura, 12 px de margem lateral, ícone numa pastilha de 30 px. O título de grupo vai em 11 px.
+- **Lateral.** `Layout.Sider` de 264 px aberta, 84 px recolhida e 0 no celular. Aberta, a borda direita é uma alça (`role="separator"`) que muda a largura entre 224 e 343 px (o padrão mais 30%), pelo arraste ou pelas setas; duplo clique ou Enter volta a 264, e a largura fica guardada no navegador. Recolhe sozinha abaixo do breakpoint `lg` (992 px); abaixo de `md` (768 px) some e volta pelo botão do cabeçalho. Fica `sticky` com a altura da janela, rola por dentro e leva, de cima para baixo: a marca (68 px de altura), a linha-assinatura amarelo → laranja (3 px), o menu, o botão de recolher e o cartão de perfil.
+- **Itens do menu.** 44 px de altura, 12 px de margem lateral, ícone numa pastilha de 30 px, 14 px antes do texto. No hover só o rótulo anda; o selo fica no lugar. Recolhida, a pastilha fica no centro do item. O título de grupo vai em 11 px.
 - **Cabeçalho.** `Layout.Header` `sticky` na superfície do modo, com 1 px de `colorBorderSecondary` embaixo, 16 px de respiro lateral e 16 px entre os controles. Leva o botão de recolher, a busca de telas (até 340 px, some no celular), o seletor de perfil, o claro/escuro, os alertas e o avatar.
 - **Conteúdo.** Largura máxima de 1440 px, centralizado. Respiro de 16 px em cima, 24 px nos lados e 48 px embaixo; no celular, 12 / 16 / 40 px.
 - **Cabeçalho da página.** Breadcrumb (grupo e tela) com 4 px abaixo; depois o título à esquerda e as ações à direita, alinhados pela base, com quebra e 12 px de vão, e 20 px até o primeiro bloco. Seção nova abre com 32 px acima e 14 px abaixo do título.
@@ -262,7 +262,7 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 
 ### Navegação
 
-- **Lateral:** preta nos dois modos, com o `Menu` em `theme="dark"`. Item em `sidebar-text`, hover em branco com fundo branco de 6%, título de grupo em caixa alta em `sidebar-text-muted`. O item ativo ganha a pílula amarela, que desliza entre os itens (`layoutId` do `motion`, mola sem quique), texto `on-accent` em 600. Sobre a pílula, a pastilha do ícone e o selo "novo" ficam em `on-accent` com o desenho em amarelo: o item ativo tem um amarelo só. O foco na lateral é amarelo.
+- **Lateral:** preta nos dois modos, com o `Menu` em `theme="dark"`. Item em `sidebar-text`, com a pastilha do ícone no tom do grupo (texto sobre a tinta de 16% dele, sem verde nem vermelho) e o selo "novo" no degradê amarelo → laranja; hover em branco com fundo branco de 6%, título de grupo em caixa alta em `sidebar-text-muted`. O item ativo ganha a pílula amarela, que desliza entre os itens (`layoutId` do `motion`, mola sem quique), texto `on-accent` em 600. Sobre a pílula, a pastilha do ícone e o selo "novo" ficam em `on-accent` com o desenho em amarelo: o item ativo tem um amarelo só. O foco na lateral é amarelo.
 - **Abas:** no claro, aba ativa e barra em `light-text`; no escuro, em amarelo.
 - **Paginação:** página ativa em amarelo com texto `on-accent`.
 
