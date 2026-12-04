@@ -64,6 +64,14 @@ def parse_machine(value: str | None) -> Decimal | None:
     return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def machine_from_env(value: str | None) -> Decimal | None:
+    """Custo da máquina informado por quem instala; vazio ou inválido conta como não informado."""
+    try:
+        return parse_machine(value)
+    except UsageInputError:
+        return None
+
+
 def format_usd(amount: Decimal) -> str:
     quantized = Decimal(amount).quantize(_QUANT, rounding=ROUND_HALF_UP)
     sign = "-" if quantized < 0 else ""
@@ -75,7 +83,9 @@ def format_usd(amount: Decimal) -> str:
 
 
 def format_brl(amount: Decimal) -> str:
-    return "R$ " + format_usd(amount).removeprefix("US$ ")
+    usd = format_usd(amount)
+    sign = "-" if usd.startswith("-") else ""
+    return f"{sign}R$ " + usd.removeprefix("-").removeprefix("US$ ")
 
 
 def parse_rate(value: str | None) -> Decimal | None:
@@ -323,15 +333,20 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         "sectors": sector_rows,
         "models": model_rows,
         "events": event_rows,
+        "estimated_empty": not any(_saves(event) for event in events),
         **_estimate(events, machine_monthly_usd),
     }
+
+
+def _saves(event: dict) -> bool:
+    return event.get("event_type") == "turn" and event.get("route") in ("simples", "numero")
 
 
 def _estimate(events, machine: Decimal | None) -> dict:
     simples = Decimal("0")
     numero = Decimal("0")
     for event in events:
-        if event.get("event_type") != "turn" or event.get("route") not in ("simples", "numero"):
+        if not _saves(event):
             continue
         gross = cost_usd(
             "strong-gemini",
@@ -414,6 +429,12 @@ def present(payload: dict, viewer: dict) -> dict:
     payload["viewer"] = view
     if viewer["role"] == "gestor":
         payload.pop("company", None)
+        # P4: o custo da máquina é da empresa; o saldo de um setor contra ele engana.
+        payload["machine_monthly_usd"] = None
+        payload["machine_label"] = None
+        payload["machine_notice"] = MACHINE_NOTICE
+        payload["estimated_net_usd"] = None
+        payload["estimated_net_label"] = None
     return payload
 
 

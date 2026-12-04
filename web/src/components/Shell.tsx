@@ -35,7 +35,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, () => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, limites: () => <Limites />, uso: () => <Uso /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 
@@ -218,7 +218,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
                   }
                 />
               ) : (
-                PAGES[page]?.()
+                PAGES[page]?.(pessoa)
               )}
             </motion.div>
           </AnimatePresence>

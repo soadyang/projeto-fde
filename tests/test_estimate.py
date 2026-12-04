@@ -88,8 +88,10 @@ def test_estimate_splits_simple_and_number_and_skips_the_strong_route(tmp_path):
         "/uso",
         params={"month": "2026-11", "machine_monthly_usd": "100"},
     ).text.split("<script>")[0]
-    assert "Máquina no mês: US$ 100,00" in gestor_stated
-    assert "Saldo estimado: -US$ 99,98 estimado" in gestor_stated
+    # P4: o custo da máquina é da empresa; o gestor não vê máquina nem saldo.
+    assert "custo da máquina não incluído" in gestor_stated
+    assert "Máquina no mês" not in gestor_stated
+    assert "Saldo estimado" not in gestor_stated
     other = como(client, IGOR).get(
         "/api/uso",
         params={"month": "2026-11"},

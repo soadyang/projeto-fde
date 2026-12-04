@@ -67,3 +67,35 @@ Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguid
 ---
 
 Resposta às perguntas P1 a P4, no mesmo dia: "P1 a P4: recomendado"
+
+---
+
+## Build da S1
+
+Recebido em 2026-12-03, numa sessão nova. Texto do usuário, sem alteração.
+
+---
+
+Build da S1 da economia estimada, com o tlc-spec-lean. O plano está aprovado desde 03/12/2026 e o main está em 76e7597.
+
+Antes de tudo, leia:
+- .specs/STATE.md inteiro, em especial AD-004, AD-012, AD-030, AD-033, AD-035 e os itens 9 e 10 da "Próxima sessão";
+- .specs/features/economia-estimada/request.md e plan.md, inteiros. O plano é a fonte. O chat de outra sessão não vale;
+- o DESIGN.md (Components, Estados de bloco, Movimento, Gate);
+- a referência build.md do tlc-spec-lean.
+
+1. Escopo. Só a S1, critérios 1 a 15: o bloco "Economia estimada" no total, a variável SWITCH_MACHINE_MONTHLY_USD (porta 1) e o gestor sem máquina nem saldo (P4, critério 8). A S2 fica para depois do commit da S1.
+
+2. Regra no switch, com teste. A conta, a variável, a query no lugar da variável e o que o gestor e o colaborador não recebem ficam em switch/usage.py e switch/api.py, cobertos por python -m pytest. O front só desenha os rótulos prontos: não formata nem calcula dinheiro, e o "Total bruto" não usa CountUp. Como o comportamento do gestor muda (P4), as linhas 87-92 de tests/test_estimate.py mudam nesta fatia para afirmar a frase "custo da máquina não incluído" e a ausência de "Máquina no mês" e "Saldo estimado". Nenhum outro teste existente muda. Se algum quebrar, pare e me pergunte.
+
+3. Porta 1. A variável entra no docker-compose.yml (SWITCH_MACHINE_MONTHLY_USD: ${SWITCH_MACHINE_MONTHLY_USD:-}) e no .env.example vazia, como a SWITCH_USD_BRL. Quando ela estiver construída, registre como AD nova no STATE.
+
+4. Tela. web/src/pages/Uso.tsx e os tipos em web/src/api.ts. Antes de usar uma prop do antd, confira nos tipos instalados em web/node_modules/antd/es (o plan.md lista onde). A frase "custo da máquina não incluído" sai do rodapé e vai para o bloco. As frases novas passam pela humanizer.
+
+5. Uso no browser (critério 15). O Compose desta pasta não sobe: as portas 8000, 4000 e 11434 estão com outro Compose meu e não há .env. Suba o switch real noutra porta com um gateway falso, como no núcleo. Use a tela como administrador e como gestora em 1440 px e 390 px, no claro e no escuro, com e sem a variável da máquina, e como colaboradora em 1440 px no claro. Abra o carregando e o erro do bloco por stub. No critério 14, pergunte no chat como a Helena e confira o "Total bruto". Saída do Playwright não entra no git.
+
+6. Fechar a fatia. python -m pytest, tsc -b e o build do web/ passando. Escreva o que mudou de estado no plan.md e no STATE.md. Faça um commit da S1 em pt-BR, passado pela humanizer, com a fatia e os critérios no texto, autor contato.yang@gmail.com, depois de procurar no stage os nomes da origem. Diga o que rodou e o que só leu, e o que ficou sem verificar.
+
+Restrições: a regra das rotas, do limite, do registro e da frase de segurança não se reabre, e decide e as palavras-chave não mudam. switch/router.py e switch/limits.py ficam fora do diff. O plano aprovado autoriza editar e commitar localmente. Push só com o meu sim.
+
+Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo (AD-004).

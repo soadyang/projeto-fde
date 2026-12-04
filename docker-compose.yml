@@ -39,10 +39,11 @@ services:
       LITELLM_API_KEY: ${LITELLM_API_KEY}
       LITELLM_BASE_URL: http://litellm:4000
       SWITCH_DB_PATH: /app/data/switch.db
-      # Demo: troca de pessoa ligada, senha do elenco e cotação do dólar vêm do .env.
+      # Demo: troca de pessoa ligada, senha do elenco, cotação do dólar e custo da máquina vêm do .env.
       SWITCH_DEMO: ${SWITCH_DEMO:-1}
       SWITCH_DEMO_PASSWORD: ${SWITCH_DEMO_PASSWORD:-}
       SWITCH_USD_BRL: ${SWITCH_USD_BRL:-}
+      SWITCH_MACHINE_MONTHLY_USD: ${SWITCH_MACHINE_MONTHLY_USD:-}
     volumes:
       - ./data:/app/data
     depends_on:

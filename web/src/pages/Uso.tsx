@@ -1,7 +1,7 @@
-import { BarChartOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, isProprio, type Cotacao, type Custo, type ModeloUso, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
@@ -115,6 +115,87 @@ function BigNumber({ value, suffix, onAccent }: { value: number; suffix: string;
   );
 }
 
+// Um rótulo pronto do switch e, com a cotação, o real embaixo (AD-033). Nada é formatado aqui.
+function Valor({ label, brl, cotacao }: { label: string; brl?: string; cotacao: Cotacao }) {
+  const { token } = theme.useToken();
+  return (
+    <span className="tabular">
+      {label}
+      {cotacao && brl && (
+        <Typography.Text style={{ display: "block", fontSize: 12, fontWeight: 400, color: token.colorTextSecondary }}>
+          {brl} estimado, cotação de {cotacao.label}
+        </Typography.Text>
+      )}
+    </span>
+  );
+}
+
+function Linha({ nome, children }: { nome: string; children: ReactNode }) {
+  return (
+    <Flex justify="space-between" align="flex-start" gap={12}>
+      <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>{nome}:</Typography.Text>
+      <span style={{ textAlign: "right" }}>{children}</span>
+    </Flex>
+  );
+}
+
+const ECONOMIA_VAZIA = "Nenhum turno nas rotas de número e simples neste mês. A economia aparece depois da primeira resposta nessas rotas.";
+
+// Economia estimada do alcance: o total bruto em destaque, as duas rotas, e a máquina com o saldo ou a frase de que ela não entrou.
+function EconomiaBloco({ data, cotacao, notice }: { data: Economia; cotacao: Cotacao; notice: string | null }) {
+  const { token } = theme.useToken();
+  return (
+    <Flex vertical gap={12}>
+      {data.estimated_empty ? (
+        <Empty image={<FundOutlined style={{ fontSize: 32 }} />} description={ECONOMIA_VAZIA} />
+      ) : (
+        <>
+          <div id="estimated-gross">
+            <Typography.Text type="secondary" style={{ display: "block", fontWeight: 500 }}>
+              Total bruto
+            </Typography.Text>
+            <Typography.Text style={{ display: "block", fontSize: 30, fontWeight: 700, lineHeight: 1.27, overflowWrap: "anywhere" }}>
+              <Valor label={data.estimated_gross_label} brl={data.estimated_gross_brl_label} cotacao={cotacao} />
+            </Typography.Text>
+          </div>
+          <Flex vertical gap={8}>
+            <Linha nome="Rota de número">
+              <Valor label={data.estimated_numero_label} brl={data.estimated_numero_brl_label} cotacao={cotacao} />
+            </Linha>
+            <Linha nome="Rota simples">
+              <Valor label={data.estimated_simples_label} brl={data.estimated_simples_brl_label} cotacao={cotacao} />
+            </Linha>
+          </Flex>
+        </>
+      )}
+      <Flex vertical gap={8} style={{ paddingTop: 12, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+        {notice ? (
+          <Typography.Text type="secondary" id="machine-notice">
+            {notice}
+          </Typography.Text>
+        ) : (
+          <>
+            {data.machine_label && (
+              <Linha nome="Máquina no mês">
+                <Valor label={data.machine_label} brl={data.machine_monthly_brl_label} cotacao={cotacao} />
+              </Linha>
+            )}
+            {data.estimated_net_label && (
+              <Linha nome="Saldo estimado">
+                <Valor label={data.estimated_net_label} brl={data.estimated_net_brl_label} cotacao={cotacao} />
+              </Linha>
+            )}
+          </>
+        )}
+      </Flex>
+    </Flex>
+  );
+}
+
+function EconomiaSkeleton() {
+  return <Skeleton active title={false} paragraph={{ rows: 3, width: ["50%", "80%", "80%"] }} />;
+}
+
 function FocalSkeleton() {
   return <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 2, width: ["60%", "30%"] }} />;
 }
@@ -194,7 +275,7 @@ function ModelsTable({ models, cotacao }: { models: ModeloUso[]; cotacao: Cotaca
 }
 
 // ---------------------------------------------------------------- página
-export function Uso() {
+export function Uso({ perfil }: { perfil: Perfil }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const fetchUso = useCallback(() => {
     setLoad({ kind: "loading" });
@@ -222,6 +303,29 @@ export function Uso() {
         <Proprio load={load} data={load.data} onRetry={fetchUso} />
       ) : load.kind === "ready" ? (
         <Equipe load={load} data={load.data as UsoEquipe} onRetry={fetchUso} />
+      ) : perfil !== "colaborador" ? (
+        <Row gutter={[16, 16]}>
+          <Col xs={24} lg={12}>
+            <Block title="Total do mês" load={load} onRetry={fetchUso} skeleton={<FocalSkeleton />} focal>
+              {() => null}
+            </Block>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Block title="Economia estimada" icon={<FundOutlined />} load={load} onRetry={fetchUso} skeleton={<EconomiaSkeleton />} index={1}>
+              {() => null}
+            </Block>
+          </Col>
+          <Col xs={24}>
+            <Block title="Custo por modelo" icon={<BarChartOutlined />} load={load} onRetry={fetchUso} skeleton={<TableSkeleton />} index={2}>
+              {() => null}
+            </Block>
+          </Col>
+          <Col xs={24}>
+            <Block title="Por setor" load={load} onRetry={fetchUso} skeleton={<TableSkeleton />} index={3}>
+              {() => null}
+            </Block>
+          </Col>
+        </Row>
       ) : (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
@@ -250,14 +354,8 @@ export function Uso() {
 function Footer({ load }: { load: Load }) {
   const { token } = theme.useToken();
   if (load.kind !== "ready") return null;
-  const equipe = !isProprio(load.data) ? (load.data as UsoEquipe) : null;
   return (
     <Flex vertical gap={8} style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-      {equipe?.machine_notice && (
-        <Typography.Text type="secondary" id="machine-notice">
-          {equipe.machine_notice}
-        </Typography.Text>
-      )}
       <Flex gap={8} align="flex-start">
         <SafetyCertificateOutlined style={{ marginTop: 4, color: token.colorTextSecondary }} aria-hidden />
         <Typography.Paragraph type="secondary" style={{ margin: 0 }} id="safety">
@@ -293,14 +391,19 @@ function Equipe({ load, data, onRetry }: { load: Load; data: UsoEquipe; onRetry:
         </Block>
       </Col>
       <Col xs={24} lg={12}>
-        <Block title="Custo por modelo" icon={<BarChartOutlined />} load={load} onRetry={onRetry} skeleton={<TableSkeleton />} index={1}>
+        <Block title="Economia estimada" icon={<FundOutlined />} load={load} onRetry={onRetry} skeleton={<EconomiaSkeleton />} index={1}>
+          {() => <EconomiaBloco data={data} cotacao={data.cotacao} notice={data.machine_notice} />}
+        </Block>
+      </Col>
+      <Col xs={24}>
+        <Block title="Custo por modelo" icon={<BarChartOutlined />} load={load} onRetry={onRetry} skeleton={<TableSkeleton />} index={2}>
           {() => <ModelsTable models={data.models} cotacao={data.cotacao} />}
         </Block>
       </Col>
       {data.sectors.map((sector, index) => (
         <Col xs={24} key={sector.slug}>
           <BlockBoundary onRetry={onRetry}>
-            <SectorCard sector={sector} cotacao={data.cotacao} index={index + 2} />
+            <SectorCard sector={sector} cotacao={data.cotacao} index={index + 3} />
           </BlockBoundary>
         </Col>
       ))}

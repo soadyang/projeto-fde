@@ -61,7 +61,22 @@ export type ResumoSetor = {
 
 export type ModeloUso = Custo & { model_id: string; tokens: number; turns: Turnos };
 
-export type UsoEquipe = {
+/** Economia estimada do alcance de quem pergunta, em rótulos prontos do switch. O gestor recebe máquina e saldo nulos (P4). */
+export type Economia = {
+  estimated_empty: boolean;
+  estimated_numero_label: string;
+  estimated_numero_brl_label?: string;
+  estimated_simples_label: string;
+  estimated_simples_brl_label?: string;
+  estimated_gross_label: string;
+  estimated_gross_brl_label?: string;
+  estimated_net_label: string | null;
+  estimated_net_brl_label?: string;
+  machine_label: string | null;
+  machine_monthly_brl_label?: string;
+};
+
+export type UsoEquipe = Economia & {
   month: string;
   safety: string;
   machine_notice: string | null;

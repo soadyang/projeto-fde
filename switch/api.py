@@ -45,6 +45,7 @@ from switch.usage import (
     SAFETY,
     UsageInputError,
     parse_event_type,
+    machine_from_env,
     parse_machine,
     parse_month,
     parse_rate,
@@ -599,6 +600,8 @@ def _usage(request: Request, month: str | None, machine_raw: str | None):
         machine = parse_machine(machine_raw)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
+    if machine is None:
+        machine = machine_from_env(os.environ.get("SWITCH_MACHINE_MONTHLY_USD"))
     snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
     payload = report(
         snap["sectors"],
