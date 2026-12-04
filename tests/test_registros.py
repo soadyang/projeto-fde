@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
+from tests.sessao import como
 
 ADMIN = "admin@empresa.ficticia"
 ANA = "ana@empresa.ficticia"
@@ -63,13 +64,13 @@ def test_records_are_newest_first_and_keep_a_tie_on_id(tmp_path):
         at=SAME,
     )
     _event(store, IGOR, "forte", 15, reason="nenhum dos dois")
-    body = client.get("/api/registros", params={"user_email": ADMIN, "month": "2026-11"}).json()
+    body = como(client, ADMIN).get("/api/registros", params={"month": "2026-11"}).json()
     assert [event["email"] for event in body["events"]][0] == IGOR
     tied = [event for event in body["events"] if event["created_at"].startswith("2026-11-18T12")]
     assert [event["email"] for event in tied] == [ANA, BRUNO]
     assert tied[0]["id"] > tied[1]["id"]
     assert tied[0]["event_label"] == "bloqueado por limite"
-    page = client.get("/registros", params={"user_email": ADMIN, "month": "2026-11"})
+    page = como(client, ADMIN).get("/registros", params={"month": "2026-11"})
     assert page.status_code == 200
     html = page.text
     assert 'id="back-uso"' in html
@@ -85,9 +86,9 @@ def test_filters_keep_one_kind_and_reject_junk(tmp_path):
     _event(store, ANA, "forte", 11)
     _event(store, ANA, "simples", 12, reason="pedido curto e direto")
     _event(store, ANA, None, 13, kind="access_denied", reason="")
-    blocked = client.get(
+    blocked = como(client, ADMIN).get(
         "/api/registros",
-        params={"user_email": ADMIN, "month": "2026-11", "event_type": "blocked_by_limit"},
+        params={"month": "2026-11", "event_type": "blocked_by_limit"},
     ).json()
     assert blocked["events"] == []
     store.add_event(
@@ -98,14 +99,14 @@ def test_filters_keep_one_kind_and_reject_junk(tmp_path):
         route_reason="bloqueado por limite",
         at=datetime(2026, 11, 18, 14, tzinfo=TZ),
     )
-    only_block = client.get(
+    only_block = como(client, ADMIN).get(
         "/api/registros",
-        params={"user_email": ADMIN, "month": "2026-11", "event_type": "blocked_by_limit"},
+        params={"month": "2026-11", "event_type": "blocked_by_limit"},
     ).json()
     assert [event["event_type"] for event in only_block["events"]] == ["blocked_by_limit"]
-    only_forte = client.get(
+    only_forte = como(client, ADMIN).get(
         "/api/registros",
-        params={"user_email": ADMIN, "month": "2026-11", "route": "forte"},
+        params={"month": "2026-11", "route": "forte"},
     ).json()
     assert only_forte["events"]
     assert {event["route"] for event in only_forte["events"]} == {"forte"}
@@ -114,7 +115,7 @@ def test_filters_keep_one_kind_and_reject_junk(tmp_path):
         {"event_type": "invalido"},
         {"route": "invalida"},
     ):
-        response = client.get("/api/registros", params={"user_email": ADMIN, **bad})
+        response = como(client, ADMIN).get("/api/registros", params={**bad})
         assert response.status_code == 422
 
 
@@ -128,27 +129,27 @@ def test_each_profile_sees_only_its_records(tmp_path):
     )
     assert asked.status_code == 200
     _event(store, IGOR, "simples", 16, reason="pedido curto e direto")
-    admin = client.get("/api/registros", params={"user_email": ADMIN}).json()
+    admin = como(client, ADMIN).get("/api/registros").json()
     assert marker not in str(admin)
     assert {event["email"] for event in admin["events"]} >= {ANA, IGOR}
     assert "cost_usd" in admin["events"][0]
-    gestor = client.get("/api/registros", params={"user_email": HELENA, "month": "2026-11"}).json()
+    gestor = como(client, HELENA).get("/api/registros", params={"month": "2026-11"}).json()
     assert IGOR not in str(gestor)
     assert all(event["sector"] == "Financeiro" for event in gestor["events"])
     assert "cost_label" in gestor["events"][0]
-    person = client.get("/api/registros", params={"user_email": ANA, "month": "2026-11"})
+    person = como(client, ANA).get("/api/registros", params={"month": "2026-11"})
     assert person.status_code == 200
-    assert "cost_usd" not in person.text
-    assert "cost_label" not in person.text
-    assert "US$" not in person.text
+    # AD-030: o colaborador vê o custo dos próprios turnos, e só dos dele.
+    assert all(event["cost_label"].startswith("US$ ") for event in person.json()["events"])
     assert all(event["email"] == ANA for event in person.json()["events"])
-    page = client.get("/registros", params={"user_email": ANA, "month": "2026-11"}).text
+    page = como(client, ANA).get("/registros", params={"month": "2026-11"}).text
     assert "US$" not in page
     assert "cost_usd" not in page
     assert "cost_label" not in page
     assert ">Custo<" not in page
     assert "Igor" not in page
+    client.cookies.clear()
     missing = client.get("/registros")
-    assert missing.status_code == 403
-    usage = client.get("/uso", params={"user_email": ADMIN})
+    assert missing.status_code == 401
+    usage = como(client, ADMIN).get("/uso")
     assert "/registros?" in usage.text

@@ -1,6 +1,6 @@
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from switch.limits import (
@@ -12,6 +12,7 @@ from switch.limits import (
     effective,
     month_distributed,
 )
+from switch.session import HOURS, hash_password, new_token, token_hash
 
 SECTORS = (
     ("financeiro", "Financeiro"),
@@ -69,6 +70,7 @@ class Store:
                 "monthly_limit_tokens",
                 "monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0)",
             )
+            _ensure_column(con, "users", "password_hash", "password_hash TEXT")
             for slug, name in SECTORS:
                 con.execute(
                     "INSERT OR IGNORE INTO sectors (slug, name) VALUES (?, ?)",
@@ -133,6 +135,82 @@ class Store:
             ).fetchone()
             found = dict(row) if row else None
         return found
+
+    def seed_passwords(self, password: str) -> None:
+        if not password:
+            return
+        with self._session() as con:
+            empty = [row["id"] for row in con.execute("SELECT id FROM users WHERE password_hash IS NULL")]
+            for user_id in empty:
+                con.execute(
+                    "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash IS NULL",
+                    (hash_password(password), user_id),
+                )
+
+    def login_row(self, email: str) -> tuple[dict | None, str | None]:
+        with self._session() as con:
+            row = con.execute(
+                "SELECT id, password_hash FROM users WHERE lower(email) = lower(?)",
+                (email.strip(),),
+            ).fetchone()
+        if row is None:
+            return None, None
+        return self._person(row["id"]), row["password_hash"]
+
+    def open_session(self, user_id: int) -> str:
+        token = new_token()
+        now = datetime.now().astimezone()
+        with self._session() as con:
+            con.execute(
+                "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                (
+                    token_hash(token),
+                    user_id,
+                    now.isoformat(timespec="seconds"),
+                    (now + timedelta(hours=HOURS)).isoformat(timespec="seconds"),
+                ),
+            )
+        return token
+
+    def session_user(self, token: str) -> dict | None:
+        if not token:
+            return None
+        with self._session() as con:
+            row = con.execute(
+                "SELECT user_id, expires_at FROM sessions WHERE token_hash = ?",
+                (token_hash(token),),
+            ).fetchone()
+        if row is None:
+            return None
+        if datetime.fromisoformat(row["expires_at"]) <= datetime.now().astimezone():
+            return None
+        return self._person(row["user_id"])
+
+    def close_session(self, token: str) -> None:
+        if not token:
+            return
+        with self._session() as con:
+            con.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash(token),))
+
+    def cast(self) -> list[dict]:
+        with self._session() as con:
+            ids = [row["id"] for row in con.execute("SELECT id FROM users ORDER BY id")]
+        return [self._person(user_id) for user_id in ids]
+
+    def _person(self, user_id: int) -> dict | None:
+        with self._session() as con:
+            row = con.execute(
+                """
+                SELECT u.id, u.email, u.name, u.role, u.sector_id,
+                       u.monthly_limit_tokens, s.slug AS sector_slug,
+                       s.name AS sector_name
+                FROM users u
+                LEFT JOIN sectors s ON s.id = u.sector_id
+                WHERE u.id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+        return dict(row) if row else None
 
     def sector_by_slug(self, slug: str) -> dict | None:
         with self._session() as con:
@@ -574,6 +652,12 @@ CREATE TABLE IF NOT EXISTS user_month_bonuses (
     month_key TEXT NOT NULL,
     tokens INTEGER NOT NULL CHECK (tokens > 0),
     created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
 );
 """
 

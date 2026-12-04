@@ -1,67 +1,58 @@
+import hashlib
+import hmac
 import os
+import secrets
 
-import httpx
-from fastapi import HTTPException, Request
+COOKIE = "switch_sessao"
+HOURS = 12
+DENIED = "O e-mail ou a senha não conferem."
+NO_SESSION = "Entre com seu e-mail e senha."
 
-# 401 and 403 are a closed session. Any other failure still has the cookie, so it does not fall back.
-UNAVAILABLE = "Não foi possível confirmar sua sessão no chat agora. Tente novamente."
-_TIMEOUT = 3.0
-
-
-class Resolved:
-    def __init__(self, email: str, via_cookie: bool):
-        self.email = email
-        self.via_cookie = via_cookie
-
-
-def base_url() -> str:
-    return os.environ.get("OPENWEBUI_BASE_URL", "http://open-webui:8080").rstrip("/")
+_N, _R, _P = 2**14, 8, 1
 
 
 def public_url() -> str:
     return os.environ.get("OPENWEBUI_PUBLIC_URL", "http://localhost:3000").rstrip("/")
 
 
-def resolve(request: Request, user_email: str | None) -> Resolved:
-    token = request.cookies.get("token")
-    token = token.strip() if isinstance(token, str) else ""
-    if token:
-        email = _email_from_chat(token)
-        if email is not None:
-            return Resolved(email, True)
-    header = (request.headers.get("x-user-email") or "").strip()
-    if header:
-        return Resolved(header, False)
-    return Resolved((user_email or "").strip(), False)
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = _scrypt(password, salt, _N, _R, _P)
+    return f"scrypt${_N}${_R}${_P}${salt.hex()}${digest.hex()}"
 
 
-def _email_from_chat(token: str) -> str | None:
+def check_password(password: str, stored: str | None) -> bool:
+    if not stored:
+        # Mesmo custo de quando a pessoa tem senha: a demora não diz se o e-mail existe.
+        _scrypt(password, b"\0" * 16, _N, _R, _P)
+        return False
     try:
-        response = httpx.get(
-            f"{base_url()}/api/v1/auths/",
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=_TIMEOUT,
-        )
-    except httpx.HTTPError:
-        raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
-    if response.status_code in (401, 403):
-        return None
-    if response.status_code != 200:
-        raise HTTPException(status_code=503, detail=UNAVAILABLE)
-    email = _email(response)
-    if email is None:
-        raise HTTPException(status_code=503, detail=UNAVAILABLE)
-    return email
-
-
-def _email(response) -> str | None:
-    try:
-        body = response.json()
+        scheme, n, r, p, salt, digest = stored.split("$")
+        if scheme != "scrypt":
+            return False
+        got = _scrypt(password, bytes.fromhex(salt), int(n), int(r), int(p))
     except ValueError:
-        return None
-    if not isinstance(body, dict):
-        return None
-    email = body.get("email")
-    if not isinstance(email, str) or not email.strip():
-        return None
-    return email.strip()
+        return False
+    return hmac.compare_digest(got, bytes.fromhex(digest))
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def demo_on() -> bool:
+    return os.environ.get("SWITCH_DEMO", "").strip() == "1"
+
+
+def demo_password() -> str:
+    return os.environ.get("SWITCH_DEMO_PASSWORD", "")
+
+
+def _scrypt(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
+    return hashlib.scrypt(
+        password.encode("utf-8"), salt=salt, n=n, r=r, p=p, maxmem=64 * 1024 * 1024, dklen=32
+    )

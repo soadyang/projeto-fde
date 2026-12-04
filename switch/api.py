@@ -3,12 +3,13 @@ import os
 import secrets
 import threading
 import time
+from pathlib import Path
 from urllib.parse import unquote
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from switch.auth import allowed
 from switch.gateway import GatewayError, LiteLLMGateway
@@ -17,18 +18,30 @@ from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
 from switch.router import LOCAL_MODEL, decide
-from switch.session import public_url, resolve
+from switch.session import (
+    COOKIE,
+    DENIED,
+    HOURS,
+    NO_SESSION,
+    check_password,
+    demo_on,
+    demo_password,
+)
 from switch.store import Store
 from switch.usage import (
+    SAFETY,
     UsageInputError,
     parse_event_type,
     parse_machine,
     parse_month,
+    parse_rate,
     parse_route_filter,
     present,
     present_registros,
+    rate_info,
     report,
     scope_snapshot,
+    with_brl,
 )
 
 MODEL_SECTOR = {
@@ -38,6 +51,15 @@ MODEL_SECTOR = {
 }
 
 GATEWAY_FAILURE = "Não foi possível obter resposta do modelo agora. Tente novamente."
+
+
+class _Web(StaticFiles):
+    # O index.html aponta para o bundle do build; sem cache, um build novo chega no próximo carregamento.
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path in ("", ".", "index.html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 class AttachmentCache:
@@ -61,17 +83,12 @@ class AttachmentCache:
         return None
 
 
-def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
+def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | None = None) -> FastAPI:
     app = FastAPI()
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[public_url()],
-        allow_credentials=True,
-        allow_methods=["GET", "PUT", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-User-Email"],
-    )
     store = Store(db_path)
     store.init()
+    store.seed_passwords(demo_password())
+    app.state.demo = demo_on()
     app.state.store = store
     app.state.gateway = gateway
     app.state.api_key = api_key
@@ -159,18 +176,59 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         filename = unquote(request.headers.get("x-filename") or "")
         return {"page_content": text, "metadata": {"source": filename}}
 
+    @app.post("/api/entrar")
+    async def entrar(request: Request):
+        body = await _maybe_json(request)
+        email = body.get("email")
+        senha = body.get("senha")
+        if not isinstance(email, str) or not isinstance(senha, str):
+            raise HTTPException(status_code=401, detail=DENIED)
+        person, stored = request.app.state.store.login_row(email)
+        if not check_password(senha, stored) or person is None:
+            raise HTTPException(status_code=401, detail=DENIED)
+        return _opened(request, person)
+
+    @app.post("/api/sair")
+    def sair(request: Request):
+        request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
+        response = Response(status_code=204)
+        response.delete_cookie(COOKIE, path="/", httponly=True, samesite="lax")
+        return response
+
+    @app.get("/api/sessao")
+    def sessao(request: Request):
+        person = _viewer(request)
+        return {"pessoa": _pessoa(person), "demo": request.app.state.demo, "frase_seguranca": SAFETY}
+
+    @app.get("/api/elenco")
+    def elenco(request: Request):
+        _demo_only(request)
+        return {"elenco": [_pessoa(person) for person in request.app.state.store.cast()]}
+
+    @app.post("/api/trocar")
+    async def trocar(request: Request):
+        _demo_only(request)
+        body = await _maybe_json(request)
+        email = body.get("email")
+        target, _stored = (
+            request.app.state.store.login_row(email) if isinstance(email, str) else (None, None)
+        )
+        if target is None:
+            raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
+        request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
+        return _opened(request, target)
+
     @app.get("/api/uso")
     def api_uso(
         request: Request,
         month: str | None = None,
         machine_monthly_usd: str | None = None,
-        user_email: str | None = None,
     ):
-        return _usage(request, month, machine_monthly_usd, user_email)
+        return _usage(request, month, machine_monthly_usd)
 
     @app.put("/api/setores/{slug}/teto")
-    async def put_cap(request: Request, slug: str, user_email: str | None = None):
-        viewer = _viewer(request, user_email)
+    async def put_cap(request: Request, slug: str):
+        viewer = _viewer(request)
         if viewer["role"] != "admin":
             raise HTTPException(status_code=403, detail="Só o administrador define o teto do setor.")
         sector = request.app.state.store.sector_by_slug(slug)
@@ -184,8 +242,8 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
     @app.put("/api/pessoas/{email}/limite")
-    async def put_limit(request: Request, email: str, user_email: str | None = None):
-        viewer = _viewer(request, user_email)
+    async def put_limit(request: Request, email: str):
+        viewer = _viewer(request)
         if viewer["role"] != "gestor":
             raise HTTPException(status_code=403, detail="Só o gestor do setor define o limite.")
         target = request.app.state.store.user_by_email(email)
@@ -203,8 +261,8 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
     @app.post("/api/pessoas/{email}/bonus")
-    async def post_person_bonus(request: Request, email: str, user_email: str | None = None):
-        viewer = _viewer(request, user_email)
+    async def post_person_bonus(request: Request, email: str):
+        viewer = _viewer(request)
         if viewer["role"] != "gestor":
             raise HTTPException(status_code=403, detail="Só o gestor do setor dá o bônus.")
         target = request.app.state.store.user_by_email(email)
@@ -221,8 +279,8 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
     @app.post("/api/setores/{slug}/bonus")
-    async def post_sector_bonus(request: Request, slug: str, user_email: str | None = None):
-        viewer = _viewer(request, user_email)
+    async def post_sector_bonus(request: Request, slug: str):
+        viewer = _viewer(request)
         if viewer["role"] != "admin":
             raise HTTPException(status_code=403, detail="Só o administrador sobe o teto do mês.")
         sector = request.app.state.store.sector_by_slug(slug)
@@ -240,9 +298,8 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         month: str | None = None,
         event_type: str | None = None,
         route: str | None = None,
-        user_email: str | None = None,
     ):
-        return _registros(request, month, event_type, route, user_email)
+        return _registros(request, month, event_type, route)
 
     @app.get("/registros")
     def registros_page(
@@ -250,30 +307,29 @@ def create_app(*, db_path: str, gateway, api_key: str) -> FastAPI:
         month: str | None = None,
         event_type: str | None = None,
         route: str | None = None,
-        user_email: str | None = None,
     ):
-        payload = _registros(request, month, event_type, route, user_email)
-        viewer, via_cookie = _identity(request, user_email)
-        return HTMLResponse(
-            render_registros(payload, user_email="" if via_cookie else viewer["email"])
-        )
+        payload = _registros(request, month, event_type, route)
+        return HTMLResponse(render_registros(payload, user_email=""))
 
     @app.get("/uso")
     def uso_page(
         request: Request,
         month: str | None = None,
         machine_monthly_usd: str | None = None,
-        user_email: str | None = None,
     ):
-        payload = _usage(request, month, machine_monthly_usd, user_email)
-        viewer, via_cookie = _identity(request, user_email)
+        payload = _usage(request, month, machine_monthly_usd)
         return HTMLResponse(
             render_page(
                 payload,
-                user_email="" if via_cookie else viewer["email"],
+                user_email="",
                 machine_query=payload.get("machine_monthly_usd") or "",
             )
         )
+
+    # O front construído fica na raiz; as rotas acima, registradas antes, têm precedência.
+    web = Path(web_dir if web_dir is not None else os.environ.get("SWITCH_WEB_DIR", "web/dist"))
+    if (web / "index.html").is_file():
+        app.mount("/", _Web(directory=web, html=True), name="web")
 
     return app
 
@@ -332,26 +388,57 @@ def _user(request: Request) -> dict:
     return user
 
 
-def _viewer(request: Request, user_email: str | None) -> dict:
-    user, _via_cookie = _identity(request, user_email)
+def _viewer(request: Request) -> dict:
+    user = request.app.state.store.session_user(request.cookies.get(COOKIE) or "")
+    if user is None:
+        raise HTTPException(status_code=401, detail=NO_SESSION)
     return user
 
 
-def _identity(request: Request, user_email: str | None) -> tuple[dict, bool]:
-    found = getattr(request.state, "switch_identity", None)
-    if found is not None:
-        return found
-    resolved = resolve(request, user_email)
-    user = request.app.state.store.user_by_email(resolved.email) if resolved.email else None
-    if user is None:
-        raise HTTPException(status_code=403, detail="Não reconheço este usuário.")
-    found = (user, resolved.via_cookie)
-    request.state.switch_identity = found
-    return found
+def _demo_only(request: Request) -> None:
+    _viewer(request)
+    if not request.app.state.demo:
+        raise HTTPException(status_code=404, detail="Not Found")
 
 
-def _usage(request: Request, month: str | None, machine_raw: str | None, user_email: str | None):
-    viewer = _viewer(request, user_email)
+def _pessoa(person: dict) -> dict:
+    return {
+        "email": person["email"],
+        "nome": person["name"],
+        "perfil": person["role"],
+        "setor": person.get("sector_name"),
+        "setor_slug": person.get("sector_slug"),
+    }
+
+
+def _opened(request: Request, person: dict) -> JSONResponse:
+    token = request.app.state.store.open_session(person["id"])
+    response = JSONResponse({"pessoa": _pessoa(person), "demo": request.app.state.demo})
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=HOURS * 3600,
+        path="/",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+async def _maybe_json(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except Exception:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def _rate():
+    return parse_rate(os.environ.get("SWITCH_USD_BRL"))
+
+
+def _usage(request: Request, month: str | None, machine_raw: str | None):
+    viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         machine = parse_machine(machine_raw)
@@ -365,11 +452,14 @@ def _usage(request: Request, month: str | None, machine_raw: str | None, user_em
         month=month_key,
         machine_monthly_usd=machine,
     )
-    return present(payload, viewer)
+    rate = _rate()
+    shown = with_brl(present(payload, viewer), rate)
+    shown["cotacao"] = rate_info(rate)
+    return shown
 
 
-def _registros(request, month, event_type, route, user_email):
-    viewer = _viewer(request, user_email)
+def _registros(request, month, event_type, route):
+    viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         kind = parse_event_type(event_type)
@@ -384,7 +474,10 @@ def _registros(request, month, event_type, route, user_email):
         month=month_key,
         machine_monthly_usd=None,
     )
-    return present_registros(payload, viewer, kind, chosen)
+    rate = _rate()
+    shown = with_brl(present_registros(payload, viewer, kind, chosen), rate)
+    shown["cotacao"] = rate_info(rate)
+    return shown
 
 
 async def _bonus_input(request: Request) -> tuple[int, str]:

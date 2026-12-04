@@ -16,6 +16,7 @@ from switch.limits import (
     WARNING,
 )
 from switch.store import Store
+from tests.sessao import como
 
 ADMIN = "admin@empresa.ficticia"
 ANA = "ana@empresa.ficticia"
@@ -82,17 +83,15 @@ def _ask(client, content, email=ANA, stream=False):
 
 
 def _put_cap(client, tokens, email=ADMIN, slug="financeiro"):
-    return client.put(
+    return como(client, email).put(
         f"/api/setores/{slug}/teto",
-        params={"user_email": email},
         json={"monthly_cap_tokens": tokens},
     )
 
 
 def _put_limit(client, email, tokens, actor=HELENA):
-    return client.put(
+    return como(client, actor).put(
         f"/api/pessoas/{email}/limite",
-        params={"user_email": actor},
         json={"monthly_limit_tokens": tokens},
     )
 
@@ -210,7 +209,7 @@ def test_cap_cannot_fall_below_what_is_already_distributed(tmp_path):
     refused = _put_cap(client, 5000)
     assert refused.status_code == 422
     assert "6000" in refused.json()["detail"]
-    still = client.get("/api/uso", params={"user_email": ADMIN}).json()
+    still = como(client, ADMIN).get("/api/uso").json()
     financeiro = next(sector for sector in still["sectors"] if sector["slug"] == "financeiro")
     assert financeiro["monthly_cap_tokens"] == 10000
     assert financeiro["reserve_tokens"] == 4000
@@ -253,18 +252,16 @@ def test_gestor_distributes_limits_inside_the_reserve(tmp_path):
     assert removed.json()["monthly_limit_tokens"] is None
     assert removed.json()["sector"]["reserve_tokens"] == 3000
     bare_client, bare_store, _bare_gateway = _client(tmp_path / "other")
-    bare = bare_client.put(
+    bare = como(bare_client, HELENA).put(
         f"/api/pessoas/{ANA}/limite",
-        params={"user_email": HELENA},
         json={"monthly_limit_tokens": 10},
     )
     assert bare.status_code == 422
     assert NO_CAP in bare.json()["detail"]
     assert bare_store.user_by_email(ANA)["monthly_limit_tokens"] is None
     assert store.user_by_email(ANA)["monthly_limit_tokens"] == 4000
-    admin_target = client.put(
+    admin_target = como(client, HELENA).put(
         f"/api/pessoas/{ADMIN}/limite",
-        params={"user_email": HELENA},
         json={"monthly_limit_tokens": 10},
     )
     assert admin_target.status_code == 422
@@ -385,16 +382,16 @@ def test_next_month_starts_at_zero_and_keeps_the_limit(tmp_path):
         cost_usd=0.01,
         at=datetime(2026, 11, 20, 12, tzinfo=TZ),
     )
-    december = client.get(
+    december = como(client, ANA).get(
         "/api/uso",
-        params={"month": "2026-12", "user_email": ANA},
+        params={"month": "2026-12", },
     ).json()
     assert december["person"]["spent_strong_tokens"] == 0
     assert december["person"]["monthly_limit_tokens"] == 1000
     assert december["person"]["percent"] == 0
-    november = client.get(
+    november = como(client, ANA).get(
         "/api/uso",
-        params={"month": "2026-11", "user_email": ANA},
+        params={"month": "2026-11", },
     ).json()
     assert november["person"]["spent_strong_tokens"] == 900
     assert november["person"]["percent"] == 90
@@ -433,7 +430,7 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
         at=datetime(2026, 11, 15, 12, tzinfo=TZ),
     )
 
-    admin = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-11"})
+    admin = como(client, ADMIN).get("/api/uso", params={"month": "2026-11"})
     assert admin.status_code == 200
     admin_body = admin.json()
     assert admin_body["viewer"]["role"] == "admin"
@@ -441,7 +438,7 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
     assert "company" in admin_body
     financeiro_row = admin_body["sectors"][0]
     assert financeiro_row["cap_notice"] == "o administrador ainda não definiu o teto do setor"
-    page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"})
+    page = como(client, ADMIN).get("/uso", params={"month": "2026-11"})
     assert page.status_code == 200
     assert "Salvar teto" in page.text
     assert "A empresa não tem teto." in page.text
@@ -449,12 +446,11 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
 
     saved = _put_cap(client, 10000)
     assert saved.status_code == 200
-    painted = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"})
+    painted = como(client, ADMIN).get("/uso", params={"month": "2026-11"})
     assert "Teto 10000 · distribuído 0 · reserva 10000" in painted.text
 
-    gestor = client.get(
+    gestor = como(client, HELENA).get(
         "/api/uso",
-        headers={"X-User-Email": HELENA},
         params={"user_email": ADMIN, "month": "2026-11"},
     )
     assert gestor.status_code == 200
@@ -462,29 +458,28 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
     assert gestor_body["viewer"]["role"] == "gestor"
     assert [sector["slug"] for sector in gestor_body["sectors"]] == ["financeiro"]
     assert "company" not in gestor_body
-    gestor_page = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"})
+    gestor_page = como(client, HELENA).get("/uso", params={"month": "2026-11"})
     assert "Salvar limite" in gestor_page.text
     assert "Jurídico" not in gestor_page.text
     assert ">RH<" not in gestor_page.text
     assert "Igor" not in gestor_page.text
     assert _put_limit(client, ANA, 4000).status_code == 200
-    updated = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"})
+    updated = como(client, HELENA).get("/uso", params={"month": "2026-11"})
     assert "Teto 10000 · distribuído 4000 · reserva 6000" in updated.text
 
-    person = client.get(
+    person = como(client, ANA).get(
         "/api/uso",
-        params={"user_email": ANA, "month": "2026-11", "machine_monthly_usd": "100"},
+        params={"month": "2026-11", "machine_monthly_usd": "100"},
     )
     assert person.status_code == 200
-    raw = person.text
-    assert "US$" not in raw
-    assert "cost_usd" not in raw
-    assert "cost_label" not in raw
+    # AD-030: o colaborador vê o próprio custo; ninguém mais aparece.
+    assert person.json()["person"]["cost_label"].startswith("US$ ")
+    assert "Bruno" not in person.text
     assert person.json()["person"]["spent_strong_tokens"] == 700
     assert person.json()["person"]["monthly_limit_tokens"] == 4000
-    own_page = client.get(
+    own_page = como(client, ANA).get(
         "/uso",
-        params={"user_email": ANA, "month": "2026-11", "machine_monthly_usd": "100"},
+        params={"month": "2026-11", "machine_monthly_usd": "100"},
     )
     assert own_page.status_code == 200
     assert "US$" not in own_page.text
@@ -494,10 +489,11 @@ def test_each_profile_sees_only_its_own_usage(tmp_path):
     assert "Helena" not in own_page.text
     assert "Limite do mês (rota forte): 700 / 4000 tokens (17%)" in own_page.text
 
+    client.cookies.clear()
     missing = client.get("/api/uso", params={"month": "2026-11"})
-    assert missing.status_code == 403
+    assert missing.status_code == 401
     unknown = client.get("/uso", params={"user_email": "ninguem@empresa.ficticia"})
-    assert unknown.status_code == 403
+    assert unknown.status_code == 401
 
 
 def _seed_strong(store, email, tokens, hour=12):
@@ -546,13 +542,13 @@ def test_strong_route_blocks_at_one_hundred_percent(tmp_path):
     assert number.status_code == 200
     assert "Rota: número" in number.text
     assert "Modelo: local-qwen" in number.text
-    after_number = client.get("/api/uso", params={"user_email": ANA, "month": "2026-11"}).json()
+    after_number = como(client, ANA).get("/api/uso", params={"month": "2026-11"}).json()
     assert after_number["person"]["spent_strong_tokens"] == 1050
     simple = _ask(client, "Qual o prazo de emissão?")
     assert simple.status_code == 200
     assert "Rota: simples" in simple.text
     assert "Modelo: cheap-gemini" in simple.text
-    body = client.get("/api/uso", params={"user_email": ANA, "month": "2026-11"}).json()
+    body = como(client, ANA).get("/api/uso", params={"month": "2026-11"}).json()
     assert body["person"]["spent_strong_tokens"] == 1050
     assert body["person"]["percent"] == 105
     assert body["person"]["state"] == "bloqueado"
@@ -593,19 +589,19 @@ def test_usage_page_names_eighty_and_blocked(tmp_path):
     _seed_strong(store, ANA, 1050)
     _seed_strong(store, BRUNO, 850, hour=13)
     _seed_strong(store, HELENA, 790, hour=14)
-    admin = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"}).text
+    admin = como(client, ADMIN).get("/uso", params={"month": "2026-11"}).text
     assert "1050 / 1000 (105%) bloqueado" in admin
     assert "850 / 1000 (85%) acima de 80%" in admin
     assert "790 / 1000 (79%)" in admin
     assert "790 / 1000 (79%) acima de 80%" not in admin
-    gestor = client.get("/uso", params={"user_email": HELENA, "month": "2026-11"}).text
+    gestor = como(client, HELENA).get("/uso", params={"month": "2026-11"}).text
     assert "bloqueado" in gestor
     assert "acima de 80%" in gestor
-    ana = client.get("/uso", params={"user_email": ANA, "month": "2026-11"}).text
+    ana = como(client, ANA).get("/uso", params={"month": "2026-11"}).text
     assert "105%" in ana
     assert "bloqueado" in ana
     assert "US$" not in ana
-    bruno = client.get("/api/uso", params={"user_email": BRUNO, "month": "2026-11"}).json()
+    bruno = como(client, BRUNO).get("/api/uso", params={"month": "2026-11"}).json()
     assert bruno["person"]["percent"] == 85
     assert bruno["person"]["state"] == "acima de 80%"
 

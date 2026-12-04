@@ -1,0 +1,380 @@
+import { BarChartOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
+import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { api, ApiError, isProprio, type Cotacao, type Custo, type ModeloUso, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { CountUp, Reveal } from "@/components/motion";
+import { useThemeState } from "@/theme/theme-context";
+import { tint } from "@/theme/accents";
+
+const FAILED = "Não foi possível carregar. Tentar de novo";
+const EMPTY_MONTH = "nenhum uso neste mês";
+const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
+
+function monthLabel(month: string) {
+  const [year, m] = month.split("-").map(Number);
+  const name = new Date(year, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`;
+}
+
+// ---------------------------------------------------------------- estado por bloco
+type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: UsoData };
+
+function BlockError({ message, onRetry }: { message?: string; onRetry: () => void }) {
+  return (
+    <Alert
+      type="error"
+      showIcon
+      title={FAILED}
+      description={message}
+      action={
+        <Button size="small" icon={<ReloadOutlined />} onClick={onRetry}>
+          Tentar de novo
+        </Button>
+      }
+    />
+  );
+}
+
+// Um bloco que quebra ao desenhar mostra o erro só nele; o resto continua de pé.
+class BlockBoundary extends Component<{ children: ReactNode; onRetry: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <BlockError
+        onRetry={() => {
+          this.setState({ failed: false });
+          this.props.onRetry();
+        }}
+      />
+    );
+  }
+}
+
+function Block({ title, icon, load, onRetry, skeleton, children, focal, index = 0 }: { title: string; icon?: ReactNode; load: Load; onRetry: () => void; skeleton: ReactNode; children: (data: UsoData) => ReactNode; focal?: boolean; index?: number }) {
+  const { token } = theme.useToken();
+  const { mode } = useThemeState();
+  const yellow = focal && mode === "dark" && load.kind === "ready";
+  return (
+    <Reveal index={index}>
+      <Card
+        title={
+          <Flex align="center" gap={8} style={{ color: yellow ? token.colorTextLightSolid : undefined }}>
+            {icon}
+            <span>{title}</span>
+          </Flex>
+        }
+        style={{ height: "100%", background: yellow ? token.colorPrimary : undefined, border: yellow ? "none" : undefined }}
+        styles={{ header: yellow ? { borderBottomColor: tint(token.colorTextLightSolid, 0.15) } : undefined, body: { padding: 20 } }}
+      >
+        {load.kind === "loading" && skeleton}
+        {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
+        {load.kind === "ready" && <BlockBoundary onRetry={onRetry}>{children(load.data)}</BlockBoundary>}
+      </Card>
+    </Reveal>
+  );
+}
+
+// ---------------------------------------------------------------- peças
+export function Dinheiro({ custo, cotacao, onAccent }: { custo: Custo; cotacao: Cotacao; onAccent?: boolean }) {
+  const { token } = theme.useToken();
+  return (
+    <span className="tabular" style={onAccent ? { color: token.colorTextLightSolid } : undefined}>
+      {custo.cost_label}
+      {cotacao && custo.cost_brl_label && (
+        <Typography.Text style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
+          {custo.cost_brl_label} estimado, cotação de {cotacao.label}
+        </Typography.Text>
+      )}
+    </span>
+  );
+}
+
+function Rotas({ turns, onAccent }: { turns: Turnos; onAccent?: boolean }) {
+  const { token } = theme.useToken();
+  // No cartão amarelo a pílula é tinta de on-accent com texto on-accent (DESIGN.md, KPI).
+  const style = { margin: 0, borderRadius: 999, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) };
+  return (
+    <Flex gap={8} wrap>
+      <Tag variant="filled" className="tabular" style={style}>número {turns.numero}</Tag>
+      <Tag variant="filled" className="tabular" style={style}>simples {turns.simples}</Tag>
+      <Tag variant="filled" className="tabular" style={style}>forte {turns.forte}</Tag>
+    </Flex>
+  );
+}
+
+function BigNumber({ value, suffix, onAccent }: { value: number; suffix: string; onAccent?: boolean }) {
+  const { token } = theme.useToken();
+  return (
+    <Typography.Text style={{ display: "block", fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: onAccent ? token.colorTextLightSolid : undefined }}>
+      <CountUp value={value} format={fmt} /> <span style={{ fontSize: 16, fontWeight: 500 }}>{suffix}</span>
+    </Typography.Text>
+  );
+}
+
+function FocalSkeleton() {
+  return <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 2, width: ["60%", "30%"] }} />;
+}
+
+function TableSkeleton() {
+  return <Skeleton active title={false} paragraph={{ rows: 5 }} />;
+}
+
+// ---------------------------------------------------------------- equipe (administrador e gestor)
+function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotacao }) {
+  if (people.length === 0) {
+    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nenhuma pessoa neste setor." />;
+  }
+  return (
+    <Table<PessoaUso>
+      size="small"
+      rowKey="email"
+      pagination={false}
+      dataSource={people}
+      scroll={{ x: 520 }}
+      columns={[
+        { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><span>{name}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
+        { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
+        { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
+        { title: "Limite (rota forte)", dataIndex: "percent_label", align: "right", render: (label: string) => <span className="tabular">{label}</span> },
+      ]}
+    />
+  );
+}
+
+function SectorCard({ sector, cotacao, index }: { sector: SetorUso; cotacao: Cotacao; index: number }) {
+  return (
+    <Reveal index={index}>
+      <Card
+        title={
+          <Flex align="center" gap={8}>
+            <TeamOutlined />
+            <span>{sector.name}</span>
+          </Flex>
+        }
+        extra={<Dinheiro custo={sector} cotacao={cotacao} />}
+        styles={{ body: { padding: 20 } }}
+      >
+        <Flex vertical gap={12}>
+          <Flex align="baseline" gap={12} wrap>
+            <Typography.Text strong className="tabular" style={{ fontSize: 20 }}>
+              {fmt(sector.tokens)} tokens
+            </Typography.Text>
+            <Rotas turns={sector.turns} />
+          </Flex>
+          {sector.notice && <Typography.Text type="secondary">{sector.notice}</Typography.Text>}
+          {sector.cap_notice && <Typography.Text type="secondary">{sector.cap_notice}</Typography.Text>}
+          <PeopleTable people={sector.people} cotacao={cotacao} />
+        </Flex>
+      </Card>
+    </Reveal>
+  );
+}
+
+function ModelsTable({ models, cotacao }: { models: ModeloUso[]; cotacao: Cotacao }) {
+  if (models.length === 0) {
+    return <Empty image={<BarChartOutlined style={{ fontSize: 32 }} />} description={`${EMPTY_MONTH}. O custo por modelo aparece depois do primeiro turno no chat.`} />;
+  }
+  return (
+    <Table<ModeloUso>
+      size="small"
+      rowKey="model_id"
+      pagination={false}
+      dataSource={models}
+      columns={[
+        { title: "Modelo", dataIndex: "model_id", render: (id: string) => <Typography.Text code>{id}</Typography.Text> },
+        { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
+        { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
+      ]}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- página
+export function Uso() {
+  const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const fetchUso = useCallback(() => {
+    setLoad({ kind: "loading" });
+    api
+      .uso()
+      .then((data) => setLoad({ kind: "ready", data }))
+      .catch((failure: unknown) => setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
+  }, []);
+  useEffect(fetchUso, [fetchUso]);
+
+  const month = load.kind === "ready" ? monthLabel(load.data.month) : null;
+
+  return (
+    <>
+      <Flex justify="space-between" align="flex-end" wrap gap={12} style={{ margin: "4px 0 20px" }}>
+        <div>
+          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+            Uso
+          </Typography.Title>
+          <Typography.Text type="secondary">{month ? `${month}, mês corrente` : "Mês corrente"}</Typography.Text>
+        </div>
+      </Flex>
+
+      {load.kind === "ready" && isProprio(load.data) ? (
+        <Proprio load={load} data={load.data} onRetry={fetchUso} />
+      ) : load.kind === "ready" ? (
+        <Equipe load={load} data={load.data as UsoEquipe} onRetry={fetchUso} />
+      ) : (
+        <Row gutter={[16, 16]}>
+          <Col xs={24} lg={12}>
+            <Block title="Total do mês" load={load} onRetry={fetchUso} skeleton={<FocalSkeleton />} focal>
+              {() => null}
+            </Block>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Block title="Detalhe" load={load} onRetry={fetchUso} skeleton={<TableSkeleton />} index={1}>
+              {() => null}
+            </Block>
+          </Col>
+          <Col xs={24}>
+            <Block title="Por pessoa" load={load} onRetry={fetchUso} skeleton={<TableSkeleton />} index={2}>
+              {() => null}
+            </Block>
+          </Col>
+        </Row>
+      )}
+
+      <Footer load={load} />
+    </>
+  );
+}
+
+function Footer({ load }: { load: Load }) {
+  const { token } = theme.useToken();
+  if (load.kind !== "ready") return null;
+  const equipe = !isProprio(load.data) ? (load.data as UsoEquipe) : null;
+  return (
+    <Flex vertical gap={8} style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+      {equipe?.machine_notice && (
+        <Typography.Text type="secondary" id="machine-notice">
+          {equipe.machine_notice}
+        </Typography.Text>
+      )}
+      <Flex gap={8} align="flex-start">
+        <SafetyCertificateOutlined style={{ marginTop: 4, color: token.colorTextSecondary }} aria-hidden />
+        <Typography.Paragraph type="secondary" style={{ margin: 0 }} id="safety">
+          {load.data.safety}
+        </Typography.Paragraph>
+      </Flex>
+    </Flex>
+  );
+}
+
+function Equipe({ load, data, onRetry }: { load: Load; data: UsoEquipe; onRetry: () => void }) {
+  const { mode } = useThemeState();
+  const company = data.company;
+  const focalSector = company ? null : data.sectors[0];
+  const onAccent = mode === "dark";
+  return (
+    <Row gutter={[16, 16]}>
+      <Col xs={24} lg={12}>
+        <Block title={company ? "Empresa no mês" : `${focalSector?.name ?? "Setor"} no mês`} load={load} onRetry={onRetry} skeleton={<FocalSkeleton />} focal>
+          {() => {
+            const total = company ?? focalSector;
+            if (!total) return <Empty description="Nenhum setor para mostrar." />;
+            return (
+              <Flex vertical gap={10}>
+                <BigNumber value={total.tokens} suffix="tokens" onAccent={onAccent} />
+                <Typography.Text style={{ fontSize: 18, fontWeight: 600 }}>
+                  <Dinheiro custo={total} cotacao={data.cotacao} onAccent={onAccent} />
+                </Typography.Text>
+                <Rotas turns={total.turns} onAccent={onAccent} />
+              </Flex>
+            );
+          }}
+        </Block>
+      </Col>
+      <Col xs={24} lg={12}>
+        <Block title="Custo por modelo" icon={<BarChartOutlined />} load={load} onRetry={onRetry} skeleton={<TableSkeleton />} index={1}>
+          {() => <ModelsTable models={data.models} cotacao={data.cotacao} />}
+        </Block>
+      </Col>
+      {data.sectors.map((sector, index) => (
+        <Col xs={24} key={sector.slug}>
+          <BlockBoundary onRetry={onRetry}>
+            <SectorCard sector={sector} cotacao={data.cotacao} index={index + 2} />
+          </BlockBoundary>
+        </Col>
+      ))}
+    </Row>
+  );
+}
+
+function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetry: () => void }) {
+  const { token } = theme.useToken();
+  const { mode } = useThemeState();
+  const person = data.person;
+  const onAccent = mode === "dark";
+  const fg = onAccent ? token.colorTextLightSolid : undefined;
+  const pct = person.percent;
+  const status = pct !== null && pct >= 100 ? "exception" : "normal";
+  return (
+    <Row gutter={[16, 16]}>
+      <Col xs={24} lg={12}>
+        <Block title="Seu limite na rota forte" load={load} onRetry={onRetry} skeleton={<FocalSkeleton />} focal>
+          {() =>
+            pct === null || person.effective_limit_tokens === null ? (
+              <Flex vertical gap={8}>
+                <Typography.Text strong style={{ fontSize: 18, color: fg }}>
+                  {person.notice ?? "Sem limite definido."}
+                </Typography.Text>
+                <Typography.Text style={{ color: fg }} className="tabular">
+                  {fmt(person.spent_strong_tokens)} tokens gastos na rota forte
+                </Typography.Text>
+              </Flex>
+            ) : (
+              <Flex vertical gap={10}>
+                <Flex align="center" gap={12} wrap>
+                  <Typography.Text style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: fg }}>
+                    <CountUp value={pct} format={(n) => `${Math.round(n)}%`} />
+                  </Typography.Text>
+                  {person.state && (
+                    <Tag variant="filled" style={{ margin: 0, borderRadius: 999, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) }}>
+                      {person.state}
+                    </Tag>
+                  )}
+                </Flex>
+                <Progress
+                  percent={Math.min(pct, 100)}
+                  showInfo={false}
+                  status={status}
+                  strokeColor={onAccent ? token.colorTextLightSolid : undefined}
+                  railColor={onAccent ? tint(token.colorTextLightSolid, 0.15) : undefined}
+                  aria-label={`${pct}% do limite`}
+                />
+                <Typography.Text className="tabular" style={{ color: fg }}>
+                  {fmt(person.spent_strong_tokens)} / {fmt(person.effective_limit_tokens)} tokens
+                </Typography.Text>
+                {person.warning && <Typography.Text strong style={{ color: fg }}>{person.warning}</Typography.Text>}
+              </Flex>
+            )
+          }
+        </Block>
+      </Col>
+      <Col xs={24} lg={12}>
+        <Block title="Seu uso no mês" icon={<BarChartOutlined />} load={load} onRetry={onRetry} skeleton={<FocalSkeleton />} index={1}>
+          {() => (
+            <Flex vertical gap={12}>
+              <Typography.Text strong className="tabular" style={{ fontSize: 20 }}>
+                {fmt(person.tokens)} tokens
+              </Typography.Text>
+              <Typography.Text style={{ fontSize: 16 }}>
+                <Dinheiro custo={person} cotacao={data.cotacao} />
+              </Typography.Text>
+              <Rotas turns={person.turns} />
+              {person.tokens === 0 && <Typography.Text type="secondary">{EMPTY_MONTH}</Typography.Text>}
+            </Flex>
+          )}
+        </Block>
+      </Col>
+    </Row>
+  );
+}

@@ -74,6 +74,50 @@ def format_usd(amount: Decimal) -> str:
     return f"{sign}US$ {whole},{frac}"
 
 
+def format_brl(amount: Decimal) -> str:
+    return "R$ " + format_usd(amount).removeprefix("US$ ")
+
+
+def parse_rate(value: str | None) -> Decimal | None:
+    if value is None or not str(value).strip():
+        return None
+    text = str(value).strip()
+    if "," in text and "." in text:
+        return None
+    try:
+        rate = Decimal(text.replace(",", "."))
+    except InvalidOperation:
+        return None
+    if not rate.is_finite() or rate <= 0:
+        return None
+    return rate
+
+
+def with_brl(payload, rate: Decimal | None):
+    """Põe ao lado de cada custo em dólar (`*_usd`) o valor em real, pela cotação informada."""
+    if isinstance(payload, list):
+        return [with_brl(item, rate) for item in payload]
+    if not isinstance(payload, dict):
+        return payload
+    out = {}
+    for key, value in payload.items():
+        out[key] = with_brl(value, rate)
+        if rate is None or not key.endswith("_usd") or not isinstance(value, str):
+            continue
+        stem = key.removesuffix("_usd")
+        brl = (Decimal(value) * rate).quantize(_QUANT, rounding=ROUND_HALF_UP)
+        out[f"{stem}_brl"] = f"{brl:.6f}"
+        out[f"{stem}_brl_label"] = format_brl(brl)
+    return out
+
+
+def rate_info(rate: Decimal | None) -> dict | None:
+    if rate is None:
+        return None
+    stated = rate.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return {"usd_brl": f"{rate}", "label": "R$ " + f"{stated:.2f}".replace(".", ",")}
+
+
 def _money(value) -> Decimal:
     if value is None or value == "":
         return Decimal("0.000000")
@@ -319,11 +363,6 @@ def present_registros(payload: dict, viewer: dict, event_type: str | None, route
         events = [event for event in events if event.get("event_type") == event_type]
     if route:
         events = [event for event in events if event.get("route") == route]
-    if viewer["role"] == "colaborador":
-        events = [
-            {key: value for key, value in event.items() if key not in ("cost_usd", "cost_label")}
-            for event in events
-        ]
     return {
         "viewer": _viewer_dict(viewer),
         "month": payload["month"],
@@ -370,6 +409,8 @@ def _colaborador(payload: dict, view: dict) -> dict:
             "name": view["name"],
             "email": view["email"],
             "tokens": 0,
+            "cost_usd": "0.000000",
+            "cost_label": format_usd(Decimal("0")),
             "turns": {route: 0 for route in ROUTES},
             "spent_strong_tokens": 0,
             "monthly_limit_tokens": None,
@@ -381,9 +422,7 @@ def _colaborador(payload: dict, view: dict) -> dict:
     for event in payload["events"]:
         if event["email"].casefold() != view["email"].casefold():
             continue
-        events.append(
-            {key: value for key, value in event.items() if key not in ("cost_usd", "cost_label")}
-        )
+        events.append(event)
     notice = COLAB_NO_LIMIT if found.get("monthly_limit_tokens") is None else None
     return {
         "viewer": view,
@@ -393,6 +432,8 @@ def _colaborador(payload: dict, view: dict) -> dict:
             "name": found["name"],
             "email": found["email"],
             "tokens": found["tokens"],
+            "cost_usd": found["cost_usd"],
+            "cost_label": found["cost_label"],
             "turns": found["turns"],
             "spent_strong_tokens": found.get("spent_strong_tokens", 0),
             "monthly_limit_tokens": found.get("monthly_limit_tokens"),

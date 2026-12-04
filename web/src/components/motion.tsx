@@ -1,0 +1,54 @@
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type Variants } from "motion/react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+// Entrada ao rolar: sobe 16 px em 0,45 s, 60 ms por índice, uma vez só. Só opacity e transform.
+const reveal: Variants = {
+  hidden: { opacity: 0, transform: "translateY(16px)" },
+  show: (i: number = 0) => ({
+    opacity: 1,
+    transform: "translateY(0px)",
+    transition: { duration: 0.45, ease, delay: i * 0.06 },
+  }),
+};
+
+export function Reveal({ children, index = 0, style }: { children: ReactNode; index?: number; style?: CSSProperties }) {
+  return (
+    <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} custom={index} style={{ height: "100%", ...style }}>
+      {children}
+    </motion.div>
+  );
+}
+
+// Entrada de rota: sobe 8 px e aparece em 0,3 s; sai em 0,16 s.
+export const pageVariants: Variants = {
+  initial: { opacity: 0, transform: "translateY(8px)" },
+  enter: { opacity: 1, transform: "translateY(0px)", transition: { duration: 0.3, ease } },
+  exit: { opacity: 0, transform: "translateY(-6px)", transition: { duration: 0.16 } },
+};
+
+// Contagem até o valor; com movimento reduzido vai direto.
+export function CountUp({ value, format, duration = 1.1 }: { value: number; format: (n: number) => string; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const reduce = useReducedMotion();
+  const mv = useMotionValue(0);
+  const text = useTransform(() => format(mv.get()));
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      mv.set(value);
+      return;
+    }
+    const controls = animate(mv, value, { duration, ease });
+    return () => controls.stop();
+  }, [inView, value, reduce, duration, mv]);
+
+  return (
+    <motion.span ref={ref} className="tabular">
+      {text}
+    </motion.span>
+  );
+}

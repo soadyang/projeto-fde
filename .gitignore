@@ -8,6 +8,8 @@ data/*
 !data/conjunto_medicao.json
 *.db
 node_modules/
+web/dist/
+*.tsbuildinfo
 .playwright-mcp/
 test-results/
 playwright-report/

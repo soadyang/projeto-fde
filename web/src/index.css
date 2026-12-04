@@ -1,0 +1,35 @@
+@font-face { font-family: "Archivo"; font-weight: 400; font-display: swap; src: url("/fonts/Archivo-400.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 500; font-display: swap; src: url("/fonts/Archivo-500.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 600; font-display: swap; src: url("/fonts/Archivo-600.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 700; font-display: swap; src: url("/fonts/Archivo-700.woff2") format("woff2"); }
+
+html, body, #root { margin: 0; min-height: 100%; }
+body { font-family: "Archivo", "Segoe UI", system-ui, sans-serif; background: var(--app-canvas); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Preenchimento automático do navegador: sem o azul dele, na superfície e no texto do modo. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--app-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset;
+  caret-color: var(--app-text);
+}
+
+/* Lateral: pílula amarela do item ativo (cores por variável, vindas da paleta). */
+.side-nav .ant-menu-item { position: relative; overflow: visible; }
+.side-nav .nav-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+.side-nav .nav-indicator { position: absolute; inset: 0; z-index: 0; border-radius: 999px; background: var(--nav-accent); }
+.side-nav .nav-chip { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+.side-nav .ant-menu-title-content { position: relative; z-index: 1; margin-inline-start: 14px; }
+.side-nav .ant-menu-item-selected { font-weight: 600; }
+
+/* No claro o amarelo não é texto (DESIGN.md): variantes não sólidas do primário usam o texto do modo. */
+html[data-mode="light"] .ant-btn-color-primary:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed, .ant-btn-variant-filled, .ant-btn-variant-text, .ant-btn-variant-link):not(.ant-btn-background-ghost) {
+  --ant-btn-text-color: var(--app-text);
+  --ant-btn-text-color-hover: var(--app-text-secondary);
+  --ant-btn-text-color-active: var(--app-text);
+  --ant-btn-border-color: var(--app-text);
+  --ant-btn-border-color-hover: var(--app-text-secondary);
+  --ant-btn-border-color-active: var(--app-text);
+}

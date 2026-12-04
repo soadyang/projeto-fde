@@ -1,0 +1,35 @@
+import { BarChartOutlined, DashboardOutlined, MessageOutlined, SlidersOutlined } from "@ant-design/icons";
+import type { ReactNode } from "react";
+import type { Perfil } from "@/api";
+
+export type RouteKey = "chat" | "limites" | "indicadores" | "uso";
+
+type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
+
+// Ordem do menu por perfil (critério 12). Cada item entra no menu na fatia que constrói a tela dele.
+export const routes: Record<RouteKey, Route> = {
+  indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: false },
+  chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: false },
+  limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: false },
+  uso: { label: "Uso", icon: <BarChartOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
+};
+
+const ORDER: RouteKey[] = ["indicadores", "chat", "limites", "uso"];
+
+export function menuFor(perfil: Perfil): RouteKey[] {
+  return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);
+}
+
+export function firstFor(perfil: Perfil): RouteKey {
+  return menuFor(perfil)[0];
+}
+
+/** A rota que o endereço pede; `null` quando não é nenhuma conhecida. */
+export function readHash(): RouteKey | null {
+  const key = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+  return key in routes ? (key as RouteKey) : null;
+}
+
+export function go(key: RouteKey) {
+  window.location.hash = `/${key}`;
+}

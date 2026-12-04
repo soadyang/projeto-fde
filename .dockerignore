@@ -1,0 +1,12 @@
+.git
+.env
+data
+medicoes
+showcase
+design-system
+docs
+tests
+**/node_modules
+web/dist
+.playwright-mcp
+.harness-eval

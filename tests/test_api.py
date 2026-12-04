@@ -10,6 +10,7 @@ from switch.api import create_app
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.pricing import cost_usd
 from tests.pdf_bytes import empty_pdf, pdf_with_text
+from tests.sessao import como
 
 KEY = "test-key"
 ANA = "ana@empresa.ficticia"
@@ -85,15 +86,13 @@ def _grant(client, email=ANA, sector="financeiro", cap=100000, limit=100000):
         "juridico": "gestor.juridico@empresa.ficticia",
         "rh": "gestor.rh@empresa.ficticia",
     }[sector]
-    cap_resp = client.put(
+    cap_resp = como(client, ADMIN).put(
         f"/api/setores/{sector}/teto",
-        params={"user_email": ADMIN},
         json={"monthly_cap_tokens": cap},
     )
     assert cap_resp.status_code == 200, cap_resp.text
-    limit_resp = client.put(
+    limit_resp = como(client, gestor).put(
         f"/api/pessoas/{email}/limite",
-        params={"user_email": gestor},
         json={"monthly_limit_tokens": limit},
     )
     assert limit_resp.status_code == 200, limit_resp.text

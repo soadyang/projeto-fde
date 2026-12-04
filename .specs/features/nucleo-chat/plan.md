@@ -2,6 +2,7 @@
 
 **Approved**: 2026-12-03 - user: "eu concordo com os 8 recomendações que voce deu.. [...] de resto eu aprovo como conversado." A aprovação não cobre o valor em dinheiro no chat, que segue como pergunta aberta e trava só esse item da S3.
 **Settled mid-build:** none
+**Build:** S1 (critérios 1 a 23) no commit "S1 do núcleo". Decisões que outlivem a fatia: AD-031, AD-032, AD-033. Limites conhecidos da S1: (1) critério 20, os três blocos de "Uso" leem a mesma `GET /api/uso`; um erro de desenho fica só no bloco que quebrou, mas uma falha de rede mostra o erro nos três, com a casca de pé; (2) critério 22, a imagem do `switch` foi construída e usada (raiz, entrar, `/uso` e `/registros` com e sem sessão), mas o `docker compose up` inteiro não rodou nesta máquina, porque as portas 8000, 4000 e 11434 estão com outro Compose do autor; (3) critério 23, colaborador em 1440 px não foi aberto; os outros pares perfil x tamanho x modo foram.
 **Mudança depois da aprovação:** em 03/12/2026 ele pediu a barra de uso no chat, os tokens de entrada e de saída e o custo em dólar e em real para colaborador e gestor (AD-030, PRD alterado no mesmo dia). Entraram os critérios 17, 35 e 49 e mudaram o 16, o 28 e o 48. Aprovada em 2026-12-03 - user: "aprovo, pode commitar e fazer o push".
 **Review:**
 **Fix pass:**
@@ -153,6 +154,8 @@ stateDiagram-v2
 | `GET /api/conta` | cookie | limite, gasto na rota forte, percentual, estado, aviso, mensagem; total do mês em tokens de entrada, de saída e custo | `200`, `401`, `403` | colaborador e gestor; administrador, 403 |
 | `GET /api/indicadores` | cookie, `month` opcional | os cinco indicadores e a proteção | `200`, `401`, `403`, `422` | administrador; os outros, 403 |
 | `GET /api/uso`, `GET /api/registros`, `PUT /api/setores/{slug}/teto`, `PUT /api/pessoas/{email}/limite`, `POST /api/pessoas/{email}/bonus`, `POST /api/setores/{slug}/bonus` | deixam de aceitar `user_email` e `X-User-Email`; pedem o cookie | sem mudança | os de hoje, mais `401` sem sessão | os de hoje |
+| `GET /api/uso`, `GET /api/registros` (S1) | o mesmo | mais `cotacao` e, com ela, `X_brl` e `X_brl_label` ao lado de cada `X_usd` (AD-033); o colaborador recebe `cost_usd`, `cost_label` em `person` e nos eventos dele | o mesmo | o mesmo |
+| `GET /` e arquivos do front (S1) | nada | `web/dist`; `index.html` com `Cache-Control: no-cache` (AD-032) | `200`, `404` sem build | anyone |
 
 ## Landing
 
@@ -422,6 +425,8 @@ Componentes e props. Conferidos nos tipos instalados em `showcase/node_modules/a
 | `Typography.Text`, `Paragraph`, `Title` | `type`, `strong`, `ellipsis` | `typography/Base/index.d.ts:88-96` |
 | `Segmented` | `options`, `value`, `onChange`, `block` | `segmented/index.d.ts:37-39`; `@rc-component/segmented/lib/index.d.ts:22-23` |
 | `Listy` | `rowHoverable`, `styles`; `itemRender` | `listy/index.d.ts:10-16`; `itemRender` só pelo uso em `showcase/src/components/PageHeader.tsx:44` |
+
+Na S1 a conferência foi refeita em `web/node_modules/antd/es/` (6.7.0): `Alert` `title`/`description`/`showIcon`/`action` (`alert/Alert.d.ts:48-80`), `Drawer` `size`/`destroyOnHidden` (`drawer/Drawer.d.ts:17`, `:26`), `Card` `styles`/`variant` (`card/Card.d.ts:66-67`), `Progress` `percent`/`status`/`showInfo`/`strokeColor`/`railColor` (`progress/progress.d.ts:54-63`), `Layout.Sider` (`layout/Sider.d.ts:24-34`), `Result` (`result/index.d.ts:38-41`), `Table` `dataSource`/`columns`/`pagination`/`size` (`table/InternalTable.d.ts:47-52`), `Tag` `variant` (`tag/index.d.ts:30`), `Flex` (`flex/interface.d.ts:8-14`), e `Row` `gutter` (`grid/row.d.ts:12`), que entrou na S1 e não estava na lista; `Col` com `xs`/`lg` passou no `tsc -b`. `Listy`, `Upload`, `InputNumber`, `Segmented`, `Statistic` e `Dropdown` não entraram na S1.
 
 Ainda sem confirmação nos tipos, a conferir na fatia antes de usar:
 

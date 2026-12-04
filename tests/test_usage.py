@@ -6,6 +6,7 @@ import switch.store
 from switch.api import create_app
 from switch.pricing import cost_usd
 from switch.usage import report
+from tests.sessao import como
 
 SAFETY = (
     "Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, "
@@ -156,9 +157,8 @@ def test_tied_people_sort_by_name_not_by_email():
 def test_admin_sees_ana_turns_and_rh_stays_empty(tmp_path):
     client, store = _client(tmp_path)
     _seed_example(store)
-    response = client.get(
+    response = como(client, ADMIN).get(
         "/api/uso",
-        headers={"X-User-Email": ADMIN},
         params={"month": "2026-11"},
     )
     assert response.status_code == 200
@@ -192,7 +192,7 @@ def test_admin_sees_ana_turns_and_rh_stays_empty(tmp_path):
     leaked = {"content", "message", "text", "page_content", "question", "answer"}
     for event in body["events"]:
         assert leaked.isdisjoint(event)
-    page = client.get("/uso", params={"user_email": ADMIN, "month": "2026-11"})
+    page = como(client, ADMIN).get("/uso", params={"month": "2026-11"})
     assert page.status_code == 200
     assert "text/html" in page.headers["content-type"]
     html = page.text
@@ -213,9 +213,9 @@ def test_admin_sees_ana_turns_and_rh_stays_empty(tmp_path):
 def test_month_filter_changes_every_figure(tmp_path):
     client, store = _client(tmp_path)
     _seed_example(store)
-    november = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-11"}).json()
-    october = client.get("/api/uso", params={"user_email": ADMIN, "month": "2026-10"}).json()
-    empty = client.get("/api/uso", params={"user_email": ADMIN, "month": "2020-01"}).json()
+    november = como(client, ADMIN).get("/api/uso", params={"month": "2026-11"}).json()
+    october = como(client, ADMIN).get("/api/uso", params={"month": "2026-10"}).json()
+    empty = como(client, ADMIN).get("/api/uso", params={"month": "2020-01"}).json()
     assert november["company"]["tokens"] == 800
     assert october["company"]["tokens"] == 50
     assert october["company"]["cost_label"] == "US$ 0,00"
@@ -229,27 +229,27 @@ def test_month_filter_changes_every_figure(tmp_path):
     assert empty["events"] == []
     assert empty["models"] == []
     assert [sector["notice"] for sector in empty["sectors"]] == ["nenhum uso neste mês"] * 3
-    stated = client.get(
+    stated = como(client, ADMIN).get(
         "/api/uso",
-        params={"user_email": ADMIN, "month": "2026-11", "machine_monthly_usd": "400"},
+        params={"month": "2026-11", "machine_monthly_usd": "400"},
     ).json()
     assert stated["machine_notice"] is None
     assert stated["machine_monthly_usd"] == "400.00"
     assert stated["machine_label"] == "US$ 400,00"
     assert stated["company"]["tokens"] == 800
-    zero = client.get(
+    zero = como(client, ADMIN).get(
         "/api/uso",
-        params={"user_email": ADMIN, "month": "2026-11", "machine_monthly_usd": "0"},
+        params={"month": "2026-11", "machine_monthly_usd": "0"},
     ).json()
     assert zero["machine_notice"] is None
     assert zero["machine_label"] == "US$ 0,00"
-    page = client.get(
+    page = como(client, ADMIN).get(
         "/uso",
-        params={"user_email": ADMIN, "month": "2026-11", "machine_monthly_usd": "400"},
+        params={"month": "2026-11", "machine_monthly_usd": "400"},
     )
     assert "custo da máquina não incluído" not in page.text
     assert "Máquina no mês: US$ 400,00" in page.text
-    blank = client.get("/uso", params={"user_email": ADMIN, "month": "2020-01"})
+    blank = como(client, ADMIN).get("/uso", params={"month": "2020-01"})
     assert blank.text.count("nenhum uso neste mês") == 3
     assert "Nenhum registro neste mês." in blank.text
 
@@ -260,12 +260,14 @@ def test_unknown_viewer_cannot_read_usage(tmp_path):
     cases = [
         {"params": {"month": "2026-11"}},
         {"params": {"user_email": "ninguem@empresa.ficticia", "month": "2026-11"}},
+        {"params": {"user_email": ADMIN, "month": "2026-11"}},
+        {"headers": {"X-User-Email": ADMIN}, "params": {"month": "2026-11"}},
     ]
     for path in ("/api/uso", "/uso"):
         for case in cases:
             response = client.get(path, **case)
-            assert response.status_code == 403
-            assert response.json()["detail"] == "Não reconheço este usuário."
+            assert response.status_code == 401
+            assert response.json()["detail"] == "Entre com seu e-mail e senha."
             assert "800" not in response.text
             assert "0,006" not in response.text
             assert SAFETY not in response.text
@@ -284,13 +286,13 @@ def test_question_text_never_reaches_usage(tmp_path):
         },
     )
     assert asked.status_code == 200
-    usage = client.get("/api/uso", params={"user_email": ADMIN})
+    usage = como(client, ADMIN).get("/api/uso")
     assert usage.status_code == 200
     assert marker not in usage.text
     assert "texto da resposta" not in usage.text
     assert "Qual o prazo" not in usage.text
     assert usage.json()["company"]["tokens"] == 10
-    page = client.get("/uso", params={"user_email": ADMIN})
+    page = como(client, ADMIN).get("/uso")
     assert marker not in page.text
     assert "texto da resposta" not in page.text
 
@@ -298,12 +300,12 @@ def test_question_text_never_reaches_usage(tmp_path):
 def test_bad_month_and_machine_are_422(tmp_path):
     client, _store = _client(tmp_path)
     for month in ("2026-13", "novembro", "2026-1"):
-        response = client.get("/api/uso", params={"user_email": ADMIN, "month": month})
+        response = como(client, ADMIN).get("/api/uso", params={"month": month})
         assert response.status_code == 422
         assert response.json()["detail"] == "Informe o mês como AAAA-MM."
-    machine = client.get(
+    machine = como(client, ADMIN).get(
         "/api/uso",
-        params={"user_email": ADMIN, "machine_monthly_usd": "caro"},
+        params={"machine_monthly_usd": "caro"},
     )
     assert machine.status_code == 422
     assert machine.json()["detail"] == "Informe o custo da máquina em dólares."
@@ -325,6 +327,6 @@ def test_omitted_month_is_the_current_one(tmp_path):
         completion_tokens=4,
         cost_usd=0,
     )
-    body = client.get("/api/uso", params={"user_email": ADMIN}).json()
+    body = como(client, ADMIN).get("/api/uso").json()
     assert body["month"] == month
     assert body["company"]["tokens"] == 7
