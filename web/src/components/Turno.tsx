@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import type { Cotacao, Rota, Turno } from "@/api";
 import { Dinheiro } from "@/pages/Uso";
+import { Resposta } from "./Resposta";
 
 // Um turno se desenha de um jeito só: no chat de quem perguntou e na leitura do gestor.
 const fmt = (n: number) => n.toLocaleString("pt-BR");
@@ -86,7 +87,7 @@ export function TurnoView({ turno, cotacao, leitura = false }: { turno: Turno; c
       <Pergunta texto={turno.pergunta} anexo={turno.anexo} />
       <Flex vertical gap={8}>
         <RotaTag rota={turno.rota} motivo={turno.motivo} leitura={leitura} />
-        <Typography.Paragraph style={{ margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{turno.resposta}</Typography.Paragraph>
+        <Resposta texto={turno.resposta} />
         <Flex gap={16} wrap align="flex-start" style={{ fontSize: 12, color: token.colorTextSecondary }}>
           <Typography.Text code style={{ fontSize: 12 }}>
             {turno.modelo}
