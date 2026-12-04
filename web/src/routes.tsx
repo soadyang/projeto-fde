@@ -1,8 +1,8 @@
-import { BarChartOutlined, DashboardOutlined, MessageOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, DashboardOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil } from "@/api";
 
-export type RouteKey = "chat" | "equipe" | "limites" | "indicadores" | "uso";
+export type RouteKey = "chat" | "equipe" | "limites" | "indicadores" | "uso" | "registros";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
@@ -13,9 +13,10 @@ export const routes: Record<RouteKey, Route> = {
   equipe: { label: "Conversas da equipe", icon: <TeamOutlined />, perfis: ["gestor"], pronta: true },
   limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: true },
   uso: { label: "Uso", icon: <BarChartOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
+  registros: { label: "Registros", icon: <ProfileOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "chat", "equipe", "limites", "uso"];
+const ORDER: RouteKey[] = ["indicadores", "chat", "equipe", "limites", "uso", "registros"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);

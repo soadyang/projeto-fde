@@ -10,7 +10,7 @@ const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
-function monthLabel(month: string) {
+export function monthLabel(month: string) {
   const [year, m] = month.split("-").map(Number);
   const name = new Date(year, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`;

@@ -414,8 +414,17 @@ def parse_route_filter(value: str | None) -> str | None:
     return value
 
 
+SUMMARY_TYPES = ("turn", "blocked_by_limit", "access_denied", "attachment_rejected")
+
+
 def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None) -> dict:
     events = payload["events"]
+    # Porta 1: a contagem é do alcance no mês, antes dos filtros, com os quatro tipos sempre.
+    summary = {kind: 0 for kind in SUMMARY_TYPES}
+    for event in events:
+        if event.get("event_type") in summary:
+            summary[event["event_type"]] += 1
+    summary = {"total": sum(summary.values()), **summary}
     if event_type:
         events = [event for event in events if event.get("event_type") == event_type]
     if route:
@@ -426,6 +435,8 @@ def present_registros(payload: dict, viewer: dict, event_type: str | None, route
         "event_type": event_type,
         "route": route,
         "events": events,
+        "summary": summary,
+        "empty": summary["total"] == 0,
     }
 
 

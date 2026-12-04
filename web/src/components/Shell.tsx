@@ -11,6 +11,7 @@ import { Equipe } from "@/pages/Equipe";
 import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
 import { Indicadores } from "@/pages/Indicadores";
+import { Registros } from "@/pages/Registros";
 import { firstFor, go, menuFor, readHash, routes, type RouteKey } from "@/routes";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
@@ -36,7 +37,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

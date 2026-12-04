@@ -177,9 +177,47 @@ export const api = {
     call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
+  registros: () => call<Registros>("GET", "/api/registros"),
 };
 
 export type Rota = "numero" | "simples" | "forte";
+
+export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected";
+
+/** Um evento do registro, sem texto. Quem não é turno vem com tokens e custo zerados, e rota, motivo ou modelo vazios. */
+export type Registro = Custo & {
+  id: number;
+  created_at: string;
+  when: string;
+  name: string;
+  email: string;
+  sector: string;
+  event_type: TipoRegistro;
+  event_label: string;
+  route: Rota | null;
+  route_label: string;
+  route_reason: string;
+  model_id: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  tokens_label: string;
+};
+
+/** A contagem do alcance no mês, antes dos filtros, com os quatro tipos sempre (porta 1 do registro). */
+export type ResumoRegistros = { total: number } & Record<TipoRegistro, number>;
+
+/** `empty`: o alcance não tem evento no mês; a tela mostra o vazio por ele, sem contar. */
+export type Registros = {
+  viewer: { email: string; name: string; role: Perfil; sector_slug: string | null };
+  month: string;
+  event_type: TipoRegistro | null;
+  route: Rota | null;
+  events: Registro[];
+  summary: ResumoRegistros;
+  empty: boolean;
+  cotacao: Cotacao;
+};
 
 /** Um cartão do painel (critérios 65 a 74). `medido` nulo: "Ainda não medido.", sem número. */
 export type Indicador = {
