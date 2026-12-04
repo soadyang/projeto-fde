@@ -56,6 +56,11 @@ class BlockBoundary extends Component<{ children: ReactNode; onRetry: () => void
   }
 }
 
+// O conteúdo do bloco é desenhado aqui dentro, para a falha dele parar no BlockBoundary do bloco.
+function Drawn({ draw }: { draw: () => ReactNode }) {
+  return <>{draw()}</>;
+}
+
 function Block({ title, icon, load, onRetry, skeleton, children, focal, index = 0 }: { title: string; icon?: ReactNode; load: Load; onRetry: () => void; skeleton: ReactNode; children: (data: UsoData) => ReactNode; focal?: boolean; index?: number }) {
   const { token } = theme.useToken();
   const { mode } = useThemeState();
@@ -74,7 +79,11 @@ function Block({ title, icon, load, onRetry, skeleton, children, focal, index = 
       >
         {load.kind === "loading" && skeleton}
         {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
-        {load.kind === "ready" && <BlockBoundary onRetry={onRetry}>{children(load.data)}</BlockBoundary>}
+        {load.kind === "ready" && (
+          <BlockBoundary onRetry={onRetry}>
+            <Drawn draw={() => children(load.data)} />
+          </BlockBoundary>
+        )}
       </Card>
     </Reveal>
   );
@@ -396,6 +405,8 @@ function Equipe({ load, data, onRetry }: { load: Load; data: UsoEquipe; onRetry:
         <Block title={company ? "Empresa no mês" : `${focalSector?.name ?? "Setor"} no mês`} load={load} onRetry={onRetry} skeleton={<FocalSkeleton />} focal>
           {() => {
             const total = company ?? focalSector;
+            // Setor que veio sem dados não é "nenhum setor": o erro fica neste bloco.
+            if (!total && data.sectors.length > 0) throw new Error("setor sem dados");
             if (!total) return <Empty description="Nenhum setor para mostrar." />;
             return (
               <Flex vertical gap={10}>
