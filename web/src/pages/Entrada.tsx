@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { api, ApiError, type Sessao } from "@/api";
 import { BrandMark } from "@/components/BrandMark";
-import { pageVariants } from "@/components/motion";
+import { usePageVariants } from "@/components/motion";
 import { palette } from "@/theme/antd-theme";
 
 type Props = { notice: string | null; onOpened: (sessao: Sessao) => void };
@@ -15,6 +15,7 @@ export function Entrada({ notice, onOpened }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { token } = theme.useToken();
+  const pageVariants = usePageVariants();
 
   const submit = async ({ email, senha }: { email: string; senha: string }) => {
     setLoading(true);

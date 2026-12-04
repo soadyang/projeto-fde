@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api, PERFIL_LABEL, type Sessao } from "@/api";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
-import { pageVariants } from "@/components/motion";
+import { usePageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
 import { Equipe } from "@/pages/Equipe";
 import { Uso } from "@/pages/Uso";
@@ -48,6 +48,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
   const [leaving, setLeaving] = useState(false);
   const { mode, setMode } = useThemeState();
   const { token } = theme.useToken();
+  const pageVariants = usePageVariants();
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
   const first = firstFor(pessoa.perfil);
