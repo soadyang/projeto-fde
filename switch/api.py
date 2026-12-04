@@ -18,6 +18,7 @@ from switch.conversa import (
     GATEWAY_FAILURE,
     NOT_FOUND,
     NOT_YOURS,
+    account_view,
     present_conversation,
     present_turn,
     turn_lines,
@@ -308,6 +309,12 @@ def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | Non
             rate=_rate(),
         )
         return StreamingResponse(lines, media_type="application/x-ndjson")
+
+    @app.get("/api/conta")
+    def conta(request: Request):
+        viewer = _chatter(request)
+        rate = _rate()
+        return {**account_view(request.app.state.store, viewer, rate), "cotacao": rate_info(rate)}
 
     @app.get("/api/uso")
     def api_uso(

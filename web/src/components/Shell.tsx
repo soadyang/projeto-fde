@@ -8,6 +8,7 @@ import { CastDrawer } from "@/components/CastDrawer";
 import { pageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
 import { Uso } from "@/pages/Uso";
+import { Limites } from "@/pages/Limites";
 import { firstFor, go, menuFor, readHash, routes, type RouteKey } from "@/routes";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
@@ -33,7 +34,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, () => React.ReactNode>> = { chat: () => <Chat />, uso: () => <Uso /> };
+const PAGES: Partial<Record<RouteKey, () => React.ReactNode>> = { chat: () => <Chat />, limites: () => <Limites />, uso: () => <Uso /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

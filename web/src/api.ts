@@ -25,6 +25,7 @@ export type Cotacao = { usd_brl: string; label: string } | null;
 export type PessoaUso = Custo & {
   name: string;
   email: string;
+  role: Perfil;
   tokens: number;
   turns: Turnos;
   monthly_limit_tokens: number | null;
@@ -44,6 +45,18 @@ export type SetorUso = Custo & {
   people: PessoaUso[];
   notice: string | null;
   cap_notice: string | null;
+  monthly_cap_tokens: number | null;
+  effective_cap_tokens: number | null;
+  distributed_tokens: number;
+  reserve_tokens: number | null;
+};
+
+/** O resumo do setor que `PUT` de teto e de limite devolvem. */
+export type ResumoSetor = {
+  monthly_cap_tokens: number | null;
+  effective_cap_tokens: number | null;
+  distributed_tokens: number;
+  reserve_tokens: number | null;
 };
 
 export type ModeloUso = Custo & { model_id: string; tokens: number; turns: Turnos };
@@ -134,6 +147,10 @@ export const api = {
   conversa: (id: number) => call<ConversaAberta>("GET", `/api/conversas/${id}`),
   anexar,
   perguntar,
+  conta: () => call<Conta & { cotacao: Cotacao }>("GET", "/api/conta"),
+  definirLimite: (email: string, tokens: number | null) =>
+    call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
+  definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
 };
 
 export type Rota = "numero" | "simples" | "forte";
@@ -156,7 +173,19 @@ export type Turno = Custo & {
 
 export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
 
-export type Conta = { limite: number | null; gasto: number; percentual: number | null; aviso: string | null; texto: string };
+export type EstadoConta = "normal" | "aviso" | "bloqueio" | "sem_limite";
+
+/** A conta do mês no chat (critérios 48 a 53): rota forte contra o limite e o total em todas as rotas. */
+export type Conta = {
+  limite: number | null;
+  gasto: number;
+  percentual: number | null;
+  estado: EstadoConta;
+  aviso: string | null;
+  mensagem: string | null;
+  texto: string;
+  mes: Custo & { tokens: number; prompt_tokens: number; completion_tokens: number };
+};
 
 export type LinhaRota = { tipo: "rota"; rota: Rota; motivo: string; modelo: string };
 

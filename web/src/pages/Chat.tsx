@@ -17,6 +17,7 @@ import { Alert, Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Tag, T
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type Rota, type Turno } from "@/api";
+import { BarraUso, type ContaLoad } from "@/components/BarraUso";
 import { BlockError, Dinheiro } from "@/pages/Uso";
 
 const EMPTY_LIST = "Nenhuma conversa ainda. Escreva a primeira pergunta.";
@@ -204,6 +205,7 @@ export function Chat() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [painel, setPainel] = useState(false);
   const [seguranca, setSeguranca] = useState<Load<string> | null>(null);
+  const [conta, setConta] = useState<ContaLoad>({ kind: "loading" });
   const rolagem = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement | null>(null);
   // Cada abertura de conversa ganha um número; uma resposta atrasada de outra não sobrescreve a tela.
@@ -217,6 +219,15 @@ export function Chat() {
       .catch((failure: unknown) => setLista({ kind: "error", message: errorText(failure) }));
   }, []);
   useEffect(carregarLista, [carregarLista]);
+
+  const carregarConta = useCallback(() => {
+    setConta((atual) => (atual.kind === "ready" ? atual : { kind: "loading" }));
+    api
+      .conta()
+      .then(({ cotacao, ...data }) => setConta({ kind: "ready", conta: data, cotacao }))
+      .catch((failure: unknown) => setConta({ kind: "error", message: errorText(failure) }));
+  }, []);
+  useEffect(carregarConta, [carregarConta]);
 
   const abrir = useCallback((id: number) => {
     const meu = ++pedido.current;
@@ -272,12 +283,16 @@ export function Chat() {
       const feito = await api.perguntar(id, texto, comAnexo?.anexo_id ?? null, (rota) => setPendente((atual) => (atual ? { ...atual, rota } : atual)));
       setAberta((atual) => (atual.kind === "ready" ? { kind: "ready", data: { turnos: [...atual.data.turnos, feito.turno], cotacao: feito.cotacao } } : atual));
       subir(feito.conversa);
+      // A barra muda com a conta que veio na linha 2, sem outro pedido (critérios 48 e 49).
+      setConta({ kind: "ready", conta: feito.conta, cotacao: feito.cotacao });
     } catch (failure) {
       // A pergunta volta ao campo (critérios 41 e 52); o erro do modelo fica no lugar do turno.
       setRascunho(texto);
       setAnexo(comAnexo);
       if (failure instanceof ModelError) setFalha({ pergunta: texto, anexo: comAnexo, detalhe: failure.message });
       else setAviso(errorText(failure));
+      // Um 429 por limite muda o estado da barra; ela se relê.
+      if (failure instanceof ApiError && failure.status === 429) carregarConta();
     } finally {
       setPendente(null);
       requestAnimationFrame(() => campo.current?.focus());
@@ -345,6 +360,8 @@ export function Chat() {
             {!mobile && "Segurança"}
           </Button>
         </Flex>
+
+        <BarraUso load={conta} onRetry={() => { setConta({ kind: "loading" }); carregarConta(); }} compact={mobile} />
 
         {seguranca && (
           <div style={{ padding: "12px 16px 0" }}>

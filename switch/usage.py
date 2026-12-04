@@ -125,11 +125,19 @@ def _money(value) -> Decimal:
 
 
 def _blank() -> dict:
-    return {"tokens": 0, "cost": Decimal("0"), "turns": {route: 0 for route in ROUTES}}
+    return {
+        "tokens": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost": Decimal("0"),
+        "turns": {route: 0 for route in ROUTES},
+    }
 
 
 def _add(bucket: dict, event: dict) -> None:
     bucket["tokens"] += int(event.get("total_tokens") or 0)
+    bucket["prompt_tokens"] += int(event.get("prompt_tokens") or 0)
+    bucket["completion_tokens"] += int(event.get("completion_tokens") or 0)
     bucket["cost"] += _money(event.get("cost_usd"))
     route = event.get("route")
     if route in bucket["turns"]:
@@ -160,6 +168,18 @@ def _strong_spent(events) -> dict:
         user_id = event.get("user_id")
         spent[user_id] = spent.get(user_id, 0) + int(event.get("total_tokens") or 0)
     return spent
+
+
+def own_month(events) -> dict:
+    """Total do mês de uma pessoa, em todas as rotas: a mesma soma que "Uso" faz (critério 49)."""
+    bucket = _blank()
+    for event in events:
+        if event.get("event_type") == "turn":
+            _add(bucket, event)
+    total = _public(bucket)
+    total["prompt_tokens"] = bucket["prompt_tokens"]
+    total["completion_tokens"] = bucket["completion_tokens"]
+    return total
 
 
 def _viewer_dict(viewer: dict) -> dict:

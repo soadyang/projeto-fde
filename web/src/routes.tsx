@@ -10,7 +10,7 @@ type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean
 export const routes: Record<RouteKey, Route> = {
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: false },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
-  limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: false },
+  limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: true },
   uso: { label: "Uso", icon: <BarChartOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 

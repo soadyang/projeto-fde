@@ -276,9 +276,9 @@ def test_limit_phrases_stay_character_for_character():
     )
     assert AT_LIMIT_GESTOR == (
         "Você atingiu 100% do seu limite mensal na rota forte. "
-        "Ajuste seu limite ou use a reserva na página de uso."
+        "Ajuste seu limite ou use a reserva na página de limites."
     )
-    assert GESTOR_NO_LIMIT == "Defina seu limite na página de uso antes de usar a rota forte."
+    assert GESTOR_NO_LIMIT == "Defina seu limite na página de limites antes de usar a rota forte."
     assert COLAB_NO_LIMIT == "Seu gestor ainda não definiu o seu limite."
     assert NO_CAP == "O administrador ainda não definiu o teto do setor."
 

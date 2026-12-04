@@ -5,9 +5,9 @@ import sqlite3
 from decimal import Decimal
 
 from switch.gateway import GatewayError
-from switch.limits import percent, usage_counter
+from switch.limits import WARNING, forte_block, percent
 from switch.pricing import cost_usd
-from switch.usage import format_usd, rate_info, with_brl
+from switch.usage import format_usd, own_month, rate_info, with_brl
 
 ADMIN_DENIED = "O administrador não pergunta no chat."
 NOT_YOURS = "Esta conversa não é sua."
@@ -75,11 +75,31 @@ def present_conversation(row: dict) -> dict:
     return {"id": row["id"], "titulo": row["title"], "atualizada_em": row["updated_at"]}
 
 
-def account_view(user: dict, account: dict) -> dict:
-    text, warning = usage_counter(user["role"], account["cap"], account["limit"], account["spent"])
-    limit = account["limit"]
-    pct = None if limit is None or account["cap"] is None else percent(account["spent"], limit)
-    return {"limite": limit, "gasto": account["spent"], "percentual": pct, "aviso": warning, "texto": text}
+def account_view(store, user: dict, rate) -> dict:
+    """A conta da pessoa no mês: total na rota forte contra o limite, e o total em todas as rotas.
+
+    `GET /api/conta` e a linha 2 do turno devolvem o mesmo formato, para a barra do chat
+    mudar sem outro pedido (critérios 48 a 53).
+    """
+    account = store.account(user["id"])
+    cap, limit, spent = account["cap"], account["limit"], account["spent"]
+    blocked = forte_block(user["role"], cap, limit, spent)
+    if limit is None or cap is None:
+        pct, state, text = None, "sem_limite", blocked
+    else:
+        pct = percent(spent, limit)
+        state = "bloqueio" if pct >= 100 else "aviso" if pct >= 80 else "normal"
+        text = f"{spent} / {limit} tokens ({pct}%)"
+    return {
+        "limite": limit,
+        "gasto": spent,
+        "percentual": pct,
+        "estado": state,
+        "aviso": WARNING if state in ("aviso", "bloqueio") else None,
+        "mensagem": blocked,
+        "texto": text,
+        "mes": with_brl(own_month(store.month_turns(user["id"])), rate),
+    }
 
 
 def _line(payload: dict) -> str:
@@ -115,7 +135,7 @@ def turn_lines(*, store, gateway, user, conversation_id, question, attachment, d
             "tipo": "resposta",
             "turno": present_turn(row, rate),
             "conversa": present_conversation(store.conversation(conversation_id)),
-            "conta": account_view(user, store.account(user["id"])),
+            "conta": account_view(store, user, rate),
             "cotacao": rate_info(rate),
         }
     )

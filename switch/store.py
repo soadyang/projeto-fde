@@ -469,6 +469,22 @@ class Store:
             "role": row["role"],
         }
 
+    def month_turns(self, user_id: int, month_key: str | None = None) -> list[dict]:
+        """Os eventos `turn` da pessoa no mês, sem texto: a base do total do mês no chat."""
+        month = month_key or _month_now()
+        with self._session() as con:
+            return [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT event_type, route, prompt_tokens, completion_tokens, total_tokens, cost_usd
+                    FROM usage_events
+                    WHERE user_id = ? AND month_key = ? AND event_type = 'turn'
+                    """,
+                    (user_id, month),
+                )
+            ]
+
     def snapshot(self, month_key: str) -> dict:
         with self._session() as con:
             sectors = [
