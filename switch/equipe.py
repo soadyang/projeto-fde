@@ -5,6 +5,12 @@ from switch.conversa import present_conversation
 ONLY_MANAGER = "Só o gestor lê as conversas da equipe."
 ADMIN_NO_READ = "O administrador não lê conversas."
 NOT_TEAM = "Esta conversa não é da sua equipe."
+NOTICE = "O gestor do seu setor pode ler estas conversas."
+
+
+def notice(role: str) -> str | None:
+    """O aviso do chat (porta 2): o colaborador é lido pelo gestor do setor; o gestor, por ninguém."""
+    return NOTICE if role == "colaborador" else None
 
 
 def present_team(people: list[dict], conversations: list[dict]) -> dict:

@@ -24,7 +24,7 @@ from switch.conversa import (
     turn_lines,
 )
 from switch.conversa import history as conversation_history
-from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, present_team
+from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, notice, present_team
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.indicators import build as build_indicators, load_casos, load_medicao
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
@@ -242,7 +242,7 @@ def create_app(
     def listar_conversas(request: Request):
         viewer = _chatter(request)
         rows = request.app.state.store.conversations(viewer["id"])
-        return {"conversas": [present_conversation(row) for row in rows]}
+        return {"conversas": [present_conversation(row) for row in rows], "aviso": notice(viewer["role"])}
 
     @app.post("/api/conversas", status_code=201)
     def criar_conversa(request: Request):

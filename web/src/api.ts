@@ -165,7 +165,7 @@ export const api = {
   elenco: () => call<{ elenco: Pessoa[] }>("GET", "/api/elenco"),
   trocar: (email: string) => call<Sessao>("POST", "/api/trocar", { email }),
   uso: () => call<Uso>("GET", "/api/uso"),
-  conversas: () => call<{ conversas: Conversa[] }>("GET", "/api/conversas"),
+  conversas: () => call<{ conversas: Conversa[]; aviso: string | null }>("GET", "/api/conversas"),
   criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
   conversa: (id: number) => call<ConversaAberta>("GET", `/api/conversas/${id}`),
   anexar,

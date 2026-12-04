@@ -427,3 +427,38 @@ def test_reading_writes_nothing(world):
     # A conversa lida não muda de lugar na lista da dona (A4).
     como(client, ANA)
     assert client.get("/api/conversas").json()["conversas"][0]["id"] == conv
+
+
+# ---------------------------------------------------------------- S2: o aviso no chat (critério 23)
+
+NOTICE = "O gestor do seu setor pode ler estas conversas."
+
+
+def test_the_collaborator_list_carries_the_notice_even_without_conversations(world):
+    client, _, _ = world
+    como(client, ANA)
+    body = client.get("/api/conversas").json()
+    assert body["conversas"] == []
+    assert body["aviso"] == NOTICE
+
+
+def test_the_collaborator_keeps_the_notice_with_conversations(world):
+    client, _, _ = world
+    conversation = _new(client, ANA)
+    _turn(client, ANA, conversation)
+    como(client, ANA)
+    body = client.get("/api/conversas").json()
+    assert [item["id"] for item in body["conversas"]] == [conversation]
+    assert body["aviso"] == NOTICE
+
+
+def test_the_manager_list_has_no_notice(world):
+    client, _, _ = world
+    conversation = _new(client, HELENA)
+    _turn(client, HELENA, conversation)
+    for manager in (HELENA, LUCIA):
+        como(client, manager)
+        response = client.get("/api/conversas")
+        assert response.status_code == 200
+        assert "aviso" in response.json()
+        assert response.json()["aviso"] is None

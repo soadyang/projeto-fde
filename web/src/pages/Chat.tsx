@@ -1,5 +1,6 @@
 import {
   CloseOutlined,
+  EyeOutlined,
   FilePdfOutlined,
   LoadingOutlined,
   MessageOutlined,
@@ -108,6 +109,8 @@ export function Chat() {
   const [falha, setFalha] = useState<Falha | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [painel, setPainel] = useState(false);
+  // O aviso de que o gestor do setor lê (porta 2) vem com a lista e não some enquanto ela recarrega (critério 25).
+  const [lidoPor, setLidoPor] = useState<string | null>(null);
   const [seguranca, setSeguranca] = useState<Load<string> | null>(null);
   const [conta, setConta] = useState<ContaLoad>({ kind: "loading" });
   const rolagem = useRef<HTMLDivElement>(null);
@@ -119,7 +122,10 @@ export function Chat() {
     setLista({ kind: "loading" });
     api
       .conversas()
-      .then((data) => setLista({ kind: "ready", data: data.conversas }))
+      .then((data) => {
+        setLista({ kind: "ready", data: data.conversas });
+        setLidoPor(data.aviso);
+      })
       .catch((failure: unknown) => setLista({ kind: "error", message: errorText(failure) }));
   }, []);
   useEffect(carregarLista, [carregarLista]);
@@ -327,6 +333,12 @@ export function Chat() {
 
         <div style={{ padding: "12px 16px 16px", borderTop: `1px solid ${token.colorBorderSecondary}` }}>
           <Flex vertical gap={8} style={{ maxWidth: 860, margin: "0 auto" }}>
+            {lidoPor && (
+              <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                <EyeOutlined aria-hidden style={{ marginRight: 6 }} />
+                {lidoPor}
+              </Typography.Text>
+            )}
             {aviso && <Alert type="error" showIcon title={aviso} closable={{ onClose: () => setAviso(null) }} role="alert" />}
             {anexo && (
               <Tag icon={<FilePdfOutlined />} closable={{ closeIcon: <CloseOutlined aria-label={`Tirar ${anexo.nome}`} /> }} onClose={() => setAnexo(null)} style={{ alignSelf: "flex-start", margin: 0, borderRadius: 999, padding: "2px 10px" }}>
