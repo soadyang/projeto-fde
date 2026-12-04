@@ -19,7 +19,7 @@ function monthLabel(month: string) {
 // ---------------------------------------------------------------- estado por bloco
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: UsoData };
 
-function BlockError({ message, onRetry }: { message?: string; onRetry: () => void }) {
+export function BlockError({ message, onRetry }: { message?: string; onRetry: () => void }) {
   return (
     <Alert
       type="error"

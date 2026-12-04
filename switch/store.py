@@ -530,6 +530,181 @@ class Store:
             sector["bonus_tokens"] = sector_bonus.get(sector["id"], 0)
         return {"sectors": sectors, "users": users, "events": events}
 
+    # ------------------------------------------------------------ conversas (door 1)
+
+    def create_conversation(self, user_id: int, sector_id: int | None) -> int:
+        now = _stamp()
+        with self._session() as con:
+            cur = con.execute(
+                """
+                INSERT INTO conversations (user_id, sector_id, title, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (user_id, sector_id, NEW_TITLE, now, now),
+            )
+            return int(cur.lastrowid)
+
+    def conversations(self, user_id: int) -> list[dict]:
+        with self._session() as con:
+            return [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT id, title, updated_at FROM conversations
+                    WHERE user_id = ?
+                    ORDER BY updated_at DESC, id DESC
+                    """,
+                    (user_id,),
+                )
+            ]
+
+    def conversation(self, conversation_id: int) -> dict | None:
+        with self._session() as con:
+            row = con.execute(
+                "SELECT id, user_id, sector_id, title, updated_at FROM conversations WHERE id = ?",
+                (conversation_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def turns(self, conversation_id: int) -> list[dict]:
+        with self._session() as con:
+            return [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT t.id, t.created_at, t.question, t.attachment_name,
+                           t.attachment_text, t.answer, e.route, e.route_reason,
+                           e.model_id, e.prompt_tokens, e.completion_tokens,
+                           e.total_tokens, e.cost_usd
+                    FROM turns t
+                    JOIN usage_events e ON e.id = t.usage_event_id
+                    WHERE t.conversation_id = ?
+                    ORDER BY t.id
+                    """,
+                    (conversation_id,),
+                )
+            ]
+
+    def add_attachment(self, conversation_id: int, name: str, text: str) -> int:
+        # Um anexo por pergunta: o que esperava e não foi usado sai.
+        with self._session() as con:
+            con.execute("DELETE FROM attachments WHERE conversation_id = ?", (conversation_id,))
+            cur = con.execute(
+                "INSERT INTO attachments (conversation_id, name, text, created_at) VALUES (?, ?, ?, ?)",
+                (conversation_id, name, text, _stamp()),
+            )
+            return int(cur.lastrowid)
+
+    def attachment(self, conversation_id: int, attachment_id: int) -> dict | None:
+        with self._session() as con:
+            row = con.execute(
+                "SELECT id, name, text FROM attachments WHERE id = ? AND conversation_id = ?",
+                (attachment_id, conversation_id),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def add_turn(
+        self,
+        *,
+        conversation_id: int,
+        user_id: int,
+        sector_id: int | None,
+        question: str,
+        attachment: dict | None,
+        answer: str,
+        route: str,
+        route_reason: str,
+        model_id: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        cost_usd: float,
+    ) -> dict:
+        """Grava o evento sem texto e o turno com o texto na mesma transação: os dois ou nenhum."""
+        moment = datetime.now().astimezone()
+        stamp = moment.isoformat(timespec="seconds")
+        with self.immediate() as con:
+            event = con.execute(
+                """
+                INSERT INTO usage_events (
+                    created_at, month_key, user_id, sector_id, event_type, route,
+                    route_reason, model_id, prompt_tokens, completion_tokens,
+                    total_tokens, cost_usd
+                ) VALUES (?, ?, ?, ?, 'turn', ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    stamp,
+                    moment.strftime("%Y-%m"),
+                    user_id,
+                    sector_id,
+                    route,
+                    route_reason,
+                    model_id,
+                    prompt_tokens,
+                    completion_tokens,
+                    prompt_tokens + completion_tokens,
+                    cost_usd,
+                ),
+            ).lastrowid
+            first = con.execute(
+                "SELECT COUNT(*) AS n FROM turns WHERE conversation_id = ?", (conversation_id,)
+            ).fetchone()["n"] == 0
+            turn = con.execute(
+                """
+                INSERT INTO turns (
+                    conversation_id, created_at, question, attachment_name,
+                    attachment_text, answer, usage_event_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    conversation_id,
+                    stamp,
+                    question,
+                    attachment["name"] if attachment else None,
+                    attachment["text"] if attachment else None,
+                    answer,
+                    event,
+                ),
+            ).lastrowid
+            if attachment:
+                con.execute("DELETE FROM attachments WHERE id = ?", (attachment["id"],))
+            if first:
+                con.execute(
+                    "UPDATE conversations SET title = ?, updated_at = ? WHERE id = ?",
+                    (conversation_title(question, attachment), stamp, conversation_id),
+                )
+            else:
+                con.execute(
+                    "UPDATE conversations SET updated_at = ? WHERE id = ?",
+                    (stamp, conversation_id),
+                )
+            row = con.execute(
+                """
+                SELECT t.id, t.created_at, t.question, t.attachment_name,
+                       t.attachment_text, t.answer, e.route, e.route_reason,
+                       e.model_id, e.prompt_tokens, e.completion_tokens,
+                       e.total_tokens, e.cost_usd
+                FROM turns t JOIN usage_events e ON e.id = t.usage_event_id
+                WHERE t.id = ?
+                """,
+                (turn,),
+            ).fetchone()
+            return dict(row)
+
+
+NEW_TITLE = "Nova conversa"
+TITLE_LENGTH = 60
+
+
+def conversation_title(question: str, attachment: dict | None) -> str:
+    text = " ".join((question or "").split())
+    if not text and attachment:
+        text = attachment["name"]
+    return text[:TITLE_LENGTH] or NEW_TITLE
+
+
+def _stamp() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
 
 def _month_now() -> str:
     return datetime.now().astimezone().strftime("%Y-%m")
@@ -658,6 +833,31 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id INTEGER NOT NULL REFERENCES users(id),
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS conversations (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    sector_id INTEGER REFERENCES sectors(id),
+    title TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS turns (
+    id INTEGER PRIMARY KEY,
+    conversation_id INTEGER NOT NULL REFERENCES conversations(id),
+    created_at TEXT NOT NULL,
+    question TEXT NOT NULL,
+    attachment_name TEXT,
+    attachment_text TEXT,
+    answer TEXT NOT NULL,
+    usage_event_id INTEGER NOT NULL UNIQUE REFERENCES usage_events(id)
+);
+CREATE TABLE IF NOT EXISTS attachments (
+    id INTEGER PRIMARY KEY,
+    conversation_id INTEGER NOT NULL REFERENCES conversations(id),
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL
 );
 """
 

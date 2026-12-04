@@ -12,12 +12,23 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from switch.auth import allowed
+from switch.conversa import (
+    ADMIN_DENIED,
+    EMPTY,
+    GATEWAY_FAILURE,
+    NOT_FOUND,
+    NOT_YOURS,
+    present_conversation,
+    present_turn,
+    turn_lines,
+)
+from switch.conversa import history as conversation_history
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pricing import cost_usd
-from switch.router import LOCAL_MODEL, decide
+from switch.router import decide
 from switch.session import (
     COOKIE,
     DENIED,
@@ -49,8 +60,6 @@ MODEL_SECTOR = {
     "setor-juridico": "juridico",
     "setor-rh": "rh",
 }
-
-GATEWAY_FAILURE = "Não foi possível obter resposta do modelo agora. Tente novamente."
 
 
 class _Web(StaticFiles):
@@ -129,12 +138,6 @@ def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | Non
         question = current.replace(attachment, " ").strip() if attachment and attachment in current else current
         if not question.strip() and not attachment:
             raise HTTPException(status_code=422, detail="Envie uma pergunta.")
-
-        # shortcut: prompt interno do Open WebUI começa com "### Task:", upgrade se uma pergunta real usar esse prefixo.
-        if question.lstrip().startswith("### Task:"):
-            return await _complete(
-                app, body, model, messages, LOCAL_MODEL, record=None
-            )
 
         decision = decide(question, attachment, history)
         if decision.route == "forte":
@@ -217,6 +220,94 @@ def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | Non
             raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
         request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
         return _opened(request, target)
+
+    @app.get("/api/conversas")
+    def listar_conversas(request: Request):
+        viewer = _chatter(request)
+        rows = request.app.state.store.conversations(viewer["id"])
+        return {"conversas": [present_conversation(row) for row in rows]}
+
+    @app.post("/api/conversas", status_code=201)
+    def criar_conversa(request: Request):
+        viewer = _chatter(request)
+        conversation_id = request.app.state.store.create_conversation(viewer["id"], viewer["sector_id"])
+        return {"id": conversation_id}
+
+    @app.get("/api/conversas/{conversation_id}")
+    def abrir_conversa(request: Request, conversation_id: int):
+        viewer = _chatter(request)
+        row = _own(request, viewer, conversation_id)
+        rate = _rate()
+        turns = request.app.state.store.turns(conversation_id)
+        return {
+            **present_conversation(row),
+            "turnos": [present_turn(turn, rate) for turn in turns],
+            "cotacao": rate_info(rate),
+        }
+
+    @app.put("/api/conversas/{conversation_id}/anexo")
+    async def anexar(request: Request, conversation_id: int):
+        viewer = _chatter(request)
+        _own(request, viewer, conversation_id)
+        data = await request.body()
+        try:
+            text = extract_text(request.headers.get("content-type", ""), data)
+        except Rejected:
+            request.app.state.store.add_event(
+                user_id=viewer["id"],
+                sector_id=viewer["sector_id"],
+                event_type="attachment_rejected",
+            )
+            raise HTTPException(status_code=422, detail=REFUSAL) from None
+        name = unquote(request.headers.get("x-filename") or "").strip() or "anexo.pdf"
+        attachment_id = request.app.state.store.add_attachment(conversation_id, name, text)
+        return {"anexo_id": attachment_id, "nome": name}
+
+    @app.post("/api/conversas/{conversation_id}/turnos")
+    async def perguntar(request: Request, conversation_id: int):
+        viewer = _chatter(request)
+        _own(request, viewer, conversation_id)
+        store = request.app.state.store
+        body = await _maybe_json(request)
+        raw = body.get("mensagem")
+        question = raw.strip() if isinstance(raw, str) else ""
+        attachment = None
+        attachment_id = body.get("anexo_id")
+        if attachment_id is not None:
+            if isinstance(attachment_id, bool) or not isinstance(attachment_id, int):
+                raise HTTPException(status_code=422, detail="Anexe o arquivo de novo.")
+            attachment = store.attachment(conversation_id, attachment_id)
+            if attachment is None:
+                raise HTTPException(status_code=422, detail="Anexe o arquivo de novo.")
+        if not question and attachment is None:
+            raise HTTPException(status_code=422, detail=EMPTY)
+
+        earlier = store.turns(conversation_id)
+        decision = decide(question, attachment["text"] if attachment else None, conversation_history(earlier))
+        if decision.route == "forte":
+            account = store.account(viewer["id"])
+            blocked = forte_block(viewer["role"], account["cap"], account["limit"], account["spent"])
+            if blocked:
+                store.add_event(
+                    user_id=viewer["id"],
+                    sector_id=viewer["sector_id"],
+                    event_type="blocked_by_limit",
+                    route="forte",
+                    route_reason="bloqueado por limite",
+                )
+                raise HTTPException(status_code=429, detail=blocked)
+        lines = turn_lines(
+            store=store,
+            gateway=request.app.state.gateway,
+            user=viewer,
+            conversation_id=conversation_id,
+            question=question,
+            attachment=attachment,
+            decision=decision,
+            earlier=earlier,
+            rate=_rate(),
+        )
+        return StreamingResponse(lines, media_type="application/x-ndjson")
 
     @app.get("/api/uso")
     def api_uso(
@@ -340,25 +431,23 @@ async def _complete(app, body, model, messages, model_id, record):
     except GatewayError:
         raise HTTPException(status_code=502, detail=GATEWAY_FAILURE) from None
     total = prompt_tokens + completion_tokens
-    visible = text
-    if record is not None:
-        user, sector, decision = record
-        app.state.store.add_event(
-            user_id=user["id"],
-            sector_id=sector["id"],
-            event_type="turn",
-            route=decision.route,
-            route_reason=decision.reason,
-            model_id=decision.model_id,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            cost_usd=float(cost_usd(decision.model_id, prompt_tokens, completion_tokens)),
-        )
-        account = app.state.store.account(user["id"])
-        counter, warning = usage_counter(
-            user["role"], account["cap"], account["limit"], account["spent"]
-        )
-        visible = text + footer(decision, prompt_tokens, completion_tokens, total, counter, warning)
+    user, sector, decision = record
+    app.state.store.add_event(
+        user_id=user["id"],
+        sector_id=sector["id"],
+        event_type="turn",
+        route=decision.route,
+        route_reason=decision.reason,
+        model_id=decision.model_id,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cost_usd=float(cost_usd(decision.model_id, prompt_tokens, completion_tokens)),
+    )
+    account = app.state.store.account(user["id"])
+    counter, warning = usage_counter(
+        user["role"], account["cap"], account["limit"], account["spent"]
+    )
+    visible = text + footer(decision, prompt_tokens, completion_tokens, total, counter, warning)
     if body.get("stream") is True:
         return StreamingResponse(_sse(visible, model), media_type="text/event-stream")
     return _completion(visible, model, prompt_tokens, completion_tokens, total)
@@ -393,6 +482,28 @@ def _viewer(request: Request) -> dict:
     if user is None:
         raise HTTPException(status_code=401, detail=NO_SESSION)
     return user
+
+
+def _chatter(request: Request) -> dict:
+    viewer = _viewer(request)
+    if viewer["role"] == "admin":
+        request.app.state.store.add_event(
+            user_id=viewer["id"], sector_id=viewer["sector_id"], event_type="access_denied"
+        )
+        raise HTTPException(status_code=403, detail=ADMIN_DENIED)
+    return viewer
+
+
+def _own(request: Request, viewer: dict, conversation_id: int) -> dict:
+    row = request.app.state.store.conversation(conversation_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    if row["user_id"] != viewer["id"]:
+        request.app.state.store.add_event(
+            user_id=viewer["id"], sector_id=viewer["sector_id"], event_type="access_denied"
+        )
+        raise HTTPException(status_code=403, detail=NOT_YOURS)
+    return row
 
 
 def _demo_only(request: Request) -> None:

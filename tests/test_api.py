@@ -354,18 +354,17 @@ def test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload(world):
     assert gateway.calls[-1][0] == "strong-gemini"
 
 
-def test_interface_task_is_not_a_turn(world):
+def test_task_prefix_is_an_ordinary_turn(world):
+    # Critério 36: o prefixo "### Task:" passa por decide e vira evento, como qualquer pergunta.
     client, gateway, db_path = world
-    task = (
-        "### Task:\nGenerate a concise title summarizing the chat history.\n"
-        + ("contexto " * 40)
-    )
-    response = _ask(client, task)
+    response = _ask(client, "### Task:\nGere um título curto")
     assert response.status_code == 200
     visible = response.json()["choices"][0]["message"]["content"]
-    assert "Rota:" not in visible
-    assert gateway.calls[0][0] == "local-qwen"
-    assert _events(db_path)[1] == []
+    assert "Rota: simples" in visible
+    assert gateway.calls[0][0] == "cheap-gemini"
+    _, rows = _events(db_path)
+    assert [row["event_type"] for row in rows] == ["turn"]
+    assert rows[0]["route"] == "simples"
 
 
 def test_network_error_becomes_gateway_error(monkeypatch):

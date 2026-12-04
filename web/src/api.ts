@@ -129,7 +129,104 @@ export const api = {
   elenco: () => call<{ elenco: Pessoa[] }>("GET", "/api/elenco"),
   trocar: (email: string) => call<Sessao>("POST", "/api/trocar", { email }),
   uso: () => call<Uso>("GET", "/api/uso"),
+  conversas: () => call<{ conversas: Conversa[] }>("GET", "/api/conversas"),
+  criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
+  conversa: (id: number) => call<ConversaAberta>("GET", `/api/conversas/${id}`),
+  anexar,
+  perguntar,
 };
+
+export type Rota = "numero" | "simples" | "forte";
+
+export type Conversa = { id: number; titulo: string; atualizada_em: string };
+
+export type Turno = Custo & {
+  id: number;
+  criado_em: string;
+  pergunta: string;
+  anexo: string | null;
+  resposta: string;
+  rota: Rota;
+  motivo: string;
+  modelo: string;
+  tokens_entrada: number;
+  tokens_saida: number;
+  tokens_total: number;
+};
+
+export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
+
+export type Conta = { limite: number | null; gasto: number; percentual: number | null; aviso: string | null; texto: string };
+
+export type LinhaRota = { tipo: "rota"; rota: Rota; motivo: string; modelo: string };
+
+export type Respondido = { turno: Turno; conversa: Conversa; conta: Conta; cotacao: Cotacao };
+
+/** O modelo falhou depois da linha da rota (critério 41): nada foi gravado. */
+export class ModelError extends Error {}
+
+async function failure(response: Response): Promise<ApiError> {
+  let detail = "Não foi possível concluir agora.";
+  try {
+    const data = await response.json();
+    if (data && typeof data.detail === "string") detail = data.detail;
+  } catch {
+    // corpo sem JSON: fica a frase padrão
+  }
+  if (response.status === 401) onExpired();
+  return new ApiError(response.status, detail);
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, { credentials: "same-origin", ...init });
+  } catch {
+    throw new ApiError(0, "Não foi possível falar com o servidor. Confira a conexão e tente de novo.");
+  }
+}
+
+async function anexar(id: number, file: File): Promise<{ anexo_id: number; nome: string }> {
+  const response = await send(`/api/conversas/${id}/anexo`, {
+    method: "PUT",
+    headers: { "Content-Type": file.type || "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
+    body: file,
+  });
+  if (!response.ok) throw await failure(response);
+  return response.json();
+}
+
+/** Resposta em duas linhas (door 7): `onRota` recebe a primeira antes de o modelo responder. */
+async function perguntar(id: number, mensagem: string, anexoId: number | null, onRota: (linha: LinhaRota) => void): Promise<Respondido> {
+  const response = await send(`/api/conversas/${id}/turnos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(anexoId === null ? { mensagem } : { mensagem, anexo_id: anexoId }),
+  });
+  if (!response.ok || !response.body) throw await failure(response);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    let chunk: ReadableStreamReadResult<string>;
+    try {
+      chunk = await reader.read();
+    } catch {
+      throw new ModelError("Não foi possível obter resposta do modelo agora. Tente novamente.");
+    }
+    if (chunk.value) buffer += chunk.value;
+    let cut: number;
+    while ((cut = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, cut).trim();
+      buffer = buffer.slice(cut + 1);
+      if (!line) continue;
+      const data = JSON.parse(line);
+      if (data.tipo === "rota") onRota(data as LinhaRota);
+      else if (data.tipo === "erro") throw new ModelError(data.detalhe);
+      else if (data.tipo === "resposta") return data as Respondido;
+    }
+    if (chunk.done) break;
+  }
+  throw new ModelError("Não foi possível obter resposta do modelo agora. Tente novamente.");
+}
 
 export function isProprio(uso: Uso): uso is UsoProprio {
   return "person" in uso;

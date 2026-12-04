@@ -6,6 +6,7 @@ import { api, PERFIL_LABEL, type Sessao } from "@/api";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
 import { pageVariants } from "@/components/motion";
+import { Chat } from "@/pages/Chat";
 import { Uso } from "@/pages/Uso";
 import { firstFor, go, menuFor, readHash, routes, type RouteKey } from "@/routes";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
@@ -32,7 +33,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, () => React.ReactNode>> = { uso: () => <Uso /> };
+const PAGES: Partial<Record<RouteKey, () => React.ReactNode>> = { chat: () => <Chat />, uso: () => <Uso /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

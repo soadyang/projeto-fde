@@ -9,7 +9,7 @@ type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean
 // Ordem do menu por perfil (critério 12). Cada item entra no menu na fatia que constrói a tela dele.
 export const routes: Record<RouteKey, Route> = {
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: false },
-  chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: false },
+  chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: false },
   uso: { label: "Uso", icon: <BarChartOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
