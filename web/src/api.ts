@@ -151,9 +151,38 @@ export const api = {
   definirLimite: (email: string, tokens: number | null) =>
     call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
+  indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
 };
 
 export type Rota = "numero" | "simples" | "forte";
+
+/** Um cartão do painel (critérios 65 a 74). `medido` nulo: "Ainda não medido.", sem número. */
+export type Indicador = {
+  id: "custo_conjunto" | "custo_turno" | "custo_pessoa" | "pessoas_ativas" | "rotas_certas" | "protecao";
+  titulo: string;
+  baseline: string | null;
+  meta: string | null;
+  medido: string | null;
+  medido_brl_label?: string;
+  atingida: boolean | null;
+  estado: string | null;
+  detalhe: string | null;
+  barra: { percent: number; rotulo: string } | null;
+  pessoas?: (Custo & { nome: string; email: string; destaque: boolean })[];
+  casos?: { id: string; bate: boolean; falha_conhecida: boolean; esperada: string; obtida: string }[];
+  periodo?: string;
+  fora?: number;
+  na_maquina?: number;
+};
+
+export type Indicadores = {
+  month: string;
+  nota_metas: string;
+  nao_medido: string;
+  indicadores: Indicador[];
+  protecao: Indicador;
+  cotacao: Cotacao;
+};
 
 export type Conversa = { id: number; titulo: string; atualizada_em: string };
 

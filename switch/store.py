@@ -485,6 +485,21 @@ class Store:
                 )
             ]
 
+    def number_route_models(self) -> dict[str, int]:
+        """Turnos da rota de número no registro inteiro, por modelo que respondeu (indicador de proteção)."""
+        with self._session() as con:
+            return {
+                row["model_id"] or "": int(row["turns"])
+                for row in con.execute(
+                    """
+                    SELECT model_id, COUNT(*) AS turns
+                    FROM usage_events
+                    WHERE event_type = 'turn' AND route = 'numero'
+                    GROUP BY model_id
+                    """
+                )
+            }
+
     def snapshot(self, month_key: str) -> dict:
         with self._session() as con:
             sectors = [

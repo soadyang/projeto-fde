@@ -1,0 +1,320 @@
+import {
+  AimOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  DashboardOutlined,
+  DollarOutlined,
+  ExperimentOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
+import { Reveal } from "@/components/motion";
+import { BlockError } from "@/pages/Uso";
+import { tint } from "@/theme/accents";
+import { useThemeState } from "@/theme/theme-context";
+
+type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Painel };
+
+const ICON: Record<Indicador["id"], ReactNode> = {
+  custo_conjunto: <DollarOutlined />,
+  custo_turno: <DashboardOutlined />,
+  custo_pessoa: <UserOutlined />,
+  pessoas_ativas: <TeamOutlined />,
+  rotas_certas: <ExperimentOutlined />,
+  protecao: <SafetyCertificateOutlined />,
+};
+
+function monthLabel(month: string) {
+  const [year, m] = month.split("-").map(Number);
+  const name = new Date(year, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`;
+}
+
+// ---------------------------------------------------------------- peças do cartão
+function Estado({ card, onAccent }: { card: Indicador; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  if (card.estado === null) return null;
+  const ok = card.atingida === true;
+  // No cartão amarelo a pílula é tinta de on-accent com texto on-accent (DESIGN.md, KPI); o ícone diz o estado.
+  const accentStyle = onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid, border: "none" } : null;
+  return (
+    <Tag color={ok ? "success" : "error"} variant="filled" icon={ok ? <CheckCircleOutlined /> : <CloseCircleOutlined />} style={{ margin: 0, borderRadius: 999, ...accentStyle }}>
+      {card.estado}
+    </Tag>
+  );
+}
+
+function Medido({ card, naoMedido, cotacao, onAccent }: { card: Indicador; naoMedido: string; cotacao: Cotacao; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  const fg = onAccent ? token.colorTextLightSolid : undefined;
+  if (card.medido === null) {
+    return (
+      <Typography.Text strong style={{ display: "block", fontSize: 20, color: fg ?? token.colorTextSecondary }} data-testid={`${card.id}-nao-medido`}>
+        {naoMedido}
+      </Typography.Text>
+    );
+  }
+  return (
+    <div>
+      <Typography.Text className="tabular" style={{ display: "block", fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: fg }} data-testid={`${card.id}-medido`}>
+        {card.medido}
+      </Typography.Text>
+      {cotacao && card.medido_brl_label && (
+        <Typography.Text style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
+          {card.medido_brl_label} estimado, cotação de {cotacao.label}
+        </Typography.Text>
+      )}
+      {card.detalhe && <Typography.Text style={{ display: "block", marginTop: 4, color: onAccent ? tint(token.colorTextLightSolid, 0.8) : token.colorTextSecondary }}>{card.detalhe}</Typography.Text>}
+    </div>
+  );
+}
+
+function Barra({ card, onAccent }: { card: Indicador; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  if (!card.barra) return null;
+  return (
+    <div>
+      <Progress
+        percent={Math.min(card.barra.percent, 100)}
+        showInfo={false}
+        strokeColor={onAccent ? token.colorTextLightSolid : card.atingida === false ? token.colorError : token.colorSuccess}
+        railColor={onAccent ? tint(token.colorTextLightSolid, 0.15) : undefined}
+        aria-label={card.barra.rotulo}
+      />
+      <Typography.Text style={{ fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>{card.barra.rotulo}</Typography.Text>
+    </div>
+  );
+}
+
+function Metas({ card, onAccent }: { card: Indicador; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  const items = [
+    card.baseline !== null && { key: "baseline", label: "Baseline", children: card.baseline },
+    card.meta !== null && { key: "meta", label: "Meta", children: card.meta },
+    card.periodo && { key: "periodo", label: "Período", children: card.periodo },
+  ].filter(Boolean) as { key: string; label: string; children: string }[];
+  if (items.length === 0) return null;
+  const color = onAccent ? token.colorTextLightSolid : undefined;
+  return (
+    <Descriptions
+      size="small"
+      column={1}
+      items={items}
+      styles={{ label: { color: onAccent ? tint(token.colorTextLightSolid, 0.7) : undefined, width: 84 }, content: { color } }}
+    />
+  );
+}
+
+function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
+  const { token } = theme.useToken();
+  if (!card.pessoas || card.pessoas.length === 0) return null;
+  return (
+    <Flex vertical gap={2} role="list" aria-label="Custo de cada pessoa no mês">
+      {card.pessoas.map((p) => (
+        <Flex
+          key={p.email}
+          role="listitem"
+          justify="space-between"
+          align="center"
+          gap={8}
+          style={{ padding: "6px 10px", borderRadius: 8, background: p.destaque ? tint(token.colorPrimary, 0.18) : undefined }}
+        >
+          <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+            <Typography.Text strong={p.destaque} ellipsis>
+              {p.nome}
+            </Typography.Text>
+            {p.destaque && (
+              <Tag variant="filled" style={{ margin: 0, borderRadius: 999, background: token.colorPrimary, color: token.colorTextLightSolid }}>
+                mais cara
+              </Tag>
+            )}
+          </Flex>
+          <Flex vertical align="flex-end">
+            <span className="tabular">{p.cost_label}</span>
+            {cotacao && p.cost_brl_label && (
+              <Typography.Text type="secondary" style={{ fontSize: 12 }} className="tabular">
+                {p.cost_brl_label} estimado
+              </Typography.Text>
+            )}
+          </Flex>
+        </Flex>
+      ))}
+    </Flex>
+  );
+}
+
+function Casos({ card }: { card: Indicador }) {
+  if (!card.casos || card.casos.length === 0) return null;
+  return (
+    <Flex gap={6} wrap role="list" aria-label="Casos de avaliação">
+      {card.casos.map((c) => (
+        <Tooltip key={c.id} title={`${c.id}: esperada ${c.esperada}, obtida ${c.obtida}${c.falha_conhecida ? ". Falha conhecida" : ""}`} placement="top">
+          <Tag
+            role="listitem"
+            tabIndex={0}
+            color={c.bate ? "success" : "error"}
+            variant="filled"
+            icon={c.bate ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
+            className="tabular"
+            style={{ margin: 0 }}
+            aria-label={`${c.id}: esperada ${c.esperada}, obtida ${c.obtida}`}
+          >
+            {c.id}
+          </Tag>
+        </Tooltip>
+      ))}
+    </Flex>
+  );
+}
+
+function Protecao({ card }: { card: Indicador }) {
+  const { token } = theme.useToken();
+  if (card.fora === undefined || card.na_maquina === undefined) return null;
+  return (
+    <Flex gap={12} wrap>
+      <Flex vertical style={{ padding: "8px 12px", borderRadius: 8, background: token.colorFillTertiary, minWidth: 120 }}>
+        <Typography.Text className="tabular" strong style={{ fontSize: 20 }}>
+          {card.na_maquina}
+        </Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          ficaram na máquina
+        </Typography.Text>
+      </Flex>
+      <Flex vertical style={{ padding: "8px 12px", borderRadius: 8, background: card.fora > 0 ? token.colorErrorBg : token.colorFillTertiary, minWidth: 120 }}>
+        <Typography.Text className="tabular" strong style={{ fontSize: 20 }}>
+          {card.fora}
+        </Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          respondidos fora
+        </Typography.Text>
+      </Flex>
+    </Flex>
+  );
+}
+
+function IndicatorCard({ card, painel, index, focal = false }: { card: Indicador; painel: Painel; index: number; focal?: boolean }) {
+  const { token } = theme.useToken();
+  const { mode } = useThemeState();
+  const onAccent = focal && mode === "dark";
+  return (
+    <Reveal index={index}>
+      <Card
+        data-testid={`card-${card.id}`}
+        title={
+          <Flex align="center" gap={8} style={{ color: onAccent ? token.colorTextLightSolid : undefined }}>
+            {ICON[card.id]}
+            <span style={{ whiteSpace: "normal" }}>{card.titulo}</span>
+          </Flex>
+        }
+        extra={<Estado card={card} onAccent={onAccent} />}
+        style={{ height: "100%", background: onAccent ? token.colorPrimary : undefined, border: onAccent ? "none" : undefined }}
+        styles={{ header: onAccent ? { borderBottomColor: tint(token.colorTextLightSolid, 0.15) } : undefined, body: { padding: 20 } }}
+      >
+        <Flex vertical gap={14}>
+          <Medido card={card} naoMedido={painel.nao_medido} cotacao={painel.cotacao} onAccent={onAccent} />
+          {card.medido !== null && <Barra card={card} onAccent={onAccent} />}
+          {card.medido !== null && card.id === "protecao" && <Protecao card={card} />}
+          {card.medido !== null && <Pessoas card={card} cotacao={painel.cotacao} />}
+          {card.medido !== null && <Casos card={card} />}
+          <Metas card={card} onAccent={onAccent} />
+        </Flex>
+      </Card>
+    </Reveal>
+  );
+}
+
+// ---------------------------------------------------------------- carregando e erro
+function CardSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <Card styles={{ body: { padding: 20 } }} style={{ height: "100%" }}>
+      <Skeleton active title={{ width: "50%" }} paragraph={{ rows, width: ["35%", "90%", "70%", "60%"] }} />
+    </Card>
+  );
+}
+
+function Loading() {
+  return (
+    <Row gutter={[16, 16]} aria-busy="true">
+      <Col xs={24} lg={12}>
+        <CardSkeleton rows={4} />
+      </Col>
+      <Col xs={24} lg={12}>
+        <CardSkeleton rows={4} />
+      </Col>
+      <Col xs={24} lg={12}>
+        <CardSkeleton rows={6} />
+      </Col>
+      <Col xs={24} lg={12}>
+        <CardSkeleton rows={4} />
+      </Col>
+      <Col xs={24} lg={14}>
+        <CardSkeleton rows={4} />
+      </Col>
+      <Col xs={24} lg={10}>
+        <CardSkeleton rows={4} />
+      </Col>
+    </Row>
+  );
+}
+
+// ---------------------------------------------------------------- página
+export function Indicadores() {
+  const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const fetchPainel = useCallback(() => {
+    setLoad({ kind: "loading" });
+    api
+      .indicadores()
+      .then((data) => setLoad({ kind: "ready", data }))
+      .catch((failure: unknown) => setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
+  }, []);
+  useEffect(fetchPainel, [fetchPainel]);
+
+  const painel = load.kind === "ready" ? load.data : null;
+  const card = (id: Indicador["id"]) => painel?.indicadores.find((c) => c.id === id);
+
+  return (
+    <>
+      <Flex vertical gap={4} style={{ margin: "4px 0 20px" }}>
+        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+          Indicadores
+        </Typography.Title>
+        <Typography.Text type="secondary">{painel ? `${monthLabel(painel.month)}, mês corrente` : "Mês corrente"}</Typography.Text>
+        {painel && (
+          <Flex align="center" gap={6}>
+            <AimOutlined aria-hidden />
+            <Typography.Text id="nota-metas">{painel.nota_metas}</Typography.Text>
+          </Flex>
+        )}
+      </Flex>
+
+      {load.kind === "loading" && <Loading />}
+      {load.kind === "error" && (
+        <Card styles={{ body: { padding: 20 } }}>
+          <BlockError message={load.message} onRetry={fetchPainel} />
+        </Card>
+      )}
+      {painel && (
+        <Row gutter={[16, 16]}>
+          {[
+            { c: card("custo_conjunto"), lg: 12, focal: true },
+            { c: card("custo_turno"), lg: 12 },
+            { c: card("custo_pessoa"), lg: 12 },
+            { c: card("pessoas_ativas"), lg: 12 },
+            { c: card("rotas_certas"), lg: 14 },
+            { c: painel.protecao, lg: 10 },
+          ].map(({ c, lg, focal }, index) =>
+            c ? (
+              <Col xs={24} lg={lg} key={c.id}>
+                <IndicatorCard card={c} painel={painel} index={index} focal={focal} />
+              </Col>
+            ) : null,
+          )}
+        </Row>
+      )}
+    </>
+  );
+}

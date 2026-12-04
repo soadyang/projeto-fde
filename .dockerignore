@@ -1,7 +1,8 @@
 .git
 .env
 data
-medicoes
+medicoes/*
+!medicoes/20261130T081633329158.json
 showcase
 design-system
 docs

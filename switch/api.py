@@ -25,6 +25,7 @@ from switch.conversa import (
 )
 from switch.conversa import history as conversation_history
 from switch.gateway import GatewayError, LiteLLMGateway
+from switch.indicators import build as build_indicators, load_casos, load_medicao
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
@@ -55,6 +56,9 @@ from switch.usage import (
     scope_snapshot,
     with_brl,
 )
+
+MEDICAO = "medicoes/20261130T081633329158.json"
+ONLY_ADMIN_PANEL = "Só o administrador vê os indicadores."
 
 MODEL_SECTOR = {
     "setor-financeiro": "financeiro",
@@ -93,7 +97,15 @@ class AttachmentCache:
         return None
 
 
-def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | None = None) -> FastAPI:
+def create_app(
+    *,
+    db_path: str,
+    gateway,
+    api_key: str,
+    web_dir: str | Path | None = None,
+    medicao_path: str | Path | None = None,
+    evals_path: str | Path | None = None,
+) -> FastAPI:
     app = FastAPI()
     store = Store(db_path)
     store.init()
@@ -103,6 +115,8 @@ def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | Non
     app.state.gateway = gateway
     app.state.api_key = api_key
     app.state.cache = AttachmentCache()
+    app.state.medicao_path = Path(medicao_path if medicao_path is not None else os.environ.get("SWITCH_MEDICAO", MEDICAO))
+    app.state.evals_path = Path(evals_path if evals_path is not None else os.environ.get("SWITCH_EVALS", "evals/casos.jsonl"))
 
     @app.get("/v1/models")
     def models(request: Request):
@@ -315,6 +329,29 @@ def create_app(*, db_path: str, gateway, api_key: str, web_dir: str | Path | Non
         viewer = _chatter(request)
         rate = _rate()
         return {**account_view(request.app.state.store, viewer, rate), "cotacao": rate_info(rate)}
+
+    @app.get("/api/indicadores")
+    def indicadores(request: Request, month: str | None = None):
+        viewer = _viewer(request)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail=ONLY_ADMIN_PANEL)
+        try:
+            month_key = parse_month(month)
+        except UsageInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        store = request.app.state.store
+        snap = store.snapshot(month_key)
+        payload = report(snap["sectors"], snap["users"], snap["events"], month=month_key, machine_monthly_usd=None)
+        panel = build_indicators(
+            payload,
+            load_medicao(request.app.state.medicao_path),
+            load_casos(request.app.state.evals_path),
+            store.number_route_models(),
+        )
+        rate = _rate()
+        shown = with_brl(panel, rate)
+        shown["cotacao"] = rate_info(rate)
+        return shown
 
     @app.get("/api/uso")
     def api_uso(
