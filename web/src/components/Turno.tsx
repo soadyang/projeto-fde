@@ -1,6 +1,6 @@
 import { CloudServerOutlined, FilePdfOutlined, RocketOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { Flex, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import type { Cotacao, Rota, Turno } from "@/api";
 import { Dinheiro } from "@/pages/Uso";
@@ -66,8 +66,14 @@ export function Pergunta({ texto, anexo }: { texto: string; anexo: string | null
 }
 
 export function Entra({ children }: { children: ReactNode }) {
+  // O reducedMotion do MotionConfig não alcança o transform escrito como texto: com a preferência ligada, só a opacidade anima.
+  const reduce = useReducedMotion();
   return (
-    <motion.div initial={{ opacity: 0, transform: "translateY(8px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }} transition={{ duration: 0.3, ease }}>
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(8px)" }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px)" }}
+      transition={{ duration: 0.3, ease }}
+    >
       {children}
     </motion.div>
   );
