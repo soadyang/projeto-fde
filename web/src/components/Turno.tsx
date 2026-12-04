@@ -35,8 +35,8 @@ export function RotaTag({ rota, motivo, leitura = false }: { rota: Rota; motivo:
   const style = rota === "forte" ? { background: token.colorPrimary, color: token.colorTextLightSolid } : undefined;
   return (
     <Flex align="center" gap={8} wrap>
-      <Tooltip title={leitura ? HINT_LEITURA[rota] : info.hint}>
-        <Tag variant="filled" icon={info.icon} style={{ margin: 0, borderRadius: 999, fontWeight: 600, ...style }}>
+      <Tooltip title={leitura ? HINT_LEITURA[rota] : info.hint} trigger={["hover", "focus"]}>
+        <Tag tabIndex={0} className="rota-tag" variant="filled" icon={info.icon} style={{ margin: 0, borderRadius: 999, fontWeight: 600, ...style }}>
           {info.label}
         </Tag>
       </Tooltip>

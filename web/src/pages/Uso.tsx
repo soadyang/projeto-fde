@@ -26,6 +26,8 @@ export function BlockError({ message, onRetry }: { message?: string; onRetry: ()
       showIcon
       title={FAILED}
       description={message}
+      // Num bloco estreito o botão desce para baixo do texto, em vez de espremer o título.
+      styles={{ root: { flexWrap: "wrap", rowGap: 8 }, section: { flex: "1 1 180px" } }}
       action={
         <Button size="small" icon={<ReloadOutlined />} onClick={onRetry}>
           Tentar de novo
