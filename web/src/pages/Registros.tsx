@@ -1,4 +1,4 @@
-import { ClearOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
+import { ClearOutlined, DownOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, RightOutlined, StopOutlined } from "@ant-design/icons";
 import { Button, Card, Col, Empty, Flex, Grid, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
@@ -8,7 +8,7 @@ import { go } from "@/routes";
 import { tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
-import { BlockBoundary, BlockError, Dinheiro, monthLabel } from "@/pages/Uso";
+import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
 
 // Frases do plano (critérios 8, 9 e 13, A3): a banca lê estas.
 const SEM_TEXTO = "O texto das conversas não entra no registro.";
@@ -34,6 +34,8 @@ const OPCOES_ROTA = [
   { value: "simples", label: "simples" },
   { value: "forte", label: "forte" },
 ];
+// A imagem do Empty reserva 100 px; o ícone tem 32 e fica junto da frase (P4).
+const ICONE_VAZIO = { height: "auto" };
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
 type Pessoa = Sessao["pessoa"];
@@ -138,6 +140,22 @@ function TipoTag({ registro }: { registro: Registro }) {
 
 const turno = (r: Registro) => r.event_type === "turn";
 
+// O mesmo desenho do Dinheiro de "Uso", com o valor em dólar sem partir no meio (A1, M1);
+// a linha do real quebra entre palavras.
+function Custo({ registro, cotacao }: { registro: Registro; cotacao: Cotacao }) {
+  const { token } = theme.useToken();
+  return (
+    <span className="tabular">
+      <span style={{ whiteSpace: "nowrap" }}>{registro.cost_label}</span>
+      {cotacao && registro.cost_brl_label && (
+        <Typography.Text style={{ display: "block", fontSize: 12, color: token.colorTextSecondary }}>
+          {registro.cost_brl_label} estimado, cotação de {cotacao.label}
+        </Typography.Text>
+      )}
+    </span>
+  );
+}
+
 // Cada campo de um registro, desenhado de um jeito só para a tabela e para a linha aberta em 390 px.
 const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotacao) => ReactNode }> = {
   quem: {
@@ -145,17 +163,17 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
     draw: (r) => (
       <Flex vertical style={{ minWidth: 0 }}>
         <span>{r.name}</span>
-        <Typography.Text type="secondary" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
+        <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
           {r.email}
         </Typography.Text>
       </Flex>
     ),
   },
-  setor: { titulo: "Setor", draw: (r) => r.sector },
+  setor: { titulo: "Setor", draw: (r) => <span style={{ whiteSpace: "nowrap" }}>{r.sector}</span> },
   rota: { titulo: "Rota", draw: (r) => (r.route ? <RotaTag rota={r.route} motivo="" leitura /> : NADA) },
   motivo: { titulo: "Motivo", draw: (r) => r.route_reason || NADA },
-  modelo: { titulo: "Modelo", draw: (r) => (r.model_id ? <Typography.Text code>{r.model_id}</Typography.Text> : NADA) },
-  tokens: { titulo: "Tokens", draw: (r) => (turno(r) ? <span className="tabular">{r.tokens_label}</span> : NADA) },
+  modelo: { titulo: "Modelo", draw: (r) => (r.model_id ? <Typography.Text code style={{ whiteSpace: "nowrap" }}>{r.model_id}</Typography.Text> : NADA) },
+  tokens: { titulo: "Tokens", draw: (r) => (turno(r) ? <span className="tabular" style={{ whiteSpace: "nowrap" }}>{r.tokens_label}</span> : NADA) },
 };
 
 function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa; onLimpar: () => void }) {
@@ -169,17 +187,36 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
     (key) => !(key === "quem" && pessoa.perfil === "colaborador") && !(key === "setor" && pessoa.perfil !== "admin"),
   );
 
-  const quando = { title: "Quando", key: "quando", render: (_: unknown, r: Registro) => <span className="tabular" style={{ whiteSpace: "nowrap" }}>{when(r.created_at)}</span> };
-  const tipo = { title: "Tipo", key: "tipo", render: (_: unknown, r: Registro) => <TipoTag registro={r} /> };
+  // Em 390 px a data e a hora podem ir em duas linhas: a largura fica para o custo (M1).
+  const quando = { title: "Quando", key: "quando", render: (_: unknown, r: Registro) => <span className="tabular" style={{ whiteSpace: mobile ? "normal" : "nowrap" }}>{when(r.created_at)}</span> };
+  // Em 390 px a coluna "Tipo" mede a etiqueta mais longa; na linha de turno a etiqueta é curta, e a
+  // célula do tipo ocupa também a do custo, para o valor usar a largura que sobra ao lado (M1).
+  const tipo = {
+    title: "Tipo",
+    key: "tipo",
+    ...(mobile ? { onCell: (r: Registro) => ({ colSpan: turno(r) ? 2 : 1 }) } : {}),
+    render: (_: unknown, r: Registro) =>
+      mobile && turno(r) ? (
+        <Flex justify="space-between" align="flex-start" gap={12}>
+          <TipoTag registro={r} />
+          <span style={{ textAlign: "right" }}>
+            <Custo registro={r} cotacao={cotacao} />
+          </span>
+        </Flex>
+      ) : (
+        <TipoTag registro={r} />
+      ),
+  };
   const custo = {
     title: "Custo",
     key: "custo",
     align: "right" as const,
     // Em tela larga o custo fica preso à direita: a tabela rola por dentro do cartão sem esconder o valor.
-    ...(mobile ? {} : { width: 200, fixed: "right" as const }),
-    render: (_: unknown, r: Registro) => (turno(r) ? <Dinheiro custo={r} cotacao={cotacao} /> : NADA),
+    ...(mobile ? { onCell: (r: Registro) => ({ colSpan: turno(r) ? 0 : 1 }) } : { width: 160, fixed: "right" as const }),
+    render: (_: unknown, r: Registro) => (turno(r) ? <Custo registro={r} cotacao={cotacao} /> : NADA),
   };
-  const meio = campos.map((key) => ({ title: CAMPO[key].titulo, key, render: (_: unknown, r: Registro) => CAMPO[key].draw(r, cotacao) }));
+  // O motivo quebra entre palavras numa largura fixa; o resto mede o próprio conteúdo (A1).
+  const meio = campos.map((key) => ({ title: CAMPO[key].titulo, key, ...(key === "motivo" ? { width: 110 } : {}), render: (_: unknown, r: Registro) => CAMPO[key].draw(r, cotacao) }));
   // Em 390 px ficam quando, tipo e custo; o resto abre na linha, pelo botão de expandir, que o toque e o Tab alcançam.
   const columns: TableColumnsType<Registro> = mobile ? [quando, tipo, custo] : [quando, ...meio.slice(0, campos.indexOf("rota")), tipo, ...meio.slice(campos.indexOf("rota")), custo];
 
@@ -192,10 +229,24 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
       rowKey="id"
       dataSource={data.events}
       columns={columns}
-      scroll={mobile ? undefined : { x: pessoa.perfil === "admin" ? 1100 : 960 }}
+      // "max-content" deixa a tabela no layout automático: cada coluna mede o próprio conteúdo e, se
+      // não couber, a tabela rola dentro do cartão em vez de uma etiqueta cobrir a vizinha (A1).
+      scroll={mobile ? undefined : { x: "max-content" }}
       expandable={
         mobile
           ? {
+              columnWidth: 40,
+              // Botão de 24 px, o alvo mínimo da WCAG 2.2 (P3); os nomes são os do locale pt-BR do antd.
+              expandIcon: ({ expanded, record, onExpand }) => (
+                <Button
+                  type="text"
+                  size="small"
+                  aria-label={expanded ? "Colapsar linha" : "Expandir linha"}
+                  aria-expanded={expanded}
+                  icon={expanded ? <DownOutlined /> : <RightOutlined />}
+                  onClick={(event) => onExpand(record, event)}
+                />
+              ),
               expandedRowRender: (r) => (
                 <Flex vertical gap={8}>
                   {campos.map((key) => (
@@ -225,7 +276,7 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
 function Vazio({ pessoa }: { pessoa: Pessoa }) {
   const admin = pessoa.perfil === "admin";
   return (
-    <Empty image={<FileSearchOutlined style={{ fontSize: 32 }} />} description={
+    <Empty image={<FileSearchOutlined style={{ fontSize: 32 }} />} styles={{ image: ICONE_VAZIO }} description={
       <Flex vertical gap={4}>
         <Typography.Text strong>{VAZIO}</Typography.Text>
         <Typography.Text type="secondary">{admin ? VAZIO_PASSO_ADMIN : VAZIO_PASSO_CHAT}</Typography.Text>
@@ -243,7 +294,7 @@ function Vazio({ pessoa }: { pessoa: Pessoa }) {
 function VazioFiltro({ onLimpar }: { onLimpar: () => void }) {
   return (
     <div style={{ padding: 20 }}>
-      <Empty image={<FilterOutlined style={{ fontSize: 32 }} />} description={<Typography.Text strong>{VAZIO_FILTRO}</Typography.Text>}>
+      <Empty image={<FilterOutlined style={{ fontSize: 32 }} />} styles={{ image: ICONE_VAZIO }} description={<Typography.Text strong>{VAZIO_FILTRO}</Typography.Text>}>
         <Button icon={<ClearOutlined />} onClick={onLimpar}>
           Limpar filtros
         </Button>
@@ -300,13 +351,14 @@ function ListaSkeleton() {
 type ListaProps = {
   load: Load;
   filtrando: boolean;
+  erroLista: string | null;
   filtro: FiltroRegistros;
   pessoa: Pessoa;
   onFiltro: (filtro: FiltroRegistros) => void;
   onRetry: () => void;
 };
 
-function ListaBloco({ load, filtrando, filtro, pessoa, onFiltro, onRetry }: ListaProps) {
+function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, onFiltro, onRetry }: ListaProps) {
   // O mês sem registro não tem o que filtrar (critério 13): os controles saem junto com a lista.
   const mesVazio = load.kind === "ready" && load.data.empty;
   return (
@@ -322,12 +374,12 @@ function ListaBloco({ load, filtrando, filtro, pessoa, onFiltro, onRetry }: List
       >
         {!mesVazio && <Filtros filtro={filtro} onChange={onFiltro} />}
         {(load.kind === "loading" || filtrando) && <ListaSkeleton />}
-        {load.kind === "error" && !filtrando && (
+        {(load.kind === "error" || erroLista !== null) && !filtrando && (
           <div style={{ padding: 20 }}>
-            <BlockError message={load.message} onRetry={onRetry} />
+            <BlockError message={load.kind === "error" ? load.message : (erroLista ?? "")} onRetry={onRetry} />
           </div>
         )}
-        {load.kind === "ready" && !filtrando && (
+        {load.kind === "ready" && erroLista === null && !filtrando && (
           <BlockBoundary onRetry={onRetry}>
             {load.data.empty ? (
               <div style={{ padding: 20 }}>
@@ -350,11 +402,14 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
   const [filtro, setFiltro] = useState<FiltroRegistros>(SEM_FILTRO);
   // Enquanto a chamada do filtro corre, só a lista mostra o carregando; as contagens ficam.
   const [filtrando, setFiltrando] = useState(false);
+  // Critério 15: a falha da troca de um filtro fica só na lista; as contagens já na tela não dependem do filtro (AD-044).
+  const [erroLista, setErroLista] = useState<string | null>(null);
   // Só a última chamada desenha: a resposta de um filtro já trocado é descartada.
   const pedido = useRef(0);
 
   const buscar = useCallback((escolhido: FiltroRegistros, soLista: boolean) => {
     const atual = ++pedido.current;
+    setErroLista(null);
     if (soLista) setFiltrando(true);
     else {
       setFiltrando(false);
@@ -366,7 +421,10 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
         if (atual === pedido.current) setLoad({ kind: "ready", data });
       })
       .catch((failure: unknown) => {
-        if (atual === pedido.current) setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" });
+        if (atual !== pedido.current) return;
+        const message = failure instanceof ApiError ? failure.message : "";
+        if (soLista) setErroLista(message);
+        else setLoad({ kind: "error", message });
       })
       .finally(() => {
         if (atual === pedido.current) setFiltrando(false);
@@ -404,7 +462,7 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
         <BlockBoundary onRetry={fetchRegistros}>
           <Contagens load={load} onRetry={fetchRegistros} />
         </BlockBoundary>
-        <ListaBloco load={load} filtrando={filtrando} filtro={filtro} pessoa={pessoa} onFiltro={filtrar} onRetry={fetchRegistros} />
+        <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} onFiltro={filtrar} onRetry={fetchRegistros} />
       </Flex>
     </>
   );

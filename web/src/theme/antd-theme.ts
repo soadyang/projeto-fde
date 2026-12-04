@@ -164,7 +164,8 @@ function components(mode: Mode): ThemeConfig["components"] {
       inkBarColor: dark ? palette.accent : m.text,
     },
     Menu: { itemSelectedBg: palette.accent, itemSelectedColor: palette.onAccent, horizontalItemSelectedColor: dark ? palette.accent : m.text },
-    Pagination: { itemActiveBg: palette.accent, itemActiveColor: palette.onAccent },
+    // Sob o ponteiro o número da página ativa continua preto sobre o amarelo (claro e escuro).
+    Pagination: { itemActiveBg: palette.accent, itemActiveColor: palette.onAccent, itemActiveColorHover: palette.onAccent },
     // No claro o amarelo não é texto nem traço fino: rádio e botão de rádio marcados ficam em preto;
     // o botão de rádio "solid" marcado continua amarelo com texto preto.
     Radio: {
