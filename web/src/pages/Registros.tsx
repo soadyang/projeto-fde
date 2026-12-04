@@ -1,7 +1,7 @@
-import { FileSearchOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Empty, Flex, Grid, Row, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, type Cotacao, type Registro, type Registros as RegistrosData, type Sessao, type TipoRegistro } from "@/api";
+import { ClearOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Empty, Flex, Grid, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
 import { RotaTag, when } from "@/components/Turno";
 import { go } from "@/routes";
@@ -15,8 +15,25 @@ const SEM_TEXTO = "O texto das conversas não entra no registro.";
 const VAZIO = "Nenhum registro neste mês.";
 const VAZIO_PASSO_CHAT = "Os registros aparecem aqui depois da primeira pergunta no chat.";
 const VAZIO_PASSO_ADMIN = "Os registros aparecem aqui quando alguém usar o chat.";
+const VAZIO_FILTRO = "Nenhum registro com este filtro.";
 const NADA = "—";
 const POR_PAGINA = 20;
+const SEM_FILTRO: FiltroRegistros = { event_type: null, route: null };
+// "Todos" é o valor vazio do Select; o filtro em uso é null (critério 19).
+const TODOS = "todos";
+const OPCOES_TIPO = [
+  { value: TODOS, label: "Todos os tipos" },
+  { value: "turn", label: "turno" },
+  { value: "blocked_by_limit", label: "bloqueado por limite" },
+  { value: "access_denied", label: "entrada recusada" },
+  { value: "attachment_rejected", label: "anexo recusado" },
+];
+const OPCOES_ROTA = [
+  { value: TODOS, label: "Todas as rotas" },
+  { value: "numero", label: "número" },
+  { value: "simples", label: "simples" },
+  { value: "forte", label: "forte" },
+];
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
 type Pessoa = Sessao["pessoa"];
@@ -141,7 +158,7 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
   tokens: { titulo: "Tokens", draw: (r) => (turno(r) ? <span className="tabular">{r.tokens_label}</span> : NADA) },
 };
 
-function Lista({ data, pessoa }: { data: RegistrosData; pessoa: Pessoa }) {
+function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa; onLimpar: () => void }) {
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
   const [page, setPage] = useState(1);
@@ -165,6 +182,9 @@ function Lista({ data, pessoa }: { data: RegistrosData; pessoa: Pessoa }) {
   const meio = campos.map((key) => ({ title: CAMPO[key].titulo, key, render: (_: unknown, r: Registro) => CAMPO[key].draw(r, cotacao) }));
   // Em 390 px ficam quando, tipo e custo; o resto abre na linha, pelo botão de expandir, que o toque e o Tab alcançam.
   const columns: TableColumnsType<Registro> = mobile ? [quando, tipo, custo] : [quando, ...meio.slice(0, campos.indexOf("rota")), tipo, ...meio.slice(campos.indexOf("rota")), custo];
+
+  // Critério 23: o mês tem registro, o filtro não trouxe nenhum.
+  if (data.events.length === 0) return <VazioFiltro onLimpar={onLimpar} />;
 
   return (
     <Table<Registro>
@@ -220,6 +240,52 @@ function Vazio({ pessoa }: { pessoa: Pessoa }) {
   );
 }
 
+function VazioFiltro({ onLimpar }: { onLimpar: () => void }) {
+  return (
+    <div style={{ padding: 20 }}>
+      <Empty image={<FilterOutlined style={{ fontSize: 32 }} />} description={<Typography.Text strong>{VAZIO_FILTRO}</Typography.Text>}>
+        <Button icon={<ClearOutlined />} onClick={onLimpar}>
+          Limpar filtros
+        </Button>
+      </Empty>
+    </div>
+  );
+}
+
+// Critério 19: dois controles com rótulo visível; escolher já filtra, sem botão de consultar.
+function Filtros({ filtro, onChange }: { filtro: FiltroRegistros; onChange: (filtro: FiltroRegistros) => void }) {
+  const { token } = theme.useToken();
+  const rotulo = { display: "block", marginBottom: 4, fontWeight: 500, color: token.colorTextSecondary };
+  return (
+    <Row gutter={[12, 12]} style={{ padding: "16px 20px" }}>
+      <Col xs={24} sm={12} lg={6}>
+        <label htmlFor="registros-tipo" style={rotulo}>
+          Tipo
+        </label>
+        <Select
+          id="registros-tipo"
+          style={{ width: "100%" }}
+          options={OPCOES_TIPO}
+          value={filtro.event_type ?? TODOS}
+          onChange={(value: string) => onChange({ ...filtro, event_type: value === TODOS ? null : (value as TipoRegistro) })}
+        />
+      </Col>
+      <Col xs={24} sm={12} lg={6}>
+        <label htmlFor="registros-rota" style={rotulo}>
+          Rota
+        </label>
+        <Select
+          id="registros-rota"
+          style={{ width: "100%" }}
+          options={OPCOES_ROTA}
+          value={filtro.route ?? TODOS}
+          onChange={(value: string) => onChange({ ...filtro, route: value === TODOS ? null : (value as Rota) })}
+        />
+      </Col>
+    </Row>
+  );
+}
+
 function ListaSkeleton() {
   return (
     <Flex vertical gap={14} aria-busy="true" style={{ padding: 20 }}>
@@ -231,7 +297,18 @@ function ListaSkeleton() {
   );
 }
 
-function ListaBloco({ load, pessoa, onRetry }: { load: Load; pessoa: Pessoa; onRetry: () => void }) {
+type ListaProps = {
+  load: Load;
+  filtrando: boolean;
+  filtro: FiltroRegistros;
+  pessoa: Pessoa;
+  onFiltro: (filtro: FiltroRegistros) => void;
+  onRetry: () => void;
+};
+
+function ListaBloco({ load, filtrando, filtro, pessoa, onFiltro, onRetry }: ListaProps) {
+  // O mês sem registro não tem o que filtrar (critério 13): os controles saem junto com a lista.
+  const mesVazio = load.kind === "ready" && load.data.empty;
   return (
     <Reveal index={4}>
       <Card
@@ -241,12 +318,26 @@ function ListaBloco({ load, pessoa, onRetry }: { load: Load; pessoa: Pessoa; onR
             <span>Registros do mês</span>
           </Flex>
         }
-        styles={{ body: { padding: load.kind === "ready" && !load.data.empty ? 0 : 20 } }}
+        styles={{ body: { padding: 0 } }}
       >
-        {load.kind === "loading" && <ListaSkeleton />}
-        {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
-        {load.kind === "ready" && (
-          <BlockBoundary onRetry={onRetry}>{load.data.empty ? <Vazio pessoa={pessoa} /> : <Lista data={load.data} pessoa={pessoa} />}</BlockBoundary>
+        {!mesVazio && <Filtros filtro={filtro} onChange={onFiltro} />}
+        {(load.kind === "loading" || filtrando) && <ListaSkeleton />}
+        {load.kind === "error" && !filtrando && (
+          <div style={{ padding: 20 }}>
+            <BlockError message={load.message} onRetry={onRetry} />
+          </div>
+        )}
+        {load.kind === "ready" && !filtrando && (
+          <BlockBoundary onRetry={onRetry}>
+            {load.data.empty ? (
+              <div style={{ padding: 20 }}>
+                <Vazio pessoa={pessoa} />
+              </div>
+            ) : (
+              // A chave muda com o filtro: a lista nova abre na página 1 (critério 22).
+              <Lista key={`${filtro.event_type ?? TODOS}-${filtro.route ?? TODOS}`} data={load.data} pessoa={pessoa} onLimpar={() => onFiltro(SEM_FILTRO)} />
+            )}
+          </BlockBoundary>
         )}
       </Card>
     </Reveal>
@@ -256,14 +347,39 @@ function ListaBloco({ load, pessoa, onRetry }: { load: Load; pessoa: Pessoa; onR
 // ---------------------------------------------------------------- página
 export function Registros({ pessoa }: { pessoa: Pessoa }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const fetchRegistros = useCallback(() => {
-    setLoad({ kind: "loading" });
+  const [filtro, setFiltro] = useState<FiltroRegistros>(SEM_FILTRO);
+  // Enquanto a chamada do filtro corre, só a lista mostra o carregando; as contagens ficam.
+  const [filtrando, setFiltrando] = useState(false);
+  // Só a última chamada desenha: a resposta de um filtro já trocado é descartada.
+  const pedido = useRef(0);
+
+  const buscar = useCallback((escolhido: FiltroRegistros, soLista: boolean) => {
+    const atual = ++pedido.current;
+    if (soLista) setFiltrando(true);
+    else {
+      setFiltrando(false);
+      setLoad({ kind: "loading" });
+    }
     api
-      .registros()
-      .then((data) => setLoad({ kind: "ready", data }))
-      .catch((failure: unknown) => setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
+      .registros(escolhido)
+      .then((data) => {
+        if (atual === pedido.current) setLoad({ kind: "ready", data });
+      })
+      .catch((failure: unknown) => {
+        if (atual === pedido.current) setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" });
+      })
+      .finally(() => {
+        if (atual === pedido.current) setFiltrando(false);
+      });
   }, []);
-  useEffect(fetchRegistros, [fetchRegistros]);
+
+  useEffect(() => buscar(SEM_FILTRO, false), [buscar]);
+  // "Atualizar" e "Tentar de novo" refazem a chamada com os filtros em uso (critério 16).
+  const fetchRegistros = useCallback(() => buscar(filtro, false), [buscar, filtro]);
+  const filtrar = (novo: FiltroRegistros) => {
+    setFiltro(novo);
+    buscar(novo, load.kind === "ready");
+  };
 
   const month = load.kind === "ready" ? monthLabel(load.data.month) : null;
 
@@ -288,7 +404,7 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
         <BlockBoundary onRetry={fetchRegistros}>
           <Contagens load={load} onRetry={fetchRegistros} />
         </BlockBoundary>
-        <ListaBloco load={load} pessoa={pessoa} onRetry={fetchRegistros} />
+        <ListaBloco load={load} filtrando={filtrando} filtro={filtro} pessoa={pessoa} onFiltro={filtrar} onRetry={fetchRegistros} />
       </Flex>
     </>
   );

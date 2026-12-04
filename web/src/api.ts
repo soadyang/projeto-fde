@@ -177,8 +177,17 @@ export const api = {
     call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
-  registros: () => call<Registros>("GET", "/api/registros"),
+  registros: (filtro: FiltroRegistros) => {
+    const query = new URLSearchParams();
+    if (filtro.event_type) query.set("event_type", filtro.event_type);
+    if (filtro.route) query.set("route", filtro.route);
+    const qs = query.toString();
+    return call<Registros>("GET", qs ? `/api/registros?${qs}` : "/api/registros");
+  },
 };
+
+/** Os filtros de "Registros"; `null` é "Todos". O `switch` filtra `events`, e `summary` vem de antes dos filtros. */
+export type FiltroRegistros = { event_type: TipoRegistro | null; route: Rota | null };
 
 export type Rota = "numero" | "simples" | "forte";
 
