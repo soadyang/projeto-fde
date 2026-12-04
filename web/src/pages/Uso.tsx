@@ -6,7 +6,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
 
-const FAILED = "Não foi possível carregar. Tentar de novo";
+const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
