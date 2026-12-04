@@ -21,6 +21,7 @@ design-system/
 .claude/skills/*-design-system/
 CLAUDE.local.md
 .claude/settings.local.json
+.vscode/
 docs/*.pdf
 
 # Sincronização de pasta
