@@ -314,9 +314,14 @@ export function Uso({ perfil }: { perfil: Perfil }) {
       </Flex>
 
       {load.kind === "ready" && isProprio(load.data) ? (
-        <Proprio load={load} data={load.data} onRetry={fetchUso} />
+        <BlockBoundary onRetry={fetchUso}>
+          <Proprio load={load} data={load.data} onRetry={fetchUso} />
+        </BlockBoundary>
       ) : load.kind === "ready" ? (
-        <Equipe load={load} data={load.data as UsoEquipe} onRetry={fetchUso} />
+        // Resposta num formato que os blocos não desenham: o erro fica aqui, e o app continua de pé.
+        <BlockBoundary onRetry={fetchUso}>
+          <Equipe load={load} data={load.data as UsoEquipe} onRetry={fetchUso} />
+        </BlockBoundary>
       ) : perfil !== "colaborador" ? (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
@@ -415,7 +420,8 @@ function Equipe({ load, data, onRetry }: { load: Load; data: UsoEquipe; onRetry:
         </Block>
       </Col>
       {data.sectors.map((sector, index) => (
-        <Col xs={24} key={sector.slug}>
+        // Um item que não dá para desenhar quebra dentro do bloco dele, não aqui fora.
+        <Col xs={24} key={sector?.slug ?? index}>
           <BlockBoundary onRetry={onRetry}>
             <SectorCard sector={sector} cotacao={data.cotacao} index={index + 3} />
           </BlockBoundary>
