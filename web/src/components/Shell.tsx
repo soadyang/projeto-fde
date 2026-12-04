@@ -8,7 +8,7 @@ import { CastDrawer } from "@/components/CastDrawer";
 import { usePageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
 import { Equipe } from "@/pages/Equipe";
-import { Uso } from "@/pages/Uso";
+import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
 import { Indicadores } from "@/pages/Indicadores";
 import { firstFor, go, menuFor, readHash, routes, type RouteKey } from "@/routes";
@@ -220,7 +220,8 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
                   }
                 />
               ) : (
-                PAGES[page]?.(pessoa)
+                // Tela que quebra ao desenhar: o erro fica no lugar dela, e o menu e o cabeçalho continuam de pé.
+                <BlockBoundary onRetry={() => undefined}>{PAGES[page]?.(pessoa)}</BlockBoundary>
               )}
             </motion.div>
           </AnimatePresence>

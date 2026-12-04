@@ -38,7 +38,7 @@ export function BlockError({ message, onRetry }: { message?: string; onRetry: ()
 }
 
 // Um bloco que quebra ao desenhar mostra o erro só nele; o resto continua de pé.
-class BlockBoundary extends Component<{ children: ReactNode; onRetry: () => void }, { failed: boolean }> {
+export class BlockBoundary extends Component<{ children: ReactNode; onRetry: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
