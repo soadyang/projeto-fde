@@ -1,29 +1,25 @@
 import {
   CloseOutlined,
-  CloudServerOutlined,
   FilePdfOutlined,
   LoadingOutlined,
   MessageOutlined,
   PaperClipOutlined,
   PlusOutlined,
   ReloadOutlined,
-  RocketOutlined,
   SafetyCertificateOutlined,
   SendOutlined,
-  ThunderboltOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import { Alert, Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Tag, Tooltip, Typography, Upload, theme } from "antd";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type Rota, type Turno } from "@/api";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type Turno } from "@/api";
 import { BarraUso, type ContaLoad } from "@/components/BarraUso";
-import { BlockError, Dinheiro } from "@/pages/Uso";
+import { ConversaSkeleton, Entra, Pergunta, RotaTag, TurnoView, when } from "@/components/Turno";
+import { BlockError } from "@/pages/Uso";
 
 const EMPTY_LIST = "Nenhuma conversa ainda. Escreva a primeira pergunta.";
 const NEW_HINT = "Conversa nova. Escreva a primeira pergunta.";
-const fmt = (n: number) => n.toLocaleString("pt-BR");
-const ease = [0.22, 1, 0.36, 1] as const;
 
 type Load<T> = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: T };
 type Aberta = { turnos: Turno[]; cotacao: Cotacao };
@@ -31,88 +27,9 @@ type Anexo = { anexo_id: number; nome: string };
 type Pendente = { pergunta: string; anexo: string | null; rota: LinhaRota | null };
 type Falha = { pergunta: string; anexo: Anexo | null; detalhe: string };
 
-const ROTA: Record<Rota, { label: string; icon: ReactNode; hint: string }> = {
-  numero: { label: "Rota de número", icon: <CloudServerOutlined />, hint: "Respondida na máquina, sem sair da empresa." },
-  simples: { label: "Rota simples", icon: <ThunderboltOutlined />, hint: "Modelo barato, não gasta o seu limite." },
-  forte: { label: "Rota forte", icon: <RocketOutlined />, hint: "Modelo forte, gasta o seu limite do mês." },
-};
-
-function when(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
 const errorText = (failure: unknown) => (failure instanceof ApiError || failure instanceof ModelError ? failure.message : "Não foi possível concluir agora.");
 
 // ---------------------------------------------------------------- peças do turno
-function RotaTag({ rota, motivo }: { rota: Rota; motivo: string }) {
-  const { token } = theme.useToken();
-  const info = ROTA[rota];
-  // A rota forte é a que gasta: preenchimento amarelo com texto on-accent (DESIGN.md).
-  const style = rota === "forte" ? { background: token.colorPrimary, color: token.colorTextLightSolid } : undefined;
-  return (
-    <Flex align="center" gap={8} wrap>
-      <Tooltip title={info.hint}>
-        <Tag variant="filled" icon={info.icon} style={{ margin: 0, borderRadius: 999, fontWeight: 600, ...style }}>
-          {info.label}
-        </Tag>
-      </Tooltip>
-      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-        {motivo}
-      </Typography.Text>
-    </Flex>
-  );
-}
-
-function Pergunta({ texto, anexo }: { texto: string; anexo: string | null }) {
-  const { token } = theme.useToken();
-  return (
-    <Flex vertical align="flex-end" gap={6}>
-      {anexo && (
-        <Tag icon={<FilePdfOutlined />} style={{ margin: 0, borderRadius: 999 }}>
-          {anexo}
-        </Tag>
-      )}
-      {texto && (
-        <div style={{ maxWidth: "min(640px, 88%)", background: token.colorFillSecondary, borderRadius: 14, padding: "10px 14px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-          {texto}
-        </div>
-      )}
-    </Flex>
-  );
-}
-
-function Entra({ children }: { children: ReactNode }) {
-  return (
-    <motion.div initial={{ opacity: 0, transform: "translateY(8px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }} transition={{ duration: 0.3, ease }}>
-      {children}
-    </motion.div>
-  );
-}
-
-function TurnoView({ turno, cotacao }: { turno: Turno; cotacao: Cotacao }) {
-  const { token } = theme.useToken();
-  return (
-    <Flex vertical gap={10}>
-      <Pergunta texto={turno.pergunta} anexo={turno.anexo} />
-      <Flex vertical gap={8}>
-        <RotaTag rota={turno.rota} motivo={turno.motivo} />
-        <Typography.Paragraph style={{ margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{turno.resposta}</Typography.Paragraph>
-        <Flex gap={16} wrap align="flex-start" style={{ fontSize: 12, color: token.colorTextSecondary }}>
-          <Typography.Text code style={{ fontSize: 12 }}>
-            {turno.modelo}
-          </Typography.Text>
-          <span className="tabular">
-            {fmt(turno.tokens_entrada)} + {fmt(turno.tokens_saida)} = {fmt(turno.tokens_total)} tokens
-          </span>
-          <Dinheiro custo={turno} cotacao={cotacao} />
-        </Flex>
-      </Flex>
-    </Flex>
-  );
-}
-
 function PendenteView({ pendente }: { pendente: Pendente }) {
   return (
     <Flex vertical gap={10} aria-live="polite">
@@ -125,21 +42,6 @@ function PendenteView({ pendente }: { pendente: Pendente }) {
         </Tag>
       )}
       <Skeleton active title={false} paragraph={{ rows: 2, width: ["90%", "60%"] }} />
-    </Flex>
-  );
-}
-
-function ConversaSkeleton() {
-  return (
-    <Flex vertical gap={24} style={{ padding: 20 }}>
-      {[0, 1].map((i) => (
-        <Flex vertical gap={10} key={i}>
-          <Flex justify="flex-end">
-            <Skeleton.Button active style={{ width: 220, height: 40, borderRadius: 14 }} />
-          </Flex>
-          <Skeleton active title={{ width: 140 }} paragraph={{ rows: 3, width: ["95%", "85%", "40%"] }} />
-        </Flex>
-      ))}
     </Flex>
   );
 }

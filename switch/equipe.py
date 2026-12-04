@@ -1,0 +1,20 @@
+"""A leitura das conversas da equipe pelo gestor (porta 1 do plano `leitura-gestor`)."""
+
+from switch.conversa import present_conversation
+
+ONLY_MANAGER = "Só o gestor lê as conversas da equipe."
+ADMIN_NO_READ = "O administrador não lê conversas."
+NOT_TEAM = "Esta conversa não é da sua equipe."
+
+
+def present_team(people: list[dict], conversations: list[dict]) -> dict:
+    """Cada colaborador com as conversas dele, na ordem que chegam; `vazio` se ninguém tem conversa."""
+    by_person = {person["id"]: [] for person in people}
+    for row in conversations:
+        if row["user_id"] in by_person:
+            by_person[row["user_id"]].append(present_conversation(row))
+    pessoas = [
+        {"email": person["email"], "nome": person["name"], "conversas": by_person[person["id"]]}
+        for person in people
+    ]
+    return {"pessoas": pessoas, "vazio": not any(pessoa["conversas"] for pessoa in pessoas)}

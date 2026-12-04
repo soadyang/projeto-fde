@@ -24,6 +24,7 @@ from switch.conversa import (
     turn_lines,
 )
 from switch.conversa import history as conversation_history
+from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, present_team
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.indicators import build as build_indicators, load_casos, load_medicao
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
@@ -325,6 +326,30 @@ def create_app(
         )
         return StreamingResponse(lines, media_type="application/x-ndjson")
 
+    @app.get("/api/equipe")
+    def equipe(request: Request):
+        viewer = _manager(request)
+        people, conversations = request.app.state.store.team(viewer["sector_id"])
+        return present_team(people, conversations)
+
+    @app.get("/api/equipe/conversas/{conversation_id}")
+    def ler_conversa(request: Request, conversation_id: int):
+        viewer = _manager(request)
+        store = request.app.state.store
+        row = store.conversation(conversation_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=NOT_FOUND)
+        author = store.team_author(conversation_id, viewer["sector_id"])
+        if author is None:
+            _deny(request, viewer, NOT_TEAM)
+        rate = _rate()
+        return {
+            **present_conversation(row),
+            "pessoa": {"email": author["email"], "nome": author["name"]},
+            "turnos": [present_turn(turn, rate) for turn in store.turns(conversation_id)],
+            "cotacao": rate_info(rate),
+        }
+
     @app.get("/api/conta")
     def conta(request: Request):
         viewer = _chatter(request)
@@ -536,6 +561,23 @@ def _chatter(request: Request) -> dict:
             user_id=viewer["id"], sector_id=viewer["sector_id"], event_type="access_denied"
         )
         raise HTTPException(status_code=403, detail=ADMIN_DENIED)
+    return viewer
+
+
+def _deny(request: Request, viewer: dict, detail: str):
+    request.app.state.store.add_event(
+        user_id=viewer["id"], sector_id=viewer["sector_id"], event_type="access_denied"
+    )
+    raise HTTPException(status_code=403, detail=detail)
+
+
+def _manager(request: Request) -> dict:
+    """Sessão, depois perfil: só o gestor passa, antes de qualquer conferência do id."""
+    viewer = _viewer(request)
+    if viewer["role"] == "admin":
+        _deny(request, viewer, ADMIN_NO_READ)
+    if viewer["role"] != "gestor":
+        _deny(request, viewer, ONLY_MANAGER)
     return viewer
 
 

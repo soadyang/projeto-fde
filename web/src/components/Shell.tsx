@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
 import { pageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
+import { Equipe } from "@/pages/Equipe";
 import { Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
 import { Indicadores } from "@/pages/Indicadores";
@@ -35,7 +36,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { indicadores: () => <Indicadores />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

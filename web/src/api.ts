@@ -171,6 +171,8 @@ export const api = {
   anexar,
   perguntar,
   conta: () => call<Conta & { cotacao: Cotacao }>("GET", "/api/conta"),
+  equipe: () => call<Equipe>("GET", "/api/equipe"),
+  conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
     call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
@@ -224,6 +226,15 @@ export type Turno = Custo & {
 };
 
 export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
+
+/** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
+export type PessoaEquipe = { email: string; nome: string; conversas: Conversa[] };
+
+/** `vazio`: ninguém da equipe tem conversa; a tela mostra o vazio por ele, sem contar. */
+export type Equipe = { pessoas: PessoaEquipe[]; vazio: boolean };
+
+/** A conversa de um colaborador, só leitura, com quem a escreveu. */
+export type ConversaEquipe = ConversaAberta & { pessoa: { email: string; nome: string } };
 
 export type EstadoConta = "normal" | "aviso" | "bloqueio" | "sem_limite";
 

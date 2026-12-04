@@ -590,6 +590,50 @@ class Store:
                 )
             ]
 
+    def team(self, sector_id: int | None) -> tuple[list[dict], list[dict]]:
+        """Os colaboradores do setor, por nome e e-mail, e as conversas deles gravadas no setor que têm turno."""
+        with self._session() as con:
+            people = [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT id, email, name FROM users
+                    WHERE role = 'colaborador' AND sector_id = ?
+                    ORDER BY name, email
+                    """,
+                    (sector_id,),
+                )
+            ]
+            conversations = [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT c.id, c.user_id, c.title, c.updated_at
+                    FROM conversations c
+                    JOIN users u ON u.id = c.user_id
+                    WHERE u.role = 'colaborador' AND u.sector_id = ? AND c.sector_id = ?
+                      AND EXISTS (SELECT 1 FROM turns WHERE turns.conversation_id = c.id)
+                    ORDER BY c.updated_at DESC, c.id DESC
+                    """,
+                    (sector_id, sector_id),
+                )
+            ]
+        return people, conversations
+
+    def team_author(self, conversation_id: int, sector_id: int | None) -> dict | None:
+        """Quem escreveu a conversa, se for colaborador do setor e a conversa foi gravada nele; senão `None`."""
+        with self._session() as con:
+            row = con.execute(
+                """
+                SELECT u.email, u.name
+                FROM conversations c
+                JOIN users u ON u.id = c.user_id
+                WHERE c.id = ? AND u.role = 'colaborador' AND u.sector_id = ? AND c.sector_id = ?
+                """,
+                (conversation_id, sector_id, sector_id),
+            ).fetchone()
+        return dict(row) if row else None
+
     def conversation(self, conversation_id: int) -> dict | None:
         with self._session() as con:
             row = con.execute(
