@@ -6,15 +6,19 @@ services:
     volumes:
       - ollama:/root/.ollama
     gpus: all
+    environment:
+      # Negativo: o modelo não sai da memória por tempo parado, e a rota de número não volta a pagar a carga.
+      OLLAMA_KEEP_ALIVE: "-1"
 
-  # Baixa o modelo local uma vez. Não segura o chat: se ainda não terminou, a rota local responde 502.
+  # Baixa o modelo local uma vez, o carrega e gera uma resposta curta: a primeira leitura de prompt depois da carga é a lenta.
+  # Não segura o chat: se ainda não terminou, a rota local responde 502.
   ollama-pull:
     image: ollama/ollama:latest
     depends_on:
       - ollama
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["/bin/sh", "-c", "i=0; while [ $$i -lt 20 ]; do ollama pull qwen2.5:7b && exit 0; i=$$((i+1)); sleep 3; done; exit 1"]
+    entrypoint: ["/bin/sh", "-c", "i=0; while [ $$i -lt 20 ]; do ollama pull qwen2.5:7b && { ollama run qwen2.5:7b 'Responda apenas: ok' > /dev/null || true; exit 0; }; i=$$((i+1)); sleep 3; done; exit 1"]
     restart: "no"
 
   litellm:
