@@ -1,5 +1,5 @@
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type Variants } from "motion/react";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -41,8 +41,17 @@ const pageVariantsReduced: Variants = {
   exit: { opacity: 0, transition: { duration: 0.16 } },
 };
 
+// O Shell fica montado a sessão inteira e o useReducedMotion só lê a preferência ao montar: aqui ela é ouvida.
+const reduceQuery = "(prefers-reduced-motion: reduce)";
+const watchReduce = (changed: () => void) => {
+  const media = window.matchMedia(reduceQuery);
+  media.addEventListener("change", changed);
+  return () => media.removeEventListener("change", changed);
+};
+
 export function usePageVariants(): Variants {
-  return useReducedMotion() ? pageVariantsReduced : pageVariants;
+  const reduce = useSyncExternalStore(watchReduce, () => window.matchMedia(reduceQuery).matches);
+  return reduce ? pageVariantsReduced : pageVariants;
 }
 
 // Contagem até o valor; com movimento reduzido vai direto.

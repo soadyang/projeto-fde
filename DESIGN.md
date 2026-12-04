@@ -278,7 +278,7 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 - **Entrada ao rolar:** blocos sobem 16 px em 0,45 s, com 60 ms de atraso por índice, uma vez só.
 - **Hover:** cartão sobe 3 a 4 px numa mola sem quique (`bounce: 0`, 0,25 s).
 - **Curva:** `cubic-bezier(0.22, 1, 0.36, 1)` em tudo que não é mola.
-- Com `prefers-reduced-motion`, a contagem vai direto ao valor e os deslocamentos do hover da lateral somem. Modal, Drawer, Dropdown, Collapse e message ficam com a animação do antd.
+- Com `prefers-reduced-motion`, a entrada de rota, a entrada ao rolar e a entrada do turno animam só a opacidade, a contagem vai direto ao valor e os deslocamentos do hover da lateral somem. Modal, Drawer, Dropdown, Collapse e message ficam com a animação do antd.
 
 ## Do's and Don'ts
 
