@@ -219,7 +219,8 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
     sector_rows = []
     for sector in sectors:
         bucket = _blank()
-        for event in by_sector.get(sector["id"], []):
+        sector_events = by_sector.get(sector["id"], [])
+        for event in sector_events:
             _add(bucket, event)
         pairs = []
         people = []
@@ -227,9 +228,11 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             if user.get("sector_id") != sector["id"] or user.get("role") == "admin":
                 continue
             person = _blank()
-            for event in by_user.get(user["id"], []):
-                if event.get("sector_id") == sector["id"]:
-                    _add(person, event)
+            person_events = [
+                event for event in by_user.get(user["id"], []) if event.get("sector_id") == sector["id"]
+            ]
+            for event in person_events:
+                _add(person, event)
             base_limit = user.get("monthly_limit_tokens")
             bonus = int(user.get("bonus_tokens") or 0)
             pairs.append((base_limit, bonus))
@@ -249,6 +252,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             label = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
             row["percent_label"] = label if not state else f"{label} {state}"
             row["warning"] = WARNING if pct is not None and pct >= 80 else None
+            row.update(_estimate_part(person_events, PERSON_ESTIMATE))
             people.append(row)
         people.sort(key=lambda row: (-row["tokens"], row["name"].casefold()))
         base_cap = sector.get("monthly_cap_tokens")
@@ -265,6 +269,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         public["reserve_tokens"] = None if room is None else room - distributed
         public["cap_notice"] = NO_CAP_PAGE if base_cap is None else None
         public["notice"] = EMPTY_MONTH if sum(public["turns"].values()) == 0 else None
+        public.update(_estimate_part(sector_events, SECTOR_ESTIMATE))
         sector_rows.append(public)
     sector_rows.sort(key=lambda row: (row["notice"] is not None, row["name"].casefold()))
 
@@ -374,6 +379,23 @@ def _estimate(events, machine: Decimal | None) -> dict:
         result["estimated_net_usd"] = f"{net:.6f}"
         result["estimated_net_label"] = f"{format_usd(net)} estimado"
     return result
+
+
+# Porta 2: setor e pessoa usam os nomes do total; nenhum dos dois tem saldo.
+SECTOR_ESTIMATE = (
+    "estimated_numero_usd",
+    "estimated_numero_label",
+    "estimated_simples_usd",
+    "estimated_simples_label",
+    "estimated_gross_usd",
+    "estimated_gross_label",
+)
+PERSON_ESTIMATE = ("estimated_gross_usd", "estimated_gross_label")
+
+
+def _estimate_part(events, keys) -> dict:
+    full = _estimate(events, None)
+    return {key: full[key] for key in keys}
 
 
 def parse_event_type(value: str | None) -> str | None:

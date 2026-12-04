@@ -22,7 +22,21 @@ export type Custo = {
 
 export type Cotacao = { usd_brl: string; label: string } | null;
 
-export type PessoaUso = Custo & {
+/** Economia de uma linha da tabela de pessoas: só o total (P2), sem saldo (porta 2). */
+export type EconomiaPessoa = {
+  estimated_gross_label: string;
+  estimated_gross_brl_label?: string;
+};
+
+/** Economia de um setor: as duas rotas e o total, nos nomes do total da página, sem saldo (porta 2). */
+export type EconomiaSetor = EconomiaPessoa & {
+  estimated_numero_label: string;
+  estimated_numero_brl_label?: string;
+  estimated_simples_label: string;
+  estimated_simples_brl_label?: string;
+};
+
+export type PessoaUso = Custo & EconomiaPessoa & {
   name: string;
   email: string;
   role: Perfil;
@@ -37,7 +51,7 @@ export type PessoaUso = Custo & {
   warning: string | null;
 };
 
-export type SetorUso = Custo & {
+export type SetorUso = Custo & EconomiaSetor & {
   name: string;
   slug: string;
   tokens: number;
@@ -62,14 +76,8 @@ export type ResumoSetor = {
 export type ModeloUso = Custo & { model_id: string; tokens: number; turns: Turnos };
 
 /** Economia estimada do alcance de quem pergunta, em rótulos prontos do switch. O gestor recebe máquina e saldo nulos (P4). */
-export type Economia = {
+export type Economia = EconomiaSetor & {
   estimated_empty: boolean;
-  estimated_numero_label: string;
-  estimated_numero_brl_label?: string;
-  estimated_simples_label: string;
-  estimated_simples_brl_label?: string;
-  estimated_gross_label: string;
-  estimated_gross_brl_label?: string;
   estimated_net_label: string | null;
   estimated_net_brl_label?: string;
   machine_label: string | null;

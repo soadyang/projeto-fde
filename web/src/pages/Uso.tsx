@@ -215,11 +215,12 @@ function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotaca
       rowKey="email"
       pagination={false}
       dataSource={people}
-      scroll={{ x: 520 }}
+      scroll={{ x: 680 }}
       columns={[
         { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><span>{name}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
         { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
         { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
+        { title: "Economia estimada", key: "economia", align: "right", render: (_: unknown, row) => <Valor label={row.estimated_gross_label} brl={row.estimated_gross_brl_label} cotacao={cotacao} /> },
         { title: "Limite (rota forte)", dataIndex: "percent_label", align: "right", render: (label: string) => <span className="tabular">{label}</span> },
       ]}
     />
@@ -245,6 +246,17 @@ function SectorCard({ sector, cotacao, index }: { sector: SetorUso; cotacao: Cot
               {fmt(sector.tokens)} tokens
             </Typography.Text>
             <Rotas turns={sector.turns} />
+          </Flex>
+          <Flex vertical gap={8} style={{ maxWidth: 440 }}>
+            <Linha nome="Rota de número">
+              <Valor label={sector.estimated_numero_label} brl={sector.estimated_numero_brl_label} cotacao={cotacao} />
+            </Linha>
+            <Linha nome="Rota simples">
+              <Valor label={sector.estimated_simples_label} brl={sector.estimated_simples_brl_label} cotacao={cotacao} />
+            </Linha>
+            <Linha nome="Economia estimada">
+              <Valor label={sector.estimated_gross_label} brl={sector.estimated_gross_brl_label} cotacao={cotacao} />
+            </Linha>
           </Flex>
           {sector.notice && <Typography.Text type="secondary">{sector.notice}</Typography.Text>}
           {sector.cap_notice && <Typography.Text type="secondary">{sector.cap_notice}</Typography.Text>}

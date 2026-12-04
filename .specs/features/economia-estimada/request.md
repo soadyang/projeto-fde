@@ -99,3 +99,35 @@ Antes de tudo, leia:
 Restrições: a regra das rotas, do limite, do registro e da frase de segurança não se reabre, e decide e as palavras-chave não mudam. switch/router.py e switch/limits.py ficam fora do diff. O plano aprovado autoriza editar e commitar localmente. Push só com o meu sim.
 
 Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo (AD-004).
+
+---
+
+## Build da S2
+
+Recebido em 2026-12-03, numa sessão nova. Texto do usuário, sem alteração.
+
+---
+
+Build da S2 da economia estimada, com o tlc-spec-lean. O plano está aprovado desde 03/12/2026. A S1 está no main do GitHub (239b8fb) e o main está em b90527c.
+
+Antes de tudo, leia:
+- .specs/STATE.md inteiro, em especial AD-004, AD-012, AD-030, AD-033, AD-035, AD-038 e o item 11 da "Próxima sessão";
+- .specs/features/economia-estimada/request.md e plan.md, inteiros, inclusive a linha **Build:** da S1 e a porta 3 do Landing. O plano é a fonte. O chat de outra sessão não vale;
+- o DESIGN.md (Components, Estados de bloco, Movimento, Gate);
+- a referência build.md do tlc-spec-lean.
+
+1. Escopo. Só a S2, critérios 16 a 24: a economia por setor (as duas rotas e o total) e por pessoa (só o total), nos nomes da porta 2, sem estimated_net_* no setor nem na pessoa.
+
+2. Regra no switch, com teste. A soma por setor e por pessoa usa o mesmo _estimate sobre os eventos de cada um, em switch/usage.py, coberta por python -m pytest. O turno com setor diferente do atual da pessoa e o turno com sector_id nulo seguem o critério 17, como o custo já faz. O front só desenha os rótulos prontos. Nenhum teste existente muda: se algum quebrar, pare e me pergunte. Critérios 22 e 23: tests/test_indicadores.py e tests/test_limits.py sem mudança.
+
+3. Tela. web/src/pages/Uso.tsx (SectorCard e PeopleTable) e os tipos em web/src/api.ts. Antes de usar uma prop do antd, confira nos tipos instalados em web/node_modules/antd/es. Frases novas passam pela humanizer. Critério 21: a /uso da V1 continua como está, e o gestor não vê máquina nem saldo.
+
+4. Uso no browser (critério 24). O Compose desta pasta não sobe: as portas 8000, 4000 e 11434 estão com outro Compose meu e não há .env. Suba o switch real noutra porta com um gateway falso, como na S1. Use a tela como administrador e gestora em 1440 px e 390 px, claro e escuro, com e sem as variáveis da máquina e da cotação, e como colaboradora em 1440 px claro. Confira na mesma tela que a soma dos setores bate com o "Total bruto" do bloco da S1, e abra "Limites" uma vez como administrador e como gestora. Saída do Playwright não entra no git.
+
+5. Fechar a fatia. python -m pytest, tsc -b e o build do web/ passando. Escreva o que mudou de estado no plan.md e no STATE.md. Faça um commit da S2 em pt-BR, passado pela humanizer, com a fatia e os critérios no texto, autor contato.yang@gmail.com, depois de procurar no stage os nomes da origem. Diga o que rodou e o que só leu, e o que ficou sem verificar.
+
+6. Revisão. Depois do commit da S2, mande o revisor do spec-lean (subagente novo, com request.md, plan.md e o prompt fixo da skill) sobre a feature inteira, S1 e S2. Grave o veredito no review.md e na linha **Review:**, faça o passe de correção, preencha a linha **Fix pass:** e commite.
+
+Restrições: a regra das rotas, do limite, do registro e da frase de segurança não se reabre, e decide e as palavras-chave não mudam. switch/router.py e switch/limits.py ficam fora do diff. O plano aprovado autoriza editar e commitar localmente. Push só com o meu sim.
+
+Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo (AD-004).
