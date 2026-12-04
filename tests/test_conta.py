@@ -248,6 +248,17 @@ def test_sector_without_cap_stops_the_gestor_and_shows_on_limits(world):
     assert sector["cap_notice"] == "o administrador ainda não definiu o teto do setor"
 
 
+def test_sector_without_cap_tells_the_colaborador_about_their_own_limit(world):
+    # Critério 54 reescrito no passe de correção: sem teto, o colaborador recebe a frase do limite.
+    client, _, _ = world
+    conta = _conta(client, ANA)
+    assert conta["estado"] == "sem_limite"
+    assert conta["texto"] == COLAB_NO_LIMIT
+    _conv, blocked = _ask(client, FORTE)
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"] == COLAB_NO_LIMIT
+
+
 def test_gestor_with_cap_and_no_own_limit_is_told_to_use_the_limits_page(world):
     client, _, _ = world
     _cap(client, 10000)

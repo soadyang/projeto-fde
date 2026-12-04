@@ -583,6 +583,7 @@ class Store:
                     """
                     SELECT id, title, updated_at FROM conversations
                     WHERE user_id = ?
+                      AND EXISTS (SELECT 1 FROM turns WHERE turns.conversation_id = conversations.id)
                     ORDER BY updated_at DESC, id DESC
                     """,
                     (user_id,),

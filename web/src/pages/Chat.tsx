@@ -145,10 +145,11 @@ function ConversaSkeleton() {
 }
 
 // ---------------------------------------------------------------- lista de conversas
-function Lista({ load, ativa, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; onAbrir: (id: number) => void; onNova: () => void; onRetry: () => void }) {
+// Enquanto um turno ou um anexo espera, a lista fica parada: a resposta é da conversa aberta (critério 27).
+function Lista({ load, ativa, ocupado, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; ocupado: boolean; onAbrir: (id: number) => void; onNova: () => void; onRetry: () => void }) {
   return (
     <Flex vertical gap={12} style={{ height: "100%", minHeight: 0 }}>
-      <Button type="primary" icon={<PlusOutlined />} block onClick={onNova}>
+      <Button type="primary" icon={<PlusOutlined />} block onClick={onNova} disabled={ocupado}>
         Nova conversa
       </Button>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", margin: "0 -4px", padding: "0 4px" }}>
@@ -166,6 +167,7 @@ function Lista({ load, ativa, onAbrir, onNova, onRetry }: { load: Load<Conversa[
                     variant={item.id === ativa ? "filled" : "text"}
                     color="default"
                     aria-current={item.id === ativa ? "true" : undefined}
+                    disabled={ocupado}
                     onClick={() => onAbrir(item.id)}
                     style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
                   >
@@ -258,13 +260,13 @@ export function Chat() {
   const subir = (conversa: Conversa) =>
     setLista((atual) => (atual.kind === "ready" ? { kind: "ready", data: [conversa, ...atual.data.filter((item) => item.id !== conversa.id)] } : atual));
 
-  // A conversa nasce no primeiro envio ou no primeiro anexo (critério 26).
+  // A conversa nasce no primeiro envio ou no primeiro anexo (critério 26) e entra na lista com o
+  // primeiro turno: sem turno ela não é listada (AD-037).
   const garantir = async (): Promise<number> => {
     if (ativa !== null) return ativa;
     const { id } = await api.criarConversa();
     pedido.current++;
     setAtiva(id);
-    subir({ id, titulo: "Nova conversa", atualizada_em: new Date().toISOString() });
     return id;
   };
 
@@ -331,10 +333,10 @@ export function Chat() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [turnos.length, pendente, falha]);
 
-  const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Conversa") : "Nova conversa";
+  const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Nova conversa") : "Nova conversa";
   const semConversas = lista.kind === "ready" && lista.data.length === 0;
   const altura = mobile ? "calc(100dvh - 64px - 52px)" : "calc(100dvh - 64px - 64px)";
-  const listaView = <Lista load={lista} ativa={ativa} onAbrir={abrir} onNova={nova} onRetry={carregarLista} />;
+  const listaView = <Lista load={lista} ativa={ativa} ocupado={ocupado} onAbrir={abrir} onNova={nova} onRetry={carregarLista} />;
 
   return (
     <Flex gap={16} style={{ height: altura, minHeight: 460 }}>
@@ -355,7 +357,7 @@ export function Chat() {
           <Typography.Title level={4} style={{ margin: 0, flex: 1, minWidth: 0 }} ellipsis>
             {titulo}
           </Typography.Title>
-          {mobile && <Button icon={<PlusOutlined />} aria-label="Nova conversa" onClick={nova} />}
+          {mobile && <Button icon={<PlusOutlined />} aria-label="Nova conversa" onClick={nova} disabled={ocupado} />}
           <Button icon={<SafetyCertificateOutlined />} onClick={abrirSeguranca} aria-expanded={seguranca !== null} aria-label="Segurança">
             {!mobile && "Segurança"}
           </Button>

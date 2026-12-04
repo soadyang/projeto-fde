@@ -17,11 +17,13 @@ type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "
  * Um número inteiro de tokens editado na linha. Ao salvar, a frase de recusa do servidor fica
  * junto do campo e o valor volta ao anterior (critério 57).
  */
-function TokenField({ label, value, allowEmpty, onSave }: { label: string; value: number | null; allowEmpty: boolean; onSave: (tokens: number | null) => Promise<void> }) {
+function TokenField({ label, value, allowEmpty, versao, onSave }: { label: string; value: number | null; allowEmpty: boolean; versao: number; onSave: (tokens: number | null) => Promise<void> }) {
   const [draft, setDraft] = useState<number | null>(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => setDraft(value), [value]);
+  // Outra gravação da tela que deu certo tira a frase de recusa que ficou de antes.
+  useEffect(() => setError(null), [versao]);
 
   const changed = draft !== value;
   const valid = draft !== null || allowEmpty;
@@ -177,9 +179,11 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
   const mobile = !Grid.useBreakpoint().md;
   const [sector, setSector] = useState(initial);
   useEffect(() => setSector(initial), [initial]);
+  const [versao, setVersao] = useState(0);
 
   const salvar = async (person: PessoaUso, tokens: number | null) => {
     const saved = await api.definirLimite(person.email, tokens);
+    setVersao((n) => n + 1);
     // A tela mostra o teto, o distribuído e a reserva que a resposta devolve (critério 56).
     setSector((atual) => ({
       ...atual,
@@ -219,7 +223,7 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
                         gasto {fmt(row.spent_strong_tokens)}
                       </Typography.Text>
                     </Flex>
-                    <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty onSave={(tokens) => salvar(row, tokens)} />
+                    <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
                   </Flex>
                 )}
               />
@@ -240,7 +244,7 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
                   {
                     title: "Limite mensal (tokens)",
                     key: "limite",
-                    render: (_: unknown, row) => <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty onSave={(tokens) => salvar(row, tokens)} />,
+                    render: (_: unknown, row) => <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />,
                   },
                 ]}
               />
@@ -260,10 +264,12 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
   const mobile = !Grid.useBreakpoint().md;
   const [sectors, setSectors] = useState(initial);
   useEffect(() => setSectors(initial), [initial]);
+  const [versao, setVersao] = useState(0);
 
   const salvar = async (slug: string, tokens: number | null) => {
     if (tokens === null) return;
     const saved = await api.definirTeto(slug, tokens);
+    setVersao((n) => n + 1);
     setSectors((atual) => atual.map((row) => (row.slug === slug ? { ...row, ...saved, cap_notice: null } : row)));
   };
 
@@ -307,7 +313,7 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
                         {row.monthly_cap_tokens === null ? "sem teto" : `distribuído ${fmt(row.distributed_tokens)} · reserva ${row.reserve_tokens === null ? "—" : fmt(row.reserve_tokens)}`}
                       </Typography.Text>
                     </Flex>
-                    <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} onSave={(tokens) => salvar(row.slug, tokens)} />
+                    <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} versao={versao} onSave={(tokens) => salvar(row.slug, tokens)} />
                   </Flex>
                 )}
               />
@@ -323,7 +329,7 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
                 {
                   title: "Teto (tokens)",
                   key: "teto",
-                  render: (_: unknown, row) => <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} onSave={(tokens) => salvar(row.slug, tokens)} />,
+                  render: (_: unknown, row) => <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} versao={versao} onSave={(tokens) => salvar(row.slug, tokens)} />,
                 },
                 { title: "Distribuído", dataIndex: "distributed_tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
                 { title: "Reserva", dataIndex: "reserve_tokens", align: "right", render: (n: number | null) => <span className="tabular">{n === null ? "—" : fmt(n)}</span> },

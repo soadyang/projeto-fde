@@ -156,16 +156,31 @@ def test_list_is_newest_first_and_only_the_persons_own(world, monkeypatch):
     como(client, ANA)
     first = _new(client)
     second = _new(client)
-    assert [item["id"] for item in client.get("/api/conversas").json()["conversas"]] == [second, first]
-
+    _turn(client, second, "Resuma em uma linha")
     _turn(client, first, "Qual o prazo?")
     listed = client.get("/api/conversas").json()["conversas"]
     assert [item["id"] for item in listed] == [first, second]
     assert listed[0]["titulo"] == "Qual o prazo?"
-    assert listed[1]["titulo"] == "Nova conversa"
 
     como(client, BRUNO)
     assert client.get("/api/conversas").json()["conversas"] == []
+
+
+def test_conversation_without_a_turn_stays_out_of_the_list(world):
+    # Decisão do autor no passe de correção (AD-037): a primeira pergunta bloqueada ou o anexo
+    # recusado não deixam uma "Nova conversa" vazia na lista; a conversa continua no banco.
+    client, _, db_path = world
+    como(client, ANA)
+    blocked = _new(client)
+    assert _ask(client, blocked, "Revise este contrato e aponte os riscos").status_code == 429
+    refused = _new(client)
+    assert _attach(client, refused, b"nao e pdf", content_type="text/plain", name="a.txt").status_code == 422
+    assert client.get("/api/conversas").json()["conversas"] == []
+    assert client.get(f"/api/conversas/{blocked}").status_code == 200
+    assert len(_rows(db_path, "SELECT id FROM conversations")) == 2
+
+    _turn(client, blocked, "Qual o prazo?")
+    assert [item["id"] for item in client.get("/api/conversas").json()["conversas"]] == [blocked]
 
 
 def test_first_question_names_the_conversation(world):
