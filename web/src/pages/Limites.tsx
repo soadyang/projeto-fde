@@ -1,4 +1,4 @@
-import { GiftOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
+import { GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
 import { App, Button, Card, Col, Empty, Flex, Grid, InputNumber, Modal, Row, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
@@ -88,10 +88,15 @@ function Numero({ label, value, onAccent, focal }: { label: string; value: numbe
   );
 }
 
-function Resumo({ titulo, resumo, aviso, index = 0 }: { titulo: ReactNode; resumo: ResumoSetor; aviso?: string | null; index?: number }) {
+/**
+ * O teto mostrado é o do mês, para teto menos distribuído ser a reserva (critério 21). Com bônus de
+ * setor no mês, a linha de baixo diz quanto é bônus e qual é o teto de todo mês.
+ */
+function Resumo({ titulo, resumo, aviso, index = 0 }: { titulo: ReactNode; resumo: ResumoSetor & { bonus_tokens: number }; aviso?: string | null; index?: number }) {
   const { token } = theme.useToken();
   const { mode } = useThemeState();
   const onAccent = mode === "dark";
+  const comBonus = resumo.bonus_tokens > 0;
   return (
     <Reveal index={index}>
       <Card
@@ -101,9 +106,14 @@ function Resumo({ titulo, resumo, aviso, index = 0 }: { titulo: ReactNode; resum
       >
         <Flex gap={32} wrap align="flex-end">
           <Numero label="Reserva" value={resumo.reserve_tokens} onAccent={onAccent} focal />
-          <Numero label="Teto" value={resumo.monthly_cap_tokens} onAccent={onAccent} />
+          <Numero label={comBonus ? "Teto do mês" : "Teto"} value={resumo.effective_cap_tokens} onAccent={onAccent} />
           <Numero label="Distribuído" value={resumo.distributed_tokens} onAccent={onAccent} />
         </Flex>
+        {comBonus && (
+          <Typography.Text className="tabular" style={{ display: "block", marginTop: 12, fontSize: 13, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
+            <RiseOutlined /> Bônus do mês {fmt(resumo.bonus_tokens)} · Teto de todo mês {resumo.monthly_cap_tokens === null ? "—" : fmt(resumo.monthly_cap_tokens)}
+          </Typography.Text>
+        )}
         {aviso && (
           <Typography.Text strong style={{ display: "block", marginTop: 12, color: onAccent ? token.colorTextLightSolid : undefined }} id="cap-notice">
             {aviso}
@@ -190,13 +200,32 @@ function PessoaNome({ row }: { row: PessoaUso }) {
 const SEM_RESERVA = "A reserva do setor está em zero. Para dar bônus, reduza o limite de outra pessoa ou peça ao administrador para subir o teto do mês.";
 const SEM_LIMITE = "Defina o limite antes de dar o bônus.";
 
-/** "Bônus do mês" e "Limite do mês" só aparecem com bônus no mês (critério 8). */
-function BonusDoMes({ row }: { row: PessoaUso }) {
-  if (row.bonus_tokens <= 0) return null;
+/** "Bônus do mês" e o limite ou o teto do mês só aparecem com bônus no mês (critérios 8 e 21). */
+function BonusDoMes({ bonus, rotulo, efetivo }: { bonus: number; rotulo: string; efetivo: number | null }) {
+  if (bonus <= 0) return null;
   return (
     <Typography.Text type="secondary" className="tabular" style={{ fontSize: 12 }}>
-      Bônus do mês {fmt(row.bonus_tokens)} · Limite do mês {row.effective_limit_tokens === null ? "—" : fmt(row.effective_limit_tokens)}
+      Bônus do mês {fmt(bonus)} · {rotulo} {efetivo === null ? "—" : fmt(efetivo)}
     </Typography.Text>
+  );
+}
+
+/** Botão da linha que abre um diálogo. Com `dica`, fica desligado e explica o motivo no ponteiro e no foco (AD-045). */
+function BotaoComDica({ icon, rotulo, ariaLabel, disabled, dica, onOpen }: { icon: ReactNode; rotulo: string; ariaLabel: string; disabled: boolean; dica: string | null; onOpen: () => void }) {
+  const off = disabled || dica !== null;
+  const button = (
+    <Button icon={icon} onClick={onOpen} disabled={off} aria-label={ariaLabel} style={off ? { pointerEvents: "none" } : undefined}>
+      {rotulo}
+    </Button>
+  );
+  if (dica === null) return button;
+  // Botão desligado não recebe foco nem ponteiro: quem os recebe é o invólucro, que abre a dica.
+  return (
+    <Tooltip title={dica} trigger={["hover", "focus"]}>
+      <span tabIndex={0} className="dica-foco" role="group" aria-label={`${ariaLabel}: ${dica}`} style={{ display: "inline-block", cursor: "not-allowed", borderRadius: 8 }}>
+        {button}
+      </span>
+    </Tooltip>
   );
 }
 
@@ -206,39 +235,29 @@ function BonusDoMes({ row }: { row: PessoaUso }) {
  */
 function BotaoBonus({ row, semTeto, semReserva, onOpen }: { row: PessoaUso; semTeto: boolean; semReserva: boolean; onOpen: () => void }) {
   const semLimite = semTeto || row.monthly_limit_tokens === null;
-  const disabled = semLimite || semReserva;
-  const button = (
-    <Button icon={<GiftOutlined />} onClick={onOpen} disabled={disabled} aria-label={`Dar bônus a ${row.name}`} style={disabled ? { pointerEvents: "none" } : undefined}>
-      Dar bônus
-    </Button>
-  );
-  if (!semLimite) return button;
-  // Botão desligado não recebe foco nem ponteiro: quem os recebe é o invólucro, que abre a dica.
-  return (
-    <Tooltip title={SEM_LIMITE} trigger={["hover", "focus"]}>
-      <span tabIndex={0} className="dica-foco" role="group" aria-label={`Dar bônus a ${row.name}: ${SEM_LIMITE}`} style={{ display: "inline-block", cursor: "not-allowed", borderRadius: 8 }}>
-        {button}
-      </span>
-    </Tooltip>
-  );
+  return <BotaoComDica icon={<GiftOutlined />} rotulo="Dar bônus" ariaLabel={`Dar bônus a ${row.name}`} disabled={semReserva} dica={semLimite ? SEM_LIMITE : null} onOpen={onOpen} />;
 }
 
-function DialogoBonus({ pessoa, mes, reserva, onClose, onGranted }: { pessoa: PessoaUso | null; mes: string; reserva: number | null; onClose: () => void; onGranted: (pessoa: PessoaUso, tokens: number) => Promise<void> }) {
+/**
+ * Diálogo de um bônus do mês: o campo de tokens, a frase de que não se desfaz e a recusa da API junto
+ * do campo (critérios 9 a 13; 22 a 24). `alvo` nulo fecha; trocar de alvo limpa o campo.
+ */
+function DialogoTokens({ alvo, titulo, okText, icon, linha, frase, onClose, onConfirm }: { alvo: string | null; titulo: string; okText: string; icon: ReactNode; linha: ReactNode; frase: string; onClose: () => void; onConfirm: (tokens: number) => Promise<void> }) {
   const [draft, setDraft] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     setDraft(null);
     setError(null);
-  }, [pessoa]);
+  }, [alvo]);
 
   const valid = draft !== null && Number.isInteger(draft) && draft > 0;
   const enviar = async () => {
-    if (!pessoa || !valid || sending) return;
+    if (alvo === null || !valid || sending) return;
     setSending(true);
     setError(null);
     try {
-      await onGranted(pessoa, draft);
+      await onConfirm(draft);
     } catch (failure) {
       setError(errorText(failure));
     } finally {
@@ -248,11 +267,11 @@ function DialogoBonus({ pessoa, mes, reserva, onClose, onGranted }: { pessoa: Pe
 
   return (
     <Modal
-      open={pessoa !== null}
-      title={pessoa ? `Dar bônus a ${pessoa.name}` : "Dar bônus"}
-      okText="Dar bônus"
+      open={alvo !== null}
+      title={titulo}
+      okText={okText}
       cancelText="Cancelar"
-      okButtonProps={{ disabled: !valid, icon: <GiftOutlined /> }}
+      okButtonProps={{ disabled: !valid, icon }}
       confirmLoading={sending}
       onOk={() => void enviar()}
       onCancel={() => !sending && onClose()}
@@ -260,9 +279,7 @@ function DialogoBonus({ pessoa, mes, reserva, onClose, onGranted }: { pessoa: Pe
       focusable={{ focusTriggerAfterClose: true }}
     >
       <Flex vertical gap={12}>
-        <Typography.Text>
-          Mês: <strong>{monthLabel(mes)}</strong> · Reserva do setor: <strong className="tabular">{reserva === null ? "—" : `${fmt(reserva)} tokens`}</strong>
-        </Typography.Text>
+        <Typography.Text>{linha}</Typography.Text>
         <Flex vertical gap={4}>
           <InputNumber
             value={draft}
@@ -288,7 +305,7 @@ function DialogoBonus({ pessoa, mes, reserva, onClose, onGranted }: { pessoa: Pe
           )}
         </Flex>
         <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-          <InfoCircleOutlined /> O bônus vale só neste mês, sai da reserva do setor e não pode ser desfeito.
+          <InfoCircleOutlined /> {frase}
         </Typography.Text>
       </Flex>
     </Modal>
@@ -372,7 +389,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                       </Typography.Text>
                     </Flex>
                     <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
-                    <BonusDoMes row={row} />
+                    <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
                     <div>{botao(row)}</div>
                   </Flex>
                 )}
@@ -397,7 +414,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                     render: (_: unknown, row) => (
                       <Flex vertical gap={4}>
                         <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
-                        <BonusDoMes row={row} />
+                        <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
                       </Flex>
                     ),
                   },
@@ -411,17 +428,51 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
           </Card>
         </Reveal>
       </Col>
-      <DialogoBonus pessoa={bonusPara} mes={month} reserva={sector.reserve_tokens} onClose={() => setBonusPara(null)} onGranted={darBonus} />
+      <DialogoTokens
+        alvo={bonusPara?.email ?? null}
+        titulo={bonusPara ? `Dar bônus a ${bonusPara.name}` : "Dar bônus"}
+        okText="Dar bônus"
+        icon={<GiftOutlined />}
+        linha={
+          <>
+            Mês: <strong>{monthLabel(month)}</strong> · Reserva do setor: <strong className="tabular">{sector.reserve_tokens === null ? "—" : `${fmt(sector.reserve_tokens)} tokens`}</strong>
+          </>
+        }
+        frase="O bônus vale só neste mês, sai da reserva do setor e não pode ser desfeito."
+        onClose={() => setBonusPara(null)}
+        onConfirm={(tokens) => (bonusPara ? darBonus(bonusPara, tokens) : Promise.resolve())}
+      />
     </Row>
   );
 }
 
 // ---------------------------------------------------------------- administrador
-function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
+const SEM_TETO = "Defina o teto antes de subir o teto do mês.";
+
+function Admin({ sectors: initial, month, onRefresh }: { sectors: SetorUso[]; month: string; onRefresh: () => Promise<void> }) {
   const mobile = !Grid.useBreakpoint().md;
+  const { message } = App.useApp();
   const [sectors, setSectors] = useState(initial);
   useEffect(() => setSectors(initial), [initial]);
   const [versao, setVersao] = useState(0);
+  const [tetoPara, setTetoPara] = useState<SetorUso | null>(null);
+
+  // A resposta traz o resumo do setor, não o bônus somado; a tela relê "Uso" sem o carregando (A2).
+  const reler = () => onRefresh().catch(() => void message.warning("Não foi possível atualizar a tela agora."));
+
+  const subirTeto = async (setor: SetorUso, tokens: number) => {
+    const raised = await api.subirTetoDoMes(setor.slug, tokens);
+    setTetoPara(null);
+    setVersao((n) => n + 1);
+    message.success(`Teto de ${setor.name} neste mês: ${raised.effective_cap_tokens === null ? "—" : fmt(raised.effective_cap_tokens)} tokens.`);
+    const { monthly_cap_tokens, effective_cap_tokens, distributed_tokens, reserve_tokens } = raised;
+    setSectors((atual) => atual.map((row) => (row.slug === setor.slug ? { ...row, monthly_cap_tokens, effective_cap_tokens, distributed_tokens, reserve_tokens } : row)));
+    await reler();
+  };
+
+  const botao = (row: SetorUso) => (
+    <BotaoComDica icon={<RiseOutlined />} rotulo="Subir teto do mês" ariaLabel={`Subir teto do mês de ${row.name}`} disabled={false} dica={row.monthly_cap_tokens === null ? SEM_TETO : null} onOpen={() => setTetoPara(row)} />
+  );
 
   const salvar = async (slug: string, tokens: number | null) => {
     if (tokens === null) return;
@@ -430,14 +481,15 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
     setSectors((atual) => atual.map((row) => (row.slug === slug ? { ...row, ...saved, cap_notice: null } : row)));
   };
 
-  const total: ResumoSetor = sectors.reduce(
+  const total: ResumoSetor & { bonus_tokens: number } = sectors.reduce(
     (acc, row) => ({
       monthly_cap_tokens: (acc.monthly_cap_tokens ?? 0) + (row.monthly_cap_tokens ?? 0),
-      effective_cap_tokens: null,
+      bonus_tokens: acc.bonus_tokens + row.bonus_tokens,
+      effective_cap_tokens: (acc.effective_cap_tokens ?? 0) + (row.effective_cap_tokens ?? 0),
       distributed_tokens: acc.distributed_tokens + row.distributed_tokens,
       reserve_tokens: (acc.reserve_tokens ?? 0) + (row.reserve_tokens ?? 0),
     }),
-    { monthly_cap_tokens: 0, effective_cap_tokens: null, distributed_tokens: 0, reserve_tokens: 0 },
+    { monthly_cap_tokens: 0, bonus_tokens: 0, effective_cap_tokens: 0, distributed_tokens: 0, reserve_tokens: 0 },
   );
   const semTeto = sectors.filter((row) => row.monthly_cap_tokens === null).length;
 
@@ -471,6 +523,8 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
                       </Typography.Text>
                     </Flex>
                     <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} versao={versao} onSave={(tokens) => salvar(row.slug, tokens)} />
+                    <BonusDoMes bonus={row.bonus_tokens} rotulo="Teto do mês" efetivo={row.effective_cap_tokens} />
+                    <div>{botao(row)}</div>
                   </Flex>
                 )}
               />
@@ -480,22 +534,42 @@ function Admin({ sectors: initial }: { sectors: SetorUso[] }) {
               rowKey="slug"
               pagination={false}
               dataSource={sectors}
-              scroll={{ x: 600 }}
+              scroll={{ x: 780 }}
               columns={[
                 { title: "Setor", dataIndex: "name", render: (name: string, row) => <Flex vertical><span>{name}</span>{row.monthly_cap_tokens === null && <Typography.Text type="secondary" style={{ fontSize: 12 }}>sem teto</Typography.Text>}</Flex> },
                 {
                   title: "Teto (tokens)",
                   key: "teto",
-                  render: (_: unknown, row) => <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} versao={versao} onSave={(tokens) => salvar(row.slug, tokens)} />,
+                  render: (_: unknown, row) => (
+                    <Flex vertical gap={4}>
+                      <TokenField label={`Teto de ${row.name}`} value={row.monthly_cap_tokens} allowEmpty={false} versao={versao} onSave={(tokens) => salvar(row.slug, tokens)} />
+                      <BonusDoMes bonus={row.bonus_tokens} rotulo="Teto do mês" efetivo={row.effective_cap_tokens} />
+                    </Flex>
+                  ),
                 },
                 { title: "Distribuído", dataIndex: "distributed_tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
                 { title: "Reserva", dataIndex: "reserve_tokens", align: "right", render: (n: number | null) => <span className="tabular">{n === null ? "—" : fmt(n)}</span> },
+                { title: "Teto do mês", key: "bonus", render: (_: unknown, row) => botao(row) },
               ]}
             />
             )}
           </Card>
         </Reveal>
       </Col>
+      <DialogoTokens
+        alvo={tetoPara?.slug ?? null}
+        titulo={tetoPara ? `Subir teto do mês de ${tetoPara.name}` : "Subir teto do mês"}
+        okText="Subir teto do mês"
+        icon={<RiseOutlined />}
+        linha={
+          <>
+            Mês: <strong>{monthLabel(month)}</strong> · Teto de todo mês: <strong className="tabular">{tetoPara?.monthly_cap_tokens == null ? "—" : `${fmt(tetoPara.monthly_cap_tokens)} tokens`}</strong>
+          </>
+        }
+        frase="O teto sobe só neste mês e a diferença entra na reserva do setor. Não pode ser desfeito."
+        onClose={() => setTetoPara(null)}
+        onConfirm={(tokens) => (tetoPara ? subirTeto(tetoPara, tokens) : Promise.resolve())}
+      />
     </Row>
   );
 }
@@ -529,7 +603,7 @@ export function Limites() {
           <BlockError message={load.message} onRetry={fetchData} />
         </Card>
       )}
-      {load.kind === "ready" && (admin ? <Admin sectors={load.data.sectors} /> : load.data.sectors[0] ? <Gestor sector={load.data.sectors[0]} month={load.data.month} onRefresh={refresh} /> : <Empty description="Nenhum setor para mostrar." />)}
+      {load.kind === "ready" && (admin ? <Admin sectors={load.data.sectors} month={load.data.month} onRefresh={refresh} /> : load.data.sectors[0] ? <Gestor sector={load.data.sectors[0]} month={load.data.month} onRefresh={refresh} /> : <Empty description="Nenhum setor para mostrar." />)}
     </>
   );
 }

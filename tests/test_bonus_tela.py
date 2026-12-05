@@ -1,4 +1,4 @@
-"""S1 dos bônus: o gestor dá bônus a uma pessoa do setor (critérios 1 a 7)."""
+"""Os bônus: S1, o gestor dá bônus a uma pessoa (critérios 1 a 7); S2, o administrador sobe o teto do mês (19, 20 e 26)."""
 
 import json
 import sqlite3
@@ -262,3 +262,91 @@ def test_a_new_limit_counts_the_month_bonuses_against_the_cap(world):
     fits = _limit(client, BRUNO, 500)
     assert fits.status_code == 200
     assert fits.json()["sector"]["reserve_tokens"] == 0
+
+
+# ------------------------------------------------------------------ S2: critério 19
+def _sector_bonus(client, tokens, month=None, actor=ADMIN, slug="financeiro"):
+    body = {"tokens": tokens}
+    if month is not None:
+        body["month"] = month
+    return como(client, actor).post(f"/api/setores/{slug}/bonus", json=body)
+
+
+def _sector(client, slug, month, actor=ADMIN):
+    body = como(client, actor).get("/api/uso", params={"month": month}).json()
+    return next(sector for sector in body["sectors"] if sector["slug"] == slug)
+
+
+@pytest.mark.parametrize("actor", [ADMIN, HELENA])
+def test_usage_brings_the_sector_bonus_of_the_requested_month(world, actor):
+    client, _, _ = world
+    _cap(client)
+    assert _sector_bonus(client, 2000, "2026-11").status_code == 200
+    november = _sector(client, "financeiro", "2026-11", actor)
+    assert (november["bonus_tokens"], november["monthly_cap_tokens"], november["effective_cap_tokens"]) == (
+        2000,
+        10000,
+        12000,
+    )
+    december = _sector(client, "financeiro", "2026-12", actor)
+    assert (december["bonus_tokens"], december["monthly_cap_tokens"], december["effective_cap_tokens"]) == (
+        0,
+        10000,
+        10000,
+    )
+
+
+def test_usage_sums_two_sector_bonuses_and_the_reserve_closes_the_account(world):
+    client, _, _ = world
+    _cap(client)
+    assert _limit(client, HELENA, 9000).status_code == 200
+    assert _limit(client, ANA, 1000).status_code == 200
+    assert _sector_bonus(client, 1500, "2026-11").status_code == 200
+    assert _sector_bonus(client, 500, "2026-11").status_code == 200
+    assert _bonus(client, ANA, 500, "2026-11").status_code == 200
+    sector = _sector(client, "financeiro", "2026-11")
+    assert sector["bonus_tokens"] == 2000
+    assert (sector["effective_cap_tokens"], sector["distributed_tokens"], sector["reserve_tokens"]) == (12000, 10500, 1500)
+    assert sector["effective_cap_tokens"] - sector["distributed_tokens"] == sector["reserve_tokens"]
+
+
+def test_sector_without_cap_has_zero_bonus_and_no_reserve(world):
+    client, _, _ = world
+    sector = _sector(client, "juridico", "2026-11")
+    assert sector["bonus_tokens"] == 0
+    assert sector["monthly_cap_tokens"] is None
+    assert sector["effective_cap_tokens"] is None
+    assert sector["reserve_tokens"] is None
+
+
+# ------------------------------------------------------------------ critério 20
+def test_sector_bonus_route_keeps_its_phrases_and_codes_and_writes_nothing(world):
+    client, _, db_path = world
+    before = _events(db_path)
+    no_cap = _sector_bonus(client, 100)
+    assert (no_cap.status_code, no_cap.json()["detail"]) == (422, NO_CAP)
+    _cap(client)
+    for actor in (HELENA, ANA):
+        denied = _sector_bonus(client, 100, actor=actor)
+        assert (denied.status_code, denied.json()["detail"]) == (403, "Só o administrador sobe o teto do mês.")
+    missing = _sector_bonus(client, 100, slug="nao-existe")
+    assert missing.status_code == 404
+    for tokens in (0, -1):
+        zero = _sector_bonus(client, tokens)
+        assert (zero.status_code, zero.json()["detail"]) == (422, "Informe um bônus maior que zero.")
+    raised = _sector_bonus(client, 2000)
+    assert raised.status_code == 200
+    assert (raised.json()["month"], raised.json()["effective_cap_tokens"]) == ("2026-11", 12000)
+    assert _events(db_path) == before
+
+
+# ------------------------------------------------------------------ critério 26
+def test_cap_below_the_base_limits_is_refused_even_with_a_sector_bonus(world):
+    client, _, _ = world
+    _cap(client)
+    assert _limit(client, HELENA, 9000).status_code == 200
+    assert _limit(client, ANA, 1000).status_code == 200
+    assert _sector_bonus(client, 2000).status_code == 200
+    lower = como(client, ADMIN).put("/api/setores/financeiro/teto", json={"monthly_cap_tokens": 9999})
+    assert (lower.status_code, lower.json()["detail"]) == (422, "Já estão distribuídos 10000 tokens neste setor.")
+    assert _sector(client, "financeiro", "2026-11")["monthly_cap_tokens"] == 10000

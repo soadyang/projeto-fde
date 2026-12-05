@@ -265,6 +265,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
         public["slug"] = sector["slug"]
         public["people"] = people
         public["monthly_cap_tokens"] = base_cap
+        public["bonus_tokens"] = sector_bonus
         public["effective_cap_tokens"] = room
         public["distributed_tokens"] = distributed
         public["reserve_tokens"] = None if room is None else room - distributed

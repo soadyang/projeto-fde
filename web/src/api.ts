@@ -62,6 +62,8 @@ export type SetorUso = Custo & EconomiaSetor & {
   notice: string | null;
   cap_notice: string | null;
   monthly_cap_tokens: number | null;
+  /** Soma dos bônus do setor no mês da resposta; 0 quando não há. */
+  bonus_tokens: number;
   effective_cap_tokens: number | null;
   distributed_tokens: number;
   reserve_tokens: number | null;
@@ -180,6 +182,8 @@ export const api = {
   /** Sem `month`: o `switch` grava no mês corrente (P4). */
   darBonus: (email: string, tokens: number) =>
     call<{ email: string; tokens: number; month: string; effective_limit_tokens: number | null; sector: ResumoSetor }>("POST", `/api/pessoas/${encodeURIComponent(email)}/bonus`, { tokens }),
+  subirTetoDoMes: (slug: string, tokens: number) =>
+    call<ResumoSetor & { month: string; tokens: number }>("POST", `/api/setores/${encodeURIComponent(slug)}/bonus`, { tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
   registros: (filtro: FiltroRegistros) => {
