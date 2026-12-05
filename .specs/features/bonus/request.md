@@ -19,3 +19,13 @@ Recebido em 2026-12-04, na mesma sessão. Texto do usuário, sem alteração. Ne
 ---
 
 Inclua como pergunta ao autor um botão por pessoa em "Limites", com confirmação (Popconfirm), para zerar o limite (limite 0, devolve à reserva) ou dar bônus do mês; zerar o consumo não entra, porque o gasto vem do registro.
+
+---
+
+# Resposta e aprovação
+
+Recebido em 2026-12-04, na mesma sessão, em resposta ao plano reapresentado com P1 a P7 e A1 a A5. Texto do usuário, sem alteração.
+
+---
+
+concordo, aprovado.

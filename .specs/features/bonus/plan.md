@@ -1,6 +1,6 @@
 # Os bônus
 
-**Approved**:
+**Approved**: 2026-12-04 - user: "concordo, aprovado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -49,6 +49,7 @@ Reusa as duas rotas de bônus, as regras de `switch/limits.py` e `switch/store.p
 4. out: `effective_limit_tokens` e o resumo do setor; a tela relê `GET /api/uso` -> `switch.usage.report` (exists), que passa a devolver `bonus_tokens` por pessoa e por setor (door 1)
 5. A pessoa pergunta no chat -> `switch.store.Store.account` (exists) soma o bônus do mês ao limite; `switch.limits.forte_block` (exists) deixa a rota forte responder
 6. O administrador, em "Limites", usa "Subir teto do mês" -> `switch.api.post_sector_bonus` (exists) -> `switch.store.Store.add_sector_bonus` (exists), persiste em `sector_month_bonuses`; a tela relê `GET /api/uso`
+7. O gestor, em "Limites", usa "Zerar limite" na linha de uma pessoa e confirma -> `switch.api.put_limit` (exists) -> `switch.store.Store.set_limit` (exists) grava o limite 0 e devolve o resumo do setor; a tela relê `GET /api/uso`
 
 ```mermaid
 sequenceDiagram
@@ -68,6 +69,8 @@ sequenceDiagram
     L-->>C: 5. responde ou 429
     W->>A: 6. POST /api/setores/{slug}/bonus {tokens}
     A->>S: 6. add_sector_bonus
+    W->>A: 7. PUT /api/pessoas/{email}/limite {monthly_limit_tokens: 0}
+    A->>S: 7. set_limit
 ```
 
 **Changes underneath**
@@ -100,6 +103,8 @@ stateDiagram-v2
     Bloqueado --> Aviso : bônus leva o gasto para 80% a 99%
     Bloqueado --> Normal : bônus leva o gasto para menos de 80%
     Bloqueado --> Bloqueado : bônus menor que o que falta
+    Normal --> Bloqueado : gestor zera o limite (limite 0, sem bônus no mês)
+    Aviso --> Bloqueado : gestor zera o limite
     Aviso --> Normal : bônus
     Normal --> Normal : virada do mês (gasto zera, bônus acaba)
     Aviso --> Normal : virada do mês
@@ -180,6 +185,21 @@ O administrador abre "Limites", sobe o teto do Financeiro em 2000 tokens só nes
     - teto 10000, limites somando 10000, bônus de setor 2000: teto 9999 -> 422 "Já estão distribuídos 10000 tokens neste setor."
 27. WHEN a fatia fecha THEN "Limites" SHALL ter sido usada no browser como na S1, em 1440 e 390 px, claro e escuro: o administrador subindo o teto do mês pelo clique e pelo teclado; a Helena vendo a reserva maior e dando um bônus que antes não cabia; a recusa no setor sem teto; o resumo da empresa e o de cada setor fechando a conta do critério 21; "Limites" conferida contra "Uso"; e o Gate do `DESIGN.md`
 
+### S3: O gestor zera o limite de uma pessoa (P2)
+
+A Helena usa "Zerar limite" na linha do Bruno, confirma, e os tokens do limite dele voltam à reserva. O Bruno continua com o gasto do mês e fica sem a rota forte até receber um bônus ou um limite novo.
+
+**Acceptance Criteria**
+
+28. WHEN o gestor grava o limite 0 para uma pessoa do setor THEN o `switch` SHALL devolver o valor à reserva, manter o gasto do mês e os bônus do mês dela, e tratar a pessoa como quem atingiu o limite, sem apagar nem gravar nada em `usage_events`
+    - teto 10000, Helena 8000, Ana com limite 1000 e gasto 400: `PUT` com 0 -> `monthly_limit_tokens` 0, `reserve_tokens` de 1000 para 2000; `GET /api/conta` da Ana -> `limite` 0, `gasto` 400, `percentual` 100, `estado` "bloqueio"; a pergunta na rota forte -> 429 "Você atingiu 100% do seu limite mensal na rota forte. Peça aumento ao gestor do seu setor."
+    - o caso forte: a Ana com um bônus de 500 no mês -> depois de zerar, `effective_limit_tokens` 500, `limite` 500, `percentual` 80, `estado` "aviso", a rota forte responde; um bônus de 300 para quem tem limite 0 -> 200, `effective_limit_tokens` 300; o mesmo bônus para quem está sem limite definido -> 422 "Esta pessoa ainda não tem limite definido."
+29. WHEN o gestor usa "Zerar limite" na linha de uma pessoa THEN a tela SHALL abrir uma confirmação com "Zerar o limite de <nome>?", a frase "O valor volta à reserva do setor e a rota forte para de responder a ela. O gasto do mês não muda." e os botões "Zerar limite" e "Cancelar"
+30. WHEN o gestor confirma THEN a tela SHALL chamar `PUT /api/pessoas/{email}/limite` com `monthly_limit_tokens` 0 e mostrar o limite 0 na linha, a reserva e o distribuído que a resposta devolve, e o estado da pessoa que `GET /api/uso` devolve em seguida; "Dar bônus" SHALL continuar ligado nessa linha enquanto houver reserva
+31. WHEN o gestor usa "Cancelar" ou Esc na confirmação THEN a tela SHALL não chamar a API e a linha SHALL ficar como estava
+32. WHILE o limite da pessoa é 0 ou não está definido THEN "Zerar limite" SHALL ficar desligado na linha; IF a chamada falha THEN a tela SHALL mostrar a frase da resposta junto da linha e o limite SHALL ficar como estava
+33. WHEN a fatia fecha THEN "Zerar limite" SHALL ter sido usado no browser como na S1, em 1440 e 390 px, claro e escuro, pelo clique e pelo teclado: zerar o limite de uma pessoa com gasto; a reserva maior em "Limites" e igual em "Uso"; a pessoa no chat com a rota forte parada e o gasto igual ao de antes; um bônus dado a ela em seguida reabrindo a rota; o cancelar; e o Gate do `DESIGN.md`
+
 ## Design
 
 Nenhuma captura veio com o pedido. A tela segue o `DESIGN.md` e a "Limites" que o `web/` já tem; o Gate do `DESIGN.md` fecha as duas fatias.
@@ -188,6 +208,7 @@ Nenhuma captura veio com o pedido. A tela segue o `DESIGN.md` e a "Limites" que 
 | --- | --- | --- | --- | --- |
 | "Limites" do gestor (S1) | continua a reserva do setor, o maior número da tela e o cartão amarelo no escuro (`web/src/pages/Limites.tsx:91-115`): é ela que diz se dá para dar bônus | `Resumo` e `Numero` (`Limites.tsx:77-115`); linha de pessoa em tabela e em lista de 390 px (`Limites.tsx:147-158`, `:214-251`); etiqueta em pílula (`Limites.tsx:166`); frase de recusa junto do campo (`Limites.tsx:67-71`) | o `CountUp` da reserva roda de novo quando o número muda (`web/src/components/motion.tsx:58`); nada novo; o diálogo fica com a animação do antd | carregando e erro de hoje; reserva em zero com o próximo passo; pessoa sem limite; setor sem teto; recusa da API no diálogo |
 | "Limites" do administrador (S2) | a reserva da empresa, como hoje | os mesmos; a linha do setor ganha o teto do mês e o bônus | o mesmo | setor sem teto; recusa da API no diálogo |
+| "Zerar limite" (S3) | o botão na linha da pessoa, ao lado de "Dar bônus"; a reserva segue como o número focal | `Popconfirm` do antd sobre um `Button`; a linha de pessoa de hoje | nenhum; o `Popconfirm` fica com a animação do antd | desligado com limite 0 ou sem limite; enviando; falha junto da linha |
 | Diálogo do bônus (S1 e S2) | o campo de tokens e a frase de que não se desfaz | `Modal` do antd com um `InputNumber`, o mesmo campo de `TokenField` (`Limites.tsx:47-62`) | nenhum | botão desligado sem valor válido; enviando; recusa |
 
 O estado da pessoa é um `Tag` em tom de categoria; "bloqueado" não usa vermelho como decoração, e o vermelho fica para a frase de recusa, que é erro de sistema (AD-025). Os ícones saem de `@ant-design/icons` (`GiftOutlined` para o bônus da pessoa, `RiseOutlined` para o teto do mês). As frases dos critérios 9, 10, 14, 15, 22, 23 e 25 são as da tela; "Dar bônus" e "Subir teto do mês" são os rótulos da V1 (`switch/page.py:200`, `:221`).
@@ -212,25 +233,24 @@ O estado da pessoa é um `Tag` em tom de categoria; "bloqueado" não usa vermelh
 
 | Assumption | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| A1. Rótulos | "Dar bônus", "Subir teto do mês", "Bônus do mês", "Limite do mês", "Teto do mês" | os dois primeiros são os da V1; os outros dizem o prazo no próprio nome, para não confundir com o limite e o teto de todo mês | n |
-| A2. Depois de um bônus | a tela relê `GET /api/uso`, sem o carregando da página, e mostra o que voltou | a resposta do `POST` não traz o estado nem o percentual da pessoa, e o front não calcula | n |
-| A3. Quem perde o limite tendo bônus | fica como hoje: sem limite definido, a rota forte para; se o gestor definir o limite de novo no mesmo mês, o bônus volta a contar | é o que `effective` e `month_distributed` fazem (`switch/limits.py:33-45`); mudar pede regra nova | n |
-| A4. Passo do campo | inteiro, mínimo 1, passo de 1000 como o campo de limite | é o `TokenField` de hoje (`Limites.tsx:47-51`) | n |
-| A5. Banco da demo | o build usa banco descartável; `data/switch.db` não é tocado, e o que entra nele para a banca é o "Uso de preparação" do PRD (`:68`), feito pela interface | um bônus não se desfaz, e a decisão sobre o banco da demo está aberta no item 28 do `STATE.md` | n |
+| A1. Rótulos | "Dar bônus", "Subir teto do mês", "Bônus do mês", "Limite do mês", "Teto do mês" | os dois primeiros são os da V1; os outros dizem o prazo no próprio nome, para não confundir com o limite e o teto de todo mês - user, 04/12/2026: "concordo, aprovado." | y |
+| A2. Depois de um bônus | a tela relê `GET /api/uso`, sem o carregando da página, e mostra o que voltou | a resposta do `POST` não traz o estado nem o percentual da pessoa, e o front não calcula - user, 04/12/2026: "concordo, aprovado." | y |
+| A3. Quem perde o limite tendo bônus | fica como hoje: sem limite definido, a rota forte para; se o gestor definir o limite de novo no mesmo mês, o bônus volta a contar | é o que `effective` e `month_distributed` fazem (`switch/limits.py:33-45`); mudar pede regra nova - user, 04/12/2026: "concordo, aprovado." | y |
+| A4. Passo do campo | inteiro, mínimo 1, passo de 1000 como o campo de limite | é o `TokenField` de hoje (`Limites.tsx:47-51`) - user, 04/12/2026: "concordo, aprovado." | y |
+| A5. Banco da demo | o build usa banco descartável; `data/switch.db` não é tocado, e o que entra nele para a banca é o "Uso de preparação" do PRD (`:68`), feito pela interface | um bônus não se desfaz, e a decisão sobre o banco da demo está aberta no item 28 do `STATE.md` - user, 04/12/2026: "concordo, aprovado." | y |
+| P1. Onde ficam os controles | dentro de "Limites", na linha da pessoa e na linha do setor, sem item novo no menu | a reserva já está ali, e é ela que decide se o bônus cabe - user, 04/12/2026: "concordo, aprovado." | y |
+| P2. Bônus que não se desfaz | fica assim, e o diálogo diz "não pode ser desfeito" antes de gravar (critérios 9 e 22) | desfazer pede rota, regra e teste novos, e as tabelas só aceitam valor positivo - user, 04/12/2026: "concordo, aprovado." | y |
+| P3. O que a pessoa vê | só o limite maior, na barra do chat e em "Uso"; o valor do bônus não aparece para ela | é o que o PRD diz (`:145`), e a conta do chat tem formato fechado na AD-035 - user, 04/12/2026: "concordo, aprovado." | y |
+| P4. Mês do bônus pela tela | só o mês corrente; a tela não manda `month` | as telas novas só mostram o mês corrente - user, 04/12/2026: "concordo, aprovado." | y |
+| P5. Bônus do gestor para si mesmo | pode, como já define o próprio limite | é o que a API faz hoje; a reserva é a mesma e o teto segura a soma - user, 04/12/2026: "concordo, aprovado." | y |
+| P6. Pergunta paga no fim da S1 | uma pergunta só, com dado sintético, e só depois de um sim do autor dado na hora, junto com a decisão sobre o banco da demo; sem esse sim, a S1 fecha com o gateway falso | ela grava um bônus de dezembro no banco da demo, que não se desfaz. O "concordo" aceita a recomendação, que já pede o sim na hora; ele não é esse sim - user, 04/12/2026: "concordo, aprovado." | y |
+| P7. Botão por pessoa com `Popconfirm` | "Zerar limite" com `Popconfirm` (S3, critérios 28 a 33); "Dar bônus" continua no diálogo dos critérios 9 a 13, sem `Popconfirm` depois dele | o bônus precisa de um número e o `Popconfirm` só confirma; o diálogo já é a confirmação. Zerar o consumo fica fora, nas palavras do autor - user, 04/12/2026: "concordo, aprovado." | y |
 
-**Open questions:**
-
-- P1 (blocks). Onde ficam os dois controles? Recomendado: dentro de "Limites", na linha da pessoa e na linha do setor, sem item novo no menu. A reserva já está ali, e é ela que decide se o bônus cabe. A alternativa, uma tela "Bônus", repete a mesma lista de pessoas.
-- P2 (blocks). O bônus dado não se desfaz no mês. Recomendado: aceitar isso, com o diálogo dizendo "não pode ser desfeito" antes de gravar (critérios 9 e 22). A alternativa é criar o desfazer: rota, regra e teste novos, e as tabelas hoje só aceitam valor positivo.
-- P3 (blocks). A pessoa vê quanto do limite é bônus? Recomendado: não; ela vê o limite maior na barra do chat e em "Uso", como o PRD diz (`:145`). Mostrar o valor do bônus a ela pede um campo novo na conta do chat, cujo formato a AD-035 fechou.
-- P4 (blocks). A tela dá bônus só para o mês corrente? Recomendado: sim. A API continua aceitando `month`, mas as telas novas só mostram o mês corrente, e um bônus para um mês que a tela não mostra não teria como ser conferido.
-- P5 (blocks). O gestor pode dar bônus a si mesmo? Recomendado: sim, como já pode definir o próprio limite (`:60`); é o que a API faz hoje. A reserva é a mesma e o teto segura a soma.
-- P7 (blocks). Pedida pelo autor em 04/12/2026: cada pessoa em "Limites" ganha um botão, com confirmação por `Popconfirm`, para zerar o limite (limite 0, o valor volta à reserva) ou dar bônus do mês? Recomendado: sim para "Zerar limite", com `Popconfirm` dizendo "Zerar o limite de <nome>? O valor volta à reserva do setor e a rota forte para de responder a ela."; e "Dar bônus" continua abrindo o diálogo dos critérios 9 a 13, porque o bônus precisa de um número e o `Popconfirm` só confirma. O diálogo já é a confirmação (P2), e um `Popconfirm` depois dele seriam duas confirmações para um ato. O que a resposta muda no plano: entram os critérios do botão "Zerar limite" na S1 (quem usa, o que a tela mostra depois, a recusa), e "Dar bônus" fica desligado só para quem não tem limite definido, não para quem tem limite 0. Lido no código, sem rodar: `PUT /api/pessoas/{email}/limite` já aceita 0 (`switch/limits.py:21-26`, `:72-75`); limite 0 não é "sem limite": a pessoa fica bloqueada a 100% com a frase do limite atingido (`limits.py:48-51`, `:107-110`) e pode receber bônus, que vira o limite inteiro dela no mês, enquanto quem está sem limite definido tem o bônus recusado (`switch/store.py:361-362`). Os bônus que ela já tem no mês continuam valendo. `Popconfirm` `title`, `description`, `onConfirm`, `okText`, `cancelText`, `okButtonProps` conferidos nos tipos instalados (`antd/es/popconfirm/index.d.ts:18-26`).
-- P6 (open). No fim da S1, uma pergunta paga com o Compose de pé, para ver a rota forte voltar com o modelo de verdade? Recomendado: uma pergunta só, com dado sintético, depois do seu sim. As cinco perguntas pagas do item 28 custaram US$ 0,041804 no total. Ela grava um bônus de dezembro no banco da demo, que não se desfaz; por isso depende também da sua decisão sobre esse banco (item 28, ponto (c)). Sem o sim, a fatia fecha com o gateway falso, como as outras.
+**Open questions:** none - P1 a P7 respondidas pelo autor em 04/12/2026 ("concordo, aprovado.") e A1 a A5 confirmadas na mesma resposta, registradas acima.
 
 ## Prazo e corte
 
-Cabe até 08/12. A regra já existe e tem teste; o que entra é um campo na resposta de `GET /api/uso`, os testes dos critérios 1 a 7, 19 e 20, e dois controles numa tela que existe. Estimativa: S1 um dia com o uso no browser, S2 meio dia, revisão e passe de correção no meio dia seguinte. Se apertar, sai a S2: o bônus da pessoa sozinho já mostra o bloqueio sendo desfeito, e o administrador ainda sobe o teto de todo mês. Cortar a feature inteira depois do build é reverter os commits; as rotas e o `/uso` da V1 continuam de pé nos dois casos.
+Cabe até 08/12. A regra já existe e tem teste; o que entra é um campo na resposta de `GET /api/uso`, os testes dos critérios 1 a 7, 19, 20 e 28, e três controles numa tela que existe. Estimativa: S1 um dia com o uso no browser, S2 meio dia, S3 umas duas horas (a rota já aceita 0; entram um teste e um botão), revisão e passe de correção no meio dia seguinte. Se apertar, sai primeiro a S3, porque o gestor já consegue digitar 0 no campo de limite, e depois a S2: o bônus da pessoa sozinho já mostra o bloqueio sendo desfeito, e o administrador ainda sobe o teto de todo mês. Cortar a feature inteira depois do build é reverter os commits; as rotas e o `/uso` da V1 continuam de pé nos dois casos.
 
 ## Differences from the source
 
@@ -245,6 +265,7 @@ None - nenhuma fonte visual veio com o pedido; o PRD é a fonte, e o plano segue
   - `Modal` `open`, `confirmLoading`, `title`, `onOk`, `onCancel`, `okText`, `cancelText`, `okButtonProps`, `destroyOnHidden`: `antd/es/modal/interface.d.ts:48`, `:50`, `:52`, `:54`, `:56`, `:65`, `:69`, `:77`, `:84` (`destroyOnClose`, `:80`, é o nome antigo e não entra)
   - `InputNumber` `status`: `antd/es/input-number/index.d.ts:65`; `min`, `precision`, `onPressEnter`: `@rc-component/input-number/lib/InputNumber.d.ts:22`, `:44`, `:50`; já em uso em `web/src/pages/Limites.tsx:47-62`
   - `Tag` `variant`: `antd/es/tag/index.d.ts:30`; uso em `Limites.tsx:166`
+  - `Popconfirm` `title`, `description`, `onConfirm`, `okText`, `cancelText`, `okButtonProps`: `antd/es/popconfirm/index.d.ts:18`, `:19`, `:21`, `:23`, `:25`, `:26`
   - `Tooltip` `title`: `antd/es/tooltip/index.d.ts:85`
   - `Button`, `Card`, `Table`, `Flex`, `Typography`, `Skeleton`, `Empty`, `Grid.useBreakpoint`: já usados em `Limites.tsx`, sem prop nova
   - Ícones: `GiftOutlined`, `RiseOutlined` em `@ant-design/icons/es/icons/*.d.ts`
