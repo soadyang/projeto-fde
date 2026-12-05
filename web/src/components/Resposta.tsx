@@ -104,8 +104,15 @@ function lista(linhas: string[], base: number): Bloco {
   return { tipo: "lista", ordem, inicio: itens[0]?.numero ?? 1, itens };
 }
 
-// Negrito, itálico e código dentro da linha. O resto sai como texto, do jeito que veio.
-const INLINE = /`([^`\n]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|__(?=\S)(.+?)(?<=\S)__|(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])|(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])/g;
+// Negrito, itálico e código dentro do parágrafo; o negrito pode atravessar a quebra de linha. O resto sai como texto, do jeito que veio.
+// Grupos: 1 código, 2 negrito e itálico (***), 3 negrito (**), 4 negrito (__, só fora de palavra), 5 itálico (*), 6 itálico (_, só fora de palavra).
+const INLINE =
+  /`([^`\n]+)`|\*\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*\*|\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*|(?<![\w_])__(?=\S)((?:(?!__)[\s\S])+?)(?<=\S)__(?![\w_])|(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])|(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])/g;
+
+// Texto puro: a quebra de linha simples dentro do parágrafo continua quebra de linha.
+function puro(texto: string, chave: string): ReactNode[] {
+  return texto.split("\n").flatMap((parte, i) => (i === 0 ? [parte] : [<br key={`${chave}-br${i}`} />, parte]));
+}
 
 function inline(texto: string, chave: string): ReactNode[] {
   const saida: ReactNode[] = [];
@@ -113,7 +120,7 @@ function inline(texto: string, chave: string): ReactNode[] {
   let n = 0;
   for (const m of texto.matchAll(INLINE)) {
     const inicio = m.index ?? 0;
-    if (inicio > fim) saida.push(texto.slice(fim, inicio));
+    if (inicio > fim) saida.push(...puro(texto.slice(fim, inicio), `${chave}-t${n}`));
     const k = `${chave}-${n++}`;
     if (m[1] !== undefined) {
       saida.push(
@@ -121,22 +128,28 @@ function inline(texto: string, chave: string): ReactNode[] {
           {m[1]}
         </Typography.Text>,
       );
-    } else if (m[2] !== undefined || m[3] !== undefined) {
+    } else if (m[2] !== undefined) {
+      saida.push(
+        <Typography.Text strong italic key={k}>
+          {inline(m[2], k)}
+        </Typography.Text>,
+      );
+    } else if (m[3] !== undefined || m[4] !== undefined) {
       saida.push(
         <Typography.Text strong key={k}>
-          {inline(m[2] ?? m[3], k)}
+          {inline(m[3] ?? m[4], k)}
         </Typography.Text>,
       );
     } else {
       saida.push(
         <Typography.Text italic key={k}>
-          {inline(m[4] ?? m[5], k)}
+          {inline(m[5] ?? m[6], k)}
         </Typography.Text>,
       );
     }
     fim = inicio + m[0].length;
   }
-  if (fim < texto.length) saida.push(texto.slice(fim));
+  if (fim < texto.length) saida.push(...puro(texto.slice(fim), `${chave}-t${n}`));
   return saida;
 }
 
@@ -180,12 +193,7 @@ function desenha(lista: Bloco[], chave: string, topo = false): ReactNode[] {
       default:
         return (
           <Typography.Paragraph key={k} style={m0}>
-            {bloco.linhas.map((linha, j) => (
-              <span key={`${k}-${j}`}>
-                {j > 0 && <br />}
-                {inline(linha, `${k}-${j}`)}
-              </span>
-            ))}
+            {inline(bloco.linhas.join("\n"), k)}
           </Typography.Paragraph>
         );
     }

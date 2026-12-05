@@ -11,7 +11,8 @@ services:
       OLLAMA_KEEP_ALIVE: "-1"
 
   # Baixa o modelo local uma vez, o carrega e gera uma resposta curta: a primeira leitura de prompt depois da carga é a lenta.
-  # Não segura o chat: se ainda não terminou, a rota local responde 502.
+  # Não segura o chat: enquanto o modelo não está no volume, a rota local responde 502; enquanto ele carrega, a pergunta espera a carga.
+  # Com o modelo já no volume, a carga e a resposta curta levam uns 100 s: na demo, perguntar depois de este serviço sair com Exited (0).
   ollama-pull:
     image: ollama/ollama:latest
     depends_on:

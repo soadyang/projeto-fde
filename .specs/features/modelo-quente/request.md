@@ -16,3 +16,6 @@ Nota da sessão (não é texto do usuário): o pedido responde ao item 28 da "Pr
 4. A regra das rotas, do limite, do registro e da frase de segurança não muda. O modelo da rota de número continua `local-qwen` -> `qwen2.5:7b` (AD-003).
 
 Custo conhecido: o modelo fica na memória de vídeo (cerca de 4,3 GB da RTX 4050 de 6 GB) enquanto o Compose estiver de pé.
+
+**Review:** sent at 5304cc9
+**Fix pass:** done - o revisor deu "pronto, com dois achados pequenos" (`review.md`); os quatro itens estavam feitos, e ele refez a prova num início a frio: o modelo carregado com "Forever" sem pergunta, e a primeira pergunta direto no Ollama com a leitura de 109 tokens de prompt em 0,45 s. A1, corrigido: o comentário do `ollama-pull` no `docker-compose.yml` passou a dizer que, enquanto o modelo carrega, a pergunta espera a carga (o revisor mediu 96,1 s numa pergunta feita logo depois do pull, com 200) e que, na demo, se pergunta depois de o serviço sair com `Exited (0)`, uns 100 s depois da subida com o modelo no volume; o comportamento não mudou. A2, corrigido: o item 29 da "Próxima sessão" do `STATE.md` registra a rodada e fecha o achado (b) do item 28. Fora do pedido, não mudou: o `README.md` não diz para esperar o `ollama-pull`; é documento da banca e fica para o autor decidir. Nenhum teste lê o `docker-compose.yml`; a prova é de execução.
