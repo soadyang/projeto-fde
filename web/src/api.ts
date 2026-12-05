@@ -43,6 +43,8 @@ export type PessoaUso = Custo & EconomiaPessoa & {
   tokens: number;
   turns: Turnos;
   monthly_limit_tokens: number | null;
+  /** Soma dos bônus da pessoa no mês da resposta; 0 quando não há. */
+  bonus_tokens: number;
   effective_limit_tokens: number | null;
   spent_strong_tokens: number;
   percent: number | null;
@@ -174,7 +176,10 @@ export const api = {
   equipe: () => call<Equipe>("GET", "/api/equipe"),
   conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
-    call<{ email: string; monthly_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
+    call<{ email: string; monthly_limit_tokens: number | null; effective_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
+  /** Sem `month`: o `switch` grava no mês corrente (P4). */
+  darBonus: (email: string, tokens: number) =>
+    call<{ email: string; tokens: number; month: string; effective_limit_tokens: number | null; sector: ResumoSetor }>("POST", `/api/pessoas/${encodeURIComponent(email)}/bonus`, { tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
   registros: (filtro: FiltroRegistros) => {

@@ -1,9 +1,9 @@
-import { SaveOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Empty, Flex, Grid, InputNumber, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
+import { GiftOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
+import { App, Button, Card, Col, Empty, Flex, Grid, InputNumber, Modal, Row, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
-import { BlockError } from "@/pages/Uso";
+import { BlockError, monthLabel } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
 
@@ -157,16 +157,28 @@ function Linhas<T>({ rows, rowKey, render }: { rows: T[]; rowKey: (row: T) => st
   );
 }
 
+/** O estado vem pronto em `state` (critério 8); "bloqueado" não é vermelho, que fica para a recusa (AD-025). */
+function Estado({ state }: { state: string | null }) {
+  if (!state) return null;
+  const bloqueado = state === "bloqueado";
+  return (
+    <Tag variant={bloqueado ? "solid" : "outlined"} icon={bloqueado ? <StopOutlined /> : <WarningOutlined />} style={{ margin: 0, borderRadius: 999 }}>
+      {state}
+    </Tag>
+  );
+}
+
 function PessoaNome({ row }: { row: PessoaUso }) {
   return (
     <Flex vertical style={{ minWidth: 0 }}>
-      <Flex gap={8} align="center">
+      <Flex gap={8} align="center" wrap>
         <span>{row.name}</span>
         {row.role === "gestor" && (
           <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
             gestor
           </Tag>
         )}
+        <Estado state={row.state} />
       </Flex>
       <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
         {row.email}
@@ -175,11 +187,124 @@ function PessoaNome({ row }: { row: PessoaUso }) {
   );
 }
 
-function Gestor({ sector: initial }: { sector: SetorUso }) {
+const SEM_RESERVA = "A reserva do setor está em zero. Para dar bônus, reduza o limite de outra pessoa ou peça ao administrador para subir o teto do mês.";
+const SEM_LIMITE = "Defina o limite antes de dar o bônus.";
+
+/** "Bônus do mês" e "Limite do mês" só aparecem com bônus no mês (critério 8). */
+function BonusDoMes({ row }: { row: PessoaUso }) {
+  if (row.bonus_tokens <= 0) return null;
+  return (
+    <Typography.Text type="secondary" className="tabular" style={{ fontSize: 12 }}>
+      Bônus do mês {fmt(row.bonus_tokens)} · Limite do mês {row.effective_limit_tokens === null ? "—" : fmt(row.effective_limit_tokens)}
+    </Typography.Text>
+  );
+}
+
+/**
+ * "Dar bônus" na linha. Desligado sem limite ou sem teto (com a explicação no ponteiro e no foco,
+ * critério 15) e com a reserva em zero (a frase fica no cartão, critério 14).
+ */
+function BotaoBonus({ row, semTeto, semReserva, onOpen }: { row: PessoaUso; semTeto: boolean; semReserva: boolean; onOpen: () => void }) {
+  const semLimite = semTeto || row.monthly_limit_tokens === null;
+  const disabled = semLimite || semReserva;
+  const button = (
+    <Button icon={<GiftOutlined />} onClick={onOpen} disabled={disabled} aria-label={`Dar bônus a ${row.name}`} style={disabled ? { pointerEvents: "none" } : undefined}>
+      Dar bônus
+    </Button>
+  );
+  if (!semLimite) return button;
+  // Botão desligado não recebe foco nem ponteiro: quem os recebe é o invólucro, que abre a dica.
+  return (
+    <Tooltip title={SEM_LIMITE} trigger={["hover", "focus"]}>
+      <span tabIndex={0} className="dica-foco" role="group" aria-label={`Dar bônus a ${row.name}: ${SEM_LIMITE}`} style={{ display: "inline-block", cursor: "not-allowed", borderRadius: 8 }}>
+        {button}
+      </span>
+    </Tooltip>
+  );
+}
+
+function DialogoBonus({ pessoa, mes, reserva, onClose, onGranted }: { pessoa: PessoaUso | null; mes: string; reserva: number | null; onClose: () => void; onGranted: (pessoa: PessoaUso, tokens: number) => Promise<void> }) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setDraft(null);
+    setError(null);
+  }, [pessoa]);
+
+  const valid = draft !== null && Number.isInteger(draft) && draft > 0;
+  const enviar = async () => {
+    if (!pessoa || !valid || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      await onGranted(pessoa, draft);
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={pessoa !== null}
+      title={pessoa ? `Dar bônus a ${pessoa.name}` : "Dar bônus"}
+      okText="Dar bônus"
+      cancelText="Cancelar"
+      okButtonProps={{ disabled: !valid, icon: <GiftOutlined /> }}
+      confirmLoading={sending}
+      onOk={() => void enviar()}
+      onCancel={() => !sending && onClose()}
+      destroyOnHidden
+      focusable={{ focusTriggerAfterClose: true }}
+    >
+      <Flex vertical gap={12}>
+        <Typography.Text>
+          Mês: <strong>{monthLabel(mes)}</strong> · Reserva do setor: <strong className="tabular">{reserva === null ? "—" : `${fmt(reserva)} tokens`}</strong>
+        </Typography.Text>
+        <Flex vertical gap={4}>
+          <InputNumber
+            value={draft}
+            min={0}
+            step={1000}
+            precision={0}
+            status={error ? "error" : undefined}
+            placeholder="tokens"
+            aria-label="Bônus em tokens"
+            disabled={sending}
+            autoFocus
+            onChange={(next) => {
+              setError(null);
+              setDraft(next === null ? null : Number(next));
+            }}
+            onPressEnter={() => void enviar()}
+            style={{ width: 180 }}
+          />
+          {error && (
+            <Typography.Text type="danger" role="alert" style={{ fontSize: 12 }}>
+              {error}
+            </Typography.Text>
+          )}
+        </Flex>
+        <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+          <InfoCircleOutlined /> O bônus vale só neste mês, sai da reserva do setor e não pode ser desfeito.
+        </Typography.Text>
+      </Flex>
+    </Modal>
+  );
+}
+
+function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month: string; onRefresh: () => Promise<void> }) {
   const mobile = !Grid.useBreakpoint().md;
+  const { message } = App.useApp();
   const [sector, setSector] = useState(initial);
   useEffect(() => setSector(initial), [initial]);
   const [versao, setVersao] = useState(0);
+  const [bonusPara, setBonusPara] = useState<PessoaUso | null>(null);
+
+  // A resposta do PUT e do POST não traz o estado da pessoa; a tela relê "Uso" sem o carregando (A2).
+  const reler = () => onRefresh().catch(() => void message.warning("Não foi possível atualizar a tela agora."));
 
   const salvar = async (person: PessoaUso, tokens: number | null) => {
     const saved = await api.definirLimite(person.email, tokens);
@@ -188,9 +313,27 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
     setSector((atual) => ({
       ...atual,
       ...saved.sector,
-      people: atual.people.map((row) => (row.email === person.email ? { ...row, monthly_limit_tokens: saved.monthly_limit_tokens } : row)),
+      people: atual.people.map((row) => (row.email === person.email ? { ...row, monthly_limit_tokens: saved.monthly_limit_tokens, effective_limit_tokens: saved.effective_limit_tokens } : row)),
     }));
+    void reler();
   };
+
+  const darBonus = async (person: PessoaUso, tokens: number) => {
+    const granted = await api.darBonus(person.email, tokens);
+    setBonusPara(null);
+    setVersao((n) => n + 1);
+    message.success(`Bônus de ${fmt(granted.tokens)} tokens para ${person.name}.`);
+    setSector((atual) => ({
+      ...atual,
+      ...granted.sector,
+      people: atual.people.map((row) => (row.email === person.email ? { ...row, effective_limit_tokens: granted.effective_limit_tokens } : row)),
+    }));
+    await reler();
+  };
+
+  const semTeto = sector.monthly_cap_tokens === null;
+  const semReserva = !semTeto && (sector.reserve_tokens ?? 0) <= 0;
+  const botao = (row: PessoaUso) => <BotaoBonus row={row} semTeto={semTeto} semReserva={semReserva} onOpen={() => setBonusPara(row)} />;
 
   return (
     <Row gutter={[16, 16]}>
@@ -209,6 +352,11 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
       <Col xs={24}>
         <Reveal index={1}>
           <Card title="Limite de cada pessoa na rota forte" styles={{ body: { padding: 20 } }}>
+            {semReserva && sector.people.length > 0 && (
+              <Typography.Text strong style={{ display: "block", marginBottom: 12 }}>
+                <InfoCircleOutlined /> {SEM_RESERVA}
+              </Typography.Text>
+            )}
             {sector.people.length === 0 ? (
               <Empty image={<TeamOutlined style={{ fontSize: 32 }} />} description="Nenhuma pessoa neste setor." />
             ) : mobile ? (
@@ -224,6 +372,8 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
                       </Typography.Text>
                     </Flex>
                     <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
+                    <BonusDoMes row={row} />
+                    <div>{botao(row)}</div>
                   </Flex>
                 )}
               />
@@ -233,7 +383,7 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
                 rowKey="email"
                 pagination={false}
                 dataSource={sector.people}
-                scroll={{ x: 560 }}
+                scroll={{ x: 720 }}
                 columns={[
                   {
                     title: "Pessoa",
@@ -244,8 +394,14 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
                   {
                     title: "Limite mensal (tokens)",
                     key: "limite",
-                    render: (_: unknown, row) => <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />,
+                    render: (_: unknown, row) => (
+                      <Flex vertical gap={4}>
+                        <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
+                        <BonusDoMes row={row} />
+                      </Flex>
+                    ),
                   },
+                  { title: "Bônus", key: "bonus", render: (_: unknown, row) => botao(row) },
                 ]}
               />
             )}
@@ -255,6 +411,7 @@ function Gestor({ sector: initial }: { sector: SetorUso }) {
           </Card>
         </Reveal>
       </Col>
+      <DialogoBonus pessoa={bonusPara} mes={month} reserva={sector.reserve_tokens} onClose={() => setBonusPara(null)} onGranted={darBonus} />
     </Row>
   );
 }
@@ -354,6 +511,11 @@ export function Limites() {
       .catch((failure: unknown) => setLoad({ kind: "error", message: errorText(failure) }));
   }, []);
   useEffect(fetchData, [fetchData]);
+  // Depois de gravar: relê sem trocar a tela pelo carregando (A2).
+  const refresh = useCallback(async () => {
+    const data = await api.uso();
+    if (!isProprio(data)) setLoad({ kind: "ready", data });
+  }, []);
 
   const admin = load.kind === "ready" && load.data.company !== undefined;
   const subtitle = load.kind !== "ready" ? "Teto do setor e limite de cada pessoa na rota forte" : admin ? "O teto de cada setor na rota forte. O gestor distribui dentro dele." : "Distribua o teto do setor entre as pessoas. O limite vale todo mês.";
@@ -367,7 +529,7 @@ export function Limites() {
           <BlockError message={load.message} onRetry={fetchData} />
         </Card>
       )}
-      {load.kind === "ready" && (admin ? <Admin sectors={load.data.sectors} /> : load.data.sectors[0] ? <Gestor sector={load.data.sectors[0]} /> : <Empty description="Nenhum setor para mostrar." />)}
+      {load.kind === "ready" && (admin ? <Admin sectors={load.data.sectors} /> : load.data.sectors[0] ? <Gestor sector={load.data.sectors[0]} month={load.data.month} onRefresh={refresh} /> : <Empty description="Nenhum setor para mostrar." />)}
     </>
   );
 }

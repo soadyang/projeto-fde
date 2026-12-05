@@ -9,6 +9,7 @@ body { font-family: "Archivo", "Segoe UI", system-ui, sans-serif; background: va
 
 /* Etiqueta da rota: recebe o foco do teclado para abrir a dica, com o mesmo contorno de foco dos botões do antd. */
 .rota-tag:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
+.dica-foco:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
 
 /* Preenchimento automático do navegador: sem o azul dele, na superfície e no texto do modo. */
 input:-webkit-autofill,

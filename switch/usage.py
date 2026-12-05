@@ -244,6 +244,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["email"] = user["email"]
             row["role"] = user.get("role")
             row["monthly_limit_tokens"] = base_limit
+            row["bonus_tokens"] = bonus
             row["effective_limit_tokens"] = limit
             row["spent_strong_tokens"] = spent
             state = limit_state(pct)
