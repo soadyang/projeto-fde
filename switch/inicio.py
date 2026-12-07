@@ -23,14 +23,76 @@ def _turnos(payload: dict, email: str) -> dict:
     return turnos
 
 
+NO_LIMIT_TEXT = "sem limite definido"
+
+
+def _pessoa(row: dict, viewer_email: str) -> dict:
+    """A linha de uma pessoa do setor, com o limite com o bônus e o gasto na rota forte (critério 19)."""
+    limite = row["effective_limit_tokens"]
+    gasto = row["spent_strong_tokens"]
+    percentual = row["percent"]
+    return {
+        "nome": row["name"],
+        "email": row["email"],
+        "voce": row["email"].casefold() == viewer_email.casefold(),
+        "gasto": gasto,
+        "limite": limite,
+        "percentual": percentual,
+        "texto": NO_LIMIT_TEXT if limite is None else f"{gasto} / {limite} tokens ({percentual}%)",
+    }
+
+
+def _by_percent(pessoa: dict) -> tuple:
+    return (-pessoa["percentual"], pessoa["nome"].casefold())
+
+
+def _setor(sector: dict, viewer_email: str) -> dict:
+    """A reserva e os grupos do setor do gestor, lidos da linha que "Uso" mostra (critérios 17 a 20).
+
+    Cada pessoa cai num grupo só: sem limite, bloqueada a partir de 100%, acima de 80% de 80 a 99,
+    e as demais contadas em `em_dia`. O percentual é o de `report`, pela rota forte contra o
+    limite com o bônus; nada é recalculado aqui.
+    """
+    acima_80, bloqueados, sem_limite = [], [], []
+    em_dia = 0
+    for row in sector["people"]:
+        pessoa = _pessoa(row, viewer_email)
+        if pessoa["limite"] is None:
+            sem_limite.append(pessoa)
+        elif pessoa["percentual"] >= 100:
+            bloqueados.append(pessoa)
+        elif pessoa["percentual"] >= 80:
+            acima_80.append(pessoa)
+        else:
+            em_dia += 1
+    acima_80.sort(key=_by_percent)
+    bloqueados.sort(key=_by_percent)
+    sem_limite.sort(key=lambda p: p["nome"].casefold())
+    return {
+        "nome": sector["name"],
+        "slug": sector["slug"],
+        "teto": sector["effective_cap_tokens"],
+        "distribuido": sector["distributed_tokens"],
+        "reserva": sector["reserve_tokens"],
+        "aviso_teto": sector["cap_notice"],
+        "acima_80": acima_80,
+        "bloqueados": bloqueados,
+        "sem_limite": sem_limite,
+        "em_dia": em_dia,
+    }
+
+
 def build(*, viewer: dict, conta: dict, payload: dict) -> dict:
-    """Junta a conta (AD-035) e os turnos por rota da pessoa. O setor do gestor entra na S2."""
+    """Junta a conta (AD-035), os turnos por rota da pessoa e, para o gestor, o setor (AD-049)."""
     turnos = _turnos(payload, viewer["email"])
+    setor = None
+    if viewer["role"] == "gestor" and payload["sectors"]:
+        setor = _setor(payload["sectors"][0], viewer["email"])
     return {
         "perfil": viewer["role"],
         "mes": payload["month"],
         "conta": conta,
         "turnos": turnos,
         "vazio": turnos["total"] == 0,
-        "setor": None,
+        "setor": setor,
     }

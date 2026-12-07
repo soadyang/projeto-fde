@@ -380,8 +380,32 @@ export type Inicio = {
   conta: Conta;
   turnos: Turnos & { total: number };
   vazio: boolean;
-  setor: null;
+  /** Só o gestor recebe o setor (critério 17); cada pessoa vem num grupo só (critério 18). */
+  setor: SetorInicio | null;
   cotacao: Cotacao;
+};
+
+export type PessoaInicio = {
+  nome: string;
+  email: string;
+  voce: boolean;
+  gasto: number;
+  limite: number | null;
+  percentual: number | null;
+  texto: string;
+};
+
+export type SetorInicio = {
+  nome: string;
+  slug: string;
+  teto: number | null;
+  distribuido: number;
+  reserva: number | null;
+  aviso_teto: string | null;
+  acima_80: PessoaInicio[];
+  bloqueados: PessoaInicio[];
+  sem_limite: PessoaInicio[];
+  em_dia: number;
 };
 
 export type LinhaRota = { tipo: "rota"; rota: Rota; motivo: string; modelo: string };

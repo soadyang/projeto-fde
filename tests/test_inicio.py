@@ -1,4 +1,4 @@
-"""Tela inicial, S1: em que tela cada perfil abre e o que "Início" devolve (critérios 1 e 5 a 8)."""
+"""Tela inicial: em que tela cada perfil abre e o que "Início" devolve (S1, critérios 1 e 5 a 8; S2, 17 a 20)."""
 
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -152,7 +152,7 @@ def test_colaborador_and_gestor_200_and_nothing_written(client, email):
     data = _inicio(client, email)
     assert data["perfil"] == ("colaborador" if email == ANA else "gestor")
     assert data["mes"] == "2026-11"
-    assert data["setor"] is None
+    assert (data["setor"] is None) == (email == ANA)  # o setor do gestor entra na S2 (critério 17)
     assert set(data) == {"perfil", "mes", "conta", "turnos", "vazio", "setor", "cotacao"}
     assert _count(client) == antes
 
@@ -315,3 +315,230 @@ def test_without_valid_rate_no_brl_and_cotacao_null(client, monkeypatch, valor):
                 yield from keys(item)
 
     assert not [key for key in keys(data) if "_brl" in key]
+
+
+# ------------------------------------------------------------------ critério 17
+SETOR_KEYS = {"nome", "slug", "teto", "distribuido", "reserva", "aviso_teto", "acima_80", "bloqueados", "sem_limite", "em_dia"}
+PESSOA_KEYS = {"nome", "email", "voce", "gasto", "limite", "percentual", "texto"}
+
+
+def _bonus(client, email, tokens, gestor=HELENA):
+    response = como(client, gestor).post(f"/api/pessoas/{email}/bonus", json={"tokens": tokens})
+    assert response.status_code == 200, response.text
+
+
+def _uso_setor(client, email):
+    return como(client, email).get("/api/uso").json()["sectors"][0]
+
+
+def _same_as_uso(setor, uso):
+    assert setor["nome"] == uso["name"]
+    assert setor["slug"] == uso["slug"]
+    assert setor["teto"] == uso["effective_cap_tokens"]
+    assert setor["distribuido"] == uso["distributed_tokens"]
+    assert setor["reserva"] == uso["reserve_tokens"]
+    assert setor["aviso_teto"] == uso["cap_notice"]
+
+
+def _helena_setor_10000(client):
+    _cap(client, 10000)
+    _limit(client, ANA, 2500)
+    _limit(client, BRUNO, 2500)
+    _limit(client, HELENA, 1000)
+
+
+def test_setor_reserve_matches_uso(client):
+    _helena_setor_10000(client)
+    setor = _inicio(client, HELENA)["setor"]
+    assert set(setor) == SETOR_KEYS
+    assert (setor["nome"], setor["slug"]) == ("Financeiro", "financeiro")
+    assert (setor["teto"], setor["distribuido"], setor["reserva"], setor["aviso_teto"]) == (10000, 6000, 4000, None)
+    _same_as_uso(setor, _uso_setor(client, HELENA))
+
+
+def test_setor_reserve_after_a_bonus_matches_uso(client):
+    _helena_setor_10000(client)
+    _bonus(client, ANA, 500)
+    setor = _inicio(client, HELENA)["setor"]
+    assert (setor["distribuido"], setor["reserva"]) == (6500, 3500)
+    _same_as_uso(setor, _uso_setor(client, HELENA))
+
+
+def test_setor_without_cap(client):
+    setor = _inicio(client, HELENA)["setor"]
+    assert setor["teto"] is None
+    assert setor["reserva"] is None
+    assert setor["aviso_teto"] == "o administrador ainda não definiu o teto do setor"
+    _same_as_uso(setor, _uso_setor(client, HELENA))
+
+
+@pytest.mark.parametrize("email", [ANA, BRUNO, CARLA])
+def test_colaborador_has_no_setor(client, email):
+    _helena_setor_10000(client)
+    assert _inicio(client, email)["setor"] is None
+
+
+def test_lucia_sector_has_only_her(client):
+    _cap(client, 3000, "rh")
+    _limit(client, LUCIA, 1000, gestor=LUCIA)
+    _event(client, LUCIA, tokens=500)
+    setor = _inicio(client, LUCIA)["setor"]
+    _same_as_uso(setor, _uso_setor(client, LUCIA))
+    assert (setor["teto"], setor["distribuido"], setor["reserva"]) == (3000, 1000, 2000)
+    assert (setor["acima_80"], setor["bloqueados"], setor["sem_limite"], setor["em_dia"]) == ([], [], [], 1)
+
+
+# ------------------------------------------------------------------ critério 18
+def _grupos(setor):
+    """Em que grupo cada e-mail caiu; `em_dia` vem só como contagem."""
+    found = {}
+    for grupo in ("acima_80", "bloqueados", "sem_limite"):
+        for pessoa in setor[grupo]:
+            assert set(pessoa) == PESSOA_KEYS
+            found.setdefault(pessoa["email"], []).append(grupo)
+    return found
+
+
+@pytest.mark.parametrize(
+    "gasto, grupo",
+    [
+        (2000, "acima_80"),
+        (1999, None),  # o caso forte: 79%, em dia
+        (2500, "bloqueados"),
+        (3000, "bloqueados"),  # só em bloqueados, não em acima_80
+    ],
+)
+def test_ana_group_by_strong_spend(client, gasto, grupo):
+    _helena_setor_10000(client)
+    _event(client, ANA, tokens=gasto)
+    setor = _inicio(client, HELENA)["setor"]
+    grupos = _grupos(setor)
+    assert grupos.get(ANA) == ([grupo] if grupo else None)
+    # Bruno e Helena, com limite e sem gasto, estão em dia; a Ana também, quando não está listada.
+    assert setor["em_dia"] == (3 if grupo is None else 2)
+    assert sum(len(v) for v in grupos.values()) + setor["em_dia"] == 3
+
+
+def test_limit_zero_and_nothing_spent_is_blocked(client):
+    _helena_setor_10000(client)
+    _limit(client, ANA, 0)
+    assert _grupos(_inicio(client, HELENA)["setor"]) == {ANA: ["bloqueados"]}
+
+
+def test_blocked_ana_gets_bonus_and_is_in_dia(client):
+    _helena_setor_10000(client)
+    _event(client, ANA, tokens=2500)
+    assert _grupos(_inicio(client, HELENA)["setor"]) == {ANA: ["bloqueados"]}
+    _bonus(client, ANA, 1000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert _grupos(setor) == {}
+    assert setor["em_dia"] == 3
+    linha = next(p for p in _uso_setor(client, HELENA)["people"] if p["email"] == ANA)
+    assert linha["percent"] == 71
+
+
+def test_person_without_limit_is_sem_limite(client):
+    _cap(client, 10000)
+    _limit(client, ANA, 2500)
+    _limit(client, HELENA, 1000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert _grupos(setor) == {BRUNO: ["sem_limite"]}
+    assert setor["em_dia"] == 2
+
+
+def test_other_sector_never_appears(client):
+    _helena_setor_10000(client)
+    _cap(client, 10000, "juridico")
+    _limit(client, CARLA, 1000, gestor=IGOR)
+    _event(client, CARLA, tokens=1000)
+    setor = _inicio(client, HELENA)["setor"]
+    emails = set(_grupos(setor))
+    assert CARLA not in emails and ADMIN not in emails
+    assert setor["em_dia"] == 3
+    # Para o Igor, a Carla está bloqueada.
+    assert _grupos(_inicio(client, IGOR)["setor"])[CARLA] == ["bloqueados"]
+
+
+def test_every_person_of_the_sector_in_exactly_one_group(client):
+    _cap(client, 10000)
+    _limit(client, ANA, 2500)
+    _limit(client, HELENA, 1000)
+    _event(client, ANA, tokens=2100)
+    _event(client, HELENA, tokens=1000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert _grupos(setor) == {ANA: ["acima_80"], HELENA: ["bloqueados"], BRUNO: ["sem_limite"]}
+    assert setor["em_dia"] == 0
+
+
+# ------------------------------------------------------------------ critério 19
+def test_person_fields_and_voce(client):
+    _cap(client, 10000)
+    _limit(client, ANA, 2500)
+    _limit(client, HELENA, 1000)
+    _event(client, ANA, tokens=2000)
+    _event(client, HELENA, tokens=1000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert setor["acima_80"] == [
+        {"nome": "Ana Lima", "email": ANA, "voce": False, "gasto": 2000, "limite": 2500, "percentual": 80,
+         "texto": "2000 / 2500 tokens (80%)"}
+    ]
+    assert setor["bloqueados"] == [
+        {"nome": "Helena Prado", "email": HELENA, "voce": True, "gasto": 1000, "limite": 1000, "percentual": 100,
+         "texto": "1000 / 1000 tokens (100%)"}
+    ]
+    assert setor["sem_limite"] == [
+        {"nome": "Bruno Dias", "email": BRUNO, "voce": False, "gasto": 0, "limite": None, "percentual": None,
+         "texto": "sem limite definido"}
+    ]
+
+
+def test_limit_with_bonus_in_the_row(client):
+    _helena_setor_10000(client)
+    _bonus(client, ANA, 500)
+    _event(client, ANA, tokens=2500)
+    ana = _inicio(client, HELENA)["setor"]["acima_80"][0]
+    assert (ana["limite"], ana["percentual"], ana["texto"]) == (3000, 83, "2500 / 3000 tokens (83%)")
+
+
+def test_order_by_percent_desc(client):
+    _helena_setor_10000(client)
+    _event(client, ANA, tokens=2125)  # 85%
+    _event(client, ANA, route="simples", tokens=5000)  # Ana tem mais tokens no total
+    _event(client, BRUNO, tokens=2250)  # 90%
+    assert [p["email"] for p in _inicio(client, HELENA)["setor"]["acima_80"]] == [BRUNO, ANA]
+
+
+def test_tie_in_percent_by_name(client):
+    _helena_setor_10000(client)
+    _event(client, ANA, tokens=2100)
+    _event(client, BRUNO, tokens=2100)
+    _event(client, BRUNO, route="simples", tokens=5000)  # Bruno vem antes em "Uso", por tokens
+    assert [p["email"] for p in _inicio(client, HELENA)["setor"]["acima_80"]] == [ANA, BRUNO]
+
+
+def test_tie_in_bloqueados_by_name(client):
+    _helena_setor_10000(client)
+    _event(client, ANA, tokens=2500)
+    _event(client, HELENA, tokens=1000)
+    _event(client, HELENA, route="simples", tokens=5000)
+    assert [p["email"] for p in _inicio(client, HELENA)["setor"]["bloqueados"]] == [ANA, HELENA]
+
+
+def test_sem_limite_by_name(client):
+    _event(client, HELENA, route="simples", tokens=5000)
+    _event(client, BRUNO, route="simples", tokens=3000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert [p["nome"] for p in setor["sem_limite"]] == ["Ana Lima", "Bruno Dias", "Helena Prado"]
+    assert setor["em_dia"] == 0
+
+
+# ------------------------------------------------------------------ critério 20
+def test_only_the_strong_route_counts_for_groups(client):
+    _helena_setor_10000(client)
+    for _ in range(10):
+        _event(client, ANA, route="simples", tokens=1000)
+    setor = _inicio(client, HELENA)["setor"]
+    assert _grupos(setor) == {}
+    assert setor["em_dia"] == 3
+    linha = next(p for p in _uso_setor(client, HELENA)["people"] if p["email"] == ANA)
+    assert linha["spent_strong_tokens"] == 0
