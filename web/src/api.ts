@@ -218,6 +218,7 @@ export type CenarioEmpate = {
   turnos_mes_label: string | null;
   perguntas_dia: number | null;
   perguntas_dia_label: string | null;
+  perguntas_dia_unidade: string | null;
   aviso: string | null;
 };
 

@@ -7,6 +7,7 @@ registro inteiro. Indicador sem valor medido vem com `medido` nulo e nenhum núm
 """
 
 import json
+from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
@@ -47,8 +48,17 @@ def load_medicao(path: str | Path) -> dict | None:
             "licenca_max": Decimal(str(breakeven["license_max"])),
             "licenca_rotulo": str(breakeven["license_label"]),
             "custo_token": _custo_token(breakeven.get("scenarios")),
+            "data_medicao": _data_medicao(data.get("run_id")),
         }
     except (OSError, UnicodeError, ValueError, KeyError, TypeError, InvalidOperation):
+        return None
+
+
+def _data_medicao(run_id) -> str | None:
+    """A data do `run_id` gravado por `switch.medicao` ("20261130T..." vira "30/11/2026"); `None` se ilegível."""
+    try:
+        return datetime.strptime(str(run_id)[:8], "%Y%m%d").strftime("%d/%m/%Y")
+    except ValueError:
         return None
 
 

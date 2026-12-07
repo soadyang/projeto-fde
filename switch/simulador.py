@@ -35,9 +35,10 @@ AVISO_CONJUNTO = (
     "O custo por turno vem de um conjunto de {perguntas} perguntas, com turno médio de {turno} tokens, "
     "que não passou por PDF longo."
 )
-DATA_MEDICAO = "30/11/2026"
 
 ROTULO_MISTURA = "mistura do conjunto, escolha do autor"
+UNIDADE_UMA = "pergunta por pessoa por dia"
+UNIDADE_VARIAS = "perguntas por pessoa por dia"
 AVISO_SEM_CUSTO_TOKEN = "O arquivo da medição não traz o custo por token deste cenário."
 SITUACAO_TEXTO = {"abaixo": "abaixo da", "acima": "acima da", "no ponto": "igual à"}
 
@@ -117,9 +118,16 @@ def _premissas(medicao: dict | None) -> dict | None:
         "custo_turno_usd": _usd(custo_turno),
         "custo_turno_label": _q4_label(custo_turno, "US$"),
         "turno_medio_tokens": int(medicao["turno_medio"].quantize(Decimal("1"), rounding=ROUND_HALF_UP)),
-        "origem": f"conjunto de {medicao['switch_turnos']} perguntas pelo switch, medição de {DATA_MEDICAO}",
+        "origem": _origem(medicao),
         "perguntas_conjunto": medicao["switch_turnos"],
     }
+
+
+def _origem(medicao: dict) -> str:
+    """De onde vem o custo por turno; a data sai do `run_id` do arquivo e fica de fora se ilegível."""
+    origem = f"conjunto de {medicao['switch_turnos']} perguntas pelo switch"
+    data = medicao.get("data_medicao")
+    return origem if data is None else f"{origem}, medição de {data}"
 
 
 def _resultado(entrada: dict, custo_turno: Decimal) -> dict:
@@ -190,6 +198,7 @@ def _empate(licenca: Decimal, medicao: dict) -> dict:
                     "turnos_mes_label": _milhar(point["turns"]),
                     "perguntas_dia": int(perguntas),
                     "perguntas_dia_label": _milhar(int(perguntas)),
+                    "perguntas_dia_unidade": UNIDADE_UMA if perguntas == 1 else UNIDADE_VARIAS,
                     "aviso": None,
                 }
             )
@@ -202,6 +211,7 @@ def _empate(licenca: Decimal, medicao: dict) -> dict:
                     "turnos_mes_label": None,
                     "perguntas_dia": None,
                     "perguntas_dia_label": None,
+                    "perguntas_dia_unidade": None,
                     "aviso": AVISO_SEM_CUSTO_TOKEN,
                 }
             )

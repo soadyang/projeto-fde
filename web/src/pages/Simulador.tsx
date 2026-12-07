@@ -202,7 +202,7 @@ function Faixa({ cenario }: { cenario: CenarioEmpate }) {
             <span className="tabular" style={{ fontSize: 22, fontWeight: 700, color: token.colorText }} data-testid={`empate-${cenario.id}-perguntas`}>
               {cenario.perguntas_dia_label}
             </span>{" "}
-            <Typography.Text type="secondary">perguntas por pessoa por dia</Typography.Text>
+            <Typography.Text type="secondary">{cenario.perguntas_dia_unidade}</Typography.Text>
           </Typography.Text>
           <Numeros cenario={cenario} />
         </>
@@ -243,7 +243,7 @@ function PontoDeEmpate({ data }: { data: Resposta }) {
                   <Typography.Text className="tabular" style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.1 }} data-testid="empate-mix-perguntas">
                     {ponto.perguntas_dia_label}
                   </Typography.Text>
-                  <Typography.Text strong>perguntas por pessoa por dia</Typography.Text>
+                  <Typography.Text strong>{ponto.perguntas_dia_unidade}</Typography.Text>
                   <Typography.Text type="secondary">{ponto.rotulo}</Typography.Text>
                   <Numeros cenario={ponto} />
                 </>
@@ -312,6 +312,7 @@ export function Simulador() {
   const [recusa, setRecusa] = useState<Recusa>(null);
   const pedido = useRef(0);
   const espera = useRef<number | undefined>(undefined);
+  const respondeu = useRef(false);
 
   /** Chama a rota; `textos` nulo é o cenário inicial, que também preenche os campos. Só a última resposta vale. */
   const calcular = useCallback((enviados: TextosSimulador | null) => {
@@ -322,6 +323,7 @@ export function Simulador() {
       .simulador(enviados ?? undefined)
       .then((resposta) => {
         if (id !== pedido.current) return;
+        respondeu.current = true;
         setData(resposta);
         setFalha(null);
         setRecusa(null);
@@ -331,7 +333,8 @@ export function Simulador() {
         if (id !== pedido.current) return;
         if (failure instanceof ApiError && failure.status === 422) {
           setRecusa({ campo: (failure.campo as CampoSimulador | null) ?? null, message: failure.message });
-          setFalha(null);
+          // Sem nenhuma resposta boa, o erro da primeira carga continua no bloco (critério 18).
+          if (respondeu.current) setFalha(null);
         } else {
           setFalha({ message: failure instanceof ApiError ? failure.message : "" });
         }
