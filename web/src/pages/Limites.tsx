@@ -1,6 +1,6 @@
 import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
-import { App, Button, Card, Col, Empty, Flex, Grid, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { App, Button, Card, Col, Empty, Flex, Grid, Input, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tag, Tooltip, Typography, theme, type InputRef } from "antd";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError, monthLabel } from "@/pages/Uso";
@@ -257,27 +257,41 @@ function BotaoBonus({ row, semTeto, semReserva, onOpen }: { row: PessoaUso; semT
 }
 
 /**
+ * Tokens inteiros digitados no diálogo: só dígitos, ou milhar com ponto como a tela escreve ("1.000").
+ * Vírgula, decimal ou sinal não viram outro número: devolvem nulo e o botão fica desligado (critério 12).
+ */
+function tokensDoTexto(texto: string): number | null {
+  const t = texto.trim();
+  if (!/^\d+$/.test(t) && !/^\d{1,3}(\.\d{3})+$/.test(t)) return null;
+  const n = Number(t.replace(/\./g, ""));
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+/**
  * Diálogo de um bônus do mês: o campo de tokens, a frase de que não se desfaz e a recusa da API junto
  * do campo (critérios 9 a 13; 22 a 24). `alvo` nulo fecha; trocar de alvo limpa o campo.
  */
 function DialogoTokens({ alvo, titulo, okText, icon, linha, frase, onClose, onConfirm }: { alvo: string | null; titulo: string; okText: string; icon: ReactNode; linha: ReactNode; frase: string; onClose: () => void; onConfirm: (tokens: number) => Promise<void> }) {
-  const [draft, setDraft] = useState<number | null>(null);
+  const [texto, setTexto] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const campo = useRef<InputRef>(null);
   useEffect(() => {
-    setDraft(null);
+    setTexto("");
     setError(null);
   }, [alvo]);
 
-  const valid = draft !== null && Number.isInteger(draft) && draft > 0;
+  const tokens = tokensDoTexto(texto);
   const enviar = async () => {
-    if (alvo === null || !valid || sending) return;
+    if (alvo === null || tokens === null || sending) return;
     setSending(true);
     setError(null);
     try {
-      await onConfirm(draft);
+      await onConfirm(tokens);
     } catch (failure) {
       setError(errorText(failure));
+      // O foco volta ao campo, junto da frase de recusa, para corrigir o valor pelo teclado.
+      campo.current?.focus();
     } finally {
       setSending(false);
     }
@@ -289,7 +303,7 @@ function DialogoTokens({ alvo, titulo, okText, icon, linha, frase, onClose, onCo
       title={titulo}
       okText={okText}
       cancelText="Cancelar"
-      okButtonProps={{ disabled: !valid, icon }}
+      okButtonProps={{ disabled: tokens === null, icon }}
       confirmLoading={sending}
       onOk={() => void enviar()}
       onCancel={() => !sending && onClose()}
@@ -299,19 +313,19 @@ function DialogoTokens({ alvo, titulo, okText, icon, linha, frase, onClose, onCo
       <Flex vertical gap={12}>
         <Typography.Text>{linha}</Typography.Text>
         <Flex vertical gap={4}>
-          <InputNumber
-            value={draft}
-            min={0}
-            step={1000}
-            precision={0}
+          {/* Só leitura enquanto envia, e não desligado, para o foco ficar no campo. */}
+          <Input
+            ref={campo}
+            value={texto}
+            inputMode="numeric"
             status={error ? "error" : undefined}
             placeholder="tokens"
             aria-label="Bônus em tokens"
-            disabled={sending}
+            readOnly={sending}
             autoFocus
-            onChange={(next) => {
+            onChange={(event) => {
               setError(null);
-              setDraft(next === null ? null : Number(next));
+              setTexto(event.target.value);
             }}
             onPressEnter={() => void enviar()}
             style={{ width: 180 }}
@@ -364,6 +378,8 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
 
   // A recusa de "Zerar limite" fica junto da linha; o limite não muda, porque `salvar` só mexe depois da resposta (critério 32).
   const [recusaZerar, setRecusaZerar] = useState<{ email: string; texto: string } | null>(null);
+  // Outra gravação da tela que deu certo tira a recusa que ficou de antes, como no campo de limite.
+  useEffect(() => setRecusaZerar(null), [versao]);
   const zerar = async (person: PessoaUso) => {
     setRecusaZerar(null);
     try {
@@ -385,7 +401,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
           ariaLabel={`Zerar o limite de ${row.name}`}
           disabled={!row.monthly_limit_tokens}
           dica={null}
-          confirmar={{ titulo: `Zerar o limite de ${row.name}?`, frase: "O valor volta à reserva do setor e a rota forte para de responder a ela. O gasto do mês não muda.", onConfirm: () => zerar(row) }}
+          confirmar={{ titulo: `Zerar o limite de ${row.name}?`, frase: "O valor volta à reserva do setor e a rota forte para de responder a ela, a não ser que haja bônus neste mês. O gasto do mês não muda.", onConfirm: () => zerar(row) }}
         />
       </Flex>
       {recusaZerar?.email === row.email && <FraseRecusa texto={recusaZerar.texto} maxWidth={320} />}
