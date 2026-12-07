@@ -238,24 +238,25 @@ Nenhuma captura veio com o pedido. A tela segue o `DESIGN.md` e as telas que o `
 
 | Assumption | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| A1. 403 de quem não é administrador | sem evento `access_denied` | é o padrão das telas só do administrador (`GET /api/indicadores`, AD-036; simulador); o PRD:132 lista a conversa, o uso e as conversas de outro setor | n |
-| A2. A desativada e o custo de scrypt | a senha é conferida antes de olhar o estado, então a demora não diz se a pessoa existe nem se está desativada | o mesmo cuidado da AD-031 | n |
-| A3. Turno em andamento na hora da desativação | a resposta que já começou termina e é gravada; a chamada seguinte recebe 401 | a sessão é conferida no começo de cada chamada; cortar no meio deixaria um evento sem turno | n |
-| A4. Mais de um administrador | pode; cada um desativa os outros, nunca a si mesmo | o critério 23 garante que sobra um | n |
-| A5. E-mail | guardado em minúsculas; a validação é de formato, sem domínio obrigatório | as buscas já comparam com `lower()` (`switch/store.py:132`, `:153`) | n |
-| A6. `limite_devolvido` | limite base mais o bônus do mês corrente | é o número que a reserva do mês sobe, o que a tela diz ao administrador | n |
-| A7. Larguras | 1440 px e 390 px, claro e escuro | o Gate do `DESIGN.md` | n |
-| A8. A semente e a pessoa desativada | `INSERT OR IGNORE` não a recria nem a reativa na subida | a linha continua na tabela com o mesmo e-mail | n |
+| A1. 403 de quem não é administrador | sem evento `access_denied` | é o padrão das telas só do administrador (`GET /api/indicadores`, AD-036; simulador); o PRD:132 lista a conversa, o uso e as conversas de outro setor | y |
+| A2. A desativada e o custo de scrypt | a senha é conferida antes de olhar o estado, então a demora não diz se a pessoa existe nem se está desativada | o mesmo cuidado da AD-031 | y |
+| A3. Turno em andamento na hora da desativação | a resposta que já começou termina e é gravada; a chamada seguinte recebe 401 | a sessão é conferida no começo de cada chamada; cortar no meio deixaria um evento sem turno | y |
+| A4. Mais de um administrador | pode; cada um desativa os outros, nunca a si mesmo | o critério 23 garante que sobra um | y |
+| A5. E-mail | guardado em minúsculas; a validação é de formato, sem domínio obrigatório | as buscas já comparam com `lower()` (`switch/store.py:132`, `:153`) | y |
+| A6. `limite_devolvido` | limite base mais o bônus do mês corrente | é o número que a reserva do mês sobe, o que a tela diz ao administrador | y |
+| A7. Larguras | 1440 px e 390 px, claro e escuro | o Gate do `DESIGN.md` | y |
+| A8. A semente e a pessoa desativada | `INSERT OR IGNORE` não a recria nem a reativa na subida | a linha continua na tabela com o mesmo e-mail | y |
+| P1. Senha da pessoa criada | a de `SWITCH_DEMO_PASSWORD`, gravada na criação, como o elenco | é o que a subida seguinte faria (`seed_passwords`), nenhuma senha passa pela tela, e a entrada funciona na hora | y |
+| P2. Reativar | não existe; a confirmação da desativação diz isso, e o e-mail da desativada fica ocupado | o PRD pede criar e desativar, e a porta 2 não guarda o limite antigo | y |
+| P3. A desativada em "Uso" e em "Limites" | só no mês em que tem turno, marcada (critério 25) | a linha dela explica o custo do setor naquele mês; sem turno é ruído | y |
+| P4. Conversas da colaboradora desativada | o gestor do setor segue lendo, com a marca (critério 33) | ele já podia ler, e o texto não é apagado | y |
+| P5. Perfis que o administrador cria | os três; um setor pode ter mais de um gestor | sem isso, desativar um gestor deixa o setor sem quem defina limite | y |
+| P6. Nome e lugar no menu | "Pessoas", só para o administrador, depois de "Simulador de retorno" e antes de "Limites" | é a palavra do PRD, ao lado do passo seguinte de quem cria alguém | y |
+| P7. Troca de pessoa | lista a pessoa criada e omite a desativada (critérios 9 e 20) | o atalho é para entrar como alguém, e a desativada não entra | y |
 
-**Open questions:** as sete abaixo são do autor e bloqueiam a aprovação. Cada uma traz a recomendação e o motivo (AD-004).
+**Open questions:** none - all resolved or logged above.
 
-- **P1 (blocks). Com que senha a pessoa criada entra?** Recomendo a senha de `SWITCH_DEMO_PASSWORD`, gravada na criação, como o elenco. Motivo: é o que já aconteceria na subida seguinte (`seed_passwords`), nenhuma senha passa pela tela, e a entrada da pessoa criada funciona na hora da demonstração. A outra opção é o administrador digitar uma senha inicial: pede regra de senha, um campo a mais, e o administrador passa a conhecer a senha de alguém.
-- **P2 (blocks). Existe reativar?** Recomendo que não, com a confirmação dizendo isso. Motivo: o PRD pede criar e desativar, e reativar traz a pergunta do limite antigo, que a porta 2 não guarda. A consequência: o e-mail da desativada fica ocupado (critério 5). Se o autor quiser reativar, é uma rota a mais, e a pessoa volta sem limite definido.
-- **P3 (blocks). Onde a desativada aparece em "Uso" e em "Limites"?** Recomendo só no mês em que ela tem turno, marcada (critério 25). Motivo: a linha dela explica o custo do setor naquele mês, e sem turno ela é só ruído. As outras opções: sempre (a lista cresce com gente que não usa) ou nunca (as linhas deixam de somar o total do setor).
-- **P4 (blocks). O gestor continua lendo as conversas da colaboradora desativada?** Recomendo que sim, com a marca (critério 33). Motivo: ele já podia ler, o texto não é apagado, e sumir com as conversas pareceria apagar a pessoa. A outra opção é escondê-las.
-- **P5 (blocks). O administrador cria qualquer um dos três perfis, e um setor pode ter mais de um gestor?** Recomendo sim para os dois. Motivo: sem isso, desativar um gestor deixa o setor sem quem defina limite, e não há como pôr outro. O código já aceita dois gestores no mesmo setor: os dois veem e definem os limites do setor.
-- **P6 (blocks). Nome e lugar no menu.** Recomendo "Pessoas", só para o administrador, depois de "Simulador de retorno" e antes de "Limites". Motivo: é a palavra do PRD ("cadastro de pessoas", "a pessoa na lista"), e fica junto de "Limites", que é o passo seguinte de quem cria alguém.
-- **P7 (blocks). Troca de pessoa.** Recomendo listar a pessoa criada e omitir a desativada (critérios 9 e 20). Motivo: o atalho é para entrar como alguém, e a desativada não entra. A outra opção é mostrá-la apagada na lista, o que dá mais uma marca para manter.
+P1 a P7 foram perguntadas ao autor em 07/12/2026, cada uma com a recomendação, junto do pedido de confirmação de A1 a A8. Resposta do autor, no mesmo dia: "concordo com o recomendado." As sete ficaram no recomendado e as oito premissas estão confirmadas. Essa resposta não é a aprovação do plano: a linha `**Approved**:` segue em branco.
 
 ## Prazo e corte
 
