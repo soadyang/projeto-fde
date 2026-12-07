@@ -1,5 +1,5 @@
-import { GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
-import { App, Button, Card, Col, Empty, Flex, Grid, InputNumber, Modal, Row, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
+import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
+import { App, Button, Card, Col, Empty, Flex, Grid, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
@@ -11,6 +11,15 @@ const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const errorText = (failure: unknown) => (failure instanceof ApiError ? failure.message : "Não foi possível concluir agora.");
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: UsoEquipe };
+
+/** A frase de recusa do servidor, junto do campo ou da linha que a pediu (critérios 57, 11 e 32). */
+function FraseRecusa({ texto, maxWidth }: { texto: string; maxWidth?: number }) {
+  return (
+    <Typography.Text type="danger" role="alert" style={{ fontSize: 12, maxWidth }}>
+      {texto}
+    </Typography.Text>
+  );
+}
 
 // ---------------------------------------------------------------- campo de tokens com "Salvar"
 /**
@@ -64,11 +73,7 @@ function TokenField({ label, value, allowEmpty, versao, onSave }: { label: strin
           Salvar
         </Button>
       </Flex>
-      {error && (
-        <Typography.Text type="danger" role="alert" style={{ fontSize: 12, maxWidth: 320 }}>
-          {error}
-        </Typography.Text>
-      )}
+      {error && <FraseRecusa texto={error} maxWidth={320} />}
     </Flex>
   );
 }
@@ -210,14 +215,27 @@ function BonusDoMes({ bonus, rotulo, efetivo }: { bonus: number; rotulo: string;
   );
 }
 
-/** Botão da linha que abre um diálogo. Com `dica`, fica desligado e explica o motivo no ponteiro e no foco (AD-045). */
-function BotaoComDica({ icon, rotulo, ariaLabel, disabled, dica, onOpen }: { icon: ReactNode; rotulo: string; ariaLabel: string; disabled: boolean; dica: string | null; onOpen: () => void }) {
+type Confirmacao = { titulo: string; frase: string; onConfirm: () => Promise<void> };
+
+/**
+ * Botão da linha que abre um diálogo, ou, com `confirmar`, uma confirmação (`Popconfirm`) com o próprio
+ * rótulo no botão de confirmar. Com `dica`, fica desligado e explica o motivo no ponteiro e no foco (AD-045).
+ */
+function BotaoComDica({ icon, rotulo, ariaLabel, disabled, dica, onOpen, confirmar }: { icon: ReactNode; rotulo: string; ariaLabel: string; disabled: boolean; dica: string | null; onOpen?: () => void; confirmar?: Confirmacao }) {
   const off = disabled || dica !== null;
   const button = (
     <Button icon={icon} onClick={onOpen} disabled={off} aria-label={ariaLabel} style={off ? { pointerEvents: "none" } : undefined}>
       {rotulo}
     </Button>
   );
+  if (confirmar && !off) {
+    // Com uma promessa no `onConfirm`, o antd mostra o carregando no botão e fecha quando ela termina.
+    return (
+      <Popconfirm title={confirmar.titulo} description={confirmar.frase} okText={rotulo} cancelText="Cancelar" okButtonProps={{ icon }} onConfirm={confirmar.onConfirm}>
+        {button}
+      </Popconfirm>
+    );
+  }
   if (dica === null) return button;
   // Botão desligado não recebe foco nem ponteiro: quem os recebe é o invólucro, que abre a dica.
   return (
@@ -298,11 +316,7 @@ function DialogoTokens({ alvo, titulo, okText, icon, linha, frase, onClose, onCo
             onPressEnter={() => void enviar()}
             style={{ width: 180 }}
           />
-          {error && (
-            <Typography.Text type="danger" role="alert" style={{ fontSize: 12 }}>
-              {error}
-            </Typography.Text>
-          )}
+          {error && <FraseRecusa texto={error} />}
         </Flex>
         <Typography.Text type="secondary" style={{ fontSize: 13 }}>
           <InfoCircleOutlined /> {frase}
@@ -348,9 +362,35 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
     await reler();
   };
 
+  // A recusa de "Zerar limite" fica junto da linha; o limite não muda, porque `salvar` só mexe depois da resposta (critério 32).
+  const [recusaZerar, setRecusaZerar] = useState<{ email: string; texto: string } | null>(null);
+  const zerar = async (person: PessoaUso) => {
+    setRecusaZerar(null);
+    try {
+      await salvar(person, 0);
+    } catch (failure) {
+      setRecusaZerar({ email: person.email, texto: errorText(failure) });
+    }
+  };
+
   const semTeto = sector.monthly_cap_tokens === null;
   const semReserva = !semTeto && (sector.reserve_tokens ?? 0) <= 0;
-  const botao = (row: PessoaUso) => <BotaoBonus row={row} semTeto={semTeto} semReserva={semReserva} onOpen={() => setBonusPara(row)} />;
+  const acoes = (row: PessoaUso) => (
+    <Flex vertical gap={4} align="flex-start">
+      <Flex gap={8} wrap>
+        <BotaoBonus row={row} semTeto={semTeto} semReserva={semReserva} onOpen={() => setBonusPara(row)} />
+        <BotaoComDica
+          icon={<ClearOutlined />}
+          rotulo="Zerar limite"
+          ariaLabel={`Zerar o limite de ${row.name}`}
+          disabled={!row.monthly_limit_tokens}
+          dica={null}
+          confirmar={{ titulo: `Zerar o limite de ${row.name}?`, frase: "O valor volta à reserva do setor e a rota forte para de responder a ela. O gasto do mês não muda.", onConfirm: () => zerar(row) }}
+        />
+      </Flex>
+      {recusaZerar?.email === row.email && <FraseRecusa texto={recusaZerar.texto} maxWidth={320} />}
+    </Flex>
+  );
 
   return (
     <Row gutter={[16, 16]}>
@@ -390,7 +430,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                     </Flex>
                     <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
                     <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
-                    <div>{botao(row)}</div>
+                    {acoes(row)}
                   </Flex>
                 )}
               />
@@ -418,7 +458,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                       </Flex>
                     ),
                   },
-                  { title: "Bônus", key: "bonus", render: (_: unknown, row) => botao(row) },
+                  { title: "Ações", key: "acoes", render: (_: unknown, row) => acoes(row) },
                 ]}
               />
             )}

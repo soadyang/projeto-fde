@@ -1,4 +1,4 @@
-"""Os bônus: S1, o gestor dá bônus a uma pessoa (critérios 1 a 7); S2, o administrador sobe o teto do mês (19, 20 e 26)."""
+"""Os bônus: S1, o gestor dá bônus a uma pessoa (critérios 1 a 7); S2, o administrador sobe o teto do mês (19, 20 e 26); S3, o gestor zera o limite (28)."""
 
 import json
 import sqlite3
@@ -350,3 +350,50 @@ def test_cap_below_the_base_limits_is_refused_even_with_a_sector_bonus(world):
     lower = como(client, ADMIN).put("/api/setores/financeiro/teto", json={"monthly_cap_tokens": 9999})
     assert (lower.status_code, lower.json()["detail"]) == (422, "Já estão distribuídos 10000 tokens neste setor.")
     assert _sector(client, "financeiro", "2026-11")["monthly_cap_tokens"] == 10000
+
+
+# ------------------------------------------------------------------ S3: critério 28
+def test_zeroing_the_limit_returns_it_to_the_reserve_and_keeps_the_spend(world):
+    client, gateway, db_path = world
+    _setup(client, spent=400)
+    assert _sector(client, "financeiro", "2026-11", HELENA)["reserve_tokens"] == 1000
+    before = _events(db_path)
+    zeroed = _limit(client, ANA, 0)
+    assert zeroed.status_code == 200, zeroed.text
+    assert zeroed.json()["monthly_limit_tokens"] == 0
+    assert zeroed.json()["sector"]["reserve_tokens"] == 2000
+    assert _events(db_path) == before
+    conta = como(client, ANA).get("/api/conta").json()
+    assert (conta["limite"], conta["gasto"], conta["percentual"], conta["estado"]) == (0, 400, 100, "bloqueio")
+    assert _events(db_path) == before
+    asked = _ask(client, ANA)
+    assert (asked.status_code, asked.json()["detail"]) == (429, AT_LIMIT_COLAB)
+    assert gateway.calls == []
+    ana = _person(client, ANA, "2026-11")
+    assert (ana["monthly_limit_tokens"], ana["spent_strong_tokens"], ana["state"]) == (0, 400, "bloqueado")
+
+
+def test_zeroing_keeps_the_month_bonus_which_still_counts(world):
+    client, gateway, _ = world
+    _setup(client, spent=400)
+    assert _bonus(client, ANA, 500).status_code == 200
+    zeroed = _limit(client, ANA, 0)
+    assert zeroed.status_code == 200, zeroed.text
+    assert zeroed.json()["effective_limit_tokens"] == 500
+    ana = _person(client, ANA, "2026-11")
+    assert (ana["monthly_limit_tokens"], ana["bonus_tokens"], ana["effective_limit_tokens"]) == (0, 500, 500)
+    conta = como(client, ANA).get("/api/conta").json()
+    assert (conta["limite"], conta["gasto"], conta["percentual"], conta["estado"]) == (500, 400, 80, "aviso")
+    assert _ask(client, ANA).status_code == 200
+    assert gateway.calls == ["strong-gemini"]
+
+
+def test_bonus_goes_to_a_zero_limit_but_not_to_who_has_no_limit(world):
+    client, _, _ = world
+    _setup(client)
+    assert _limit(client, ANA, 0).status_code == 200
+    granted = _bonus(client, ANA, 300)
+    assert granted.status_code == 200, granted.text
+    assert granted.json()["effective_limit_tokens"] == 300
+    refused = _bonus(client, BRUNO, 300)
+    assert (refused.status_code, refused.json()["detail"]) == (422, "Esta pessoa ainda não tem limite definido.")
