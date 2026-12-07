@@ -82,7 +82,7 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
                 <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 2, width: ["100%", "60%"] }} />
               ) : (
                 <BlockBoundary onRetry={fetchInicio}>
-                  <Limite conta={load.data.conta} onAccent={!gestor && mode === "dark"} />
+                  <Limite conta={load.data.conta} onAccent={!gestor && mode === "dark"} semTeto={gestor && !!setor?.aviso_teto} />
                 </BlockBoundary>
               )}
             </Bloco>
@@ -170,7 +170,8 @@ function Bloco({ title, icon, focal, index = 0, ready, id, children }: { title: 
   );
 }
 
-function Limite({ conta, onAccent }: { conta: Conta; onAccent: boolean }) {
+// Gestor de setor sem teto: a reserva já mostra a frase do teto, então o limite não a repete.
+function Limite({ conta, onAccent, semTeto }: { conta: Conta; onAccent: boolean; semTeto: boolean }) {
   const { token } = theme.useToken();
   const fg = onAccent ? token.colorTextLightSolid : undefined;
 
@@ -178,7 +179,7 @@ function Limite({ conta, onAccent }: { conta: Conta; onAccent: boolean }) {
     return (
       <Flex vertical gap={8} id="inicio-limite" data-estado={conta.estado}>
         <Typography.Text strong style={{ fontSize: 18, color: fg }}>
-          {conta.mensagem}
+          {semTeto ? "Seu limite depende do teto do setor." : conta.mensagem}
         </Typography.Text>
       </Flex>
     );
