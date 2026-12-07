@@ -364,6 +364,15 @@ def test_setor_reserve_after_a_bonus_matches_uso(client):
     _same_as_uso(setor, _uso_setor(client, HELENA))
 
 
+def test_setor_cap_includes_the_sector_bonus(client):
+    _helena_setor_10000(client)
+    response = como(client, ADMIN).post("/api/setores/financeiro/bonus", json={"tokens": 500})
+    assert response.status_code == 200, response.text
+    setor = _inicio(client, HELENA)["setor"]
+    assert (setor["teto"], setor["distribuido"], setor["reserva"]) == (10500, 6000, 4500)
+    _same_as_uso(setor, _uso_setor(client, HELENA))
+
+
 def test_setor_without_cap(client):
     setor = _inicio(client, HELENA)["setor"]
     assert setor["teto"] is None
@@ -404,6 +413,7 @@ def _grupos(setor):
     [
         (2000, "acima_80"),
         (1999, None),  # o caso forte: 79%, em dia
+        (2499, "acima_80"),  # 99%: ainda não bloqueada
         (2500, "bloqueados"),
         (3000, "bloqueados"),  # só em bloqueados, não em acima_80
     ],
