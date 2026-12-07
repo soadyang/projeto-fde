@@ -27,3 +27,36 @@ Pedido do autor em 07/12/2026, como veio:
 > Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
 
 Capturas que vieram com o pedido: nenhuma.
+
+---
+
+Pedido do autor em 07/12/2026, para o build da S1, como veio:
+
+> /tlc-spec-lean
+>
+> Construir a S1 de "a tela inicial do colaborador e do gestor" com o tlc-spec-lean. Modelo padrão (Opus 5.5), pela AD-004; se a sessão abriu no modelo forte, avise antes de começar.
+>
+> Aprovação do plano: aprovado.
+> (Se a linha acima estiver apagada ou em branco, apresente o plano e pare. Se estiver escrita, registre-a na linha **Approved**: do plan.md com a data de hoje e as minhas palavras, antes de qualquer código.)
+>
+> Antes de tudo, leia o .specs/STATE.md (em especial AD-004, AD-033, AD-035, AD-040, AD-041, AD-047 e o item 40 da "Próxima sessão"), o CLAUDE.md, o Gate do DESIGN.md, e o request.md e o plan.md em .specs/features/tela-inicial/. Salve este pedido no request.md, como veio, antes de começar. O main está em c1c7f63, igual ao GitHub.
+>
+> Escopo desta sessão: só a S1 (critérios 1 a 16), de ponta a ponta.
+> - No switch: o módulo switch/inicio.py com o mapa da tela de abertura por perfil e a montagem da resposta; o campo inicio na pessoa de POST /api/entrar, GET /api/sessao, POST /api/trocar e GET /api/elenco; a rota GET /api/inicio com conta, turnos e vazio (setor fica para a S2).
+> - Testes em tests/test_inicio.py, cada critério de 1 e de 5 a 8 com os exemplos do plano, inclusive os casos fortes: o elenco pedido pelo administrador traz "inicio" na linha da Ana; 1.999 de 2.500 dá 79% e "normal"; limite 0 sem gasto dá "bloqueio".
+> - No front: web/src/pages/Inicio.tsx, o item "Início" no menu do colaborador e do gestor, e App e Shell abrindo em pessoa.inicio.
+> As portas 1 e 2 do plano viram AD no STATE.md nesta fatia. A S2 (critérios 17 a 28) fica para a sessão seguinte.
+>
+> Restrições:
+> - A regra das rotas, do limite, do registro e da frase de segurança não se reabre. switch/router.py, switch/limits.py, switch/usage.py, switch/conversa.py e switch/store.py ficam fora do diff (critério 15). Se algum teste existente quebrar, pare e me pergunte.
+> - Não faça pergunta paga a modelo. Use o switch real noutra porta, com banco descartável e gateway falso; não toque em data/switch.db, no Compose nem na porta 8000 (premissa A7).
+> - Confira cada prop do antd nos tipos instalados em web/node_modules/antd/es antes de usar. Nenhum par de cor novo é esperado; se entrar um, ele vai para o DESIGN.md e para tests/test_design_tokens.py.
+> - Decisão de produto que o plano não cobre: pare e pergunte, com a sua recomendação e o motivo (AD-004).
+>
+> A fatia fecha com python -m pytest passando, tsc -b e o build do web/ passando (o web/ não tem lint configurado), e a tela usada no browser como o critério 16 pede: entrar como Ana e cair em "Início"; trocar para o administrador e cair em "Indicadores"; trocar para a Helena e cair em "Início"; os estados normal, aviso, bloqueio, sem limite e sem turnos; "Abrir o chat"; o erro com "Tentar de novo"; #/inicio digitado pelo administrador; 1440 e 390 px, claro e escuro; e o Gate do DESIGN.md. Confira que "Início", a faixa do chat e "Uso" batem entre si depois de um turno na rota forte (critério 14).
+>
+> Escreva a linha **Build:** da S1 no plan.md e o item da S1 na "Próxima sessão" do STATE.md. Diga o que foi rodado e o que só foi lido. Commit e push da fatia seguem a AD-040, com a mensagem em pt-BR passada pela humanizer e a procura dos nomes da origem no stage. Não rode o revisor: ele entra depois da S2, num subagente novo no Fable 5.2. Nada de tag, pull request ou deploy sem um sim para aquele ato.
+>
+> Se o contexto apertar, pare num ponto em que os testes passam e registre no plan.md e no STATE.md onde parou.
+>
+> Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.

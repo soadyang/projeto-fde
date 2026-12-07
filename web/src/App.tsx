@@ -3,7 +3,7 @@ import { Flex, Skeleton } from "antd";
 import { api, ApiError, whenExpired, type Sessao } from "@/api";
 import { Shell } from "@/components/Shell";
 import { Entrada } from "@/pages/Entrada";
-import { firstFor, go } from "@/routes";
+import { go, homeFor } from "@/routes";
 
 export const EXPIRED = "Sua sessão terminou. Entre de novo.";
 
@@ -24,7 +24,7 @@ export default function App() {
 
   const opened = useCallback((sessao: Sessao) => {
     setState({ kind: "in", sessao });
-    go(firstFor(sessao.pessoa.perfil));
+    go(homeFor(sessao.pessoa));
   }, []);
 
   const left = useCallback(() => setState({ kind: "out", notice: null }), []);

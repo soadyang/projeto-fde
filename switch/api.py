@@ -27,6 +27,7 @@ from switch.conversa import history as conversation_history
 from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, notice, present_team
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.indicators import build as build_indicators, load_casos, load_medicao
+from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
@@ -357,6 +358,20 @@ def create_app(
         rate = _rate()
         return {**account_view(request.app.state.store, viewer, rate), "cotacao": rate_info(rate)}
 
+    @app.get("/api/inicio")
+    def inicio(request: Request):
+        viewer = _viewer(request)
+        if viewer["role"] == "admin":
+            _deny(request, viewer, ADMIN_HOME)
+        store = request.app.state.store
+        month_key = parse_month(None)
+        snap = scope_snapshot(store.snapshot(month_key), viewer)
+        payload = report(snap["sectors"], snap["users"], snap["events"], month=month_key, machine_monthly_usd=None)
+        rate = _rate()
+        shown = with_brl(build_inicio(viewer=viewer, conta=account_view(store, viewer, rate), payload=payload), rate)
+        shown["cotacao"] = rate_info(rate)
+        return shown
+
     @app.get("/api/indicadores")
     def indicadores(request: Request, month: str | None = None):
         viewer = _viewer(request)
@@ -626,6 +641,7 @@ def _pessoa(person: dict) -> dict:
         "perfil": person["role"],
         "setor": person.get("sector_name"),
         "setor_slug": person.get("sector_slug"),
+        "inicio": home(person["role"]),
     }
 
 

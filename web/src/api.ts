@@ -6,6 +6,8 @@ export type Pessoa = {
   perfil: Perfil;
   setor: string | null;
   setor_slug: string | null;
+  /** A tela em que a pessoa abre, decidida no `switch` pelo perfil (porta 1 da tela inicial). */
+  inicio: string;
 };
 
 export type Sessao = { pessoa: Pessoa; demo: boolean; frase_seguranca?: string };
@@ -178,6 +180,7 @@ export const api = {
   anexar,
   perguntar,
   conta: () => call<Conta & { cotacao: Cotacao }>("GET", "/api/conta"),
+  inicio: () => call<Inicio>("GET", "/api/inicio"),
   equipe: () => call<Equipe>("GET", "/api/equipe"),
   conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
@@ -368,6 +371,17 @@ export type Conta = {
   mensagem: string | null;
   texto: string;
   mes: Custo & { tokens: number; prompt_tokens: number; completion_tokens: number };
+};
+
+/** "Início" do colaborador e do gestor (porta 2): a conta da AD-035 e os turnos por rota do mês. O setor entra na S2. */
+export type Inicio = {
+  perfil: "colaborador" | "gestor";
+  mes: string;
+  conta: Conta;
+  turnos: Turnos & { total: number };
+  vazio: boolean;
+  setor: null;
+  cotacao: Cotacao;
 };
 
 export type LinhaRota = { tipo: "rota"; rota: Rota; motivo: string; modelo: string };

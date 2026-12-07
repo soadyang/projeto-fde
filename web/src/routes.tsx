@@ -1,13 +1,14 @@
-import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, HomeOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
-import type { Perfil } from "@/api";
+import type { Perfil, Pessoa } from "@/api";
 
-export type RouteKey = "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "uso" | "registros";
+export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "uso" | "registros";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
 // Ordem do menu por perfil (critério 12). Cada item entra no menu na fatia que constrói a tela dele.
 export const routes: Record<RouteKey, Route> = {
+  inicio: { label: "Início", icon: <HomeOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: true },
   simulador: { label: "Simulador de retorno", icon: <CalculatorOutlined />, perfis: ["admin"], pronta: true },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
@@ -17,7 +18,7 @@ export const routes: Record<RouteKey, Route> = {
   registros: { label: "Registros", icon: <ProfileOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "simulador", "chat", "equipe", "limites", "uso", "registros"];
+const ORDER: RouteKey[] = ["indicadores", "simulador", "inicio", "chat", "equipe", "limites", "uso", "registros"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);
@@ -25,6 +26,11 @@ export function menuFor(perfil: Perfil): RouteKey[] {
 
 export function firstFor(perfil: Perfil): RouteKey {
   return menuFor(perfil)[0];
+}
+
+/** A tela de abertura vem do `switch` em `pessoa.inicio`; valor que não é tela do menu da pessoa cai no primeiro item dele. */
+export function homeFor(pessoa: Pessoa): RouteKey {
+  return (menuFor(pessoa.perfil) as string[]).includes(pessoa.inicio) ? (pessoa.inicio as RouteKey) : firstFor(pessoa.perfil);
 }
 
 /** A rota que o endereço pede; `null` quando não é nenhuma conhecida. */
