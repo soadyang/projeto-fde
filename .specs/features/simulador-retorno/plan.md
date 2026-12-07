@@ -1,6 +1,6 @@
 # O simulador de retorno
 
-**Approved**:
+**Approved**: 2026-12-07 - user: "aprovado"
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
