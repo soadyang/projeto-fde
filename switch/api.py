@@ -41,6 +41,7 @@ from switch.session import (
     demo_on,
     demo_password,
 )
+from switch.simulador import ONLY_ADMIN as ONLY_ADMIN_SIMULADOR, SimuladorInputError, parse_entrada, simular
 from switch.store import Store
 from switch.usage import (
     SAFETY,
@@ -376,6 +377,25 @@ def create_app(
         )
         rate = _rate()
         shown = with_brl(panel, rate)
+        shown["cotacao"] = rate_info(rate)
+        return shown
+
+    @app.get("/api/simulador")
+    def simulador(
+        request: Request,
+        pessoas: str | None = None,
+        licenca_usd: str | None = None,
+        perguntas_dia: str | None = None,
+    ):
+        viewer = _viewer(request)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail=ONLY_ADMIN_SIMULADOR)
+        try:
+            entrada = parse_entrada(pessoas, licenca_usd, perguntas_dia)
+        except SimuladorInputError as exc:
+            return JSONResponse(status_code=422, content={"detail": str(exc), "campo": exc.campo})
+        rate = _rate()
+        shown = simular(entrada, load_medicao(request.app.state.medicao_path), rate)
         shown["cotacao"] = rate_info(rate)
         return shown
 

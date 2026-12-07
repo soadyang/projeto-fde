@@ -1,0 +1,349 @@
+import { CalculatorOutlined, FileSearchOutlined, InfoCircleOutlined, LoadingOutlined, UndoOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Col, Descriptions, Empty, Flex, Form, Input, Progress, Row, Skeleton, Tag, Typography, theme } from "antd";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, ApiError, type CampoSimulador, type Cotacao, type Simulador as Resposta, type TextosSimulador } from "@/api";
+import { Reveal } from "@/components/motion";
+import { BlockError } from "@/pages/Uso";
+import { tint } from "@/theme/accents";
+import { useThemeState } from "@/theme/theme-context";
+
+const ESPERA_MS = 400; // A3: recalcula 400 ms depois da última tecla, ou no Enter
+const PROXIMO_PASSO = "O arquivo da medição não foi lido. Sem ele o simulador não calcula.";
+
+const CAMPOS: { campo: CampoSimulador; rotulo: string; inputMode: "numeric" | "decimal"; prefixo?: string }[] = [
+  { campo: "pessoas", rotulo: "Pessoas", inputMode: "numeric" },
+  { campo: "licenca_usd", rotulo: "Preço da licença (US$ por pessoa por mês)", inputMode: "decimal", prefixo: "US$" },
+  { campo: "perguntas_dia", rotulo: "Perguntas por pessoa por dia", inputMode: "numeric" },
+];
+
+const VAZIOS: TextosSimulador = { pessoas: "", licenca_usd: "", perguntas_dia: "" };
+
+/** Os campos mostram o que a API leu: a licença com vírgula, como se digita em pt-BR. */
+function textosDe(data: Resposta): TextosSimulador {
+  return {
+    pessoas: String(data.entrada.pessoas),
+    licenca_usd: data.entrada.licenca_usd.replace(".", ","),
+    perguntas_dia: String(data.entrada.perguntas_dia),
+  };
+}
+
+// ---------------------------------------------------------------- peças do resultado
+function Real({ label, cotacao, onAccent }: { label?: string; cotacao: Cotacao; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  if (!cotacao || !label) return null;
+  return (
+    <Typography.Text className="tabular" style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
+      {label} estimado, cotação de {cotacao.label}
+    </Typography.Text>
+  );
+}
+
+function Total({ titulo, valor, real, cotacao, onAccent, testId }: { titulo: string; valor: string; real?: string; cotacao: Cotacao; onAccent: boolean; testId: string }) {
+  const { token } = theme.useToken();
+  return (
+    <Flex vertical gap={2}>
+      <Typography.Text style={{ fontSize: 13, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>{titulo}</Typography.Text>
+      <Typography.Text className="tabular" data-testid={testId} style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: onAccent ? token.colorTextLightSolid : undefined, overflowWrap: "anywhere" }}>
+        {valor}
+      </Typography.Text>
+      <Real label={real} cotacao={cotacao} onAccent={onAccent} />
+    </Flex>
+  );
+}
+
+function Resultado({ data, onAccent }: { data: Resposta; onAccent: boolean }) {
+  const { token } = theme.useToken();
+  const r = data.resultado;
+  if (!r) return null;
+  const muted = onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary;
+  const fg = onAccent ? token.colorTextLightSolid : undefined;
+  const comReal = (valor: string, real?: string) => (
+    <div>
+      <span className="tabular">{valor}</span>
+      <Real label={real} cotacao={data.cotacao} onAccent={onAccent} />
+    </div>
+  );
+  return (
+    <Flex vertical gap={18}>
+      <Row gutter={[24, 16]}>
+        <Col xs={24} sm={12}>
+          <Total titulo="Pago por uso no mês" valor={r.uso_total_label} real={r.uso_total_brl_label} cotacao={data.cotacao} onAccent={onAccent} testId="uso-total" />
+        </Col>
+        <Col xs={24} sm={12}>
+          <Total titulo="Licenças no mês" valor={r.licencas_total_label} real={r.licencas_total_brl_label} cotacao={data.cotacao} onAccent={onAccent} testId="licencas-total" />
+        </Col>
+      </Row>
+      <div>
+        <Progress
+          percent={Math.min(r.percentual, 100)}
+          showInfo={false}
+          // No claro a barra é a cor do texto: o amarelo sobre o trilho claro não chega a 3:1.
+          strokeColor={onAccent ? token.colorTextLightSolid : token.colorText}
+          railColor={onAccent ? tint(token.colorTextLightSolid, 0.15) : undefined}
+          aria-label={`O pago por uso é ${r.percentual_label} do custo das licenças`}
+        />
+        <Typography.Text style={{ fontSize: 12, color: muted }} data-testid="percentual">
+          O pago por uso é {r.percentual_label} do custo das licenças
+        </Typography.Text>
+      </div>
+      <Descriptions
+        size="small"
+        column={1}
+        items={[
+          { key: "diferenca", label: "Diferença no cenário", children: comReal(r.diferenca_label, r.diferenca_brl_label) },
+          { key: "pessoa", label: "Pago por uso por pessoa", children: comReal(r.uso_pessoa_label, r.uso_pessoa_brl_label) },
+        ]}
+        styles={{ label: { color: onAccent ? tint(token.colorTextLightSolid, 0.7) : undefined, width: 170 }, content: { color: fg } }}
+      />
+      <Typography.Text style={{ color: muted }} data-testid="cenario">
+        Calculado para: {r.cenario}
+      </Typography.Text>
+    </Flex>
+  );
+}
+
+function NaoMedido({ frase }: { frase: string }) {
+  return (
+    <Empty image={<FileSearchOutlined style={{ fontSize: 32 }} aria-hidden />} description={
+      <Flex vertical gap={4}>
+        <Typography.Text strong>{frase}</Typography.Text>
+        <Typography.Text type="secondary">{PROXIMO_PASSO}</Typography.Text>
+      </Flex>
+    } />
+  );
+}
+
+function Premissas({ data }: { data: Resposta }) {
+  const p = data.premissas;
+  if (!p) return null;
+  return (
+    <Descriptions
+      size="small"
+      column={1}
+      items={[
+        { key: "dias", label: "Dias no mês", children: <span className="tabular">{p.dias_mes}</span> },
+        {
+          key: "turno",
+          label: "Custo por turno",
+          children: (
+            <div>
+              <span className="tabular">{p.custo_turno_label}</span>
+              <Real label={p.custo_turno_brl_label} cotacao={data.cotacao} onAccent={false} />
+            </div>
+          ),
+        },
+        { key: "origem", label: "Origem", children: p.origem },
+      ]}
+      styles={{ label: { width: 120 } }}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- carregando
+function Carregando() {
+  return (
+    <Row gutter={[16, 16]} aria-busy="true">
+      <Col xs={24} lg={9}>
+        <Card styles={{ body: { padding: 20 } }} style={{ height: "100%" }}>
+          <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 7, width: ["30%", "100%", "50%", "100%", "45%", "100%", "60%"] }} />
+        </Card>
+      </Col>
+      <Col xs={24} lg={15}>
+        <Card styles={{ body: { padding: 20 } }} style={{ height: "100%" }}>
+          <Skeleton active title={{ width: "35%" }} paragraph={{ rows: 6, width: ["60%", "100%", "40%", "80%", "70%", "90%"] }} />
+        </Card>
+      </Col>
+    </Row>
+  );
+}
+
+// ---------------------------------------------------------------- página
+type Falha = { message: string } | null;
+type Recusa = { campo: CampoSimulador | null; message: string } | null;
+
+export function Simulador() {
+  const { token } = theme.useToken();
+  const { mode } = useThemeState();
+  const [textos, setTextos] = useState<TextosSimulador>(VAZIOS);
+  const [data, setData] = useState<Resposta | null>(null);
+  const [primeira, setPrimeira] = useState(true);
+  const [calculando, setCalculando] = useState(false);
+  const [falha, setFalha] = useState<Falha>(null);
+  const [recusa, setRecusa] = useState<Recusa>(null);
+  const pedido = useRef(0);
+  const espera = useRef<number | undefined>(undefined);
+
+  /** Chama a rota; `textos` nulo é o cenário inicial, que também preenche os campos. Só a última resposta vale. */
+  const calcular = useCallback((enviados: TextosSimulador | null) => {
+    window.clearTimeout(espera.current);
+    const id = ++pedido.current;
+    setCalculando(true);
+    api
+      .simulador(enviados ?? undefined)
+      .then((resposta) => {
+        if (id !== pedido.current) return;
+        setData(resposta);
+        setFalha(null);
+        setRecusa(null);
+        if (enviados === null) setTextos(textosDe(resposta));
+      })
+      .catch((failure: unknown) => {
+        if (id !== pedido.current) return;
+        if (failure instanceof ApiError && failure.status === 422) {
+          setRecusa({ campo: (failure.campo as CampoSimulador | null) ?? null, message: failure.message });
+          setFalha(null);
+        } else {
+          setFalha({ message: failure instanceof ApiError ? failure.message : "" });
+        }
+      })
+      .finally(() => {
+        if (id !== pedido.current) return;
+        setCalculando(false);
+        setPrimeira(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    calcular(null);
+    return () => window.clearTimeout(espera.current);
+  }, [calcular]);
+
+  const mudar = (campo: CampoSimulador, valor: string) => {
+    const novos = { ...textos, [campo]: valor };
+    setTextos(novos);
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => calcular(novos), ESPERA_MS);
+  };
+
+  const tentarDeNovo = () => (data === null ? calcular(null) : calcular(textos));
+
+  if (primeira && data === null) {
+    return (
+      <>
+        <Cabecalho />
+        <Carregando />
+      </>
+    );
+  }
+
+  const onAccent = mode === "dark" && data?.resultado != null && falha === null;
+  const recusaGeral = recusa !== null && recusa.campo === null ? recusa.message : null;
+
+  let bloco: ReactNode;
+  if (falha) bloco = <BlockError message={falha.message} onRetry={tentarDeNovo} />;
+  else if (data?.nao_medido) bloco = <NaoMedido frase={data.nao_medido} />;
+  else if (data) bloco = <Resultado data={data} onAccent={onAccent} />;
+
+  return (
+    <>
+      <Cabecalho />
+      {data && (
+        <Alert
+          type="info"
+          showIcon
+          icon={<InfoCircleOutlined />}
+          title="Antes de ler os números"
+          description={
+            <ul style={{ margin: 0, paddingInlineStart: 18 }} data-testid="avisos">
+              {data.avisos.map((aviso) => (
+                <li key={aviso}>{aviso}</li>
+              ))}
+            </ul>
+          }
+          style={{ marginBottom: 16 }}
+        />
+      )}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={9}>
+          <Reveal index={0}>
+            <Card
+              title={
+                <Flex align="center" gap={8}>
+                  <CalculatorOutlined aria-hidden />
+                  <span>Premissas</span>
+                </Flex>
+              }
+              style={{ height: "100%" }}
+              styles={{ body: { padding: 20 } }}
+            >
+              <Form layout="vertical" requiredMark={false} onSubmitCapture={(event) => event.preventDefault()}>
+                {CAMPOS.map(({ campo, rotulo, inputMode, prefixo }) => {
+                  const erro = recusa?.campo === campo ? recusa.message : null;
+                  return (
+                    <Form.Item key={campo} label={rotulo} htmlFor={`sim-${campo}`} validateStatus={erro ? "error" : undefined} help={erro ?? undefined} style={{ marginBottom: 16 }}>
+                      <Input
+                        id={`sim-${campo}`}
+                        value={textos[campo]}
+                        inputMode={inputMode}
+                        prefix={prefixo}
+                        autoComplete="off"
+                        status={erro ? "error" : undefined}
+                        aria-invalid={erro ? true : undefined}
+                        onChange={(event) => mudar(campo, event.target.value)}
+                        onPressEnter={() => calcular(textos)}
+                      />
+                    </Form.Item>
+                  );
+                })}
+              </Form>
+              {recusaGeral && (
+                <Typography.Text type="danger" role="alert" style={{ display: "block", marginBottom: 12 }}>
+                  {recusaGeral}
+                </Typography.Text>
+              )}
+              <Button icon={<UndoOutlined />} onClick={() => calcular(null)} block>
+                Voltar ao cenário inicial
+              </Button>
+              {data && (
+                <div style={{ marginTop: 20 }}>
+                  <Premissas data={data} />
+                </div>
+              )}
+            </Card>
+          </Reveal>
+        </Col>
+        <Col xs={24} lg={15}>
+          <Reveal index={1}>
+            <Card
+              data-testid="bloco-resultado"
+              aria-busy={calculando || undefined}
+              title={
+                <Flex align="center" gap={8} style={{ color: onAccent ? token.colorTextLightSolid : undefined }}>
+                  <span>Resultado do mês</span>
+                </Flex>
+              }
+              extra={
+                calculando ? (
+                  <Flex align="center" gap={6} style={{ color: onAccent ? token.colorTextLightSolid : token.colorTextSecondary, fontSize: 12 }}>
+                    <LoadingOutlined aria-hidden />
+                    <span>Recalculando</span>
+                  </Flex>
+                ) : null
+              }
+              style={{ height: "100%", background: onAccent ? token.colorPrimary : undefined, border: onAccent ? "none" : undefined }}
+              styles={{ header: onAccent ? { borderBottomColor: tint(token.colorTextLightSolid, 0.15) } : undefined, body: { padding: 20 } }}
+            >
+              {bloco}
+            </Card>
+          </Reveal>
+        </Col>
+      </Row>
+    </>
+  );
+}
+
+function Cabecalho() {
+  return (
+    <Flex vertical gap={4} style={{ margin: "4px 0 20px" }}>
+      <Flex align="center" gap={10} wrap>
+        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+          Simulador de retorno
+        </Typography.Title>
+        <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }} data-testid="tag-simulacao">
+          Simulação
+        </Tag>
+      </Flex>
+      <Typography.Text type="secondary">Quanto o pago por uso custaria no mês contra o preço das licenças.</Typography.Text>
+    </Flex>
+  );
+}

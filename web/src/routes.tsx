@@ -1,14 +1,15 @@
-import { BarChartOutlined, DashboardOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil } from "@/api";
 
-export type RouteKey = "chat" | "equipe" | "limites" | "indicadores" | "uso" | "registros";
+export type RouteKey = "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "uso" | "registros";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
 // Ordem do menu por perfil (critério 12). Cada item entra no menu na fatia que constrói a tela dele.
 export const routes: Record<RouteKey, Route> = {
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: true },
+  simulador: { label: "Simulador de retorno", icon: <CalculatorOutlined />, perfis: ["admin"], pronta: true },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   equipe: { label: "Conversas da equipe", icon: <TeamOutlined />, perfis: ["gestor"], pronta: true },
   limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: true },
@@ -16,7 +17,7 @@ export const routes: Record<RouteKey, Route> = {
   registros: { label: "Registros", icon: <ProfileOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "chat", "equipe", "limites", "uso", "registros"];
+const ORDER: RouteKey[] = ["indicadores", "simulador", "chat", "equipe", "limites", "uso", "registros"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);

@@ -123,6 +123,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** O campo que a API recusou, quando ela diz qual (o 422 do simulador). */
+    public campo: string | null = null,
   ) {
     super(message);
   }
@@ -157,7 +159,8 @@ async function call<T>(method: string, path: string, body?: unknown, quiet401 = 
   if (!response.ok) {
     const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : "Não foi possível concluir agora.";
     if (response.status === 401 && !quiet401) onExpired();
-    throw new ApiError(response.status, detail);
+    const campo = data && typeof data === "object" && "campo" in data && typeof data.campo === "string" ? data.campo : null;
+    throw new ApiError(response.status, detail, campo);
   }
   return data as T;
 }
@@ -186,6 +189,11 @@ export const api = {
     call<ResumoSetor & { month: string; tokens: number }>("POST", `/api/setores/${encodeURIComponent(slug)}/bonus`, { tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
+  /** Os três textos vão como foram digitados; sem eles, o cenário inicial. O `switch` lê, recusa e calcula. */
+  simulador: (textos?: TextosSimulador) => {
+    const qs = textos ? new URLSearchParams(textos).toString() : "";
+    return call<Simulador>("GET", qs ? `/api/simulador?${qs}` : "/api/simulador");
+  },
   registros: (filtro: FiltroRegistros) => {
     const query = new URLSearchParams();
     if (filtro.event_type) query.set("event_type", filtro.event_type);
@@ -193,6 +201,45 @@ export const api = {
     const qs = query.toString();
     return call<Registros>("GET", qs ? `/api/registros?${qs}` : "/api/registros");
   },
+};
+
+/** Simulador de retorno (AD-046). Os campos `_brl` e `_brl_label` só vêm com `cotacao`. */
+export type CampoSimulador = "pessoas" | "licenca_usd" | "perguntas_dia";
+export type TextosSimulador = Record<CampoSimulador, string>;
+
+export type Simulador = {
+  entrada: { pessoas: number; licenca_usd: string; licenca_label: string; licenca_brl_label?: string; perguntas_dia: number };
+  premissas: {
+    dias_mes: number;
+    custo_turno_usd: string;
+    custo_turno_label: string;
+    custo_turno_brl_label?: string;
+    turno_medio_tokens: number;
+    origem: string;
+  } | null;
+  resultado: {
+    turnos_pessoa_mes: number;
+    uso_pessoa_usd: string;
+    uso_pessoa_label: string;
+    uso_pessoa_brl_label?: string;
+    uso_total_usd: string;
+    uso_total_label: string;
+    uso_total_brl_label?: string;
+    licencas_total_usd: string;
+    licencas_total_label: string;
+    licencas_total_brl_label?: string;
+    diferenca_usd: string;
+    diferenca_label: string;
+    diferenca_brl_label?: string;
+    percentual: number;
+    percentual_label: string;
+    cenario: string;
+  } | null;
+  /** Entra na S2 do plano; na S1 vem sempre nulo. */
+  empate: null;
+  avisos: string[];
+  nao_medido: string | null;
+  cotacao: Cotacao;
 };
 
 /** Os filtros de "Registros"; `null` é "Todos". O `switch` filtra `events`, e `summary` vem de antes dos filtros. */
