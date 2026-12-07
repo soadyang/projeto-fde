@@ -26,3 +26,23 @@ Restrições:
 Saída: request.md, plan.md e um item novo na "Próxima sessão" do STATE.md. Commit e push seguem a AD-040, com a mensagem em pt-BR passada pela humanizer e a procura dos nomes da origem no stage. Nada de tag, pull request ou deploy sem um sim para aquele ato.
 
 Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
+
+---
+
+## Mensagens seguintes do autor, em 07/12/2026, sem alteração
+
+Depois das sete perguntas e do pedido de confirmação das premissas:
+
+> concordo com o recomendado.
+> qual proximo passo?
+
+Depois do pedido de aprovação do plano:
+
+> aprovado, nosa sessao, precido do prompt.
+> mas a criação de usuario precisa ser completa e o usuario precisa ser completo tbm, conseguir add foto, mudar cores etc. parecido com oq temos no showcase.
+
+Perguntado como o usuário completo entra (dentro deste plano, à parte, ou só o barato agora), o autor escolheu:
+
+> Feature à parte (Recomendado)
+
+O plano do cadastro vale como está. O pedido do usuário completo e as outras três respostas estão em `.specs/features/perfil-completo/request.md`.

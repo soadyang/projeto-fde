@@ -1,6 +1,6 @@
 # Cadastro de pessoas
 
-**Approved**:
+**Approved**: 2026-12-07 - user: "aprovado, nosa sessao, precido do prompt."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -222,6 +222,7 @@ Nenhuma captura veio com o pedido. A tela segue o `DESIGN.md` e as telas que o `
 
 | Excluded | Why |
 | --- | --- |
+| Foto, cor do avatar e edição de uma pessoa que já existe (o "usuário completo") | feature à parte, `.specs/features/perfil-completo/`, com plano próprio depois deste; resposta do autor em 07/12/2026: "Feature à parte (Recomendado)" |
 | Reativar uma pessoa | o PRD pede criar e desativar (`:33`, `:119`); a confirmação diz que não há volta (P2) |
 | Editar nome, e-mail, perfil ou setor; mudar alguém de setor | o PRD não pede; os turnos gravam o setor do momento, e mudar de setor pediria uma regra para o limite |
 | Criar, renomear ou apagar setor | os três setores são do cenário (`PRD:55`) |
