@@ -186,22 +186,21 @@ Vermelho e a cor de aviso só aparecem no estado da pessoa (aviso, bloqueio), qu
 
 | Assumption | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| A1. "Passou de 80%" | a partir de 80%, com a divisão inteira que `limits.percent` já faz | é a regra que o aviso do chat e a etiqueta "acima de 80%" de "Uso" usam (`switch/limits.py:48-51`, `:90-97`); a regra do limite não se reabre | n |
-| A2. O 403 do administrador em `GET /api/inicio` | grava `access_denied` sem texto, como as rotas da equipe (AD-041) e a do chat | a Journey pede o registro de quem tenta abrir o que não é dele (`:132`); as rotas só do administrador seguem a AD-036, e esta não é uma delas | n |
-| A3. Mês | o mês corrente, sem parâmetro `month` | é a tela de quem acabou de entrar; "Uso" continua com o mês | n |
-| A4. Recarregar a página | fica no endereço em que estava (critério 3) | é o comportamento de hoje; "entra" no PRD é entrar com senha ou ser escolhido na troca | n |
-| A5. Atualização dos números | ao abrir a tela; sem atualização automática | o número muda quando a própria pessoa pergunta, e ela volta do chat pela navegação, que remonta a tela | n |
-| A6. O gestor nas próprias listas | aparece no grupo em que cair, marcado "você" | ele também gasta o limite, e `GET /api/uso` já o traz entre as pessoas do setor | n |
-| A7. Banco e modelo no build | banco descartável noutra porta, gateway falso; `data/switch.db`, o Compose e a porta 8000 não são tocados; nenhuma pergunta paga | a tela só lê uso, e o uso de teste sai do gateway falso | n |
+| A1. "Passou de 80%" | a partir de 80%, com a divisão inteira que `limits.percent` já faz | é a regra que o aviso do chat e a etiqueta "acima de 80%" de "Uso" usam (`switch/limits.py:48-51`, `:90-97`); a regra do limite não se reabre - user, 07/12/2026: "vamos no recomendado." | y |
+| A2. O 403 do administrador em `GET /api/inicio` | grava `access_denied` sem texto, como as rotas da equipe (AD-041) e a do chat | a Journey pede o registro de quem tenta abrir o que não é dele (`:132`); as rotas só do administrador seguem a AD-036, e esta não é uma delas - user, 07/12/2026: "vamos no recomendado." | y |
+| A3. Mês | o mês corrente, sem parâmetro `month` | é a tela de quem acabou de entrar; "Uso" continua com o mês - user, 07/12/2026: "vamos no recomendado." | y |
+| A4. Recarregar a página | fica no endereço em que estava (critério 3) | é o comportamento de hoje; "entra" no PRD é entrar com senha ou ser escolhido na troca - user, 07/12/2026: "vamos no recomendado." | y |
+| A5. Atualização dos números | ao abrir a tela; sem atualização automática | o número muda quando a própria pessoa pergunta, e ela volta do chat pela navegação, que remonta a tela - user, 07/12/2026: "vamos no recomendado." | y |
+| A6. O gestor nas próprias listas | aparece no grupo em que cair, marcado "você" | ele também gasta o limite, e `GET /api/uso` já o traz entre as pessoas do setor - user, 07/12/2026: "vamos no recomendado." | y |
+| A7. Banco e modelo no build | banco descartável noutra porta, gateway falso; `data/switch.db`, o Compose e a porta 8000 não são tocados; nenhuma pergunta paga | a tela só lê uso, e o uso de teste sai do gateway falso - user, 07/12/2026: "vamos no recomendado." | y |
 
-**Open questions:**
+| P1. Quem está sem limite definido, na tela do gestor | aparece numa terceira lista, "Sem limite definido", só quando há alguém (critérios 18, 19 e 21) | sem limite, a rota forte não responde àquela pessoa (`:142`), e é o gestor quem resolve; depois do cadastro de pessoas, toda pessoa nova nasce assim (`:118`) - user, 07/12/2026: "vamos no recomendado." | y |
+| P2. Quem está bloqueado, em "Passaram de 80%" | não aparece: cada pessoa num grupo só, e "Passaram de 80%" vai de 80% a 99% (critério 18) | as duas listas pedem atitudes diferentes do gestor, e o mesmo nome nas duas parece duas pessoas - user, 07/12/2026: "vamos no recomendado." | y |
+| P3. O próprio limite e os próprios turnos do gestor em "Início" | aparecem, além do setor (critérios 7 e 21); o gestor abre em "Início" desde a S1 | ele também pergunta e também é bloqueado, e o bloco é o mesmo do colaborador - user, 07/12/2026: "vamos no recomendado." | y |
+| P4. O item do menu | "Início", primeiro item do colaborador e do gestor; o administrador não o tem (critério 4) | o PRD chama a tela de "tela inicial" e dá ao administrador o painel; um "Início" do administrador repetiria "Indicadores" - user, 07/12/2026: "vamos no recomendado." | y |
+| P5. Os botões de "Início" | "Abrir o chat" para os dois perfis e "Ir para Limites" para o gestor (critérios 12 e 24) | hoje quem entra já está no chat; com a tela nova a pergunta fica a um clique, e a troca de pessoa seguida de uma pergunta continua curta na demonstração - user, 07/12/2026: "vamos no recomendado." | y |
 
-- P1 (blocks) - O gestor vê em "Início" também quem está sem limite definido? Recomendo que sim, numa terceira lista que só aparece quando há alguém. Motivo: sem limite, a rota forte não responde àquela pessoa (`:142`), e é o gestor quem resolve; depois do cadastro de pessoas, toda pessoa nova nasce assim (`:118`). O PRD cita só os dois primeiros grupos, por isso pergunto.
-- P2 (blocks) - Quem está bloqueado aparece também em "Passaram de 80%"? Recomendo que não: cada pessoa num grupo só, e "Passaram de 80%" vai de 80% a 99%. Motivo: as duas listas pedem atitudes diferentes do gestor, e o mesmo nome nas duas parece duas pessoas.
-- P3 (blocks) - O gestor vê em "Início" o próprio limite e os próprios turnos, além do setor? Recomendo que sim. Motivo: ele também pergunta e também é bloqueado, e o bloco é o mesmo do colaborador. Se a resposta for não, a S1 passa a ser só do colaborador e o gestor abre em "Início" só na S2.
-- P4 (blocks) - O item do menu se chama "Início", é o primeiro do colaborador e do gestor, e o administrador não o tem? Recomendo que sim. Motivo: o PRD chama a tela de "tela inicial" e dá ao administrador o painel; um "Início" do administrador repetiria "Indicadores".
-- P5 (blocks) - "Início" traz os botões "Abrir o chat" (os dois perfis) e "Ir para Limites" (gestor)? Recomendo que sim. Motivo: hoje quem entra já está no chat; com a tela nova, a pergunta fica a um clique, e na demonstração a troca de pessoa seguida de uma pergunta continua curta.
-- As premissas A1 a A7 esperam a confirmação do autor (open).
+**Open questions:** none - P1 a P5 respondidas pelo autor em 07/12/2026 ("vamos no recomendado.") e A1 a A7 confirmadas na mesma resposta, dada à mensagem que trazia as cinco perguntas e o pedido de confirmação das premissas; registradas acima.
 
 ## Prazo e corte
 
