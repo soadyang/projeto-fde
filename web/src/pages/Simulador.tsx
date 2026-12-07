@@ -1,7 +1,26 @@
-import { CalculatorOutlined, FileSearchOutlined, InfoCircleOutlined, LoadingOutlined, UndoOutlined } from "@ant-design/icons";
+import {
+  AimOutlined,
+  CalculatorOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  FileSearchOutlined,
+  InfoCircleOutlined,
+  LoadingOutlined,
+  MinusCircleOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
 import { Alert, Button, Card, Col, Descriptions, Empty, Flex, Form, Input, Progress, Row, Skeleton, Tag, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, type CampoSimulador, type Cotacao, type Simulador as Resposta, type TextosSimulador } from "@/api";
+import {
+  api,
+  ApiError,
+  type CampoSimulador,
+  type CenarioEmpate,
+  type Cotacao,
+  type Simulador as Resposta,
+  type SituacaoSimulador,
+  type TextosSimulador,
+} from "@/api";
 import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
@@ -139,6 +158,122 @@ function Premissas({ data }: { data: Resposta }) {
   );
 }
 
+// ---------------------------------------------------------------- ponto de empate (S2)
+// Verde e vermelho só aqui, que é estado (AD-025), sempre com ícone e texto; "no ponto" fica neutro.
+const SITUACAO: Record<SituacaoSimulador, { texto: string; color?: "success" | "error"; icon: ReactNode }> = {
+  abaixo: { texto: "Abaixo da licença", color: "success", icon: <CheckCircleOutlined /> },
+  acima: { texto: "Acima da licença", color: "error", icon: <CloseCircleOutlined /> },
+  "no ponto": { texto: "No ponto de empate", icon: <MinusCircleOutlined /> },
+};
+
+function Numeros({ cenario }: { cenario: CenarioEmpate }) {
+  return (
+    <Descriptions
+      size="small"
+      column={1}
+      items={[
+        { key: "turnos", label: "Turnos por pessoa no mês", children: <span className="tabular">{cenario.turnos_mes_label}</span> },
+        { key: "tokens", label: "Tokens por pessoa no mês", children: <span className="tabular">{cenario.tokens_mes_label}</span> },
+      ]}
+      styles={{ label: { width: 190 } }}
+    />
+  );
+}
+
+function SemCustoToken({ aviso }: { aviso: string }) {
+  return (
+    <Flex align="start" gap={8}>
+      <InfoCircleOutlined aria-hidden style={{ marginTop: 4 }} />
+      <Typography.Text type="secondary">{aviso}</Typography.Text>
+    </Flex>
+  );
+}
+
+function Faixa({ cenario }: { cenario: CenarioEmpate }) {
+  const { token } = theme.useToken();
+  return (
+    <Flex vertical gap={6} data-testid={`empate-${cenario.id}`}>
+      <Typography.Text strong>{cenario.rotulo}</Typography.Text>
+      {cenario.perguntas_dia_label === null ? (
+        <SemCustoToken aviso={cenario.aviso ?? ""} />
+      ) : (
+        <>
+          <Typography.Text>
+            <span className="tabular" style={{ fontSize: 22, fontWeight: 700, color: token.colorText }} data-testid={`empate-${cenario.id}-perguntas`}>
+              {cenario.perguntas_dia_label}
+            </span>{" "}
+            <Typography.Text type="secondary">perguntas por pessoa por dia</Typography.Text>
+          </Typography.Text>
+          <Numeros cenario={cenario} />
+        </>
+      )}
+    </Flex>
+  );
+}
+
+function PontoDeEmpate({ data }: { data: Resposta }) {
+  const { token } = theme.useToken();
+  const empate = data.empate;
+  const r = data.resultado;
+  if (!empate || !r) return null;
+  const { ponto, faixa } = empate;
+  const situacao = SITUACAO[r.situacao];
+  return (
+    <Card
+      data-testid="bloco-empate"
+      title={
+        <Flex align="center" gap={8}>
+          <AimOutlined aria-hidden />
+          <span>Ponto de empate</span>
+        </Flex>
+      }
+      styles={{ body: { padding: 20 } }}
+    >
+      <Flex vertical gap={20}>
+        <Row gutter={[24, 20]}>
+          <Col xs={24} lg={9}>
+            <Flex vertical gap={6} data-testid="empate-mix">
+              <Typography.Text style={{ fontSize: 13, color: token.colorTextSecondary }} data-testid="empate-licenca">
+                Na licença de <span className="tabular">{data.entrada.licenca_label}</span>, o pago por uso empata em
+              </Typography.Text>
+              {ponto.perguntas_dia_label === null ? (
+                <SemCustoToken aviso={ponto.aviso ?? ""} />
+              ) : (
+                <>
+                  <Typography.Text className="tabular" style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.1 }} data-testid="empate-mix-perguntas">
+                    {ponto.perguntas_dia_label}
+                  </Typography.Text>
+                  <Typography.Text strong>perguntas por pessoa por dia</Typography.Text>
+                  <Typography.Text type="secondary">{ponto.rotulo}</Typography.Text>
+                  <Numeros cenario={ponto} />
+                </>
+              )}
+            </Flex>
+          </Col>
+          <Col xs={24} lg={15}>
+            <Flex vertical gap={10}>
+              <Typography.Text style={{ fontSize: 13, color: token.colorTextSecondary }}>Faixa, da rota forte à simples</Typography.Text>
+              <Row gutter={[24, 16]}>
+                {faixa.map((cenario) => (
+                  <Col key={cenario.id} xs={24} sm={12}>
+                    <Faixa cenario={cenario} />
+                  </Col>
+                ))}
+              </Row>
+            </Flex>
+          </Col>
+        </Row>
+        <Flex align="center" gap={10} wrap data-testid="situacao">
+          <Tag color={situacao.color} variant="filled" icon={situacao.icon} style={{ margin: 0, borderRadius: 999 }} data-testid="situacao-tag">
+            {situacao.texto}
+          </Tag>
+          <Typography.Text data-testid="situacao-frase">{r.frase}</Typography.Text>
+        </Flex>
+      </Flex>
+    </Card>
+  );
+}
+
 // ---------------------------------------------------------------- carregando
 function Carregando() {
   return (
@@ -151,6 +286,11 @@ function Carregando() {
       <Col xs={24} lg={15}>
         <Card styles={{ body: { padding: 20 } }} style={{ height: "100%" }}>
           <Skeleton active title={{ width: "35%" }} paragraph={{ rows: 6, width: ["60%", "100%", "40%", "80%", "70%", "90%"] }} />
+        </Card>
+      </Col>
+      <Col xs={24}>
+        <Card styles={{ body: { padding: 20 } }}>
+          <Skeleton active title={{ width: "25%" }} paragraph={{ rows: 4, width: ["20%", "60%", "100%", "70%"] }} />
         </Card>
       </Col>
     </Row>
@@ -327,6 +467,13 @@ export function Simulador() {
             </Card>
           </Reveal>
         </Col>
+        {data?.empate && !falha && (
+          <Col xs={24}>
+            <Reveal index={2}>
+              <PontoDeEmpate data={data} />
+            </Reveal>
+          </Col>
+        )}
       </Row>
     </>
   );

@@ -1,13 +1,16 @@
-"""Simulador de retorno (plano `simulador-retorno`, S1, critérios 1 a 10).
+"""Simulador de retorno (plano `simulador-retorno`, S1 e S2, critérios 1 a 10 e 23 a 26).
 
 O administrador informa pessoas, preço da licença e perguntas por pessoa por dia, em texto. O
 custo por turno é o medido no conjunto de 30/11/2026, o mesmo do indicador "Custo por turno", e
-entra na conta sem arredondar. A tela não calcula nem formata número: tudo sai daqui pronto.
+entra na conta sem arredondar. O ponto de empate sai de `switch.breakeven.breakeven`, com a
+licença informada e o custo por token de cada cenário gravado no arquivo da medição. A tela não
+calcula nem formata número: tudo sai daqui pronto.
 """
 
 import re
 from decimal import Decimal, ROUND_HALF_UP
 
+from switch.breakeven import ALL_SIMPLE, ALL_STRONG, breakeven
 from switch.indicators import NAO_MEDIDO
 from switch.usage import with_brl
 
@@ -33,6 +36,10 @@ AVISO_CONJUNTO = (
     "que não passou por PDF longo."
 )
 DATA_MEDICAO = "30/11/2026"
+
+ROTULO_MISTURA = "mistura do conjunto, escolha do autor"
+AVISO_SEM_CUSTO_TOKEN = "O arquivo da medição não traz o custo por token deste cenário."
+SITUACAO_TEXTO = {"abaixo": "abaixo da", "acima": "acima da", "no ponto": "igual à"}
 
 # Inteiro sem separador ou com ponto de milhar ("1000", "1.000"); preço com até duas casas,
 # vírgula ou ponto ("24,90", "24.90"). Só algarismos ASCII.
@@ -134,7 +141,75 @@ def _resultado(entrada: dict, custo_turno: Decimal) -> dict:
     out["percentual"] = percentual
     out["percentual_label"] = f"{_milhar(percentual)}%"
     out["cenario"] = _cenario(entrada, custo_turno)
+    out["situacao"] = _situacao(uso_pessoa, entrada["licenca"])
+    out["frase"] = (
+        f"Neste cenário o pago por uso custa {money_label(uso_pessoa)} por pessoa no mês, "
+        f"{SITUACAO_TEXTO[out['situacao']]} licença de {money_label(entrada['licenca'])}."
+    )
     return out
+
+
+def _situacao(uso_pessoa: Decimal, licenca: Decimal) -> str:
+    """Compara nos centavos, os mesmos que a frase mostra (critério 24)."""
+    uso = uso_pessoa.quantize(_Q2, rounding=ROUND_HALF_UP)
+    if uso < licenca:
+        return "abaixo"
+    if uso > licenca:
+        return "acima"
+    return "no ponto"
+
+
+def _empate(licenca: Decimal, medicao: dict) -> dict:
+    """O ponto de empate na licença informada (critérios 23, 25 e 26).
+
+    Depende só da licença e do arquivo: pessoas e perguntas por dia não entram. Cenário sem custo
+    por token, ou com ele zero, vem com `aviso` no lugar dos números.
+    """
+    custo_token = medicao.get("custo_token") or {}
+    result = breakeven(
+        strong_cost_per_token=custo_token.get("forte") or 0,
+        simple_cost_per_token=custo_token.get("simples") or 0,
+        mix_cost_per_token=custo_token.get("mix") or 0,
+        avg_turn_tokens=medicao["turno_medio"],
+        license_min=licenca,
+        license_max=licenca,
+        machine_monthly_usd=None,
+    )
+    rotulos = {"forte": ALL_STRONG, "simples": ALL_SIMPLE, "mix": ROTULO_MISTURA}
+    cenarios = {}
+    for scenario in result["scenarios"]:
+        point = scenario["points"][0]
+        item = {"id": scenario["id"], "rotulo": rotulos[scenario["id"]]}
+        if "tokens" in point:
+            perguntas = (Decimal(point["turns"]) / DIAS_MES).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+            item.update(
+                {
+                    "tokens_mes": point["tokens"],
+                    "tokens_mes_label": _milhar(point["tokens"]),
+                    "turnos_mes": point["turns"],
+                    "turnos_mes_label": _milhar(point["turns"]),
+                    "perguntas_dia": int(perguntas),
+                    "perguntas_dia_label": _milhar(int(perguntas)),
+                    "aviso": None,
+                }
+            )
+        else:
+            item.update(
+                {
+                    "tokens_mes": None,
+                    "tokens_mes_label": None,
+                    "turnos_mes": None,
+                    "turnos_mes_label": None,
+                    "perguntas_dia": None,
+                    "perguntas_dia_label": None,
+                    "aviso": AVISO_SEM_CUSTO_TOKEN,
+                }
+            )
+        cenarios[scenario["id"]] = item
+    return {
+        "ponto": cenarios["mix"],
+        "faixa": [cenarios["forte"], cenarios["simples"]],
+    }
 
 
 def _milhar(number: int) -> str:
@@ -180,7 +255,7 @@ def simular(entrada: dict, medicao: dict | None, rate: Decimal | None) -> dict:
         "entrada": shown_entrada,
         "premissas": premissas,
         "resultado": _resultado(entrada, custo_turno),
-        "empate": None,
+        "empate": _empate(entrada["licenca"], medicao),
         "avisos": avisos,
         "nao_medido": None,
     }

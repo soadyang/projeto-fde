@@ -46,9 +46,23 @@ def load_medicao(path: str | Path) -> dict | None:
             "licenca_min": Decimal(str(breakeven["license_min"])),
             "licenca_max": Decimal(str(breakeven["license_max"])),
             "licenca_rotulo": str(breakeven["license_label"]),
+            "custo_token": _custo_token(breakeven.get("scenarios")),
         }
     except (OSError, UnicodeError, ValueError, KeyError, TypeError, InvalidOperation):
         return None
+
+
+def _custo_token(scenarios) -> dict:
+    """O custo por token dos cenários forte, simples e mistura; `None` no que o arquivo não traz."""
+    found = {"forte": None, "simples": None, "mix": None}
+    for scenario in scenarios if isinstance(scenarios, list) else []:
+        try:
+            value = Decimal(str(scenario["cost_per_token"]))
+            if scenario["id"] in found and value.is_finite():
+                found[scenario["id"]] = value
+        except (KeyError, TypeError, InvalidOperation):
+            continue
+    return found
 
 
 def load_casos(path: str | Path) -> list[dict] | None:

@@ -206,6 +206,20 @@ export const api = {
 /** Simulador de retorno (AD-046). Os campos `_brl` e `_brl_label` só vêm com `cotacao`. */
 export type CampoSimulador = "pessoas" | "licenca_usd" | "perguntas_dia";
 export type TextosSimulador = Record<CampoSimulador, string>;
+export type SituacaoSimulador = "abaixo" | "acima" | "no ponto";
+
+/** Um cenário do ponto de empate; sem custo por token no arquivo, os números vêm nulos e `aviso` diz por quê. */
+export type CenarioEmpate = {
+  id: "mix" | "forte" | "simples";
+  rotulo: string;
+  tokens_mes: number | null;
+  tokens_mes_label: string | null;
+  turnos_mes: number | null;
+  turnos_mes_label: string | null;
+  perguntas_dia: number | null;
+  perguntas_dia_label: string | null;
+  aviso: string | null;
+};
 
 export type Simulador = {
   entrada: { pessoas: number; licenca_usd: string; licenca_label: string; licenca_brl_label?: string; perguntas_dia: number };
@@ -234,9 +248,11 @@ export type Simulador = {
     percentual: number;
     percentual_label: string;
     cenario: string;
+    situacao: SituacaoSimulador;
+    frase: string;
   } | null;
-  /** Entra na S2 do plano; na S1 vem sempre nulo. */
-  empate: null;
+  /** Nulo sem medição. Depende só da licença informada. */
+  empate: { ponto: CenarioEmpate; faixa: [CenarioEmpate, CenarioEmpate] } | null;
   avisos: string[];
   nao_medido: string | null;
   cotacao: Cotacao;
