@@ -266,6 +266,22 @@ def test_at_the_limit_only_the_strong_route_is_blocked(world):
     assert _lines(_ask(client, _new(client), "Qual o horário do almoço?"))[1]["tipo"] == "resposta"
 
 
+# ------------------------------------------------------------------ critérios 4 e 5, nas frases do cartão
+
+
+def test_card_sentences_agree_with_where_and_limit(world):
+    body = _jornada(world)
+    assert {rota["id"] for rota in body["rotas"]} == {"numero", "simples", "forte"}
+    for rota in body["rotas"]:
+        responde = rota["responde"].casefold()
+        if rota["onde"] == "maquina":
+            assert "na máquina" in responde and "de fora" not in responde, rota["id"]
+        else:
+            assert rota["onde"] == "fora", rota["id"]
+            assert "de fora" in responde and "na máquina" not in responde, rota["id"]
+        assert rota["limite"].startswith("Não gasta") == (not rota["gasta_limite"]), rota["id"]
+
+
 # ------------------------------------------------------------------ critério 6
 
 
