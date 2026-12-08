@@ -178,6 +178,8 @@ export const api = {
   uso: () => call<Uso>("GET", "/api/uso"),
   conversas: () => call<{ conversas: Conversa[]; aviso: string | null }>("GET", "/api/conversas"),
   criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
+  // O texto vai no corpo, nunca no endereço (porta 1).
+  pesquisar: (texto: string) => call<Pesquisa>("POST", "/api/pesquisa", { texto }),
   conversa: (id: number) => call<ConversaAberta>("GET", `/api/conversas/${id}`),
   anexar,
   perguntar,
@@ -340,6 +342,13 @@ export type Indicadores = {
 };
 
 export type Conversa = { id: number; titulo: string; atualizada_em: string };
+
+/** De onde saiu o trecho de um resultado da pesquisa (porta 1 do plano `pesquisa`). */
+export type OndePesquisa = "pergunta" | "anexo" | "resposta" | "titulo";
+/** O trecho já vem partido pelo `switch`: a tela desenha `antes`, `achado` e `depois` como vieram. */
+export type TrechoPesquisa = { turno_id: number | null; onde: OndePesquisa; antes: string; achado: string; depois: string };
+export type ResultadoPesquisa = Conversa & { turnos_com_texto: number; trecho: TrechoPesquisa };
+export type Pesquisa = { texto: string; resultados: ResultadoPesquisa[]; total: number; mais: boolean; vazio: boolean };
 
 export type Turno = Custo & {
   id: number;

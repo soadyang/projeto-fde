@@ -31,6 +31,7 @@ from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
+from switch.pesquisa import PesquisaInputError, parse_texto, search as search_conversations
 from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_nova, present_pessoa
 from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as SELF_DEACTIVATE
 from switch.pessoas import build as build_pessoas
@@ -356,6 +357,16 @@ def create_app(
             "turnos": [present_turn(turn, rate) for turn in store.turns(conversation_id)],
             "cotacao": rate_info(rate),
         }
+
+    @app.post("/api/pesquisa")
+    async def pesquisar(request: Request):
+        # O texto vem no corpo e não é gravado: a pesquisa não cria evento nem toca em `updated_at` (critério 12).
+        viewer = _chatter(request)
+        try:
+            texto = parse_texto(await _maybe_body(request))
+        except PesquisaInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        return search_conversations(texto, request.app.state.store.search_turns(viewer["id"]))
 
     @app.get("/api/conta")
     def conta(request: Request):

@@ -665,6 +665,27 @@ class Store:
                 )
             ]
 
+    def search_turns(self, user_id: int) -> list[dict]:
+        """Os turnos das conversas da pessoa, com o título e o `updated_at` da conversa; só leitura (pesquisa).
+
+        O texto de dentro do PDF não sai daqui: a pesquisa não o procura (critério 1).
+        """
+        with self._session() as con:
+            return [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT c.id AS conversation_id, c.title, c.updated_at,
+                           t.id AS turn_id, t.question, t.attachment_name, t.answer
+                    FROM conversations c
+                    JOIN turns t ON t.conversation_id = c.id
+                    WHERE c.user_id = ?
+                    ORDER BY c.id, t.id
+                    """,
+                    (user_id,),
+                )
+            ]
+
     def team(self, sector_id: int | None) -> tuple[list[dict], list[dict]]:
         """Os colaboradores do setor, por nome e e-mail, e as conversas deles gravadas no setor que têm turno."""
         with self._session() as con:

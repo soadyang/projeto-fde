@@ -11,6 +11,9 @@ body { font-family: "Archivo", "Segoe UI", system-ui, sans-serif; background: va
 .rota-tag:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
 .dica-foco:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
 
+/* Termo marcado (Typography.Text mark): o antd 6.7.0 pinta um amarelo fixo, fora do tema; aqui é o amarelo do tema com texto on-accent, nos dois modos. */
+.ant-typography mark { background-color: var(--ant-color-primary); color: var(--ant-color-text-light-solid); }
+
 /* Preenchimento automático do navegador: sem o azul dele, na superfície e no texto do modo. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

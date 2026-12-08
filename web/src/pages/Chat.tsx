@@ -8,25 +8,37 @@ import {
   PlusOutlined,
   ReloadOutlined,
   SafetyCertificateOutlined,
+  SearchOutlined,
   SendOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import { Alert, Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Tag, Tooltip, Typography, Upload, theme } from "antd";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type Turno } from "@/api";
+import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type OndePesquisa, type Pesquisa, type ResultadoPesquisa, type Turno } from "@/api";
 import { BarraUso, type ContaLoad } from "@/components/BarraUso";
 import { ConversaSkeleton, Entra, Pergunta, RotaTag, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 
 const EMPTY_LIST = "Nenhuma conversa ainda. Escreva a primeira pergunta.";
 const NEW_HINT = "Conversa nova. Escreva a primeira pergunta.";
+const SEARCH_LABEL = "Pesquisar nas suas conversas";
+const NOTHING_FOUND = "Nada encontrado.";
+const NOTHING_NEXT = "Tente outra palavra ou limpe a pesquisa para ver suas conversas.";
+const more = (shown: number) => `Aparecem as ${shown} mais recentes. Há mais conversas com esse texto; escreva algo mais específico para reduzir a lista.`;
+const SEARCH_PAUSE_MS = 300;
+// De onde saiu o trecho: a pergunta da pessoa, o anexo dela ou a resposta (critério 14).
+const ONDE: Record<OndePesquisa, string> = { pergunta: "Sua pergunta", anexo: "Anexo", resposta: "Resposta", titulo: "Título" };
 
 type Load<T> = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: T };
 type Aberta = { turnos: Turno[]; cotacao: Cotacao };
 type Anexo = { anexo_id: number; nome: string };
 type Pendente = { pergunta: string; anexo: string | null; rota: LinhaRota | null };
 type Falha = { pergunta: string; anexo: Anexo | null; detalhe: string };
+
+// A tela só decide se já dá para pedir (critério 14); quem compara, ordena e corta é o `switch`.
+const searchable = (texto: string) => texto.trim().replace(/\s+/g, " ").length >= 2;
+const found = (total: number) => (total === 1 ? "1 conversa encontrada" : `${total.toLocaleString("pt-BR")} conversas encontradas`);
 
 const errorText = (failure: unknown) => (failure instanceof ApiError || failure instanceof ModelError ? failure.message : "Não foi possível concluir agora.");
 
@@ -49,47 +61,165 @@ function PendenteView({ pendente }: { pendente: Pendente }) {
 
 // ---------------------------------------------------------------- lista de conversas
 // Enquanto um turno ou um anexo espera, a lista fica parada: a resposta é da conversa aberta (critério 27).
-function Lista({ load, ativa, ocupado, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; ocupado: boolean; onAbrir: (id: number) => void; onNova: () => void; onRetry: () => void }) {
+type Busca = { texto: string; pesquisa: Load<Pesquisa> | null; onTexto: (texto: string) => void; onAgora: () => void; onRetry: () => void };
+
+function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; ocupado: boolean; busca: Busca; onAbrir: (id: number) => void; onNova: () => void; onRetry: () => void }) {
   return (
     <Flex vertical gap={12} style={{ height: "100%", minHeight: 0 }}>
       <Button type="primary" icon={<PlusOutlined />} block onClick={onNova} disabled={ocupado}>
         Nova conversa
       </Button>
+      <Input
+        prefix={<SearchOutlined aria-hidden />}
+        // O pt_BR do antd 6.7.0 deixa o nome do botão de limpar em inglês ("Clear").
+        allowClear={{ label: "Limpar a pesquisa" }}
+        maxLength={100}
+        value={busca.texto}
+        onChange={(event) => busca.onTexto(event.target.value)}
+        onPressEnter={busca.onAgora}
+        placeholder={SEARCH_LABEL}
+        aria-label={SEARCH_LABEL}
+      />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", margin: "0 -4px", padding: "0 4px" }}>
-        {load.kind === "loading" && <Skeleton active title={false} paragraph={{ rows: 6 }} />}
-        {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
-        {load.kind === "ready" && load.data.length === 0 && <Empty image={<MessageOutlined style={{ fontSize: 32 }} />} description="Suas conversas aparecem aqui." />}
-        {load.kind === "ready" && (
-          <Flex vertical gap={4} role="list" aria-label="Conversas">
-            <AnimatePresence initial={false}>
-              {load.data.map((item) => (
-                <motion.div key={item.id} layout="position" role="listitem" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                  <Button
-                    block
-                    type="text"
-                    variant={item.id === ativa ? "filled" : "text"}
-                    color="default"
-                    aria-current={item.id === ativa ? "true" : undefined}
-                    disabled={ocupado}
-                    onClick={() => onAbrir(item.id)}
-                    style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
-                  >
-                    <Flex vertical style={{ minWidth: 0, width: "100%" }}>
-                      <Typography.Text strong={item.id === ativa} ellipsis>
-                        {item.titulo}
-                      </Typography.Text>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                        {when(item.atualizada_em)}
-                      </Typography.Text>
-                    </Flex>
-                  </Button>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </Flex>
+        {busca.pesquisa !== null ? (
+          <Resultados load={busca.pesquisa} ativa={ativa} ocupado={ocupado} onAbrir={onAbrir} onRetry={busca.onRetry} />
+        ) : (
+          <>
+            {load.kind === "loading" && <Skeleton active title={false} paragraph={{ rows: 6 }} />}
+            {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
+            {load.kind === "ready" && load.data.length === 0 && <Empty image={<MessageOutlined style={{ fontSize: 32 }} />} description="Suas conversas aparecem aqui." />}
+            {load.kind === "ready" && (
+              <Flex vertical gap={4} role="list" aria-label="Conversas">
+                <AnimatePresence initial={false}>
+                  {load.data.map((item) => (
+                    <motion.div key={item.id} layout="position" role="listitem" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                      <Button
+                        block
+                        type="text"
+                        variant={item.id === ativa ? "filled" : "text"}
+                        color="default"
+                        aria-current={item.id === ativa ? "true" : undefined}
+                        disabled={ocupado}
+                        onClick={() => onAbrir(item.id)}
+                        style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
+                      >
+                        <Flex vertical style={{ minWidth: 0, width: "100%" }}>
+                          <Typography.Text strong={item.id === ativa} ellipsis>
+                            {item.titulo}
+                          </Typography.Text>
+                          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                            {when(item.atualizada_em)}
+                          </Typography.Text>
+                        </Flex>
+                      </Button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </Flex>
+            )}
+          </>
         )}
       </div>
     </Flex>
+  );
+}
+
+// ---------------------------------------------------------------- resultados da pesquisa
+// O trecho vem partido do `switch` (porta 1): a tela desenha antes, achado e depois como vieram.
+function Resultados({ load, ativa, ocupado, onAbrir, onRetry }: { load: Load<Pesquisa>; ativa: number | null; ocupado: boolean; onAbrir: (id: number) => void; onRetry: () => void }) {
+  const { token } = theme.useToken();
+  const pronta = load.kind === "ready" ? load.data : null;
+  return (
+    <Flex vertical gap={8}>
+      {/* A região fica montada do carregando ao resultado, para o leitor de tela anunciar a contagem ou o vazio (critério 14). */}
+      <div role="status" aria-live="polite">
+        {pronta && !pronta.vazio && (
+          <Typography.Text type="secondary" style={{ fontSize: 13, padding: "0 12px" }}>
+            {found(pronta.total)}
+          </Typography.Text>
+        )}
+        {pronta?.vazio && (
+          <Empty
+            image={<SearchOutlined style={{ fontSize: 32, color: token.colorTextTertiary }} />}
+            description={
+              <Flex vertical gap={4}>
+                <Typography.Text strong>{NOTHING_FOUND}</Typography.Text>
+                <Typography.Text type="secondary">{NOTHING_NEXT}</Typography.Text>
+              </Flex>
+            }
+          />
+        )}
+      </div>
+      {load.kind === "loading" && (
+        <Flex vertical gap={16} style={{ padding: "8px 12px" }} aria-busy="true" aria-label="Pesquisando">
+          {[0, 1, 2].map((key) => (
+            <Skeleton key={key} active title={{ width: "70%" }} paragraph={{ rows: 2, width: ["100%", "45%"] }} />
+          ))}
+        </Flex>
+      )}
+      {load.kind === "error" && <BlockError message={load.message} onRetry={onRetry} />}
+      {pronta && !pronta.vazio && (
+        <Flex vertical gap={4} role="list" aria-label="Conversas encontradas">
+          <AnimatePresence initial={false}>
+            {pronta.resultados.map((item) => (
+              <motion.div key={item.id} role="listitem" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                <ResultadoView item={item} ativa={item.id === ativa} ocupado={ocupado} onAbrir={onAbrir} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {pronta.mais && (
+            <Typography.Text type="secondary" style={{ fontSize: 13, padding: "8px 12px" }}>
+              {more(pronta.resultados.length)}
+            </Typography.Text>
+          )}
+        </Flex>
+      )}
+    </Flex>
+  );
+}
+
+function ResultadoView({ item, ativa, ocupado, onAbrir }: { item: ResultadoPesquisa; ativa: boolean; ocupado: boolean; onAbrir: (id: number) => void }) {
+  const { token } = theme.useToken();
+  const { trecho } = item;
+  // Ao virar a conversa ativa o antd troca a variante e recria o botão; quem abriu pelo teclado não perde o foco.
+  const botao = useRef<HTMLButtonElement>(null);
+  const devolverFoco = useRef(false);
+  useEffect(() => {
+    if (ativa && devolverFoco.current) botao.current?.focus();
+    devolverFoco.current = false;
+  }, [ativa]);
+  return (
+    <Button
+      block
+      type="text"
+      variant={ativa ? "filled" : "text"}
+      color="default"
+      aria-current={ativa ? "true" : undefined}
+      disabled={ocupado}
+      ref={botao}
+      onClick={(event) => {
+        devolverFoco.current = document.activeElement === event.currentTarget;
+        onAbrir(item.id);
+      }}
+      // Quatro linhas num botão de pílula viram uma elipse que corta o texto no foco: o raio é o dos cartões.
+      style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal", borderRadius: token.borderRadiusLG }}
+    >
+      <Flex vertical gap={2} style={{ minWidth: 0, width: "100%" }}>
+        <Typography.Text strong={ativa} ellipsis>
+          {item.titulo}
+        </Typography.Text>
+        <Typography.Paragraph ellipsis={{ rows: 2 }} style={{ margin: 0, fontSize: 13 }}>
+          <Typography.Text type="secondary">{ONDE[trecho.onde]}: </Typography.Text>
+          {trecho.antes}
+          <Typography.Text mark>{trecho.achado}</Typography.Text>
+          {trecho.depois}
+        </Typography.Paragraph>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {when(item.atualizada_em)}
+          {item.turnos_com_texto > 1 && ` · em ${item.turnos_com_texto} turnos`}
+        </Typography.Text>
+      </Flex>
+    </Button>
   );
 }
 
@@ -113,6 +243,11 @@ export function Chat() {
   const [lidoPor, setLidoPor] = useState<string | null>(null);
   const [seguranca, setSeguranca] = useState<Load<string> | null>(null);
   const [conta, setConta] = useState<ContaLoad>({ kind: "loading" });
+  // A pesquisa: o texto do campo e o resultado dele; `null` mostra a lista de conversas (critérios 14 e 15).
+  const [busca, setBusca] = useState("");
+  const [pesquisa, setPesquisa] = useState<Load<Pesquisa> | null>(null);
+  const buscaPedido = useRef(0);
+  const buscaPausa = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const rolagem = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement | null>(null);
   // Cada abertura de conversa ganha um número; uma resposta atrasada de outra não sobrescreve a tela.
@@ -152,6 +287,31 @@ export function Chat() {
       .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao } }))
       .catch((failure: unknown) => meu === pedido.current && setAberta({ kind: "error", message: errorText(failure) }));
   }, []);
+
+  // Cada pesquisa ganha um número; a resposta de um texto que já saiu do campo é ignorada (critério 19).
+  const pesquisar = useCallback((texto: string) => {
+    clearTimeout(buscaPausa.current);
+    const meu = ++buscaPedido.current;
+    setPesquisa({ kind: "loading" });
+    api
+      .pesquisar(texto)
+      .then((data) => meu === buscaPedido.current && setPesquisa({ kind: "ready", data }))
+      .catch((failure: unknown) => meu === buscaPedido.current && setPesquisa({ kind: "error", message: errorText(failure) }));
+  }, []);
+  useEffect(() => () => clearTimeout(buscaPausa.current), []);
+
+  const mudarBusca = (texto: string) => {
+    setBusca(texto);
+    clearTimeout(buscaPausa.current);
+    buscaPedido.current++;
+    if (!searchable(texto)) {
+      // Menos de 2 caracteres, ou o campo limpo: volta a lista como estava, sem pedir de novo.
+      setPesquisa(null);
+      return;
+    }
+    setPesquisa({ kind: "loading" });
+    buscaPausa.current = setTimeout(() => pesquisar(texto), SEARCH_PAUSE_MS);
+  };
 
   const nova = () => {
     pedido.current++;
@@ -244,7 +404,14 @@ export function Chat() {
   const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Nova conversa") : "Nova conversa";
   const semConversas = lista.kind === "ready" && lista.data.length === 0;
   const altura = mobile ? "calc(100dvh - 64px - 52px)" : "calc(100dvh - 64px - 64px)";
-  const listaView = <Lista load={lista} ativa={ativa} ocupado={ocupado} onAbrir={abrir} onNova={nova} onRetry={carregarLista} />;
+  const buscaView: Busca = {
+    texto: busca,
+    pesquisa,
+    onTexto: mudarBusca,
+    onAgora: () => searchable(busca) && pesquisar(busca),
+    onRetry: () => pesquisar(busca),
+  };
+  const listaView = <Lista load={lista} ativa={ativa} ocupado={ocupado} busca={buscaView} onAbrir={abrir} onNova={nova} onRetry={carregarLista} />;
 
   return (
     <Flex gap={16} style={{ height: altura, minHeight: 460 }}>
