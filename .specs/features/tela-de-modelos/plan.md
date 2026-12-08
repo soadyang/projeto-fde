@@ -1,6 +1,6 @@
 # Tela de modelos
 
-**Approved**:
+**Approved**: 2026-12-08 - user: "plano aprovado, vamos com o recomendado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -191,7 +191,7 @@ Vazio: a página não tem; a resposta traz sempre os três modelos, e o plano n�
 
 **Open questions:** none - all resolved or logged above.
 
-P1 a P7 foram perguntadas ao autor em 08/12/2026, em duas rodadas, cada uma com a recomendação e o motivo. As sete respostas estão na coluna Rationale, nas palavras da opção que ele escolheu. Elas não são a aprovação: a linha `**Approved**:` fica em branco até o autor aprovar por escrito. A1 a A9 e A11 são escolhas do assistente, que o autor pode trocar.
+P1 a P7 foram perguntadas ao autor em 08/12/2026, em duas rodadas, cada uma com a recomendação e o motivo. As sete respostas estão na coluna Rationale, nas palavras da opção que ele escolheu. A aprovação veio depois, no mesmo dia, e está na linha `**Approved**:`. A1 a A9 e A11 são escolhas do assistente; o autor aprovou o plano com elas ("vamos com o recomendado"), sem responder a cada uma.
 
 ## Prazo e corte
 
