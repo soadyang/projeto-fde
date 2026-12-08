@@ -1,8 +1,8 @@
-import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil, Pessoa } from "@/api";
 
-export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "uso" | "registros" | "como-funciona";
+export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "modelos" | "uso" | "registros" | "como-funciona";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
@@ -12,6 +12,7 @@ export const routes: Record<RouteKey, Route> = {
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: true },
   simulador: { label: "Simulador de retorno", icon: <CalculatorOutlined />, perfis: ["admin"], pronta: true },
   pessoas: { label: "Pessoas", icon: <IdcardOutlined />, perfis: ["admin"], pronta: true },
+  modelos: { label: "Modelos", icon: <ClusterOutlined />, perfis: ["admin"], pronta: true },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   equipe: { label: "Conversas da equipe", icon: <TeamOutlined />, perfis: ["gestor"], pronta: true },
   limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: true },
@@ -20,7 +21,7 @@ export const routes: Record<RouteKey, Route> = {
   "como-funciona": { label: "Como funciona", icon: <NodeIndexOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "inicio", "chat", "equipe", "limites", "uso", "registros", "como-funciona"];
+const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "modelos", "inicio", "chat", "equipe", "limites", "uso", "registros", "como-funciona"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);

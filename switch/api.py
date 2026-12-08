@@ -30,6 +30,7 @@ from switch.indicators import build as build_indicators, load_casos, load_medica
 from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.jornada import build as build_jornada
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
+from switch.modelos import ONLY_ADMIN as ONLY_ADMIN_MODELOS, build as build_modelos
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pesquisa import PesquisaInputError, parse_texto, search as search_conversations
@@ -436,6 +437,14 @@ def create_app(
         shown = simular(entrada, load_medicao(request.app.state.medicao_path), rate)
         shown["cotacao"] = rate_info(rate)
         return shown
+
+    @app.get("/api/modelos")
+    def modelos(request: Request):
+        # Só leitura e sem banco: nada é gravado, nem o 403 vira `access_denied` (critérios 1 e 2).
+        viewer = _viewer(request)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail=ONLY_ADMIN_MODELOS)
+        return build_modelos(_rate())
 
     @app.get("/api/uso")
     def api_uso(

@@ -186,6 +186,7 @@ export const api = {
   conta: () => call<Conta & { cotacao: Cotacao }>("GET", "/api/conta"),
   inicio: () => call<Inicio>("GET", "/api/inicio"),
   comoFunciona: () => call<ComoFunciona>("GET", "/api/como-funciona"),
+  modelos: () => call<Modelos>("GET", "/api/modelos"),
   equipe: () => call<Equipe>("GET", "/api/equipe"),
   conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
@@ -283,6 +284,38 @@ export type ComoFunciona = {
   rotas: { id: Rota; nome: string; quando: string; motivos: string[]; responde: string; onde: "maquina" | "fora"; gasta_limite: boolean; limite: string }[];
   regra: { simples_max_caracteres: number; palavras_exemplo: string[]; aviso_percentual: number; bloqueio_percentual: number };
   frase_seguranca: string;
+};
+
+/** A tela de modelos, só do administrador (porta 1 do plano `tela-de-modelos`). Os campos `_brl` e `_brl_label` só vêm com `cotacao`. */
+export type PrecoModelo = {
+  entrada_usd: string;
+  entrada_label: string;
+  saida_usd: string;
+  saida_label: string;
+  entrada_brl?: string;
+  entrada_brl_label?: string;
+  saida_brl?: string;
+  saida_brl_label?: string;
+};
+export type Modelos = {
+  modelos: {
+    id: string;
+    papel: string;
+    modelo: string;
+    rota: Rota;
+    rota_nome: string;
+    onde: "maquina" | "fora";
+    responde: string;
+    gasta_limite: boolean;
+    limite: string;
+    preco: PrecoModelo | null;
+    sem_custo: string | null;
+    vigencia: string | null;
+  }[];
+  unidade: string;
+  nota: string;
+  aviso_maquina: string;
+  cotacao: Cotacao;
 };
 
 export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected";
