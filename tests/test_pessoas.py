@@ -235,8 +235,9 @@ def test_email_repetido_sem_diferenciar_maiusculas_recebe_409(client, db):
 
 
 def test_email_de_pessoa_desativada_tambem_recebe_409(client, db):
-    # A coluna de desativada é da S2; a linha da pessoa continua na tabela, e é ela que ocupa o e-mail.
+    # A linha da desativada continua na tabela, e é ela que ocupa o e-mail.
     assert _criar(client).status_code == 201
+    assert _desativar(client, ELISA).status_code == 200
     response = _criar(client, nome="Outra Elisa")
     assert response.status_code == 409
     assert _count(db, "users") == 9

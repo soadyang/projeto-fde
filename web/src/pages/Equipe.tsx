@@ -136,6 +136,9 @@ export function Equipe() {
 
   const listaView = <Lista load={lista} ativa={ativa} onAbrir={abrir} onRetry={carregarLista} />;
   const lida = aberta?.kind === "ready" ? aberta.data : null;
+  // A conversa aberta não traz o estado da autora; ele vem da lista de GET /api/equipe que a tela já tem.
+  const autoraDesativada =
+    lida !== null && lista.kind === "ready" && lista.data.pessoas.some((p) => p.desativada && p.email.toLowerCase() === lida.pessoa.email.toLowerCase());
 
   return (
     <Flex gap={16} style={{ height: altura, minHeight: 460 }}>
@@ -157,9 +160,12 @@ export function Equipe() {
             {aberta?.kind === "loading" && <Skeleton active title={{ width: 200 }} paragraph={false} />}
             {lida && (
               <>
-                <Typography.Text type="secondary" style={{ fontSize: 13 }} ellipsis>
-                  {lida.pessoa.nome}
-                </Typography.Text>
+                <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+                  <Typography.Text type="secondary" style={{ fontSize: 13 }} ellipsis>
+                    {lida.pessoa.nome}
+                  </Typography.Text>
+                  {autoraDesativada && <MarcaDesativada />}
+                </Flex>
                 <Typography.Title level={4} style={{ margin: 0 }} ellipsis>
                   {lida.titulo}
                 </Typography.Title>
