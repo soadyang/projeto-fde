@@ -32,6 +32,7 @@ from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_nova, present_pessoa
+from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as SELF_DEACTIVATE
 from switch.pessoas import build as build_pessoas
 from switch.pricing import cost_usd
 from switch.router import decide
@@ -209,7 +210,8 @@ def create_app(
         if not isinstance(email, str) or not isinstance(senha, str):
             raise HTTPException(status_code=401, detail=DENIED)
         person, stored = request.app.state.store.login_row(email)
-        if not check_password(senha, stored) or person is None:
+        # A senha é conferida antes do estado: a demora não diz se a pessoa existe nem se foi desativada.
+        if not check_password(senha, stored) or person is None or person["deactivated_at"] is not None:
             raise HTTPException(status_code=401, detail=DENIED)
         return _opened(request, person)
 
@@ -238,7 +240,7 @@ def create_app(
         target, _stored = (
             request.app.state.store.login_row(email) if isinstance(email, str) else (None, None)
         )
-        if target is None:
+        if target is None or target["deactivated_at"] is not None:
             raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
         request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
         return _opened(request, target)
@@ -467,6 +469,16 @@ def create_app(
             return JSONResponse(status_code=409, content={"detail": DUPLICATE, "campo": "email"})
         return present_pessoa(created, viewer["email"])
 
+    @app.post("/api/pessoas/{email}/desativar")
+    def desativar_pessoa(request: Request, email: str):
+        viewer = _admin_pessoas(request)
+        if email.strip().casefold() == viewer["email"].casefold():
+            raise HTTPException(status_code=422, detail=SELF_DEACTIVATE)
+        person, returned = request.app.state.store.deactivate_person(email)
+        if person is None:
+            raise HTTPException(status_code=404, detail=PESSOA_NOT_FOUND)
+        return {**present_pessoa(person, viewer["email"]), "limite_devolvido": returned}
+
     @app.put("/api/pessoas/{email}/limite")
     async def put_limit(request: Request, email: str):
         viewer = _viewer(request)
@@ -479,6 +491,8 @@ def create_app(
             raise HTTPException(status_code=422, detail="O administrador não tem limite neste setor.")
         if target["sector_id"] != viewer["sector_id"]:
             raise HTTPException(status_code=403, detail="Só o gestor do setor define o limite.")
+        if target["deactivated_at"] is not None:
+            raise HTTPException(status_code=422, detail=DEACTIVATED)
         body = await _object_body(request)
         try:
             tokens = parse_token_amount(body.get("monthly_limit_tokens"), allow_null=True)
@@ -498,6 +512,8 @@ def create_app(
             raise HTTPException(status_code=422, detail="O administrador não tem limite neste setor.")
         if target["sector_id"] != viewer["sector_id"]:
             raise HTTPException(status_code=403, detail="Só o gestor do setor dá o bônus.")
+        if target["deactivated_at"] is not None:
+            raise HTTPException(status_code=422, detail=DEACTIVATED)
         tokens, month = await _bonus_input(request)
         try:
             return request.app.state.store.add_user_bonus(target["id"], tokens, month)
@@ -607,7 +623,7 @@ def _bearer(header: str | None) -> str:
 def _user(request: Request) -> dict:
     email = (request.headers.get("x-openwebui-user-email") or "").strip()
     user = request.app.state.store.user_by_email(email)
-    if user is None:
+    if user is None or user["deactivated_at"] is not None:
         raise HTTPException(status_code=401, detail="Não reconheço este usuário.")
     return user
 

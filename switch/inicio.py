@@ -56,6 +56,9 @@ def _setor(sector: dict, viewer_email: str) -> dict:
     acima_80, bloqueados, sem_limite = [], [], []
     em_dia = 0
     for row in sector["people"]:
+        # A desativada fica fora dos grupos e da contagem, com turno ou sem (critério 26).
+        if row.get("desativada"):
+            continue
         pessoa = _pessoa(row, viewer_email)
         if pessoa["limite"] is None:
             sem_limite.append(pessoa)

@@ -236,6 +236,10 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             base_limit = user.get("monthly_limit_tokens")
             bonus = int(user.get("bonus_tokens") or 0)
             pairs.append((base_limit, bonus))
+            deactivated = user.get("deactivated_at") is not None
+            # A desativada só aparece no mês em que tem turno no setor (critério 25).
+            if deactivated and not person_events:
+                continue
             limit = effective(base_limit, bonus)
             spent = strong.get(user["id"], 0)
             pct = None if limit is None else percent(spent, limit)
@@ -243,6 +247,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["name"] = user["name"]
             row["email"] = user["email"]
             row["role"] = user.get("role")
+            row["desativada"] = deactivated
             row["monthly_limit_tokens"] = base_limit
             row["bonus_tokens"] = bonus
             row["effective_limit_tokens"] = limit

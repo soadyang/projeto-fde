@@ -1,5 +1,5 @@
 import { IdcardOutlined, InfoCircleOutlined, StopOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
-import { Alert, App, Button, Card, Col, Drawer, Flex, Form, Grid, Input, Row, Select, Skeleton, Table, Tag, Typography, theme } from "antd";
+import { Alert, App, Button, Card, Col, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, PERFIL_LABEL, type Cadastro, type NovaPessoa, type PessoaCadastro, type Perfil } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
@@ -9,6 +9,7 @@ import { tint } from "@/theme/accents";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const errorText = (failure: unknown) => (failure instanceof ApiError ? failure.message : "Não foi possível concluir agora.");
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Cadastro };
 
@@ -95,9 +96,18 @@ function Nome({ row }: { row: PessoaCadastro }) {
 function Estado({ row }: { row: PessoaCadastro }) {
   if (row.desativada) {
     return (
-      <Tag variant="outlined" icon={<StopOutlined />} style={{ margin: 0, borderRadius: 999 }}>
-        desativada
-      </Tag>
+      <Flex vertical gap={2}>
+        <span>
+          <Tag variant="outlined" icon={<StopOutlined />} style={{ margin: 0, borderRadius: 999 }}>
+            desativada
+          </Tag>
+        </span>
+        {row.desativada_em && (
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            em {dia(row.desativada_em)}
+          </Typography.Text>
+        )}
+      </Flex>
     );
   }
   return (
@@ -112,6 +122,51 @@ function Estado({ row }: { row: PessoaCadastro }) {
   );
 }
 
+type OnDesativar = (row: PessoaCadastro) => Promise<void>;
+
+const SELF = "Você não pode desativar a própria conta.";
+
+function frase(row: PessoaCadastro): string {
+  if (row.perfil === "admin") return `${row.nome} não entra mais no chat. Não há como reativar.`;
+  return `${row.nome} não entra mais no chat, e o limite volta para a reserva do ${row.setor}. Os turnos continuam no registro e no custo do mês. Não há como reativar.`;
+}
+
+/**
+ * "Desativar" pede confirmação; o botão de confirmar é o único vermelho da tela. A linha de quem está
+ * vendo tem o botão desligado e explica o motivo no ponteiro e no foco, como em "Limites" (AD-045).
+ */
+function Desativar({ row, onDesativar }: { row: PessoaCadastro; onDesativar: OnDesativar }) {
+  if (row.desativada) return null;
+  const aria = `Desativar ${row.nome}`;
+  if (row.voce) {
+    return (
+      <Tooltip title={SELF} trigger={["hover", "focus"]} placement="topRight">
+        <span tabIndex={0} className="dica-foco" role="group" aria-label={`${aria}: ${SELF}`} style={{ display: "inline-block", cursor: "not-allowed", borderRadius: 8 }}>
+          <Button icon={<StopOutlined />} disabled style={{ pointerEvents: "none" }}>
+            Desativar
+          </Button>
+        </span>
+      </Tooltip>
+    );
+  }
+  // Com uma promessa no `onConfirm`, o antd mostra o carregando no botão e fecha quando ela termina.
+  return (
+    <Popconfirm
+      title={`Desativar ${row.nome}?`}
+      description={<div style={{ maxWidth: 280 }}>{frase(row)}</div>}
+      okText="Desativar"
+      cancelText="Cancelar"
+      okButtonProps={{ danger: true, icon: <StopOutlined /> }}
+      placement="topRight"
+      onConfirm={() => onDesativar(row)}
+    >
+      <Button icon={<StopOutlined />} aria-label={aria}>
+        Desativar
+      </Button>
+    </Popconfirm>
+  );
+}
+
 function PerfilSetor({ row }: { row: PessoaCadastro }) {
   return (
     <Typography.Text type="secondary" style={{ fontSize: 13 }}>
@@ -121,7 +176,7 @@ function PerfilSetor({ row }: { row: PessoaCadastro }) {
 }
 
 /** Em 390 px a tabela pediria rolagem lateral: vira uma lista, um bloco por pessoa, como em "Limites". */
-function Linhas({ rows }: { rows: PessoaCadastro[] }) {
+function Linhas({ rows, onDesativar }: { rows: PessoaCadastro[]; onDesativar: OnDesativar }) {
   const { token } = theme.useToken();
   return (
     <Flex vertical role="list">
@@ -132,9 +187,10 @@ function Linhas({ rows }: { rows: PessoaCadastro[] }) {
               <Nome row={row} />
               <PerfilSetor row={row} />
             </Flex>
-            <div style={{ flexShrink: 0, textAlign: "right" }}>
+            <Flex vertical gap={8} align="flex-end" style={{ flexShrink: 0, textAlign: "right" }}>
               <Estado row={row} />
-            </div>
+              <Desativar row={row} onDesativar={onDesativar} />
+            </Flex>
           </Flex>
         </div>
       ))}
@@ -142,7 +198,7 @@ function Linhas({ rows }: { rows: PessoaCadastro[] }) {
   );
 }
 
-function Lista({ pessoas }: { pessoas: PessoaCadastro[] }) {
+function Lista({ pessoas, onDesativar }: { pessoas: PessoaCadastro[]; onDesativar: OnDesativar }) {
   const mobile = !Grid.useBreakpoint().md;
   return (
     <Reveal index={1}>
@@ -156,7 +212,7 @@ function Lista({ pessoas }: { pessoas: PessoaCadastro[] }) {
         styles={{ body: { padding: mobile ? "0 20px" : 0 } }}
       >
         {mobile ? (
-          <Linhas rows={pessoas} />
+          <Linhas rows={pessoas} onDesativar={onDesativar} />
         ) : (
           <Table<PessoaCadastro>
             rowKey="email"
@@ -167,6 +223,7 @@ function Lista({ pessoas }: { pessoas: PessoaCadastro[] }) {
               { title: "Perfil", dataIndex: "perfil", render: (perfil: Perfil) => PERFIL_LABEL[perfil] },
               { title: "Setor", dataIndex: "setor", render: (setor: string | null) => setor ?? <Typography.Text type="secondary">sem setor</Typography.Text> },
               { title: "Estado", key: "estado", render: (_: unknown, row) => <Estado row={row} /> },
+              { title: "Ação", key: "acao", align: "right", render: (_: unknown, row) => <Desativar row={row} onDesativar={onDesativar} /> },
             ]}
           />
         )}
@@ -291,6 +348,12 @@ function criada(pessoa: PessoaCadastro): ReactNode {
   return `Cadastro de ${pessoa.nome} criado sem limite definido. O gestor do ${pessoa.setor} define o limite.`;
 }
 
+function desativada(pessoa: PessoaCadastro & { limite_devolvido: number }): string {
+  if (pessoa.perfil === "admin") return `${pessoa.nome} não entra mais.`;
+  if (pessoa.limite_devolvido > 0) return `${pessoa.nome} não entra mais. ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${pessoa.setor}.`;
+  return `${pessoa.nome} não entra mais. Não havia limite, então a reserva do ${pessoa.setor} não mudou.`;
+}
+
 // ---------------------------------------------------------------- página
 export function Pessoas() {
   const { message } = App.useApp();
@@ -319,6 +382,24 @@ export function Pessoas() {
     }
   };
 
+  // A falha deixa a linha como estava e diz por quê (critério 29); o sucesso relê a lista e o resumo.
+  const onDesativar = async (row: PessoaCadastro) => {
+    let pessoa: PessoaCadastro & { limite_devolvido: number };
+    try {
+      pessoa = await api.desativarPessoa(row.email);
+    } catch (failure) {
+      message.error({ content: errorText(failure), duration: 6 });
+      return;
+    }
+    message.success({ content: desativada(pessoa), duration: 6 });
+    try {
+      setLoad({ kind: "ready", data: await api.pessoas() });
+    } catch {
+      setLoad((atual) => (atual.kind === "ready" ? { kind: "ready", data: { ...atual.data, pessoas: atual.data.pessoas.map((p) => (p.email === pessoa.email ? pessoa : p)) } } : atual));
+      message.warning("Não foi possível atualizar a lista agora.");
+    }
+  };
+
   return (
     <>
       <Cabecalho onNova={() => setNovaAberta(true)} pronta={load.kind === "ready"} />
@@ -334,7 +415,7 @@ export function Pessoas() {
             <Resumo resumo={load.data.resumo} />
           </Col>
           <Col xs={24}>
-            <Lista pessoas={load.data.pessoas} />
+            <Lista pessoas={load.data.pessoas} onDesativar={onDesativar} />
           </Col>
         </Row>
       )}

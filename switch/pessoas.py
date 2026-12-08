@@ -2,6 +2,9 @@
 
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
 DUPLICATE = "Já existe uma pessoa com este e-mail."
+NOT_FOUND = "Esta pessoa não existe."
+SELF = "Você não pode desativar a própria conta."
+DEACTIVATED = "Esta pessoa está desativada."
 PERFIS = ("admin", "gestor", "colaborador")
 NAME_MAX = 80
 EMAIL_MAX = 254

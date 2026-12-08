@@ -53,6 +53,8 @@ export type PessoaUso = Custo & EconomiaPessoa & {
   state: string | null;
   percent_label: string;
   warning: string | null;
+  /** A desativada só vem no mês em que tem turno no setor (critério 25 do cadastro). */
+  desativada: boolean;
 };
 
 export type SetorUso = Custo & EconomiaSetor & {
@@ -195,6 +197,8 @@ export const api = {
   pessoas: () => call<Cadastro>("GET", "/api/pessoas"),
   /** O `switch` confere e normaliza; a recusa vem com `campo` (porta 3 do cadastro). */
   criarPessoa: (nova: NovaPessoa) => call<PessoaCadastro>("POST", "/api/pessoas", nova),
+  /** `limite_devolvido`: os tokens do limite e do bônus do mês que voltaram para a reserva do setor. */
+  desativarPessoa: (email: string) => call<PessoaCadastro & { limite_devolvido: number }>("POST", `/api/pessoas/${encodeURIComponent(email)}/desativar`),
   /** Os três textos vão como foram digitados; sem eles, o cenário inicial. O `switch` lê, recusa e calcula. */
   simulador: (textos?: TextosSimulador) => {
     const qs = textos ? new URLSearchParams(textos).toString() : "";

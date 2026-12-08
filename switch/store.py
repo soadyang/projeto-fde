@@ -71,6 +71,7 @@ class Store:
                 "monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0)",
             )
             _ensure_column(con, "users", "password_hash", "password_hash TEXT")
+            _ensure_column(con, "users", "deactivated_at", "deactivated_at TEXT")
             for slug, name in SECTORS:
                 con.execute(
                     "INSERT OR IGNORE INTO sectors (slug, name) VALUES (?, ?)",
@@ -126,7 +127,7 @@ class Store:
             row = con.execute(
                 """
                 SELECT u.id, u.email, u.name, u.role, u.sector_id,
-                       u.monthly_limit_tokens, s.slug AS sector_slug
+                       u.monthly_limit_tokens, u.deactivated_at, s.slug AS sector_slug
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
                 WHERE lower(u.email) = lower(?)
@@ -184,7 +185,11 @@ class Store:
             return None
         if datetime.fromisoformat(row["expires_at"]) <= datetime.now().astimezone():
             return None
-        return self._person(row["user_id"])
+        person = self._person(row["user_id"])
+        # A desativada não passa nem com uma sessão que sobrou (critério 19).
+        if person is None or person["deactivated_at"] is not None:
+            return None
+        return person
 
     def close_session(self, token: str) -> None:
         if not token:
@@ -194,7 +199,7 @@ class Store:
 
     def cast(self) -> list[dict]:
         with self._session() as con:
-            ids = [row["id"] for row in con.execute("SELECT id FROM users ORDER BY id")]
+            ids = [row["id"] for row in con.execute("SELECT id FROM users WHERE deactivated_at IS NULL ORDER BY id")]
         return [self._person(user_id) for user_id in ids]
 
     def people(self) -> tuple[list[dict], list[dict]]:
@@ -204,7 +209,7 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     """
-                    SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens,
+                    SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens, u.deactivated_at,
                            s.slug AS sector_slug, s.name AS sector_name
                     FROM users u
                     LEFT JOIN sectors s ON s.id = u.sector_id
@@ -231,12 +236,48 @@ class Store:
             ).lastrowid
         return self._person(user_id)
 
+    def deactivate_person(self, email: str, *, month_key: str | None = None) -> tuple[dict | None, int]:
+        """Desativa numa transação só (porta 2): `deactivated_at`, limite `NULL` e as sessões apagadas.
+
+        Devolve a pessoa e os tokens que voltaram para a reserva do mês: o limite base mais o bônus
+        do mês, ou 0 se não havia limite ou se ela já estava desativada. `(None, 0)` se o e-mail não existe.
+        """
+        month = month_key or _month_now()
+        with self.immediate() as con:
+            row = con.execute(
+                "SELECT id, monthly_limit_tokens, deactivated_at FROM users WHERE lower(email) = lower(?)",
+                (email.strip(),),
+            ).fetchone()
+            if row is None:
+                return None, 0
+            returned = 0
+            if row["deactivated_at"] is None:
+                if row["monthly_limit_tokens"] is not None:
+                    bonus = con.execute(
+                        """
+                        SELECT COALESCE(SUM(tokens), 0) AS tokens
+                        FROM user_month_bonuses
+                        WHERE user_id = ? AND month_key = ?
+                        """,
+                        (row["id"], month),
+                    ).fetchone()["tokens"]
+                    returned = int(row["monthly_limit_tokens"]) + int(bonus)
+                con.execute(
+                    """
+                    UPDATE users SET deactivated_at = ?, monthly_limit_tokens = NULL
+                    WHERE id = ? AND deactivated_at IS NULL
+                    """,
+                    (datetime.now().astimezone().isoformat(timespec="seconds"), row["id"]),
+                )
+                con.execute("DELETE FROM sessions WHERE user_id = ?", (row["id"],))
+        return self._person(row["id"]), returned
+
     def _person(self, user_id: int) -> dict | None:
         with self._session() as con:
             row = con.execute(
                 """
                 SELECT u.id, u.email, u.name, u.role, u.sector_id,
-                       u.monthly_limit_tokens, s.slug AS sector_slug,
+                       u.monthly_limit_tokens, u.deactivated_at, s.slug AS sector_slug,
                        s.name AS sector_name
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
@@ -545,7 +586,7 @@ class Store:
             users = [
                 dict(row)
                 for row in con.execute(
-                    "SELECT id, email, name, role, sector_id, monthly_limit_tokens FROM users"
+                    "SELECT id, email, name, role, sector_id, monthly_limit_tokens, deactivated_at FROM users"
                 )
             ]
             events = [
@@ -906,7 +947,8 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('admin', 'gestor', 'colaborador')),
     sector_id INTEGER REFERENCES sectors(id),
-    monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0)
+    monthly_limit_tokens INTEGER CHECK (monthly_limit_tokens IS NULL OR monthly_limit_tokens >= 0),
+    deactivated_at TEXT
 );
 CREATE TABLE IF NOT EXISTS usage_events (
     id INTEGER PRIMARY KEY,
