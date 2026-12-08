@@ -1,6 +1,6 @@
 # Como funciona
 
-**Approved**:
+**Approved**: 2026-12-08 - user: "concordo, vamos recomendado, aprovado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -197,7 +197,7 @@ A página não tem estado vazio: a resposta traz sempre os seis passos, e o plan
 
 **Open questions:** none - all resolved or logged above.
 
-P1 a P8 foram perguntadas ao autor em 08/12/2026, em duas rodadas de quatro, cada uma com a recomendação e o motivo. As oito respostas estão na coluna Rationale, nas palavras da opção que ele escolheu. Essas respostas não são a aprovação do plano: a linha `**Approved**:` segue em branco. A1 a A6, A8 e A9 são escolhas do assistente, sem resposta do autor; se alguma estiver errada, muda antes da aprovação.
+P1 a P8 foram perguntadas ao autor em 08/12/2026, em duas rodadas de quatro, cada uma com a recomendação e o motivo. As oito respostas estão na coluna Rationale, nas palavras da opção que ele escolheu. A aprovação veio depois, no mesmo dia, e está na linha `**Approved**:`. A1 a A6, A8 e A9 são escolhas do assistente; o autor aprovou o plano com elas ("vamos recomendado"), sem responder a cada uma.
 
 ## Prazo e corte
 
