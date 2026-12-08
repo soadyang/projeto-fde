@@ -13,7 +13,7 @@ import {
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import { Alert, Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Tag, Tooltip, Typography, Upload, theme } from "antd";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota, type OndePesquisa, type Pesquisa, type ResultadoPesquisa, type Turno } from "@/api";
 import { BarraUso, type ContaLoad } from "@/components/BarraUso";
@@ -62,8 +62,10 @@ function PendenteView({ pendente }: { pendente: Pendente }) {
 // ---------------------------------------------------------------- lista de conversas
 // Enquanto um turno ou um anexo espera, a lista fica parada: a resposta é da conversa aberta (critério 27).
 type Busca = { texto: string; pesquisa: Load<Pesquisa> | null; onTexto: (texto: string) => void; onAgora: () => void; onRetry: () => void };
+// O resultado abre a conversa no turno do trecho; a lista abre no fim (critérios 22 e 25).
+type Abrir = (id: number, turno?: number | null) => void;
 
-function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; ocupado: boolean; busca: Busca; onAbrir: (id: number) => void; onNova: () => void; onRetry: () => void }) {
+function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load: Load<Conversa[]>; ativa: number | null; ocupado: boolean; busca: Busca; onAbrir: Abrir; onNova: () => void; onRetry: () => void }) {
   return (
     <Flex vertical gap={12} style={{ height: "100%", minHeight: 0 }}>
       <Button type="primary" icon={<PlusOutlined />} block onClick={onNova} disabled={ocupado}>
@@ -126,7 +128,7 @@ function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load
 
 // ---------------------------------------------------------------- resultados da pesquisa
 // O trecho vem partido do `switch` (porta 1): a tela desenha antes, achado e depois como vieram.
-function Resultados({ load, ativa, ocupado, onAbrir, onRetry }: { load: Load<Pesquisa>; ativa: number | null; ocupado: boolean; onAbrir: (id: number) => void; onRetry: () => void }) {
+function Resultados({ load, ativa, ocupado, onAbrir, onRetry }: { load: Load<Pesquisa>; ativa: number | null; ocupado: boolean; onAbrir: Abrir; onRetry: () => void }) {
   const { token } = theme.useToken();
   const pronta = load.kind === "ready" ? load.data : null;
   return (
@@ -178,7 +180,7 @@ function Resultados({ load, ativa, ocupado, onAbrir, onRetry }: { load: Load<Pes
   );
 }
 
-function ResultadoView({ item, ativa, ocupado, onAbrir }: { item: ResultadoPesquisa; ativa: boolean; ocupado: boolean; onAbrir: (id: number) => void }) {
+function ResultadoView({ item, ativa, ocupado, onAbrir }: { item: ResultadoPesquisa; ativa: boolean; ocupado: boolean; onAbrir: Abrir }) {
   const { token } = theme.useToken();
   const { trecho } = item;
   // Ao virar a conversa ativa o antd troca a variante e recria o botão; quem abriu pelo teclado não perde o foco.
@@ -199,7 +201,7 @@ function ResultadoView({ item, ativa, ocupado, onAbrir }: { item: ResultadoPesqu
       ref={botao}
       onClick={(event) => {
         devolverFoco.current = document.activeElement === event.currentTarget;
-        onAbrir(item.id);
+        onAbrir(item.id, trecho.turno_id);
       }}
       // Quatro linhas num botão de pílula viram uma elipse que corta o texto no foco: o raio é o dos cartões.
       style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal", borderRadius: token.borderRadiusLG }}
@@ -248,6 +250,13 @@ export function Chat() {
   const [pesquisa, setPesquisa] = useState<Load<Pesquisa> | null>(null);
   const buscaPedido = useRef(0);
   const buscaPausa = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const buscaAtual = useRef("");
+  // O turno a pôr à vista quando a conversa estiver na tela; `vez` muda a cada abertura e acende o destaque de novo.
+  const [irPara, setIrPara] = useState<{ turno: number; vez: number } | null>(null);
+  const [destaque, setDestaque] = useState<{ turno: number; vez: number } | null>(null);
+  const vezes = useRef(0);
+  const rolado = useRef(0);
+  const reduce = useReducedMotion();
   const rolagem = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement | null>(null);
   // Cada abertura de conversa ganha um número; uma resposta atrasada de outra não sobrescreve a tela.
@@ -274,7 +283,14 @@ export function Chat() {
   }, []);
   useEffect(carregarConta, [carregarConta]);
 
-  const abrir = useCallback((id: number) => {
+  const abrir = useCallback((id: number, turno: number | null = null) => {
+    setIrPara(turno === null ? null : { turno, vez: ++vezes.current });
+    setDestaque(null);
+    // A conversa já aberta não se pede de novo: só rola até o turno (critério 23).
+    if (turno !== null && id === ativa && aberta.kind === "ready") {
+      setPainel(false);
+      return;
+    }
     const meu = ++pedido.current;
     setAtiva(id);
     setFalha(null);
@@ -286,7 +302,7 @@ export function Chat() {
       .conversa(id)
       .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao } }))
       .catch((failure: unknown) => meu === pedido.current && setAberta({ kind: "error", message: errorText(failure) }));
-  }, []);
+  }, [ativa, aberta.kind]);
 
   // Cada pesquisa ganha um número; a resposta de um texto que já saiu do campo é ignorada (critério 19).
   const pesquisar = useCallback((texto: string) => {
@@ -302,6 +318,7 @@ export function Chat() {
 
   const mudarBusca = (texto: string) => {
     setBusca(texto);
+    buscaAtual.current = texto;
     clearTimeout(buscaPausa.current);
     buscaPedido.current++;
     if (!searchable(texto)) {
@@ -315,6 +332,8 @@ export function Chat() {
 
   const nova = () => {
     pedido.current++;
+    setIrPara(null);
+    setDestaque(null);
     setAtiva(null);
     setFalha(null);
     setAviso(null);
@@ -355,6 +374,8 @@ export function Chat() {
       subir(feito.conversa);
       // A barra muda com a conta que veio na linha 2, sem outro pedido (critérios 48 e 49).
       setConta({ kind: "ready", conta: feito.conta, cotacao: feito.cotacao });
+      // O turno novo pode ter o texto pesquisado: a pesquisa se refaz com o texto do campo (critério 24).
+      if (searchable(buscaAtual.current)) pesquisar(buscaAtual.current);
     } catch (failure) {
       // A pergunta volta ao campo (critérios 41 e 52); o erro do modelo fica no lugar do turno.
       setRascunho(texto);
@@ -394,12 +415,23 @@ export function Chat() {
       .catch((failure: unknown) => setSeguranca({ kind: "error", message: errorText(failure) }));
   };
 
-  // A lista de turnos acompanha o fim da conversa.
+  // A lista de turnos acompanha o fim da conversa, salvo quando um resultado pediu um turno: aí ele fica à
+  // vista, uma vez por abertura (critério 22). Um turno novo, depois, volta a levar ao fim (critério 24).
   const turnos = aberta.kind === "ready" ? aberta.data.turnos : [];
   useLayoutEffect(() => {
     const el = rolagem.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [turnos.length, pendente, falha]);
+    if (!el) return;
+    const alvo = irPara && irPara.vez !== rolado.current ? el.querySelector<HTMLElement>(`[data-turno="${irPara.turno}"]`) : null;
+    if (irPara && alvo) {
+      rolado.current = irPara.vez;
+      const top = alvo.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 16;
+      // Com movimento reduzido o turno já aparece no lugar, sem rolagem animada.
+      el.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      setDestaque(irPara);
+      return;
+    }
+    el.scrollTop = el.scrollHeight;
+  }, [turnos.length, pendente, falha, irPara, reduce]);
 
   const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Nova conversa") : "Nova conversa";
   const semConversas = lista.kind === "ready" && lista.data.length === 0;
@@ -468,7 +500,7 @@ export function Chat() {
                 />
               )}
               {turnos.map((turno) => (
-                <Entra key={turno.id}>
+                <Entra key={turno.id} ancora={turno.id} destaque={destaque?.turno === turno.id ? destaque.vez : 0}>
                   <TurnoView turno={turno} cotacao={aberta.data.cotacao} />
                 </Entra>
               ))}

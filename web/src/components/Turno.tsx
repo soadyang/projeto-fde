@@ -1,7 +1,7 @@
 import { CloudServerOutlined, FilePdfOutlined, RocketOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { Flex, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
-import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { motion, useAnimate, useReducedMotion } from "motion/react";
+import { useEffect, type ReactNode } from "react";
 import type { Cotacao, Rota, Turno } from "@/api";
 import { Dinheiro } from "@/pages/Uso";
 import { Resposta } from "./Resposta";
@@ -66,15 +66,48 @@ export function Pergunta({ texto, anexo }: { texto: string; anexo: string | null
   );
 }
 
-export function Entra({ children }: { children: ReactNode }) {
+const DESTAQUE_S = 1.6;
+
+// `ancora` é o ponto de rolagem do turno (`data-turno`); cada valor novo de `destaque` acende o fundo e o apaga.
+// Sem `ancora`, como na leitura do gestor, o bloco fica como sempre foi.
+export function Entra({ children, ancora, destaque = 0 }: { children: ReactNode; ancora?: number; destaque?: number }) {
+  const { token } = theme.useToken();
   // O reducedMotion do MotionConfig não alcança o transform escrito como texto: com a preferência ligada, só a opacidade anima.
   const reduce = useReducedMotion();
+  const [fundo, animate] = useAnimate<HTMLDivElement>();
+  useEffect(() => {
+    const el = fundo.current;
+    if (!destaque || !el) return;
+    if (reduce) {
+      // Com movimento reduzido o destaque aparece e some sem transição.
+      el.style.opacity = "1";
+      const timer = setTimeout(() => (el.style.opacity = "0"), DESTAQUE_S * 1000);
+      return () => {
+        clearTimeout(timer);
+        el.style.opacity = "0";
+      };
+    }
+    const controls = animate(el, { opacity: [1, 1, 0] }, { duration: DESTAQUE_S, times: [0, 0.35, 1], ease: "easeOut" });
+    return () => {
+      controls.stop();
+      el.style.opacity = "0";
+    };
+  }, [destaque, reduce, animate, fundo]);
   return (
     <motion.div
+      data-turno={ancora}
       initial={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(8px)" }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px)" }}
       transition={{ duration: 0.3, ease }}
+      style={ancora === undefined ? undefined : { position: "relative", isolation: "isolate" }}
     >
+      {ancora !== undefined && (
+        <div
+          ref={fundo}
+          aria-hidden
+          style={{ position: "absolute", inset: "-8px -12px", zIndex: -1, borderRadius: token.borderRadiusLG, background: token.colorPrimaryBg, opacity: 0, pointerEvents: "none" }}
+        />
+      )}
       {children}
     </motion.div>
   );
