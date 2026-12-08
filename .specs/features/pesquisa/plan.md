@@ -1,6 +1,6 @@
 # Pesquisa nas próprias conversas
 
-**Approved**:
+**Approved**: 2026-12-08 - user: "plano aprovado, forneça o prompt para nova sessao"
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
