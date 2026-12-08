@@ -64,3 +64,56 @@ Ao fechar: a linha **Build:** no plan.md com o que foi construído e rodado; a p
 Se algo do plano não fechar com o código, ou se um teste existente quebrar, pare e pergunte com a recomendação, e escreva a resposta na linha **Settled mid-build:**.
 
 Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
+
+---
+
+## Pedido do build da S2
+
+Recebido em 08/12/2026, do autor, por escrito no chat. Texto como chegou:
+
+---
+
+/tlc-spec-lean
+
+Build da S2 de "a pesquisa nas próprias conversas" (.specs/features/pesquisa/). Rode no Opus 5.5, pela AD-004: é execução. Se a sessão abriu no Fable 5.2, avise antes de começar. O main está em a70cb6c, igual ao GitHub, com a árvore limpa.
+
+Leia o .specs/STATE.md (AD-004, AD-034, AD-040, AD-041, AD-043, AD-047, AD-053 e o item 52 da "Próxima sessão"), o CLAUDE.md, o request.md e o plan.md da feature inteiros, inclusive as linhas **Settled mid-build:** e **Build:** da S1. O plano está aprovado em 08/12/2026. Trabalhe do que está escrito nele e no código da S1, não de memória.
+
+Construa só a S2, critérios 22 a 26, de ponta a ponta:
+- ao abrir um resultado com trecho.turno_id, a conversa rola até aquele turno, no lugar de rolar para o fim, e o turno ganha um destaque breve; resultado com onde "titulo" abre no fim, como pela lista (critério 22);
+- abrir um resultado da conversa que já está aberta rola até o turno, sem pedir a conversa de novo (critério 23);
+- quando um turno novo é gravado com texto no campo de pesquisa, a pesquisa se refaz com o mesmo texto, e a conversa aberta fica no fim, no turno novo (critério 24); a guarda da S1 contra resposta atrasada continua valendo;
+- abrir pela lista, sem pesquisa, continua abrindo no fim (critério 25).
+
+Onde mexer, pelo plano: web/src/pages/Chat.tsx (hoje o useLayoutEffect rola sempre para o fim) e o bloco do turno em web/src/components/Turno.tsx (Entra e TurnoView, AD-041), que precisa de um ponto de rolagem por turno. "Conversas da equipe" usa o mesmo módulo e tem de continuar igual; confira no browser. A S2 não deve precisar de mudança no switch. Se precisar, pare e pergunte antes.
+
+Animação:
+- O destaque é um fundo de token que some, feito com motion. O antd não anima isso.
+- Antes de escrever, use a skill motion e confirme a API pelo MCP motion. O que usar entra na seção Sources do plano com a fonte.
+- Com prefers-reduced-motion, o turno fica à vista sem rolagem animada e o destaque aparece e some sem transição, por useReducedMotion como em web/src/components/motion.tsx:23. O MotionConfig reducedMotion="user" de web/src/main.tsx não alcança o scrollIntoView nem o transform escrito como texto.
+- Nunca framer-motion. Não reanime componente do antd.
+
+Restrições:
+- A regra que filtra, ordena e escolhe o turno continua no switch. O front usa o trecho.turno_id que veio e não procura o termo.
+- O texto pesquisado vai só no corpo do POST e não é gravado. Refazer a pesquisa não cria evento nem mexe em updated_at.
+- switch/router.py, switch/limits.py, switch/usage.py, o esquema de usage_events, a frase de segurança e web/src/routes.tsx ficam fora do diff. Nenhuma tabela, coluna, índice ou dependência nova.
+- Não toque em data/switch.db, no Compose nem na porta 8000. Para o browser, suba o switch real noutra porta, com banco descartável no scratchpad e um gateway que recusa. As conversas de exemplo, inclusive uma de 12 turnos com o texto só no turno 2, entram direto no banco com texto sintético. Não faça pergunta paga a modelo.
+- O critério 24 pede um turno gravado com resposta. Com o gateway que recusa não há turno novo, então suba o switch com um gateway falso local que responde texto fixo, como os testes fazem (SpyGateway em tests/test_conversas.py), sem chamar modelo nenhum. Diga como fez.
+- Componente e prop do antd só depois de conferidos nos tipos instalados (web/node_modules/antd/es/<componente>/*.d.ts). O que usar a mais entra em Sources com arquivo:linha.
+- Frase nova na tela passa pela humanizer.
+- Fora do escopo, salvo se eu decidir antes: a lista de conversas que perde o foco ao abrir pelo teclado e o "Clear" do pt_BR nos outros campos (item 52).
+
+Pronto quando: python -m pytest, tsc -b e npm run build passam, e o fluxo do critério 26 foi usado no browser pelo MCP playwright, em 1440 px e 390 px, no claro e no escuro, e uma vez com movimento reduzido (browser_emulate_media), e passa no Gate do DESIGN.md. O fluxo: a Ana pesquisa um texto que está no segundo turno de uma conversa longa, abre o resultado e lê o turno sem rolar; envia uma pergunta nova com o mesmo texto e vê "em 2 turnos" no resultado. Confira no DOM que o turno 2 está à vista e o 12 não, e que o resultado de título abre no fim. Diga o que foi rodado e o que só foi lido.
+
+Ao fechar:
+- acrescente a S2 na linha **Build:** do plan.md, com o que foi construído e rodado;
+- se uma escolha sua valer para outras telas (o ponto de rolagem no Turno.tsx, por exemplo), registre-a por acréscimo na AD-041 ou numa AD nova;
+- acrescente um item novo na "Próxima sessão" do STATE.md;
+- faça o commit da fatia com a S2 e os critérios 22 a 26 na mensagem, em pt-BR e passada pela humanizer, depois de git status e da procura dos nomes da origem no stage;
+- faça o push pela AD-040.
+
+Pare depois da S2. O revisor é outra sessão.
+
+Se algo do plano não fechar com o código, ou se um teste existente quebrar, pare e pergunte com a recomendação, e escreva a resposta na linha **Settled mid-build:**.
+
+Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
