@@ -2,6 +2,7 @@ import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutl
 import { App, Button, Card, Col, Empty, Flex, Grid, Input, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tag, Tooltip, Typography, theme, type InputRef } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
+import { MarcaDesativada } from "@/components/Desativada";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError, monthLabel } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
@@ -194,6 +195,7 @@ function PessoaNome({ row }: { row: PessoaUso }) {
           </Tag>
         )}
         <Estado state={row.state} />
+        {row.desativada && <MarcaDesativada />}
       </Flex>
       <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
         {row.email}
@@ -204,6 +206,16 @@ function PessoaNome({ row }: { row: PessoaUso }) {
 
 const SEM_RESERVA = "A reserva do setor está em zero. Para dar bônus, reduza o limite de outra pessoa ou peça ao administrador para subir o teto do mês.";
 const SEM_LIMITE = "Defina o limite antes de dar o bônus.";
+const DESATIVADA = "Pessoa desativada não recebe limite nem bônus.";
+
+/** No lugar do campo de limite e dos botões da linha da desativada: só a frase, sem controle desligado (critério 32). */
+function SemControles() {
+  return (
+    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+      <InfoCircleOutlined /> {DESATIVADA}
+    </Typography.Text>
+  );
+}
 
 /** "Bônus do mês" e o limite ou o teto do mês só aparecem com bônus no mês (critérios 8 e 21). */
 function BonusDoMes({ bonus, rotulo, efetivo }: { bonus: number; rotulo: string; efetivo: number | null }) {
@@ -444,9 +456,15 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                         gasto {fmt(row.spent_strong_tokens)}
                       </Typography.Text>
                     </Flex>
-                    <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
-                    <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
-                    {acoes(row)}
+                    {row.desativada ? (
+                      <SemControles />
+                    ) : (
+                      <>
+                        <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
+                        <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
+                        {acoes(row)}
+                      </>
+                    )}
                   </Flex>
                 )}
               />
@@ -467,14 +485,17 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                   {
                     title: "Limite mensal (tokens)",
                     key: "limite",
-                    render: (_: unknown, row) => (
-                      <Flex vertical gap={4}>
-                        <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
-                        <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
-                      </Flex>
-                    ),
+                    render: (_: unknown, row) =>
+                      row.desativada ? (
+                        <SemControles />
+                      ) : (
+                        <Flex vertical gap={4}>
+                          <TokenField label={`Limite de ${row.name}`} value={row.monthly_limit_tokens} allowEmpty versao={versao} onSave={(tokens) => salvar(row, tokens)} />
+                          <BonusDoMes bonus={row.bonus_tokens} rotulo="Limite do mês" efetivo={row.effective_limit_tokens} />
+                        </Flex>
+                      ),
                   },
-                  { title: "Ações", key: "acoes", render: (_: unknown, row) => acoes(row) },
+                  { title: "Ações", key: "acoes", render: (_: unknown, row) => (row.desativada ? null : acoes(row)) },
                 ]}
               />
             )}

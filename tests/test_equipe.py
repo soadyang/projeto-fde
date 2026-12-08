@@ -183,7 +183,7 @@ def test_a_collaborator_without_conversation_comes_with_an_empty_list(world):
     _conversation_with_turn(client, ANA)
     payload = _team(client, HELENA)
     bruno = next(p for p in payload["pessoas"] if p["nome"] == "Bruno Dias")
-    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "conversas": []}
+    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": []}
 
 
 # ------------------------------------------------------------------ critério 3
@@ -462,3 +462,70 @@ def test_the_manager_list_has_no_notice(world):
         assert response.status_code == 200
         assert "aviso" in response.json()
         assert response.json()["aviso"] is None
+
+
+# ------------------------------------------------------------------ cadastro-pessoas, critério 33 (P4)
+
+
+def _desativar(client, email):
+    response = como(client, ADMIN).post(f"/api/pessoas/{email}/desativar")
+    assert response.status_code == 200, response.text
+
+
+def test_every_person_of_the_team_says_whether_she_is_deactivated(world):
+    client, _, _ = world
+    _conversation_with_turn(client, ANA)
+    _conversation_with_turn(client, BRUNO)
+    _desativar(client, ANA)
+    payload = _team(client, HELENA)
+    assert {p["nome"]: p["desativada"] for p in payload["pessoas"]} == {"Ana Lima": True, "Bruno Dias": False}
+
+
+def test_a_deactivated_collaborator_with_a_conversation_stays_listed_with_the_same_conversations(world):
+    client, _, _ = world
+    first = _conversation_with_turn(client, ANA, "Primeira pergunta")
+    second = _conversation_with_turn(client, ANA, "Segunda pergunta")
+    before = _team(client, HELENA)
+    _desativar(client, ANA)
+    after = _team(client, HELENA)
+    assert [p["nome"] for p in after["pessoas"]] == ["Ana Lima", "Bruno Dias"]
+    ana_before = next(p for p in before["pessoas"] if p["nome"] == "Ana Lima")
+    ana_after = next(p for p in after["pessoas"] if p["nome"] == "Ana Lima")
+    assert ana_after["conversas"] == ana_before["conversas"]
+    assert [c["id"] for c in ana_after["conversas"]] == [second, first]
+    assert after["vazio"] is False
+
+
+def test_the_conversations_of_a_deactivated_collaborator_keep_opening(world):
+    client, _, _ = world
+    conv = _conversation_with_turn(client, ANA)
+    before = como(client, HELENA).get(f"/api/equipe/conversas/{conv}").json()
+    _desativar(client, ANA)
+    response = como(client, HELENA).get(f"/api/equipe/conversas/{conv}")
+    assert response.status_code == 200, response.text
+    assert response.json() == before
+    assert response.json()["pessoa"] == {"email": ANA, "nome": "Ana Lima"}
+
+
+def test_a_deactivated_collaborator_without_a_conversation_is_left_out(world):
+    client, _, _ = world
+    _conversation_with_turn(client, ANA)
+    _desativar(client, BRUNO)
+    payload = _team(client, HELENA)
+    assert [p["nome"] for p in payload["pessoas"]] == ["Ana Lima"]
+
+
+def test_a_conversation_without_a_turn_does_not_keep_a_deactivated_collaborator_listed(world):
+    client, _, _ = world
+    _new(client, BRUNO)
+    _desativar(client, BRUNO)
+    payload = _team(client, HELENA)
+    assert [p["nome"] for p in payload["pessoas"]] == ["Ana Lima"]
+    assert payload["vazio"] is True
+
+
+def test_a_collaborator_who_can_log_in_stays_listed_without_a_conversation(world):
+    client, _, _ = world
+    _desativar(client, ANA)
+    payload = _team(client, HELENA)
+    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": []}]

@@ -2,6 +2,7 @@ import { ReadOutlined, TeamOutlined, UnorderedListOutlined, UserOutlined } from 
 import { Button, Card, Drawer, Empty, Flex, Grid, Skeleton, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type ConversaEquipe, type Equipe as EquipeData } from "@/api";
+import { MarcaDesativada } from "@/components/Desativada";
 import { ConversaSkeleton, Entra, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 
@@ -42,6 +43,7 @@ function Lista({ load, ativa, onAbrir, onRetry }: { load: Load<EquipeData>; ativ
             <Typography.Text strong ellipsis>
               {pessoa.nome}
             </Typography.Text>
+            {pessoa.desativada && <MarcaDesativada />}
           </Flex>
           {pessoa.conversas.length === 0 ? (
             <Typography.Text type="secondary" style={{ display: "block", padding: "0 12px", fontSize: 13 }}>

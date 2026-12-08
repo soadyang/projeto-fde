@@ -2,6 +2,7 @@ import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlin
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { MarcaDesativada } from "@/components/Desativada";
 import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
@@ -228,7 +229,7 @@ function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotaca
       dataSource={people}
       scroll={{ x: 680 }}
       columns={[
-        { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><span>{name}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
+        { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><Flex gap={8} align="center" wrap><span>{name}</span>{row.desativada && <MarcaDesativada />}</Flex><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
         { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
         { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
         { title: "Economia estimada", key: "economia", align: "right", render: (_: unknown, row) => <Valor label={row.estimated_gross_label} brl={row.estimated_gross_brl_label} cotacao={cotacao} /> },

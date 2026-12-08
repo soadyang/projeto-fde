@@ -358,7 +358,8 @@ export type Turno = Custo & {
 export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
 
 /** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
-export type PessoaEquipe = { email: string; nome: string; conversas: Conversa[] };
+/** A desativada só vem se tem conversa (P4 do cadastro). */
+export type PessoaEquipe = { email: string; nome: string; desativada: boolean; conversas: Conversa[] };
 
 /** `vazio`: ninguém da equipe tem conversa; a tela mostra o vazio por ele, sem contar. */
 export type Equipe = { pessoas: PessoaEquipe[]; vazio: boolean };

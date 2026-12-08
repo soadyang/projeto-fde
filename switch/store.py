@@ -672,7 +672,7 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     """
-                    SELECT id, email, name FROM users
+                    SELECT id, email, name, deactivated_at FROM users
                     WHERE role = 'colaborador' AND sector_id = ?
                     ORDER BY name, email
                     """,
