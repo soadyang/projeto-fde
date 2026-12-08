@@ -1,4 +1,19 @@
+import atexit
+import os
+import shutil
+import tempfile
 from datetime import datetime, timedelta, timezone
+
+# Antes de qualquer importação de switch.api: o módulo monta o app na importação com
+# SWITCH_DB_PATH, cujo padrão é o banco da demo (data/switch.db). A suíte sempre usa
+# um arquivo temporário, mesmo que a variável já venha definida de fora.
+# `from tests.conftest import ...` executa este arquivo de novo com outro nome de módulo;
+# a marca com o pid faz o bloco valer uma vez por processo.
+if os.environ.get("SWITCH_SUITE_PID") != str(os.getpid()):
+    _PASTA_DO_BANCO = tempfile.mkdtemp(prefix="switch-suite-")
+    os.environ["SWITCH_DB_PATH"] = os.path.join(_PASTA_DO_BANCO, "switch.db")
+    os.environ["SWITCH_SUITE_PID"] = str(os.getpid())
+    atexit.register(shutil.rmtree, _PASTA_DO_BANCO, ignore_errors=True)
 
 import pytest
 

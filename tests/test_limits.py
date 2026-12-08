@@ -24,7 +24,6 @@ BRUNO = "bruno@empresa.ficticia"
 HELENA = "gestor.financeiro@empresa.ficticia"
 IGOR = "gestor.juridico@empresa.ficticia"
 TZ = timezone(timedelta(hours=-3))
-LIVE = Path("data/switch.db")
 EVENT_COLUMNS = {
     "id",
     "created_at",
@@ -147,11 +146,6 @@ def _old_schema(path: Path) -> None:
 
 
 def test_migration_keeps_the_four_real_events(tmp_path):
-    # O banco de verdade fica fora do git e só existe na máquina do autor.
-    live_before = _rows(LIVE) if LIVE.is_file() else []
-    if live_before:
-        assert len(live_before) >= 4
-        assert [row[11] for row in live_before[:4]] == [367, 375, 675, 733]
     copy = tmp_path / "switch.db"
     _old_schema(copy)
     before = _rows(copy)
@@ -199,7 +193,6 @@ def test_migration_keeps_the_four_real_events(tmp_path):
             (ana["id"],),
         )
     con.close()
-    assert _rows(LIVE) == live_before
 
 
 def test_cap_cannot_fall_below_what_is_already_distributed(tmp_path):
