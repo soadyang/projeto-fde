@@ -241,6 +241,14 @@ def test_local_with_a_price_shows_it(world, monkeypatch):
     assert local["sem_custo"] is None
 
 
+def test_local_with_free_input_and_paid_output_shows_the_price(world, monkeypatch):
+    monkeypatch.setitem(switch.pricing.RATES, LOCAL_MODEL, (Decimal("0"), Decimal("0.10")))
+    local = _modelo(_body(world), "numero")
+    assert local["preco"] is not None
+    assert local["preco"]["saida_label"] == "US$ 0,10"
+    assert local["sem_custo"] is None
+
+
 def test_local_no_price_in_reais_either(world, monkeypatch):
     monkeypatch.setenv("SWITCH_USD_BRL", "5.50")
     text = json.dumps(_body(world), ensure_ascii=False)
