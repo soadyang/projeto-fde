@@ -31,6 +31,8 @@ from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
+from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_nova, present_pessoa
+from switch.pessoas import build as build_pessoas
 from switch.pricing import cost_usd
 from switch.router import decide
 from switch.session import (
@@ -41,6 +43,7 @@ from switch.session import (
     check_password,
     demo_on,
     demo_password,
+    hash_password,
 )
 from switch.simulador import ONLY_ADMIN as ONLY_ADMIN_SIMULADOR, SimuladorInputError, parse_entrada, simular
 from switch.store import Store
@@ -437,6 +440,33 @@ def create_app(
         except LimitRejected as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
+    @app.get("/api/pessoas")
+    def listar_pessoas(request: Request):
+        viewer = _admin_pessoas(request)
+        rows, sectors = request.app.state.store.people()
+        return build_pessoas(rows, sectors, viewer["email"])
+
+    @app.post("/api/pessoas", status_code=201)
+    async def criar_pessoa(request: Request):
+        viewer = _admin_pessoas(request)
+        store = request.app.state.store
+        _rows, sectors = store.people()
+        try:
+            entrada = parse_nova(await _maybe_body(request), {s["slug"] for s in sectors})
+        except PessoaInputError as exc:
+            return JSONResponse(status_code=422, content={"detail": str(exc), "campo": exc.campo})
+        password = demo_password()
+        created = store.create_person(
+            name=entrada["nome"],
+            email=entrada["email"],
+            role=entrada["perfil"],
+            sector_slug=entrada["setor"],
+            password_hash=hash_password(password) if password else None,
+        )
+        if created is None:
+            return JSONResponse(status_code=409, content={"detail": DUPLICATE, "campo": "email"})
+        return present_pessoa(created, viewer["email"])
+
     @app.put("/api/pessoas/{email}/limite")
     async def put_limit(request: Request, email: str):
         viewer = _viewer(request)
@@ -628,6 +658,14 @@ def _own(request: Request, viewer: dict, conversation_id: int) -> dict:
     return row
 
 
+def _admin_pessoas(request: Request) -> dict:
+    """Sessão, depois perfil; o 403 não grava evento, como nas outras telas do administrador (AD-036)."""
+    viewer = _viewer(request)
+    if viewer["role"] != "admin":
+        raise HTTPException(status_code=403, detail=ONLY_ADMIN_PESSOAS)
+    return viewer
+
+
 def _demo_only(request: Request) -> None:
     _viewer(request)
     if not request.app.state.demo:
@@ -665,6 +703,14 @@ async def _maybe_json(request: Request) -> dict:
     except Exception:
         return {}
     return body if isinstance(body, dict) else {}
+
+
+async def _maybe_body(request: Request):
+    """O corpo como veio; `None` quando não é JSON. Quem chama decide o que é inválido."""
+    try:
+        return await request.json()
+    except Exception:
+        return None
 
 
 def _rate():

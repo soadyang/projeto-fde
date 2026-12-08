@@ -10,6 +10,7 @@ import { Chat } from "@/pages/Chat";
 import { Equipe } from "@/pages/Equipe";
 import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
+import { Pessoas } from "@/pages/Pessoas";
 import { Indicadores } from "@/pages/Indicadores";
 import { Inicio } from "@/pages/Inicio";
 import { Registros } from "@/pages/Registros";
@@ -39,7 +40,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

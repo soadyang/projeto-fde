@@ -1,8 +1,8 @@
-import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, HomeOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, CalculatorOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil, Pessoa } from "@/api";
 
-export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "uso" | "registros";
+export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "uso" | "registros";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
@@ -11,6 +11,7 @@ export const routes: Record<RouteKey, Route> = {
   inicio: { label: "Início", icon: <HomeOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: true },
   simulador: { label: "Simulador de retorno", icon: <CalculatorOutlined />, perfis: ["admin"], pronta: true },
+  pessoas: { label: "Pessoas", icon: <IdcardOutlined />, perfis: ["admin"], pronta: true },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   equipe: { label: "Conversas da equipe", icon: <TeamOutlined />, perfis: ["gestor"], pronta: true },
   limites: { label: "Limites", icon: <SlidersOutlined />, perfis: ["gestor", "admin"], pronta: true },
@@ -18,7 +19,7 @@ export const routes: Record<RouteKey, Route> = {
   registros: { label: "Registros", icon: <ProfileOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "simulador", "inicio", "chat", "equipe", "limites", "uso", "registros"];
+const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "inicio", "chat", "equipe", "limites", "uso", "registros"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);

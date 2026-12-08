@@ -192,6 +192,9 @@ export const api = {
     call<ResumoSetor & { month: string; tokens: number }>("POST", `/api/setores/${encodeURIComponent(slug)}/bonus`, { tokens }),
   definirTeto: (slug: string, tokens: number) => call<ResumoSetor>("PUT", `/api/setores/${encodeURIComponent(slug)}/teto`, { monthly_cap_tokens: tokens }),
   indicadores: () => call<Indicadores>("GET", "/api/indicadores"),
+  pessoas: () => call<Cadastro>("GET", "/api/pessoas"),
+  /** O `switch` confere e normaliza; a recusa vem com `campo` (porta 3 do cadastro). */
+  criarPessoa: (nova: NovaPessoa) => call<PessoaCadastro>("POST", "/api/pessoas", nova),
   /** Os três textos vão como foram digitados; sem eles, o cenário inicial. O `switch` lê, recusa e calcula. */
   simulador: (textos?: TextosSimulador) => {
     const qs = textos ? new URLSearchParams(textos).toString() : "";
@@ -477,6 +480,27 @@ async function perguntar(id: number, mensagem: string, anexoId: number | null, o
   }
   throw new ModelError("Não foi possível obter resposta do modelo agora. Tente novamente.");
 }
+
+/** Uma pessoa no cadastro do administrador (porta 3 do cadastro de pessoas). */
+export type PessoaCadastro = {
+  email: string;
+  nome: string;
+  perfil: Perfil;
+  setor: string | null;
+  setor_slug: string | null;
+  limite: number | null;
+  desativada: boolean;
+  desativada_em: string | null;
+  voce: boolean;
+};
+
+export type Cadastro = {
+  pessoas: PessoaCadastro[];
+  setores: { slug: string; nome: string }[];
+  resumo: { podem_entrar: number; desativadas: number; sem_limite: number };
+};
+
+export type NovaPessoa = { nome: string; email: string; perfil: Perfil | null; setor: string | null };
 
 export function isProprio(uso: Uso): uso is UsoProprio {
   return "person" in uso;

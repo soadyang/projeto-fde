@@ -1,0 +1,97 @@
+"""Cadastro de pessoas: a entrada de "Nova pessoa", a lista e o resumo do administrador (porta 3)."""
+
+ONLY_ADMIN = "Só o administrador cadastra pessoas."
+DUPLICATE = "Já existe uma pessoa com este e-mail."
+PERFIS = ("admin", "gestor", "colaborador")
+NAME_MAX = 80
+EMAIL_MAX = 254
+
+RECUSA = {
+    "nome_vazio": ("Informe o nome.", "nome"),
+    "nome_longo": (f"O nome tem até {NAME_MAX} caracteres.", "nome"),
+    "email": ("Informe um e-mail válido.", "email"),
+    "perfil": ("Escolha um perfil.", "perfil"),
+    "sem_setor": ("Escolha o setor.", "setor"),
+    "setor_inexistente": ("Este setor não existe.", "setor"),
+    "admin_com_setor": ("O administrador não tem setor.", "setor"),
+}
+
+
+class PessoaInputError(ValueError):
+    def __init__(self, motivo: str):
+        detail, campo = RECUSA[motivo]
+        super().__init__(detail)
+        self.campo = campo
+
+
+def parse_nova(body, setores: set[str]) -> dict:
+    """Confere e normaliza o corpo de `POST /api/pessoas`; recusa com a frase e o campo (critério 4)."""
+    if not isinstance(body, dict):
+        raise PessoaInputError("nome_vazio")
+    nome = body.get("nome")
+    nome = nome.strip() if isinstance(nome, str) else ""
+    if not nome:
+        raise PessoaInputError("nome_vazio")
+    if len(nome) > NAME_MAX:
+        raise PessoaInputError("nome_longo")
+    email = body.get("email")
+    email = email.strip().lower() if isinstance(email, str) else ""
+    if not _email_ok(email):
+        raise PessoaInputError("email")
+    perfil = body.get("perfil")
+    if perfil not in PERFIS:
+        raise PessoaInputError("perfil")
+    setor = body.get("setor")
+    if perfil == "admin":
+        if setor is not None and setor != "":
+            raise PessoaInputError("admin_com_setor")
+        setor = None
+    else:
+        if setor is None or setor == "":
+            raise PessoaInputError("sem_setor")
+        if not isinstance(setor, str) or setor not in setores:
+            raise PessoaInputError("setor_inexistente")
+    return {"nome": nome, "email": email, "perfil": perfil, "setor": setor}
+
+
+def _email_ok(email: str) -> bool:
+    if not email or len(email) > EMAIL_MAX or any(ch.isspace() for ch in email):
+        return False
+    local, at, domain = email.rpartition("@")
+    if not at or not local or "@" in local:
+        return False
+    return "." in domain and not domain.startswith(".") and not domain.endswith(".")
+
+
+def present_pessoa(row: dict, viewer_email: str) -> dict:
+    """Uma linha de `users` no formato `<pessoa>` da porta 3."""
+    return {
+        "email": row["email"],
+        "nome": row["name"],
+        "perfil": row["role"],
+        "setor": row.get("sector_name"),
+        "setor_slug": row.get("sector_slug"),
+        "limite": row.get("monthly_limit_tokens"),
+        "desativada": row.get("deactivated_at") is not None,
+        "desativada_em": row.get("deactivated_at"),
+        "voce": row["email"].casefold() == viewer_email.casefold(),
+    }
+
+
+def build(rows: list[dict], sectors: list[dict], viewer_email: str) -> dict:
+    """`GET /api/pessoas`: quem pode entrar primeiro, depois as desativadas; cada grupo por nome e e-mail."""
+    pessoas = [present_pessoa(row, viewer_email) for row in rows]
+    pessoas.sort(key=lambda p: (p["desativada"], p["nome"].casefold(), p["email"]))
+    podem = [p for p in pessoas if not p["desativada"]]
+    return {
+        "pessoas": pessoas,
+        "setores": [
+            {"slug": s["slug"], "nome": s["name"]}
+            for s in sorted(sectors, key=lambda s: (s["name"].casefold(), s["slug"]))
+        ],
+        "resumo": {
+            "podem_entrar": len(podem),
+            "desativadas": len(pessoas) - len(podem),
+            "sem_limite": sum(1 for p in podem if p["perfil"] != "admin" and p["limite"] is None),
+        },
+    }

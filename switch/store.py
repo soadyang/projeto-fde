@@ -197,6 +197,40 @@ class Store:
             ids = [row["id"] for row in con.execute("SELECT id FROM users ORDER BY id")]
         return [self._person(user_id) for user_id in ids]
 
+    def people(self) -> tuple[list[dict], list[dict]]:
+        """Todas as linhas de `users` com o setor, e os setores, para o cadastro (porta 3)."""
+        with self._session() as con:
+            rows = [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens,
+                           s.slug AS sector_slug, s.name AS sector_name
+                    FROM users u
+                    LEFT JOIN sectors s ON s.id = u.sector_id
+                    """
+                )
+            ]
+            sectors = [dict(row) for row in con.execute("SELECT id, slug, name FROM sectors")]
+        return rows, sectors
+
+    def create_person(
+        self, *, name: str, email: str, role: str, sector_slug: str | None, password_hash: str | None
+    ) -> dict | None:
+        """Grava a pessoa com limite `NULL` (AD-009); `None` se o e-mail já é de alguém, sem diferenciar maiúsculas."""
+        with self.immediate() as con:
+            taken = con.execute("SELECT 1 FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+            if taken is not None:
+                return None
+            sector_id = None
+            if sector_slug is not None:
+                sector_id = con.execute("SELECT id FROM sectors WHERE slug = ?", (sector_slug,)).fetchone()["id"]
+            user_id = con.execute(
+                "INSERT INTO users (email, name, role, sector_id, password_hash) VALUES (?, ?, ?, ?, ?)",
+                (email, name, role, sector_id, password_hash),
+            ).lastrowid
+        return self._person(user_id)
+
     def _person(self, user_id: int) -> dict | None:
         with self._session() as con:
             row = con.execute(
