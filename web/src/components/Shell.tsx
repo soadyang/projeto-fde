@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
 import { usePageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
+import { ComoFunciona } from "@/pages/ComoFunciona";
 import { Equipe } from "@/pages/Equipe";
 import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
@@ -40,7 +41,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

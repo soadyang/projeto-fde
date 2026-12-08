@@ -28,6 +28,7 @@ from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, notice, present
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.indicators import build as build_indicators, load_casos, load_medicao
 from switch.inicio import ADMIN_HOME, build as build_inicio, home
+from switch.jornada import build as build_jornada
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
@@ -227,6 +228,12 @@ def create_app(
     def sessao(request: Request):
         person = _viewer(request)
         return {"pessoa": _pessoa(person), "demo": request.app.state.demo, "frase_seguranca": SAFETY}
+
+    @app.get("/api/como-funciona")
+    def como_funciona(request: Request):
+        # Os três perfis leem o mesmo corpo; nada é gravado, nem para o administrador (critérios 1 e 2).
+        _viewer(request)
+        return build_jornada()
 
     @app.get("/api/elenco")
     def elenco(request: Request):

@@ -185,6 +185,7 @@ export const api = {
   perguntar,
   conta: () => call<Conta & { cotacao: Cotacao }>("GET", "/api/conta"),
   inicio: () => call<Inicio>("GET", "/api/inicio"),
+  comoFunciona: () => call<ComoFunciona>("GET", "/api/como-funciona"),
   equipe: () => call<Equipe>("GET", "/api/equipe"),
   conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
@@ -275,6 +276,14 @@ export type Simulador = {
 export type FiltroRegistros = { event_type: TipoRegistro | null; route: Rota | null };
 
 export type Rota = "numero" | "simples" | "forte";
+
+/** "Como funciona": o mesmo corpo para os três perfis, com as frases já escritas pelo `switch` (porta 1). */
+export type ComoFunciona = {
+  passos: { id: "pergunta" | "rota" | "limite" | "modelo" | "registro" | "resposta"; titulo: string; texto: string; pontos: string[] }[];
+  rotas: { id: Rota; nome: string; quando: string; motivos: string[]; responde: string; onde: "maquina" | "fora"; gasta_limite: boolean; limite: string }[];
+  regra: { simples_max_caracteres: number; palavras_exemplo: string[]; aviso_percentual: number; bloqueio_percentual: number };
+  frase_seguranca: string;
+};
 
 export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected";
 

@@ -10,7 +10,7 @@ import { Resposta } from "./Resposta";
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const ROTA: Record<Rota, { label: string; icon: ReactNode; hint: string }> = {
+export const ROTA: Record<Rota, { label: string; icon: ReactNode; hint: string }> = {
   numero: { label: "Rota de número", icon: <CloudServerOutlined />, hint: "Respondida na máquina, sem sair da empresa." },
   simples: { label: "Rota simples", icon: <ThunderboltOutlined />, hint: "Modelo barato, não gasta o seu limite." },
   forte: { label: "Rota forte", icon: <RocketOutlined />, hint: "Modelo forte, gasta o seu limite do mês." },
