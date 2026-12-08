@@ -326,7 +326,7 @@ export function Chat() {
       setPesquisa(null);
       return;
     }
-    setPesquisa({ kind: "loading" });
+    // Durante a pausa a lista fica como está; o `Skeleton` entra quando o pedido sai, em `pesquisar` (critério 18).
     buscaPausa.current = setTimeout(() => pesquisar(texto), SEARCH_PAUSE_MS);
   };
 

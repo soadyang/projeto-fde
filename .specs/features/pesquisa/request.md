@@ -117,3 +117,32 @@ Pare depois da S2. O revisor é outra sessão.
 Se algo do plano não fechar com o código, ou se um teste existente quebrar, pare e pergunte com a recomendação, e escreva a resposta na linha **Settled mid-build:**.
 
 Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
+
+## Pedido do passe de correção
+
+Passe de correção de "a pesquisa nas próprias conversas" (.specs/features/pesquisa/). Rode no Opus 5.5, pela AD-004: é execução. Se a sessão abriu no Fable 5.2, avise antes de começar. O main está em 0f6c252, igual ao GitHub, com a árvore limpa.
+
+Leia o .specs/STATE.md (AD-004, AD-040, AD-041, AD-053 e o item 54 da "Próxima sessão"), o CLAUDE.md, a referência references/review.md da skill ("Fix once") e, da feature, o request.md, o plan.md e o review.md inteiros. Trabalhe do que está escrito, não de memória.
+
+Decisão do autor sobre o review.md: corrigir só o O4. O1, O2 e O3 ficam como estão e não entram no diff.
+
+O4: o campo vai para "carregando" já na primeira tecla, antes da pausa de 300 ms (A5) acabar, e a lista pisca para o Skeleton a cada tecla. O critério 18 pede o Skeleton enquanto a pesquisa espera a resposta. Depois da correção:
+- durante a pausa, a lista continua mostrando o que mostrava;
+- o Skeleton aparece quando o pedido sai, pela pausa ou pelo Enter, e fica até a resposta ou o erro;
+- a guarda contra resposta atrasada (critério 19), o "Tentar de novo" do erro, a pesquisa refeita depois de um turno gravado (critério 24) e o role="status" continuam como estão;
+- limpar o campo ou ficar abaixo de 2 caracteres volta à lista, como hoje.
+
+Restrições:
+- Só web/src/pages/Chat.tsx deve mudar. Se precisar de outro arquivo, ou de mudança no switch, pare e pergunte com a recomendação.
+- A regra que filtra, ordena e corta continua no switch. O texto vai só no corpo do POST e não é gravado.
+- switch/router.py, switch/limits.py, switch/usage.py, o esquema de usage_events, a frase de segurança e web/src/routes.tsx ficam fora do diff. Nenhuma dependência nova. Nenhuma frase nova na tela.
+- Não toque em data/switch.db, no Compose nem na porta 8000. Para o browser, suba o switch real com create_app noutra porta, com banco descartável no scratchpad, SWITCH_DEMO_PASSWORD sintética e o gateway falso de texto fixo (como o SpyGateway de tests/test_conversas.py). Conversas de exemplo entram pelo Store, com texto sintético. Nenhuma pergunta a modelo. Pare o servidor ao terminar.
+
+Pronto quando: python -m pytest, npx tsc -b e npm run build passam, e no browser, pelo MCP playwright, em 1440 px no claro e em 390 px no escuro, você conferiu no DOM, digitando tecla a tecla, que o Skeleton não aparece durante a pausa e aparece com o pedido em andamento (atrase a resposta com page.route para ver), e que os critérios 19 e 24 seguem valendo. Diga o que foi rodado e o que só foi lido.
+
+Ao fechar:
+- escreva a linha **Fix pass:** do plan.md: "done - <o que mudou>", dizendo que O1, O2 e O3 ficaram por decisão do autor;
+- um item novo na "Próxima sessão" do STATE.md;
+- commit em pt-BR passado pela humanizer, depois de git status e da procura dos nomes da origem no stage, com a árvore limpa (inclusive o que o browser deixou); push pela AD-040.
+
+Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo.
