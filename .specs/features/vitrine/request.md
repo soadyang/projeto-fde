@@ -116,4 +116,4 @@ O corte é 12/12/2026 (AD-047), e a vitrine é a primeira da fila a sair (PRD:73
 
 **Review:** sent at d16fcf6
 
-**Fix pass:**
+**Fix pass:** done - no changes needed (decisão do autor, 08/12/2026: "O1 e O2 ficam, fecha o Fix pass sem mudanças")
