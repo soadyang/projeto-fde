@@ -92,4 +92,4 @@ Só o título da coluna: "Turnos por rota", as palavras do PRD:153. Passou pela 
 
 **Review:** sent at a2b963f
 
-**Fix pass:** _(depois da revisão)_
+**Fix pass:** done - só a O1, por decisão do autor ("Só a O1 (Recommended)"): `tests/test_usage.py` ganhou `test_each_person_turns_by_route_add_up_to_the_sector`, com três pessoas do Financeiro em rotas diferentes, que afirma os turnos por rota de cada uma e que a soma dá o total do setor. O revisor sugeria uma linha no teste do administrador, mas lá só a Ana tem turno, e a soma passaria mesmo com a regra errada; por isso um teste próprio. Com ele, `tests/` entra no diff desta rodada, contra o ponto 5 de "O que tem de ser verdade", pela decisão do autor no passe. O2 (a coluna "Pessoa" não fixa em 390 px) fica: a demonstração é em tela larga e o defeito já existia com Custo e Limite. `python -m pytest`: 643 passando, `data/switch.db` igual por `stat`. O servidor descartável da 8099 foi parado, o banco descartável e `.playwright-mcp/` apagados.

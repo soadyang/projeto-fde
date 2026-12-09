@@ -154,6 +154,27 @@ def test_tied_people_sort_by_name_not_by_email():
     assert [person["name"] for person in ranked["sectors"][0]["people"]] == ["Duda", "Caio"]
 
 
+def test_each_person_turns_by_route_add_up_to_the_sector():
+    events = [
+        _turn(id=1, user_id=1, route="numero"),
+        _turn(id=2, user_id=1, route="forte"),
+        _turn(id=3, user_id=1, route="forte"),
+        _turn(id=4, user_id=2, route="simples"),
+        _turn(id=5, user_id=3, route="simples", user_name="Helena Prado", user_email="helena@empresa.ficticia"),
+        _turn(id=6, user_id=3, route="numero", user_name="Helena Prado", user_email="helena@empresa.ficticia"),
+    ]
+    financeiro = report(SECTORS, CAST, events, month="2026-11", machine_monthly_usd=None)["sectors"][0]
+    people = {person["name"]: person["turns"] for person in financeiro["people"]}
+    assert people == {
+        "Ana Lima": {"numero": 1, "simples": 0, "forte": 2},
+        "Bruno Dias": {"numero": 0, "simples": 1, "forte": 0},
+        "Helena Prado": {"numero": 1, "simples": 1, "forte": 0},
+    }
+    assert financeiro["turns"] == {"numero": 2, "simples": 2, "forte": 2}
+    for route in ("numero", "simples", "forte"):
+        assert sum(turns[route] for turns in people.values()) == financeiro["turns"][route]
+
+
 def test_admin_sees_ana_turns_and_rh_stays_empty(tmp_path):
     client, store = _client(tmp_path)
     _seed_example(store)
