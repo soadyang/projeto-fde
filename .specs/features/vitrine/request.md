@@ -114,6 +114,6 @@ Os ícones dos seis exemplos ficam com o build, desde que existam em `@ant-desig
 
 O corte é 12/12/2026 (AD-047), e a vitrine é a primeira da fila a sair (PRD:73). Ela ocupa uma sessão de build, uma de revisão e, se houver achado, um passe de correção, todas no Opus 5.5. Se em 12/12 as duas telas não estiverem funcionando para os três perfis, as duas chaves saem de `routes.tsx` e de `PAGES`, as páginas saem, e a vitrine vai para Out no PRD com o motivo.
 
-**Review:**
+**Review:** sent at d16fcf6
 
 **Fix pass:**
