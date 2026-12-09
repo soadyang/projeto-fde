@@ -4,6 +4,8 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from switch.pricing import cost_usd
 from switch.limits import (
+    AT_LIMIT_COLAB,
+    AT_LIMIT_GESTOR,
     COLAB_NO_LIMIT,
     NO_CAP_PAGE,
     WARNING,
@@ -257,7 +259,11 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["state"] = state
             label = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
             row["percent_label"] = label if not state else f"{label} {state}"
-            row["warning"] = WARNING if pct is not None and pct >= 80 else None
+            # A mesma frase que o chat mostra no estado (AD-035): 100% do perfil, ou o aviso de 80%.
+            if pct is not None and pct >= 100:
+                row["warning"] = AT_LIMIT_GESTOR if user.get("role") == "gestor" else AT_LIMIT_COLAB
+            else:
+                row["warning"] = WARNING if pct is not None and pct >= 80 else None
             row.update(_estimate_part(person_events, PERSON_ESTIMATE))
             people.append(row)
         people.sort(key=lambda row: (-row["tokens"], row["name"].casefold()))

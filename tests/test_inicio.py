@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 import switch.store
 import switch.usage
 from switch.api import create_app
-from switch.limits import AT_LIMIT_COLAB, COLAB_NO_LIMIT, GESTOR_NO_LIMIT, WARNING
+from switch.limits import AT_LIMIT_COLAB, AT_LIMIT_GESTOR, COLAB_NO_LIMIT, GESTOR_NO_LIMIT, WARNING
 from tests.sessao import como
 
 SENHA = "senha-sintetica-da-demo"
@@ -213,6 +213,36 @@ def test_conta_is_the_same_as_api_conta_without_cotacao(client, email, monkeypat
     conta = como(client, email).get("/api/conta").json()
     conta.pop("cotacao")
     assert _inicio(client, email)["conta"] == conta
+
+
+def _frase_em_uso(client, email):
+    data = como(client, email).get("/api/uso").json()
+    if "person" in data:
+        return data["person"]["warning"]
+    return next(p for s in data["sectors"] for p in s["people"] if p["email"] == email)["warning"]
+
+
+@pytest.mark.parametrize(
+    "email, gasto, frase",
+    [
+        (ANA, 1999, None),
+        (ANA, 2000, WARNING),
+        (ANA, 2499, WARNING),
+        (ANA, 2500, AT_LIMIT_COLAB),
+        (ANA, 3000, AT_LIMIT_COLAB),
+        (HELENA, 2000, WARNING),
+        (HELENA, 2500, AT_LIMIT_GESTOR),
+        (HELENA, 3000, AT_LIMIT_GESTOR),
+    ],
+)
+def test_uso_shows_the_same_limit_sentence_as_the_chat(client, email, gasto, frase):
+    _cap(client, 10000)
+    _limit(client, email, 2500)
+    _event(client, email, tokens=gasto)
+    conta = como(client, email).get("/api/conta").json()
+    chat = {"aviso": conta["aviso"], "bloqueio": conta["mensagem"]}.get(conta["estado"])
+    assert chat == frase
+    assert _frase_em_uso(client, email) == frase
 
 
 # ------------------------------------------------------------------ critério 7
