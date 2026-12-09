@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 
@@ -351,3 +352,111 @@ def test_omitted_month_is_the_current_one(tmp_path):
     body = como(client, ADMIN).get("/api/uso").json()
     assert body["month"] == month
     assert body["company"]["tokens"] == 7
+
+
+# Critério 29: dois setores com uso, três modelos (local-qwen a custo zero), turnos nas três rotas.
+# Custo de cada turno escrito à mão pela tabela de switch/pricing.py (dólar por milhão de tokens):
+# cheap-gemini 0,25 + 1,50; strong-gemini 4 + 20; local-qwen 0.
+TWO_SECTORS = [
+    # (email, setor, rota, modelo, entrada, saída, custo em dólar)
+    (ANA, "financeiro", "numero", "local-qwen", 120, 30, 0.0),
+    (ANA, "financeiro", "simples", "cheap-gemini", 401, 201, 0.000402),  # 100,25 + 301,5 = 401,75
+    ("bruno@empresa.ficticia", "financeiro", "forte", "strong-gemini", 1000, 500, 0.014),
+    (GESTOR, "financeiro", "simples", "local-qwen", 80, 20, 0.0),
+    ("gestor.juridico@empresa.ficticia", "juridico", "forte", "strong-gemini", 2000, 350, 0.015),
+    ("carla@empresa.ficticia", "juridico", "numero", "local-qwen", 60, 40, 0.0),
+    ("diego@empresa.ficticia", "juridico", "simples", "cheap-gemini", 801, 601, 0.001102),  # 200,25 + 901,5
+    ("diego@empresa.ficticia", "juridico", "forte", "strong-gemini", 300, 125, 0.0037),
+]
+
+
+def _seed_two_sectors(store):
+    for hour, (email, slug, route, model, prompt, completion, cost) in enumerate(TWO_SECTORS, start=8):
+        store.add_event(
+            user_id=store.user_by_email(email)["id"],
+            sector_id=store.sector_by_slug(slug)["id"],
+            event_type="turn",
+            route=route,
+            route_reason="teste",
+            model_id=model,
+            prompt_tokens=prompt,
+            completion_tokens=completion,
+            cost_usd=cost,
+            at=NOV.replace(hour=hour),
+        )
+    # Fora da soma: evento que não é turno, e turno de outro mês.
+    store.add_event(
+        user_id=store.user_by_email("gestor.rh@empresa.ficticia")["id"],
+        sector_id=store.sector_by_slug("rh")["id"],
+        event_type="access_denied",
+        prompt_tokens=9999,
+        completion_tokens=1,
+        cost_usd=12.5,
+        at=NOV.replace(hour=20),
+    )
+    store.add_event(
+        user_id=store.user_by_email("carla@empresa.ficticia")["id"],
+        sector_id=store.sector_by_slug("juridico")["id"],
+        event_type="blocked_by_limit",
+        route="forte",
+        at=NOV.replace(hour=21),
+    )
+    store.add_event(
+        user_id=store.user_by_email("gestor.juridico@empresa.ficticia")["id"],
+        sector_id=store.sector_by_slug("juridico")["id"],
+        event_type="turn",
+        route="forte",
+        route_reason="teste",
+        model_id="strong-gemini",
+        prompt_tokens=10000,
+        completion_tokens=10000,
+        cost_usd=0.24,
+        at=OCT,
+    )
+
+
+def test_models_add_up_to_the_company_cost(tmp_path):
+    client, store = _client(tmp_path)
+    _seed_two_sectors(store)
+    body = como(client, ADMIN).get("/api/uso", params={"month": "2026-11"}).json()
+
+    assert body["company"] == {
+        "tokens": 6629,
+        "cost_usd": "0.034204",
+        "cost_label": "US$ 0,034204",
+        "turns": {"numero": 2, "simples": 3, "forte": 3},
+    }
+    models = {
+        model["model_id"]: (model["tokens"], model["cost_usd"], model["turns"]) for model in body["models"]
+    }
+    assert models == {
+        "cheap-gemini": (2004, "0.001504", {"numero": 0, "simples": 2, "forte": 0}),
+        "local-qwen": (350, "0.000000", {"numero": 2, "simples": 1, "forte": 0}),
+        "strong-gemini": (4275, "0.032700", {"numero": 0, "simples": 0, "forte": 3}),
+    }
+    # 0,001504 + 0 + 0,032700 = 0,034204
+    assert sum(Decimal(model["cost_usd"]) for model in body["models"]) == Decimal(body["company"]["cost_usd"])
+    assert sum(model["tokens"] for model in body["models"]) == body["company"]["tokens"]
+
+
+def test_company_is_the_sum_of_two_used_sectors(tmp_path):
+    client, store = _client(tmp_path)
+    _seed_two_sectors(store)
+    body = como(client, ADMIN).get("/api/uso", params={"month": "2026-11"}).json()
+
+    sectors = {
+        sector["slug"]: (sector["tokens"], sector["cost_usd"], sector["turns"]) for sector in body["sectors"]
+    }
+    assert sectors == {
+        "financeiro": (2352, "0.014402", {"numero": 1, "simples": 2, "forte": 1}),
+        "juridico": (4277, "0.019802", {"numero": 1, "simples": 1, "forte": 2}),
+        "rh": (0, "0.000000", {"numero": 0, "simples": 0, "forte": 0}),
+    }
+    # 2352 + 4277 = 6629 tokens; 0,014402 + 0,019802 = 0,034204; turnos 1+1, 2+1, 1+2.
+    assert body["company"]["tokens"] == 6629
+    assert body["company"]["cost_usd"] == "0.034204"
+    assert body["company"]["turns"] == {"numero": 2, "simples": 3, "forte": 3}
+    assert sum(sector["tokens"] for sector in body["sectors"]) == body["company"]["tokens"]
+    assert sum(Decimal(sector["cost_usd"]) for sector in body["sectors"]) == Decimal(body["company"]["cost_usd"])
+    for route in ("numero", "simples", "forte"):
+        assert sum(sector["turns"][route] for sector in body["sectors"]) == body["company"]["turns"][route]
