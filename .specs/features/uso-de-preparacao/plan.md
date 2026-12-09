@@ -1,6 +1,6 @@
 # Uso de preparação
 
-**Approved**:
+**Approved**: 2026-12-09 - user: "concordo, aprovo, preciso do pomrpt"
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -187,12 +187,12 @@ Etapa 5: a Helena ajusta o limite do Bruno, tudo é conferido nas três visões 
 | Tetos e limites | Financeiro 40.000 (Helena 8.000, Ana 20.000, Bruno 8.000 e depois ajustado); Jurídico 12.000 (Igor 6.000, Carla 1.500, Diego sem limite); RH 10.000 | Resposta do autor: "Os valores propostos (Recomendado)". Escala de demonstração, dita na apresentação | y |
 | Anexos | Um PDF de texto sintético com CNPJ fictício (Carla) e um arquivo recusado (Diego), uma vez cada | Resposta do autor: "Os dois, uma vez cada (Recomendado)". Custo zero; fecha o "anexo de PDF de verdade" do item 68 | y |
 | Cotação do dólar | A preparação não mexe no `.env`; registra se o real aparece e com qual cotação | Resposta do autor: "Como estiver no .env (Recomendado)" | y |
-| A senha da demo | O autor digita a senha uma vez na janela do browser aberta pelo Playwright; o assistente segue por "Trocar de pessoa" e não lê `SWITCH_DEMO_PASSWORD` nem o `.env` | CLAUDE.md: segredo não entra no chat. `SWITCH_DEMO=1` é o padrão do Compose | n |
-| Entrar e trocar de pessoa gravam em `sessions` | Contam dentro do sim da etapa em curso; depois da preparação, entrar na demo para conferir ou ensaiar não pede um sim, porque nenhuma tela lê `sessions` | Sem isso nem a conferência do revisor poderia abrir a tela. O dado da demo são setores, pessoas, eventos, conversas e bônus | n |
-| O texto das perguntas | O roteiro abaixo dos critérios fixa a rota de cada pergunta; o construtor pode trocar as palavras mantendo a rota conferida por `decide` e o dado sintético | A rota é regra testada; a redação não muda o que a banca vê nos números | n |
-| O PDF sintético e o arquivo recusado | Gerados no scratchpad da sessão de execução, fora do repositório, e apagados no fim | Nada novo entra no git; `tests/pdf_bytes.py` mostra como a suíte monta um PDF de texto | n |
-| A imagem do `switch` | `docker compose up -d --build` no `main` do dia; correção que entre depois, antes da tag, reconstrói a imagem e mantém o banco | Nenhuma correção prevista muda o esquema; o banco não entra na tag | n |
-| A revisão desta rodada | O revisor (subagente novo do Opus 5.5) confere os critérios só lendo: entra como cada pessoa pelo atalho e abre só as telas do perfil dela, sem enviar pergunta nem salvar nada | Um `GET` de outro perfil grava "entrada recusada" (`switch/api.py:669`, e os outros `access_denied` do arquivo), e o critério 30 pede zero | n |
+| A senha da demo | O autor digita a senha uma vez na janela do browser aberta pelo Playwright; o assistente segue por "Trocar de pessoa" e não lê `SWITCH_DEMO_PASSWORD` nem o `.env` | CLAUDE.md: segredo não entra no chat. `SWITCH_DEMO=1` é o padrão do Compose Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
+| Entrar e trocar de pessoa gravam em `sessions` | Contam dentro do sim da etapa em curso; depois da preparação, entrar na demo para conferir ou ensaiar não pede um sim, porque nenhuma tela lê `sessions` | Sem isso nem a conferência do revisor poderia abrir a tela. O dado da demo são setores, pessoas, eventos, conversas e bônus Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
+| O texto das perguntas | O roteiro abaixo dos critérios fixa a rota de cada pergunta; o construtor pode trocar as palavras mantendo a rota conferida por `decide` e o dado sintético | A rota é regra testada; a redação não muda o que a banca vê nos números Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
+| O PDF sintético e o arquivo recusado | Gerados no scratchpad da sessão de execução, fora do repositório, e apagados no fim | Nada novo entra no git; `tests/pdf_bytes.py` mostra como a suíte monta um PDF de texto Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
+| A imagem do `switch` | `docker compose up -d --build` no `main` do dia; correção que entre depois, antes da tag, reconstrói a imagem e mantém o banco | Nenhuma correção prevista muda o esquema; o banco não entra na tag Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
+| A revisão desta rodada | O revisor (subagente novo do Opus 5.5) confere os critérios só lendo: entra como cada pessoa pelo atalho e abre só as telas do perfil dela, sem enviar pergunta nem salvar nada | Um `GET` de outro perfil grava "entrada recusada" (`switch/api.py:669`, e os outros `access_denied` do arquivo), e o critério 30 pede zero Apresentada ao autor como suposição aberta antes da aprovação; ele aprovou o plano com ela ("concordo, aprovo") | y |
 
 **Roteiro** (dado sintético; CPF `111.222.333-44` e CNPJ `11.222.333/0001-44` são fictícios). Cada pergunta abre uma conversa nova, menos a B4: um CPF ou CNPJ num turno anterior levaria o resto da conversa para a rota de número. As 17 perguntas de texto foram passadas por `decide` em 09/12/2026 e deram a rota da tabela:
 
