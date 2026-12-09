@@ -11,12 +11,14 @@ import { ComoFunciona } from "@/pages/ComoFunciona";
 import { Equipe } from "@/pages/Equipe";
 import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
+import { Mcp } from "@/pages/Mcp";
 import { Modelos } from "@/pages/Modelos";
 import { Pessoas } from "@/pages/Pessoas";
 import { Indicadores } from "@/pages/Indicadores";
 import { Inicio } from "@/pages/Inicio";
 import { Registros } from "@/pages/Registros";
 import { Simulador } from "@/pages/Simulador";
+import { Skills } from "@/pages/Skills";
 import { go, homeFor, menuFor, readHash, routes, type RouteKey } from "@/routes";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
@@ -42,7 +44,7 @@ const menuTheme = {
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona />, skills: () => <Skills />, mcp: () => <Mcp /> };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 

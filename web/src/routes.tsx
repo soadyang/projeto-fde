@@ -1,8 +1,8 @@
-import { BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { ApiOutlined, BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined, ToolOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil, Pessoa } from "@/api";
 
-export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "modelos" | "uso" | "registros" | "como-funciona";
+export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "modelos" | "uso" | "registros" | "como-funciona" | "skills" | "mcp";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
@@ -19,9 +19,11 @@ export const routes: Record<RouteKey, Route> = {
   uso: { label: "Uso", icon: <BarChartOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
   registros: { label: "Registros", icon: <ProfileOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
   "como-funciona": { label: "Como funciona", icon: <NodeIndexOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
+  skills: { label: "Skills corporativas", icon: <ToolOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
+  mcp: { label: "MCP corporativo", icon: <ApiOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "modelos", "inicio", "chat", "equipe", "limites", "uso", "registros", "como-funciona"];
+const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "modelos", "inicio", "chat", "equipe", "limites", "uso", "registros", "como-funciona", "skills", "mcp"];
 
 export function menuFor(perfil: Perfil): RouteKey[] {
   return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);
