@@ -8,7 +8,7 @@ Escrito em 09/12/2026, numa sessão do Opus 5.5 (AD-004), a pedido do autor, ao 
 
 Plano do "Uso de preparação" (PRD:68), junto da decisão do banco da demo (item 28, ponto c, da "Próxima sessão"). Rode no Fable 5.2, pela AD-004: este modelo fica só para o plano; o build, a revisão (subagente novo) e o passe de correção vão para o Opus 5.5. Se a sessão abriu em outro modelo, avise antes de começar. O main está em 88fa8a4, igual ao GitHub, com a árvore limpa.
 
-Leia antes: o .specs/STATE.md (AD-004, AD-022, AD-040, AD-047 e os itens 28, 68, 69 e 70 da "Próxima sessão"), o CLAUDE.md, o PRD (.prd/chat-corporativo-com-switch.md: o "Worked if" na linha 23, o "Uso de preparação" na 68, a regra de corte nas 72 a 75 e o datas em 11) e a skill tlc-spec-lean. Trabalhe do que está escrito, não da memória de outra sessão.
+Leia antes: o .specs/STATE.md (AD-004, AD-022, AD-040, AD-047 e os itens 28, 68, 69 e 70 da "Próxima sessão"), o CLAUDE.md, o PRD (.prd/chat-corporativo-com-switch.md: o "Worked if" na linha 23, o "Uso de preparação" na 68, a regra de corte nas 72 a 75 e as datas na 11) e a skill tlc-spec-lean. Trabalhe do que está escrito, não da memória de outra sessão.
 
 O pedido é o PRD:68, palavra por palavra: "antes da banca o chat novo é usado de verdade em nome do elenco, no mês da banca, até existirem turnos das três rotas, uso nos dois setores que têm colaboradores, uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso é digitado à mão." Salve este prompt inteiro em .specs/features/uso-de-preparacao/request.md antes de qualquer outra coisa.
 
