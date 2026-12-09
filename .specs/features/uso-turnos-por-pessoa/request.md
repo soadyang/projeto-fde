@@ -90,6 +90,6 @@ Só o título da coluna: "Turnos por rota", as palavras do PRD:153. Passou pela 
 - **Gates.** `npx tsc -b` e `npm run build` em `web/`: saída 0. `python -m pytest`: 642 passando, sem mudança no `switch` nem nos testes; `data/switch.db` por `stat` igual antes e depois.
 - **Browser.** O mesmo `create_app` descartável da rodada 1 na porta 8099 (banco no scratchpad, gateway falso), com o `web/dist` novo. Helena (gestora): só o cartão do Financeiro, coluna depois de "Tokens", Ana "número 1, simples 3, forte 1", Helena "0, 0, 1", Bruno "0, 1, 1"; a soma dá o total do setor no cartão ("número 1, simples 4, forte 3"). Administrador: a mesma coluna nos três setores; Jurídico e RH com zeros e "nenhum uso neste mês". Os turnos batem com `GET /api/registros`, o que a tela "Registros" lê (Ana 1/3/1, Helena 0/0/1, Bruno 0/1/1). Vistos Helena em 1440 claro e 390 escuro, o administrador em 1440 escuro e 390 claro. Em 390 px a tabela rola dentro do cartão (900 px de rolagem em 302 px visíveis) e a página não estoura (375 px de largura); as três pílulas quebram em duas linhas dentro da coluna. O console só tem o 404 do favicon. `.playwright-mcp/` apagado.
 
-**Review:** _(a enviar)_
+**Review:** sent at a2b963f
 
 **Fix pass:** _(depois da revisão)_
