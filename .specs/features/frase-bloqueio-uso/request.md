@@ -66,6 +66,6 @@ Lido no código e rodado onde diz.
 - **Gates.** `python -m pytest`: 641 passando (633 + 8 novos); `data/switch.db` por `stat` igual antes e depois. `npx tsc -b` e `npm run build` em `web/`: saída 0 (o front não mudou).
 - **Browser.** `create_app` real na porta 8099 servindo `web/dist`, `SWITCH_DEMO=1`, senha sintética, banco descartável no scratchpad, gateway falso de texto fixo; teto do Financeiro 10.000, limite de 2.500 para Ana, Bruno e Helena; turnos sintéticos com Ana a 120% e Bruno a 84%. Ana: "Uso", Início e a barra do chat mostram "bloqueado" e "Você atingiu 100% do seu limite mensal na rota forte. Peça aumento ao gestor do seu setor.", em 1440 e 390 px, claro e escuro, lidos depois da contagem parar; uma pergunta enviada pelo chat ("Bom dia", rota simples) e a barra seguiu igual. Bruno: as três telas mostram o aviso de 80%. O console só tem o 404 do favicon e o 401 de `/api/sessao` antes de entrar. Helena (gestora) vê `Equipe`, que não mostra esta frase; a dela está coberta pelo teste.
 
-**Review:** _(a enviar)_
+**Review:** sent at 3524cc9
 
 **Fix pass:** _(depois da revisão)_
