@@ -25,4 +25,4 @@ Registre num item novo da "Próxima sessão" o que foi feito, o que foi rodado (
 Ao terminar, diga os próximos passos: o que depende de mim, o que vem em seguida e em qual modelo. O esperado é: a tag v1.0 em 12/12/2026, com o meu sim para esse ato; os ensaios de 13 e 14/12 com a Ana como pessoa da demonstração; a banca em 15/12.
 
 **Review:** sent at 4febb4c
-**Fix pass:** pendente
+**Fix pass:** done - no changes needed (revisão aprovada sem problemas; as duas notas do revisor não pedem mudança)
