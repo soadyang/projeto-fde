@@ -230,6 +230,7 @@ def _frase_em_uso(client, email):
         (ANA, 2499, WARNING),
         (ANA, 2500, AT_LIMIT_COLAB),
         (ANA, 3000, AT_LIMIT_COLAB),
+        (HELENA, 1999, None),
         (HELENA, 2000, WARNING),
         (HELENA, 2500, AT_LIMIT_GESTOR),
         (HELENA, 3000, AT_LIMIT_GESTOR),

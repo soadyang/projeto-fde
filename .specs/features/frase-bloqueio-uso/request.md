@@ -68,4 +68,4 @@ Lido no código e rodado onde diz.
 
 **Review:** sent at 3524cc9
 
-**Fix pass:** _(depois da revisão)_
+**Fix pass:** done - só a O2, por decisão do autor ("Só a O2 (Recommended)"): `tests/test_inicio.py` ganhou o caso `(HELENA, 1999, None)`, o gestor abaixo de 80% sem frase. O1 e O4 ficam: O1 é só a faixa abaixo de 80% não vista no browser, coberta pelo teste; O4 já existia antes e a API não deixa chegar no setor sem teto (422). `python -m pytest`: 642 passando, `data/switch.db` igual por `stat`.
