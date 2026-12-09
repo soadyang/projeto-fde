@@ -227,10 +227,11 @@ function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotaca
       rowKey="email"
       pagination={false}
       dataSource={people}
-      scroll={{ x: 680 }}
+      scroll={{ x: 900 }}
       columns={[
         { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><Flex gap={8} align="center" wrap><span>{name}</span>{row.desativada && <MarcaDesativada />}</Flex><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
         { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
+        { title: "Turnos por rota", key: "turnos", render: (_: unknown, row) => <Rotas turns={row.turns} /> },
         { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
         { title: "Economia estimada", key: "economia", align: "right", render: (_: unknown, row) => <Valor label={row.estimated_gross_label} brl={row.estimated_gross_brl_label} cotacao={cotacao} /> },
         { title: "Limite (rota forte)", dataIndex: "percent_label", align: "right", render: (label: string) => <span className="tabular">{label}</span> },
