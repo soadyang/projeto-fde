@@ -1,4 +1,4 @@
-import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
+import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type MesOpcao, type ModeloUso, type Perfil, type PessoaUso, type Rota, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
@@ -516,7 +516,12 @@ function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetr
                 <Typography.Text className="tabular" style={{ color: fg }}>
                   {fmt(person.spent_strong_tokens)} / {fmt(person.effective_limit_tokens)} tokens
                 </Typography.Text>
-                {person.warning && <Typography.Text strong style={{ color: fg }}>{person.warning}</Typography.Text>}
+                {person.warning && (
+                  // A frase do aviso na cor e com o ícone da faixa, como no Início e no chat (critério 37).
+                  <Typography.Text strong style={{ color: fg ?? tons?.cor }} role="status">
+                    {pct >= 100 ? <StopOutlined /> : <WarningOutlined />} {person.warning}
+                  </Typography.Text>
+                )}
               </Flex>
             )
           }

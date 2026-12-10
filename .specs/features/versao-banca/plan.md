@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-09 - user: "plano aprovado, tudo salvo? preciso do prompt para a sessão do Opus"
 **Settled mid-build:** 10/12/2026, cotação (critério 9): o autor indicou a fonte, "https://br.investing.com/currencies/usd-brl"; o valor lido nessa página foi 5,6696, fechamento de 09/12/2026. Valor único em todo documento e no `.env`: R$ 5,6696 por dólar, USD/BRL de fechamento em 09/12/2026, Investing.com. 10/12/2026, S5 (critério 33): à pergunta para gravar `SWITCH_USD_BRL=5.6696` no `.env` e recriar só o `switch` no Compose, o autor respondeu "Sim, pode fazer (Recomendado)".
-**Review:**
-**Fix pass:**
+**Review:** sent at 2c0c410
+**Fix pass:** done - CHANGELOG com o que S5 a S12 mudaram (achado 1); item 81 no STATE (achado 2); em `docs/02`, as linhas do ponto de empate da escolha do autor e da rota simples e a da passagem 2 por rota (achado 3); no relatório, os três valores só em dólar passaram a real com o dólar ao lado (achado 4); em "Uso", a frase do aviso com a cor e o ícone da faixa, como no Início (achado 5); `docs/03` com o menu em grupos (achado 8); a palavra da origem saiu do item 80 do STATE (achado 9, a parte escrita neste build); `Select` do mês no Sources (achado 10); a marca "desativada" na segunda linha da lista da equipe (achado 11a). Ficam, com o motivo no item 81: baseline e meta de Indicadores em dólar (6), a cotação de duas casas na tela (7), as referências à origem que já estavam no pedido, no plano e no STATE antes de 796ff89 e o "FDE" (9, do autor) e "5405 / 6200" na barra do chat (11b).
 
 Plano de 09/12/2026, sessão do Fable 5.2 (AD-004). O build, a revisão por subagente novo e o passe de correção rodam no Opus 5.5.
 
@@ -473,6 +473,7 @@ Componentes e props, conferidos em 09/12/2026 nos tipos instalados de `web/node_
 | `Progress`: `percent`, `strokeColor` | `progress/progress.d.ts:41-42,60` |
 | `Input`: `allowClear`, `prefix` | `@rc-component/input/es/interface.d.ts:30`; `prefix` já em uso na busca do chat |
 | `DatePicker`: `picker="month"` | `@rc-component/picker/lib/interface.d.ts:235` |
+| `Select`: `value`, `onChange`, `options`, `disabled` (S11, o mês de "Uso" e de "Registros", no lugar do `DatePicker`: a lista de meses e o rótulo vêm do `switch`, em `meses` e `mes_titulo`, e o front não faz conta de data) | `@rc-component/select/lib/Select.d.ts:108,121,124`; `select/index.d.ts:64`; conferido em 10/12/2026 |
 | `Collapse`: `activeKey`, `onChange` | `collapse/Collapse.d.ts:25,35`; `items` conferido em 10/12/2026 em `collapse/Collapse.d.ts:24` e usado na S8 |
 | `Segmented`: `options` | `segmented/index.d.ts:37` |
 | Ícones `StopOutlined`, `WarningOutlined`, `RocketOutlined` | já em uso em `web/src/pages/Limites.tsx:177-185` e `web/src/components/BarraUso.tsx:37` |

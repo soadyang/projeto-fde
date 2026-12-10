@@ -10,7 +10,9 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Três rotas por pergunta: número (CPF ou CNPJ formatado, respondida na máquina), simples (pedido curto e direto, modelo barato de fora) e forte (o resto, o único que gasta o limite).
 - Teto por setor, limite por pessoa, bônus do mês, aviso aos 80% e bloqueio da rota forte aos 100%.
 - Uso, registro, indicadores, simulador de retorno, cadastro de pessoas, pesquisa, tela de modelos, "Como funciona" e as telas de vitrine de skills e MCP.
-- Custo em dólar e, com a cotação informada, em real.
+- Custo em real primeiro, com o dólar ao lado, quando a cotação está informada.
+- Menu em grupos e abas, que recolhe e muda de largura, e um (i) em cada tela que diz para que ela serve.
+- Busca por pessoa na equipe do gestor e no registro, escolha do mês em "Uso" e no registro, e o total de tokens de cada conversa no histórico.
 - Documentos da banca em `docs/01` a `docs/06`, com o relatório de impacto e o ROI em três cenários.
 
 ## 10/12/2026
@@ -20,6 +22,14 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.
 - Cotação desta versão: R$ 5,6696 por dólar, fechamento de 09/12/2026.
 - Casos de avaliação com categoria, gravidade, origem e critério, e sete casos novos (E23 a E29) vindos de falha observada. Placar: 25 de 29 na rota esperada.
+- O app de pé no Compose mostra o real, com a cotação lida do `.env`.
+- Cada faixa do limite (baixa, média e alta) tem a mesma cor em toda tela, e os tokens aparecem separados em entrada, saída e total.
+- O valor em real vem primeiro e o dólar fica ao lado, em "Uso", "Indicadores", "Modelos", no simulador e no registro.
+- Menu em grupos, com abas dentro de cada grupo. Ele recolhe, muda de largura e lembra as duas escolhas.
+- Um (i) em cada tela, com o texto escrito pelo switch.
+- A equipe do gestor numa lista com busca, e as conversas da pessoa escolhida ao lado.
+- Registro com busca por pessoa, filtro de modelo, escolha do mês e o detalhe de cada linha. "Uso" também ganhou a escolha do mês.
+- Histórico do chat com o dia, a hora e o total de tokens de cada conversa, a prévia da primeira pergunta e a linha "Esta conversa" abaixo do campo. Em "Uso", os turnos por rota têm o ícone e a cor do chat.
 
 ## 09/12/2026
 

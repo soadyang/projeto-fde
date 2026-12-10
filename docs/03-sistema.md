@@ -17,11 +17,13 @@ O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sess�
 
 ## O que cada perfil faz na tela
 
-| Perfil | Telas |
+O menu fica à esquerda, em grupos. Um grupo com mais de uma tela abre em abas. O menu recolhe e muda de largura, e cada tela tem um (i) que diz para que ela serve.
+
+| Perfil | Menu |
 | --- | --- |
-| Colaborador | Início com o próprio limite e os turnos por rota; Chat com conversas separadas, anexo em PDF de texto, rota, motivo, tokens e custo em cada turno, e a barra do limite; Uso e Registros só dele; Como funciona; Skills e MCP corporativos, marcados "Em breve" |
-| Gestor de setor | O mesmo do colaborador, mais as conversas da equipe (só leitura), Limites do setor (limite por pessoa e bônus da reserva), e Uso e Registros do setor |
-| Administrador | Indicadores, Simulador de retorno, Pessoas (criar e desativar), Modelos (só leitura), Limites (teto de cada setor), Uso e Registros da empresa, Como funciona, Skills e MCP. Não pergunta e não lê conversa |
+| Colaborador | Início, com o próprio limite, os turnos por rota e o "Como funciona"; Chat, com conversas separadas, anexo em PDF de texto, rota, motivo, tokens e custo em cada turno, e a barra do limite; Uso, com as abas Resumo e Registros, só dele; Catálogo, com Skills e MCP corporativos, marcados "Em breve" |
+| Gestor de setor | O mesmo do colaborador, mais o grupo Equipe, com as abas Conversas (a lista da equipe com busca e as conversas de cada pessoa, só leitura) e Limites (limite por pessoa e bônus da reserva). Uso e Registros mostram o setor |
+| Administrador | Indicadores, com as abas Painel e Simulador; Uso, com Resumo e Registros da empresa; Configurações, com Usuários (criar e desativar), Limites (teto de cada setor) e Modelos (só leitura); Como funciona; Catálogo. Não pergunta e não lê conversa |
 
 Na demonstração, o atalho "Trocar de pessoa" passa de uma pessoa do elenco a outra sem digitar a senha de novo (`SWITCH_DEMO=1`).
 

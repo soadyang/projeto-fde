@@ -70,15 +70,16 @@ function Pessoas({ load, busca, escolhida, onBusca, onEscolher, onRetry }: { loa
                     <Flex align="center" gap={10} style={{ minWidth: 0, width: "100%" }}>
                       <UserOutlined style={{ color: marcada ? token.colorText : token.colorTextTertiary }} aria-hidden />
                       <Flex vertical style={{ minWidth: 0, flex: 1 }}>
-                        <Flex align="center" gap={8} style={{ minWidth: 0 }}>
-                          <Typography.Text strong={marcada} ellipsis>
-                            {pessoa.nome}
+                        <Typography.Text strong={marcada} ellipsis>
+                          {pessoa.nome}
+                        </Typography.Text>
+                        {/* A marca vai na segunda linha, para não cortar o nome na lista estreita. */}
+                        <Flex align="center" gap={8} wrap>
+                          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                            {pessoa.conversas_label}
                           </Typography.Text>
                           {pessoa.desativada && <MarcaDesativada />}
                         </Flex>
-                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                          {pessoa.conversas_label}
-                        </Typography.Text>
                       </Flex>
                     </Flex>
                   </Button>
