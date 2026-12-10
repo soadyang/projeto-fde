@@ -1,6 +1,6 @@
 # Versão da banca
 
-**Approved**:
+**Approved**: 2026-12-09 - user: "plano aprovado, tudo salvo? preciso do prompt para a sessão do Opus"
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
