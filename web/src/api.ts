@@ -662,3 +662,10 @@ function serieQuery(periodo: Periodo, month?: string | null) {
 export const series = {
   uso: (periodo: Periodo, month?: string | null) => call<SerieUso>("GET", `/api/uso/serie?${serieQuery(periodo, month)}`),
 };
+
+// ---------------------------------------------------------------- produto com dados de exemplo (R3b)
+
+/** `GET /api/ambiente` (porta 4): `marca` é "dados de exemplo" no exemplo e nula no medido. */
+export type Ambiente = { exemplo: boolean; marca: string | null };
+
+export const ambiente = () => call<Ambiente>("GET", "/api/ambiente", undefined, true);

@@ -20,6 +20,7 @@ import { BarraUso, type ContaLoad } from "@/components/BarraUso";
 import { ConversaSkeleton, Entra, Pergunta, RotaTag, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 import { Ajuda } from "@/components/Ajuda";
+import { SO_LEITURA, useAmbiente } from "@/components/Exemplo";
 
 const EMPTY_LIST = "Nenhuma conversa ainda. Escreva a primeira pergunta.";
 const NEW_HINT = "Conversa nova. Escreva a primeira pergunta.";
@@ -240,6 +241,7 @@ function ResultadoView({ item, ativa, ocupado, onAbrir }: { item: ResultadoPesqu
 // ---------------------------------------------------------------- página
 export function Chat() {
   const { token } = theme.useToken();
+  const { exemplo } = useAmbiente();
   const screens = Grid.useBreakpoint();
   const mobile = !screens.lg;
 
@@ -447,7 +449,7 @@ export function Chat() {
 
   const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Nova conversa") : "Nova conversa";
   const semConversas = lista.kind === "ready" && lista.data.length === 0;
-  const altura = mobile ? "calc(100dvh - 64px - 52px)" : "calc(100dvh - 64px - 64px)";
+  const altura = mobile ? "calc(100dvh - 64px - 52px - var(--faixa-exemplo, 0px))" : "calc(100dvh - 64px - 64px - var(--faixa-exemplo, 0px))";
   const buscaView: Busca = {
     texto: busca,
     pesquisa,
@@ -569,7 +571,7 @@ export function Chat() {
                 }}
               >
                 <Tooltip title="Anexar um PDF de texto">
-                  <Button icon={<PaperClipOutlined />} loading={anexando} disabled={ocupado || aberta.kind !== "ready"} aria-label="Anexar um PDF de texto" />
+                  <Button icon={<PaperClipOutlined />} loading={anexando} disabled={exemplo || ocupado || aberta.kind !== "ready"} aria-label="Anexar um PDF de texto" />
                 </Tooltip>
               </Upload>
               <Input.TextArea
@@ -585,14 +587,20 @@ export function Chat() {
                   }
                 }}
                 autoSize={{ minRows: 1, maxRows: 6 }}
-                placeholder="Escreva sua pergunta. Enter envia, Shift+Enter quebra a linha."
-                disabled={ocupado || aberta.kind !== "ready"}
+                placeholder={exemplo ? SO_LEITURA : "Escreva sua pergunta. Enter envia, Shift+Enter quebra a linha."}
+                disabled={exemplo || ocupado || aberta.kind !== "ready"}
                 aria-label="Pergunta"
               />
-              <Button type="primary" icon={<SendOutlined />} onClick={() => enviar(rascunho, anexo)} disabled={vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
+              <Button type="primary" icon={<SendOutlined />} onClick={() => enviar(rascunho, anexo)} disabled={exemplo || vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
                 {!mobile && "Enviar"}
               </Button>
             </Flex>
+            {exemplo && (
+              // No exemplo o campo vem desligado com a frase da recusa (critério 24).
+              <Typography.Text type="secondary" style={{ fontSize: 13 }} role="status">
+                {SO_LEITURA}
+              </Typography.Text>
+            )}
             {aberta.kind === "ready" && aberta.data.esta_conversa && (
               <Typography.Text type="secondary" style={{ fontSize: 12 }} aria-live="polite">
                 {aberta.data.esta_conversa}

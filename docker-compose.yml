@@ -55,5 +55,20 @@ services:
     depends_on:
       - litellm
 
+  # Produto com dados de exemplo (AD-069): a mesma imagem, outro banco, só de leitura.
+  # Sem ./data montado e sem chave de modelo: nada daqui alcança o banco medido nem o gateway.
+  switch-exemplo:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      SWITCH_EXEMPLO: "1"
+      SWITCH_DB_PATH: /app/exemplo/exemplo.db
+      SWITCH_DEMO: "1"
+      SWITCH_DEMO_PASSWORD: ${SWITCH_DEMO_PASSWORD:-}
+      SWITCH_USD_BRL: ${SWITCH_USD_BRL:-}
+    volumes:
+      - ./data-exemplo:/app/exemplo
+
 volumes:
   ollama:

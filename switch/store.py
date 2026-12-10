@@ -54,7 +54,8 @@ class Store:
         finally:
             con.close()
 
-    def init(self) -> None:
+    def init(self, *, seed_cast: bool = True) -> None:
+        # `seed_cast=False`: o banco de exemplo nasce sem o elenco medido (R3b, porta 3).
         self._widen_events()
         with self._session() as con:
             con.executescript(_SCHEMA)
@@ -83,7 +84,7 @@ class Store:
                     "INSERT OR IGNORE INTO sectors (slug, name) VALUES (?, ?)",
                     (slug, name),
                 )
-            for email, name, role, sector_slug in USERS:
+            for email, name, role, sector_slug in USERS if seed_cast else ():
                 sector_id = None
                 if sector_slug:
                     sector_id = con.execute(

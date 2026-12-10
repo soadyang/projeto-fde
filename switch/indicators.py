@@ -370,3 +370,27 @@ def _protecao(number_models: dict[str, int]) -> dict:
     )
     _judge(card, fora == 0)
     return card
+
+
+# ---------------------------------------------------------------- produto com dados de exemplo (R3b)
+NOTA_MEDICAO = "O que foi medido está no produto da demonstração."
+
+
+def build_exemplo(report: dict, number_models: dict[str, int], rate: Decimal | None = None) -> dict:
+    """O painel no exemplo (critério 21): custo por pessoa, pessoas ativas e proteção do banco de exemplo.
+
+    Sem baseline e sem meta; os cartões da medição e dos casos de avaliação não vêm.
+    """
+    people = [person for sector in report["sectors"] for person in sector["people"]]
+    cards = [_custo_pessoa(people, report, None, rate), _ativas(people), _protecao(number_models)]
+    for card in cards:
+        card.update(baseline=None, meta=None, atingida=None, estado=None)
+        card.pop("meta_usd", None)
+    return {
+        "month": report["month"],
+        "nota_metas": None,
+        "nao_medido": NAO_MEDIDO,
+        "nota_medicao": NOTA_MEDICAO,
+        "indicadores": cards[:2],
+        "protecao": cards[2],
+    }

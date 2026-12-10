@@ -7,6 +7,8 @@ __pycache__/
 data/*
 !data/conjunto_medicao.json
 !data/amostra-sintetica.csv
+# Banco do produto com dados de exemplo (AD-069), gerado na primeira subida do switch-exemplo.
+data-exemplo/
 *.db
 node_modules/
 web/dist/

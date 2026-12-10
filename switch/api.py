@@ -43,6 +43,8 @@ from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as S
 from switch.pessoas import build as build_pessoas
 from switch.pricing import cost_usd
 from switch.router import decide
+from switch.exemplo import MARCA, SO_LEITURA, exemplo_on, preparar
+from switch.indicators import build_exemplo as build_indicators_exemplo
 from switch.series import SeriesInputError, meses_para_ler, parse_periodo
 from switch.series import uso_serie as build_uso_serie
 from switch.session import (
@@ -78,6 +80,10 @@ from switch.usage import (
 from switch.usage import today_local
 
 MEDICAO = "medicoes/20261130T081633329158.json"
+# Exemplo (R3b, porta 4): o que grava e o que fica livre; as páginas HTML da V1 não são servidas.
+ESCRITA = ("POST", "PUT", "DELETE", "PATCH")
+ESCRITA_LIVRE = ("/api/entrar", "/api/sair", "/api/trocar")
+PAGINAS_V1 = ("/uso", "/registros")
 ONLY_ADMIN_PANEL = "Só o administrador vê os indicadores."
 ONLY_ADMIN_SWAP = "Só quem entrou como administrador troca de pessoa."
 
@@ -128,10 +134,14 @@ def create_app(
     evals_path: str | Path | None = None,
 ) -> FastAPI:
     app = FastAPI()
+    # Exemplo (R3b, porta 3): a conferência vem antes de qualquer escrita no arquivo.
+    exemplo = exemplo_on()
+    preparar(db_path, exemplo)
     store = Store(db_path)
-    store.init()
+    store.init(seed_cast=not exemplo)
     store.seed_passwords(demo_password())
     app.state.demo = demo_on()
+    app.state.exemplo = exemplo
     app.state.store = store
     app.state.gateway = gateway
     app.state.api_key = api_key
@@ -244,6 +254,7 @@ def create_app(
             "entrou_como": _entrou_como(person),
             "demo": _demo(request, _quem_entrou(person)),
             "frase_seguranca": SAFETY,
+            "exemplo": request.app.state.exemplo,
         }
 
     @app.put("/api/perfil/cor")
@@ -441,6 +452,11 @@ def create_app(
         snap = store.snapshot(month_key)
         payload = report(snap["sectors"], snap["users"], snap["events"], month=month_key, machine_monthly_usd=None)
         rate = _rate()
+        if request.app.state.exemplo:
+            # Exemplo: só o que sai do banco de exemplo, sem medição, casos, baseline nem meta (critério 21).
+            shown = with_brl(build_indicators_exemplo(payload, store.number_route_models(), rate), rate)
+            shown["cotacao"] = rate_info(rate)
+            return shown
         panel = build_indicators(
             payload,
             load_medicao(request.app.state.medicao_path),
@@ -645,6 +661,26 @@ def create_app(
             )
         )
 
+    # ------------------------------------------------------------ produto com dados de exemplo (R3b)
+
+    @app.middleware("http")
+    async def so_leitura(request: Request, call_next):
+        # Porta 4: a recusa do exemplo é decidida aqui, antes de qualquer rota, para rota nova nascer fechada.
+        if request.app.state.exemplo:
+            path = request.url.path
+            if request.method in ESCRITA and path not in ESCRITA_LIVRE:
+                return JSONResponse(status_code=403, content={"detail": SO_LEITURA})
+            if request.method == "GET" and path == "/api/simulador":
+                return JSONResponse(status_code=403, content={"detail": SO_LEITURA})
+            if path in PAGINAS_V1:
+                return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        return await call_next(request)
+
+    @app.get("/api/ambiente")
+    def ambiente(request: Request):
+        exemplo_ligado = request.app.state.exemplo
+        return {"exemplo": exemplo_ligado, "marca": MARCA if exemplo_ligado else None}
+
     # ------------------------------------------------------------ séries no tempo (R3b)
 
     @app.get("/api/uso/serie")
@@ -821,6 +857,7 @@ def _opened(request: Request, person: dict, origin: dict | None = None) -> JSONR
             "pessoa": _pessoa(person),
             "entrou_como": None if origin is None else {"nome": origin["name"], "email": origin["email"]},
             "demo": _demo(request, origin or person),
+            "exemplo": request.app.state.exemplo,
         }
     )
     response.set_cookie(

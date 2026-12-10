@@ -5,6 +5,9 @@ import { AtualizarPessoa } from "@/components/SessaoPessoa";
 import { Shell } from "@/components/Shell";
 import { Entrada } from "@/pages/Entrada";
 import { go, homeFor } from "@/routes";
+import { ambiente } from "@/api";
+import { AmbienteProvider, FaixaExemplo } from "@/components/Exemplo";
+import { semSimulador } from "@/routes";
 
 export const EXPIRED = "Sua sessão terminou. Entre de novo.";
 
@@ -12,6 +15,16 @@ type State = { kind: "checking" } | { kind: "out"; notice: string | null } | { k
 
 export default function App() {
   const [state, setState] = useState<State>({ kind: "checking" });
+  // O ambiente vem antes da primeira tela: no exemplo, a faixa aparece já na entrada (critério 23). Sem resposta, é o medido.
+  const [exemplo, setExemplo] = useState<boolean | null>(null);
+  useEffect(() => {
+    ambiente()
+      .then((data) => {
+        if (data.exemplo) semSimulador();
+        setExemplo(data.exemplo);
+      })
+      .catch(() => setExemplo(false));
+  }, []);
 
   useEffect(() => {
     whenExpired(() => setState({ kind: "out", notice: EXPIRED }));
@@ -32,18 +45,24 @@ export default function App() {
   // A mesma pessoa com dado novo (cor, nome): a casca não remonta, porque a chave é o e-mail.
   const atualizarPessoa = useCallback((pessoa: Pessoa) => setState((s) => (s.kind === "in" ? { kind: "in", sessao: { ...s.sessao, pessoa } } : s)), []);
 
-  if (state.kind === "checking") {
+  if (state.kind === "checking" || exemplo === null) {
     return (
       <Flex justify="center" style={{ padding: 48 }}>
         <Skeleton active paragraph={{ rows: 4 }} style={{ maxWidth: 420 }} />
       </Flex>
     );
   }
-  if (state.kind === "out") return <Entrada notice={state.notice} onOpened={opened} />;
-  // key: trocar de pessoa remonta a casca e as telas com a sessão nova.
   return (
-    <AtualizarPessoa.Provider value={atualizarPessoa}>
-      <Shell key={state.sessao.pessoa.email} sessao={state.sessao} onSwap={opened} onLeft={left} />
-    </AtualizarPessoa.Provider>
+    <AmbienteProvider value={{ exemplo }}>
+      {exemplo && <FaixaExemplo />}
+      {state.kind === "out" ? (
+        <Entrada notice={state.notice} onOpened={opened} />
+      ) : (
+        // key: trocar de pessoa remonta a casca e as telas com a sessão nova.
+        <AtualizarPessoa.Provider value={atualizarPessoa}>
+          <Shell key={state.sessao.pessoa.email} sessao={state.sessao} onSwap={opened} onLeft={left} />
+        </AtualizarPessoa.Provider>
+      )}
+    </AmbienteProvider>
   );
 }

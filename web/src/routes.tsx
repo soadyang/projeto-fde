@@ -70,3 +70,13 @@ export function readHash(): RouteKey | null {
 export function go(key: RouteKey) {
   window.location.hash = `/${key}`;
 }
+
+// ---------------------------------------------------------------- produto com dados de exemplo (R3b)
+
+/** No exemplo o "Simulador" sai do menu e do endereço (critério 21): ele lê a medição, que não é do banco de exemplo. */
+export function semSimulador() {
+  routes.simulador = { ...routes.simulador, perfis: [] };
+  for (const grupos of Object.values(MENU)) {
+    for (const grupo of grupos) grupo.abas = grupo.abas.filter((aba) => aba.key !== "simulador");
+  }
+}

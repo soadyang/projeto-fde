@@ -49,3 +49,10 @@ html[data-mode="light"] .ant-btn-color-primary:is(.ant-btn-variant-outlined, .an
   --ant-btn-border-color-hover: var(--app-text-secondary);
   --ant-btn-border-color-active: var(--app-text);
 }
+
+/* Produto com dados de exemplo (R3b, critério 23): a faixa fica fixa no topo, e a casca desce a altura dela. */
+.faixa-exemplo { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+html.exemplo body { padding-top: var(--faixa-exemplo, 0px); }
+html.exemplo .app-sider { top: var(--faixa-exemplo, 0px) !important; height: calc(100vh - var(--faixa-exemplo, 0px)) !important; }
+html.exemplo .ant-layout-header { top: var(--faixa-exemplo, 0px) !important; }
+html.exemplo .ant-app > .ant-layout { min-height: calc(100vh - var(--faixa-exemplo, 0px)) !important; }
