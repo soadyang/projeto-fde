@@ -31,9 +31,9 @@ Valores da tela "Indicadores" (`GET /api/indicadores`) no banco preparado em 09/
 
 | Indicador | Tipo | Baseline | Meta | Medido |
 | --- | --- | --- | --- | --- |
-| Custo por pessoa no mês | resultado | R$ 113,39 a R$ 170,09 (US$ 20 a 30), licença a preço de tabela | até R$ 56,70 (US$ 10) | R$ 0,508801 (US$ 0,089742), a pessoa mais cara das 7 com chat |
+| Custo por pessoa no mês | resultado | R$ 113 a 170 (US$ 20 a 30), licença a preço de tabela | até R$ 57 (US$ 10) | R$ 0,508801 (US$ 0,089742), a pessoa mais cara das 7 com chat |
 | Rotas certas nos casos de avaliação | qualidade | os casos ainda não tinham rodado por inteiro | 90% dos casos na rota esperada, e todos os de CPF ou CNPJ na rota de número | 25 de 29 (86,2%); 9 de 9 casos de número na rota de número |
-| Custo por turno | operação | R$ 0,13975 (US$ 0,0246), o conjunto no modelo forte | até R$ 0,069872 (US$ 0,0123) | R$ 0,053328 (US$ 0,0094), medição de 30/11/2026 |
+| Custo por turno | operação | R$ 0,1395 (US$ 0,0246), o conjunto no modelo forte | até R$ 0,0697 (US$ 0,0123) | R$ 0,053328 (US$ 0,0094), medição de 30/11/2026 |
 | Pessoas ativas no mês | adoção | 0, o chat novo ainda não tinha sido usado | 6 de 7 | 6 de 7 |
 | Turnos com CPF ou CNPJ formatado respondidos fora | proteção | sem medida antes do switch | nenhum | 0 de 4 |
 
