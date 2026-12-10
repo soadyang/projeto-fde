@@ -180,3 +180,89 @@ def _resumo(titulo: str, vazio: bool, por_rota: dict) -> str:
         return f"{titulo}: nenhum uso neste período."
     partes = "; ".join(f"rota {ROUTE_LABEL[r]}, {por_rota[r]}" for r in ROUTES)
     return f"{titulo}. Total da janela: {partes}."
+
+
+SERIE_MEDIA = "média de quem usou"
+SERIE_MAIS_CARA = "a mais cara"
+
+
+def _com_chat(users) -> list[dict]:
+    """Quem tem chat: todo usuário menos o administrador, a mesma conta do cartão de pessoas ativas."""
+    return [u for u in users if u.get("role") != "admin"]
+
+
+def indicadores_serie(
+    users,
+    events,
+    periodo: str,
+    month_key: str,
+    hoje: date,
+    rate: Decimal | None,
+    meta_custo_usd: Decimal | None,
+    meta_ativas: int | None,
+) -> dict:
+    """A série de "Indicadores" (porta 6): custo por pessoa e pessoas ativas, por período da janela.
+
+    O custo de uma pessoa no período é a soma dos turnos dela, em qualquer rota e setor. A média é
+    sobre quem teve ao menos um turno. As metas chegam já decididas por quem chama (só `mes`, só no
+    produto medido) e saem aqui em `null` nos outros períodos.
+    """
+    turnos = _turnos(events)
+    jan = janela(periodo, month_key, hoje, anos_com_turno(turnos))
+    chaves = {p["chave"] for p in jan["periodos"]}
+    gasto: dict = {}
+    for e in turnos:
+        chave = chave_do_evento(periodo, e.get("created_at") or "")
+        if chave not in chaves:
+            continue
+        por_pessoa = gasto.setdefault(chave, {})
+        por_pessoa[e.get("user_id")] = por_pessoa.get(e.get("user_id"), Decimal("0")) + _money(e.get("cost_usd"))
+    pessoas = _com_chat(users)
+    custo, ativas = [], []
+    for p in jan["periodos"]:
+        por_pessoa = gasto.get(p["chave"], {})
+        total = sum(1 for u in pessoas if u.get("deactivated_at") is None or u["id"] in por_pessoa)
+        if por_pessoa:
+            valores = list(por_pessoa.values())
+            media = (sum(valores) / len(valores)).quantize(_QUANT, rounding=ROUND_HALF_UP)
+            pares = ((SERIE_MEDIA, media), (SERIE_MAIS_CARA, max(valores)))
+        else:
+            pares = ((SERIE_MEDIA, None), (SERIE_MAIS_CARA, None))
+        for serie, usd in pares:
+            valor, label = (None, "sem uso") if usd is None else _custo(usd, rate)
+            custo.append({"chave": p["chave"], "rotulo": p["rotulo"], "serie": serie, "valor": valor, "valor_label": label})
+        ativas.append({"chave": p["chave"], "rotulo": p["rotulo"], "ativas": len(por_pessoa), "total": total})
+    vazio = not any(a["ativas"] for a in ativas)
+    com_meta = periodo == "mes"
+    meta_custo = None
+    if com_meta and meta_custo_usd is not None:
+        valor, label = _custo(meta_custo_usd, rate)
+        meta_custo = {"valor": valor, "label": label}
+    return {
+        "periodo": periodo,
+        "periodos": [{"valor": v, "label": l} for v, l in PERIODOS],
+        "janela": jan["titulo"],
+        "vazio": vazio,
+        "medida_custo": "usd" if rate is None else "brl",
+        "custo": custo,
+        "ativas": ativas,
+        "meta_custo": meta_custo,
+        "meta_ativas": meta_ativas if com_meta else None,
+        "resumo_custo": _resumo_indicadores(jan["titulo"], vazio, custo, SERIE_MAIS_CARA),
+        "resumo_ativas": _resumo_ativas(jan["titulo"], vazio, ativas),
+    }
+
+
+def _resumo_indicadores(titulo: str, vazio: bool, custo: list[dict], serie: str) -> str:
+    if vazio:
+        return f"{titulo}: nenhum uso neste período."
+    com_valor = [c for c in custo if c["serie"] == serie and c["valor"] is not None]
+    pico = max(com_valor, key=lambda c: c["valor"])
+    return f"{titulo}. Custo por pessoa: a mais cara chegou a {pico['valor_label']} em {pico['rotulo']}."
+
+
+def _resumo_ativas(titulo: str, vazio: bool, ativas: list[dict]) -> str:
+    if vazio:
+        return f"{titulo}: nenhum uso neste período."
+    pico = max(ativas, key=lambda a: a["ativas"])
+    return f"{titulo}. Pessoas ativas: no máximo {pico['ativas']} de {pico['total']}, em {pico['rotulo']}."

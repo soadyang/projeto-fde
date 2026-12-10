@@ -47,6 +47,8 @@ from switch.exemplo import MARCA, SO_LEITURA, exemplo_on, preparar
 from switch.indicators import build_exemplo as build_indicators_exemplo
 from switch.series import SeriesInputError, meses_para_ler, parse_periodo
 from switch.series import uso_serie as build_uso_serie
+from switch.indicators import META_ATIVAS, META_FRACAO_CUSTO
+from switch.series import indicadores_serie as build_indicadores_serie
 from switch.session import (
     COOKIE,
     DENIED,
@@ -696,6 +698,27 @@ def create_app(
         first, last = meses_para_ler(chosen, month_key, hoje)
         snap = scope_snapshot(request.app.state.store.snapshot_between(first, last), viewer)
         return build_uso_serie(snap["events"], chosen, month_key, hoje, _rate())
+
+    @app.get("/api/indicadores/serie")
+    def indicadores_serie(request: Request, periodo: str | None = None, month: str | None = None):
+        # Só o administrador, com o 403 de GET /api/indicadores (critério 29); metas só no medido (critério 28).
+        viewer = _viewer(request)
+        if viewer["role"] != "admin":
+            raise HTTPException(status_code=403, detail=ONLY_ADMIN_PANEL)
+        try:
+            chosen = parse_periodo(periodo)
+            month_key = parse_month(month)
+        except (SeriesInputError, UsageInputError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        hoje = today_local()
+        first, last = meses_para_ler(chosen, month_key, hoje)
+        snap = request.app.state.store.snapshot_between(first, last)
+        meta_custo, meta_ativas = None, None
+        if not request.app.state.exemplo:
+            medicao = load_medicao(request.app.state.medicao_path)
+            meta_custo = None if medicao is None else medicao["licenca_min"] * META_FRACAO_CUSTO
+            meta_ativas = META_ATIVAS
+        return build_indicadores_serie(snap["users"], snap["events"], chosen, month_key, hoje, _rate(), meta_custo, meta_ativas)
 
     # O front construído fica na raiz; as rotas acima, registradas antes, têm precedência.
     web = Path(web_dir if web_dir is not None else os.environ.get("SWITCH_WEB_DIR", "web/dist"))

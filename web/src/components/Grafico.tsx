@@ -51,7 +51,9 @@ export function Grafico({ tipo, data, xField, yField, colorField, series, altura
   const mostrar = (i: number) => {
     if (!chart.current || lista.length === 0) return;
     foco.current = (i + lista.length) % lista.length;
-    chart.current.chart?.emit("tooltip:show", { data: { data: { [xField]: lista[foco.current] } } });
+    // A dica de coluna acha a barra pelos campos do dado; a de linha (por série) lê a chave literal `x`.
+    const alvo = tipo === "linha" ? { x: lista[foco.current] } : { [xField]: lista[foco.current] };
+    chart.current.chart?.emit("tooltip:show", { data: { data: alvo } });
   };
   const esconder = () => {
     foco.current = -1;

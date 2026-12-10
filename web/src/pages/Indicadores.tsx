@@ -9,7 +9,7 @@ import {
   TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
+import { Alert, Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
 import { PessoaAvatar } from "@/components/PessoaAvatar";
@@ -19,6 +19,8 @@ import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
 import { Ajuda } from "@/components/Ajuda";
+import type { PainelComExemplo } from "@/api";
+import { IndicadoresNoTempo } from "@/components/IndicadoresNoTempo";
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Painel };
 
@@ -308,6 +310,8 @@ export function Indicadores() {
   useEffect(fetchPainel, [fetchPainel]);
 
   const painel = load.kind === "ready" ? load.data : null;
+  // No exemplo o painel vem sem a nota das metas e com a da medição (critério 32).
+  const notas = painel as PainelComExemplo | null;
   const card = (id: Indicador["id"]) => painel?.indicadores.find((c) => c.id === id);
 
   return (
@@ -320,10 +324,10 @@ export function Indicadores() {
           <Ajuda chave="indicadores" />
         </Flex>
         <Typography.Text type="secondary">{painel ? `${monthLabel(painel.month)}, mês corrente` : "Mês corrente"}</Typography.Text>
-        {painel && (
+        {notas?.nota_metas && (
           <Flex align="center" gap={6}>
             <AimOutlined aria-hidden />
-            <Typography.Text id="nota-metas">{painel.nota_metas}</Typography.Text>
+            <Typography.Text id="nota-metas">{notas.nota_metas}</Typography.Text>
           </Flex>
         )}
       </Flex>
@@ -336,6 +340,11 @@ export function Indicadores() {
       )}
       {painel && (
         <Row gutter={[16, 16]}>
+          {notas?.nota_medicao && (
+            <Col xs={24}>
+              <Alert type="info" showIcon icon={<ExperimentOutlined />} title={notas.nota_medicao} />
+            </Col>
+          )}
           {[
             { c: card("custo_conjunto"), lg: 12, focal: true },
             { c: card("custo_turno"), lg: 12 },
@@ -350,6 +359,9 @@ export function Indicadores() {
               </Col>
             ) : null,
           )}
+          <Col xs={24}>
+            <IndicadoresNoTempo index={6} />
+          </Col>
         </Row>
       )}
     </>

@@ -659,8 +659,28 @@ function serieQuery(periodo: Periodo, month?: string | null) {
   return query.toString();
 }
 
+/** A série de "Indicadores" (porta 6). As metas só vêm em `mes` e no produto medido. */
+export type PontoCusto = { chave: string; rotulo: string; serie: string; valor: number | null; valor_label: string };
+export type PontoAtivas = { chave: string; rotulo: string; ativas: number; total: number };
+
+export type SerieIndicadores = {
+  periodo: Periodo;
+  periodos: PeriodoOpcao[];
+  janela: string;
+  vazio: boolean;
+  medida_custo: "brl" | "usd";
+  custo: PontoCusto[];
+  ativas: PontoAtivas[];
+  meta_custo: { valor: number; label: string } | null;
+  meta_ativas: number | null;
+  resumo_custo: string;
+  resumo_ativas: string;
+};
+
 export const series = {
   uso: (periodo: Periodo, month?: string | null) => call<SerieUso>("GET", `/api/uso/serie?${serieQuery(periodo, month)}`),
+  indicadores: (periodo: Periodo, month?: string | null) =>
+    call<SerieIndicadores>("GET", `/api/indicadores/serie?${serieQuery(periodo, month)}`),
 };
 
 // ---------------------------------------------------------------- produto com dados de exemplo (R3b)
@@ -669,3 +689,6 @@ export const series = {
 export type Ambiente = { exemplo: boolean; marca: string | null };
 
 export const ambiente = () => call<Ambiente>("GET", "/api/ambiente", undefined, true);
+
+/** O painel visto também no exemplo (critério 32): sem a nota das metas, com a nota da medição. */
+export type PainelComExemplo = Omit<Indicadores, "nota_metas"> & { nota_metas: string | null; nota_medicao?: string | null };
