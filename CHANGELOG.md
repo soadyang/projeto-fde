@@ -17,6 +17,10 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 
 ## 10/12/2026
 
+- Na entrada, "Entrar com SSO", "Entrar com Google" e o passo de recuperação de senha, só como vitrine: aparecem e não conectam a nada. Na tela de modelos, "Trocar modelo" e "Modelo por pessoa" como "Em breve".
+- Cargo da pessoa, a marca "primeiro acesso pendente" em Usuários e a edição de nome e cargo pelo administrador.
+- Um avatar desenhado para cada pessoa, em toda lista, com a cor escolhida em "Meu perfil".
+- O atalho "Trocar de pessoa" passa a ser só de quem entrou como administrador, com uma faixa que diz quem entrou e o botão de voltar. Cada troca fica no registro, e só o administrador a vê.
 - Relatório de impacto em uma página, com ROI e payback em três cenários de adoção e um teste que refaz a conta (`docs/05-relatorio-de-impacto.md`).
 - README nas nove seções, com o "Como rodar" da entrada com senha.
 - Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.

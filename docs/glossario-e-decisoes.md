@@ -18,10 +18,11 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | Teto | Tokens por mês de um setor, definidos pelo administrador. Não há teto para a empresa toda |
 | Reserva do setor | O que o gestor não distribuiu do teto |
 | Bônus | Extra que vale só no mês: da pessoa (gestor, tirado da reserva) ou do setor (administrador sobe o teto) |
-| Entrada | A pessoa entra com e-mail e senha. Na demonstração há um atalho que troca de pessoa entre as do elenco |
+| Entrada | A pessoa entra com e-mail e senha. A demonstração começa pela entrada do administrador, e só ele tem o atalho que troca de pessoa entre as do elenco. SSO, Google e a recuperação de senha aparecem só como vitrine |
+| Primeiro acesso pendente | Marca, em Usuários, de quem ainda não entrou com e-mail e senha nem tem evento no registro. Ser escolhida pelo atalho não conta |
 | Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
 | Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas; o gestor do setor lê, e o administrador não |
-| Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado |
+| Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado. A troca de pessoa pelo atalho fica no registro, e só o administrador a vê |
 | Conjunto | Perguntas fictícias para medir custo e qualidade. Fora da página de uso e dos limites |
 | Passagem | Uma execução inteira do conjunto: a 1 toda no modelo forte, a 2 pelo switch |
 | Ponto de empate | Tokens por pessoa por mês em que o pago por uso custa o mesmo que a licença. Sem preço de máquina, a conta não divide nada por 200 |
@@ -58,6 +59,8 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | 09/12/2026 | O projeto é um produto: implantação de US$ 6.000 uma vez e sustentação de US$ 400 por mês; os tokens, a empresa paga ao provedor | Yang Oliveira | Fechada |
 | 09/12/2026 | O ROI usa o realizado, em 12 meses e três cenários de adoção, com cada premissa escrita como hipótese | Yang Oliveira | Fechada |
 | 09/12/2026 | Com a cotação informada, o real vem em destaque e o dólar ao lado | Yang Oliveira | Fechada |
+| 10/12/2026 | O atalho "Trocar de pessoa" é só de quem entrou como administrador. Cada troca vira um evento no registro, visto só por ele, e não conta como uso | Yang Oliveira | Fechada |
+| 10/12/2026 | SSO, Google e a recuperação de senha aparecem na entrada como vitrine, sem ação | Yang Oliveira | Fechada |
 | 09/12/2026 | A barra do limite é azul abaixo de 50%, laranja de 50% a 79% e vermelha a partir de 80% | Yang Oliveira | Fechada |
 | 09/12/2026 | Os casos de avaliação ganham categoria, gravidade, origem e critério, e os novos vêm só de falha observada | Yang Oliveira | Fechada |
 | 10/12/2026 | A cotação desta versão é R$ 5,6696, fechamento de 09/12/2026, Investing.com | Yang Oliveira | Fechada |

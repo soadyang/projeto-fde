@@ -76,7 +76,7 @@ docker compose up --build
 | `LITELLM_API_KEY` | Chave entre o switch e o LiteLLM |
 | `GEMINI_API_KEY` | Chave do provedor das rotas simples e forte |
 | `SWITCH_DEMO_PASSWORD` | Senha de todo o elenco. Sem ela ninguém entra |
-| `SWITCH_DEMO` | `1` liga o atalho "Trocar de pessoa" da demonstração; o Compose liga por padrão |
+| `SWITCH_DEMO` | `1` liga o atalho "Trocar de pessoa" da demonstração, que só aparece para quem entrou como administrador. Cada troca fica no registro, e só ele a vê. O Compose liga por padrão |
 | `SWITCH_USD_BRL` | Cotação do dólar em reais. Vazia, os custos saem só em dólar |
 | `SWITCH_MACHINE_MONTHLY_USD` | Custo mensal da máquina em dólar. Vazio, a tela mostra "custo da máquina não incluído" |
 
@@ -92,6 +92,10 @@ Com tudo no ar, abra `http://localhost:8000` e entre com um e-mail do elenco e a
 | `carla@empresa.ficticia` | Carla Nunes | colaborador | Jurídico |
 | `diego@empresa.ficticia` | Diego Paz | colaborador | Jurídico |
 | `gestor.rh@empresa.ficticia` | Lúcia Mendes | gestor | RH |
+
+A demonstração começa pela entrada do administrador. Só ele vê o atalho "Trocar de pessoa", que abre o produto como outra pessoa do elenco sem pedir a senha. Enquanto ele vê outra pessoa, uma faixa diz quem entrou e oferece o botão para voltar. Cada troca fica no registro, e só o administrador a vê.
+
+Na tela de entrada, "Entrar com SSO", "Entrar com Google" e "Esqueci minha senha" são vitrine: aparecem e não conectam a nada, e nenhum e-mail sai. Na tela de modelos, "Trocar modelo" e "Modelo por pessoa" aparecem como "Em breve".
 
 Os testes não chamam modelo nenhum (o gateway é um dublê e o banco é um SQLite temporário):
 

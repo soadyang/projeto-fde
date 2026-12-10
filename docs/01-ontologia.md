@@ -8,7 +8,7 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 
 | Objeto | Identidade | O que carrega | Dono |
 | --- | --- | --- | --- |
-| Pessoa | id da pessoa (8 no elenco) | Perfil, setor e se está ativa; o administrador não tem setor | Administrador |
+| Pessoa | id da pessoa (8 no elenco) | Perfil, setor, cargo, avatar e se está ativa; o administrador não tem setor. Leva a marca "primeiro acesso pendente" até entrar com e-mail e senha. O administrador edita nome e cargo; a própria pessoa escolhe a cor do avatar | Administrador |
 | Setor | id do setor (3; o RH fica sem uso) | Teto do mês e reserva | Gestor do setor |
 | Conversa | id da conversa | Os turnos de uma pessoa. Só ela continua; o gestor do setor lê | Pessoa |
 | Turno | id do turno | Pergunta, resposta, rota, modelo e tokens; o texto fica só na conversa | Pessoa |
@@ -18,7 +18,7 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 | Teto | setor + mês | Tokens por mês do setor | Administrador |
 | Reserva | setor + mês | O que o gestor não distribuiu do teto | Gestor |
 | Bônus | pessoa + mês | Tokens extras, válidos só no mês; saem da reserva | Gestor |
-| Registro | um por evento | Quando, quem, setor, rota, motivo, modelo, tokens e custo; sem texto | Administrador |
+| Registro | um por evento | Quando, quem, setor, rota, motivo, modelo, tokens e custo; sem texto. A troca de pessoa pelo atalho também entra, com quem entrou e quem passou a ser visto, e só o administrador a vê | Administrador |
 | Conjunto | passagem 1 e passagem 2 | Perguntas fictícias; fora do uso e dos limites | Autor |
 
 ## Relações
