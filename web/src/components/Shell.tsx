@@ -3,6 +3,7 @@ import { Button, ConfigProvider, Flex, Grid, Layout, Menu, Result, Tabs, Tag, To
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { api, PERFIL_LABEL, type Sessao } from "@/api";
+import { AjudaProvider } from "@/components/Ajuda";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
 import { usePageVariants } from "@/components/motion";
@@ -140,6 +141,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
   const showSider = !mobile || menuOpen;
 
   return (
+    <AjudaProvider>
     <Layout style={{ minHeight: "100vh" }}>
       {showSider && (
         <Sider
@@ -336,5 +338,6 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
 
       {demo && <CastDrawer open={castOpen} current={pessoa.email} onClose={() => setCastOpen(false)} onSwap={onSwap} />}
     </Layout>
+    </AjudaProvider>
   );
 }

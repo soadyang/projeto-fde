@@ -116,7 +116,8 @@ def test_three_profiles_get_the_same_body_in_the_surface_shape(world):
     assert bodies[0] == bodies[1] == bodies[2]
 
     body = json.loads(bodies[0])
-    assert set(body) == {"passos", "rotas", "regra", "frase_seguranca"}
+    # `ajuda` entra com o critério 55 do plano `versao-banca`.
+    assert set(body) == {"ajuda", "passos", "rotas", "regra", "frase_seguranca"}
     assert [passo["id"] for passo in body["passos"]] == PASSOS
     for passo in body["passos"]:
         assert set(passo) == {"id", "titulo", "texto", "pontos"}

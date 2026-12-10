@@ -19,6 +19,7 @@ import { api, ApiError, ModelError, type Conversa, type Cotacao, type LinhaRota,
 import { BarraUso, type ContaLoad } from "@/components/BarraUso";
 import { ConversaSkeleton, Entra, Pergunta, RotaTag, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
+import { Ajuda } from "@/components/Ajuda";
 
 const EMPTY_LIST = "Nenhuma conversa ainda. Escreva a primeira pergunta.";
 const NEW_HINT = "Conversa nova. Escreva a primeira pergunta.";
@@ -461,9 +462,12 @@ export function Chat() {
       <Card style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }} styles={{ body: { flex: 1, minHeight: 0, padding: 0, display: "flex", flexDirection: "column" } }}>
         <Flex align="center" gap={8} style={{ padding: "12px 16px", borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
           {mobile && <Button icon={<UnorderedListOutlined />} aria-label="Abrir a lista de conversas" onClick={() => setPainel(true)} />}
-          <Typography.Title level={4} style={{ margin: 0, flex: 1, minWidth: 0 }} ellipsis>
-            {titulo}
-          </Typography.Title>
+          <Flex align="center" gap={4} style={{ flex: 1, minWidth: 0 }}>
+            <Typography.Title level={4} style={{ margin: 0, minWidth: 0 }} ellipsis>
+              {titulo}
+            </Typography.Title>
+            <Ajuda chave="chat" />
+          </Flex>
           {mobile && <Button icon={<PlusOutlined />} aria-label="Nova conversa" onClick={nova} disabled={ocupado} />}
           <Button icon={<SafetyCertificateOutlined />} onClick={abrirSeguranca} aria-expanded={seguranca !== null} aria-label="Segurança">
             {!mobile && "Segurança"}

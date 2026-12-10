@@ -8,6 +8,7 @@ import { ROTA } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
+import { Ajuda } from "@/components/Ajuda";
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: ModelosData };
 type Modelo = ModelosData["modelos"][number];
@@ -29,9 +30,12 @@ export function Modelos() {
 
   return (
     <>
-      <Typography.Title level={2} style={{ margin: "4px 0 20px", fontWeight: 700 }}>
-        Modelos
-      </Typography.Title>
+      <Flex align="center" gap={6} style={{ margin: "4px 0 20px" }}>
+        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+          Modelos
+        </Typography.Title>
+        <Ajuda chave="modelos" />
+      </Flex>
       {load.kind === "loading" && <ModelosSkeleton />}
       {load.kind === "error" && <BlockError message={load.message} onRetry={fetchModelos} />}
       {load.kind === "ready" && <ModelosView data={load.data} />}

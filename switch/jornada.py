@@ -125,6 +125,79 @@ def _rotas() -> list[dict]:
     ]
 
 
+# A ajuda de cada tela, pelo (i) ao lado do título (porta 4 do plano `versao-banca`). Uma entrada por chave de
+# `web/src/routes.tsx`; o teste falha se faltar uma.
+AJUDA = {
+    "inicio": {
+        "titulo": "Início",
+        "texto": (
+            "O seu mês num lugar só: o limite da rota forte e as perguntas por rota. "
+            f"O gestor vê também a reserva do setor e quem passou de {AVISO_PERCENTUAL}% ou está bloqueado."
+        ),
+    },
+    "chat": {
+        "titulo": "Chat",
+        "texto": (
+            "As suas conversas. Cada pergunta mostra a rota escolhida, o motivo, os tokens e o custo do turno. "
+            "Só a rota forte gasta o limite do mês."
+        ),
+    },
+    "equipe": {
+        "titulo": "Conversas da equipe",
+        "texto": "As conversas das pessoas do seu setor, para ler. O gestor não escreve nelas.",
+    },
+    "limites": {
+        "titulo": "Limites",
+        "texto": (
+            "O limite mensal de tokens na rota forte. O administrador define o teto de cada setor, "
+            "e o gestor distribui esse teto entre as pessoas da equipe."
+        ),
+    },
+    "indicadores": {
+        "titulo": "Indicadores",
+        "texto": (
+            "Os números do mês para a empresa: o custo pelo switch, o custo por turno e por pessoa, "
+            "as pessoas ativas e as rotas certas nos casos de avaliação."
+        ),
+    },
+    "simulador": {
+        "titulo": "Simulador de retorno",
+        "texto": "Quanto o pago por uso custaria no mês contra o preço das licenças. Os valores são simulação e mudam com as premissas.",
+    },
+    "pessoas": {
+        "titulo": "Usuários",
+        "texto": "Quem pode entrar no chat, com perfil e setor. O administrador cadastra e desativa; o gestor de cada setor define o limite.",
+    },
+    "modelos": {
+        "titulo": "Modelos",
+        "texto": "Os três modelos que o switch usa, um por rota: o local, o barato e o forte, com o preço de cada um.",
+    },
+    "uso": {
+        "titulo": "Uso",
+        "texto": "Os tokens e o custo do mês, por rota, e a economia estimada contra mandar toda pergunta para o modelo forte.",
+    },
+    "registros": {
+        "titulo": "Registros",
+        "texto": (
+            "Um evento por pergunta respondida, recusa ou bloqueio, com a rota, o motivo, os tokens e o custo. "
+            "O texto da pergunta, do anexo e da resposta não entra no registro."
+        ),
+    },
+    "como-funciona": {
+        "titulo": "Como funciona",
+        "texto": "O caminho de uma pergunta: a escolha da rota, o limite, o modelo que responde e o que fica no registro.",
+    },
+    "skills": {
+        "titulo": "Skills corporativas",
+        "texto": "Vitrine do que o chat pode ganhar depois. Hoje nada nesta tela age.",
+    },
+    "mcp": {
+        "titulo": "MCP corporativo",
+        "texto": "Vitrine do que o chat pode ganhar depois. Hoje nada nesta tela age.",
+    },
+}
+
+
 def build() -> dict:
     rotas = _rotas()
     recusas = _lista(EVENT_LABEL[kind] for kind in SUMMARY_TYPES if kind != "turn")
@@ -190,6 +263,7 @@ def build() -> dict:
         },
     ]
     return {
+        "ajuda": AJUDA,
         "passos": passos,
         "rotas": rotas,
         "regra": {

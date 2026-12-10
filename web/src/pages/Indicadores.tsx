@@ -17,6 +17,7 @@ import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
+import { Ajuda } from "@/components/Ajuda";
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Painel };
 
@@ -276,9 +277,12 @@ export function Indicadores() {
   return (
     <>
       <Flex vertical gap={4} style={{ margin: "4px 0 20px" }}>
-        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-          Indicadores
-        </Typography.Title>
+        <Flex align="center" gap={6}>
+          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+            Indicadores
+          </Typography.Title>
+          <Ajuda chave="indicadores" />
+        </Flex>
         <Typography.Text type="secondary">{painel ? `${monthLabel(painel.month)}, mês corrente` : "Mês corrente"}</Typography.Text>
         {painel && (
           <Flex align="center" gap={6}>

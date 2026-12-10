@@ -464,15 +464,17 @@ Componentes e props, conferidos em 09/12/2026 nos tipos instalados de `web/node_
 | `Menu`: `items` | `menu/menu.d.ts:70`; já em uso em `web/src/components/Shell.tsx:137` |
 | `Tabs`: `items`, `activeKey`, `onChange` | `tabs/index.d.ts:68`; `@rc-component/tabs/es/Tabs.d.ts:12-23` |
 | `Tooltip`: `title`, `placement` | `tooltip/index.d.ts:60,85`; já em uso em `web/src/components/Turno.tsx:39` |
+| `Tooltip`: `open`, `onOpenChange` (S9) e `trigger` | `tooltip/index.d.ts:37,39`; `trigger` vem de `@rc-component/tooltip/lib/Tooltip.d.ts:10` por `tooltip/index.d.ts:33`; conferidos em 10/12/2026 |
 | `Popover`: `title`, `content` | `popover/index.d.ts:18-19` |
 | `Drawer`: `title`, `size`, `onClose` | `drawer/DrawerPanel.d.ts:46,49,61`; `open` já em uso em `web/src/components/CastDrawer.tsx` |
 | `Tag`: `color`, `variant`, `icon` | `tag/index.d.ts:29-30`; já em uso em `web/src/pages/Inicio.tsx:203-207` |
 | `Progress`: `percent`, `strokeColor` | `progress/progress.d.ts:41-42,60` |
 | `Input`: `allowClear`, `prefix` | `@rc-component/input/es/interface.d.ts:30`; `prefix` já em uso na busca do chat |
 | `DatePicker`: `picker="month"` | `@rc-component/picker/lib/interface.d.ts:235` |
-| `Collapse`: `activeKey`, `onChange` | `collapse/Collapse.d.ts:25,35`; `items` a conferir no mesmo arquivo antes de usar |
+| `Collapse`: `activeKey`, `onChange` | `collapse/Collapse.d.ts:25,35`; `items` conferido em 10/12/2026 em `collapse/Collapse.d.ts:24` e usado na S8 |
 | `Segmented`: `options` | `segmented/index.d.ts:37` |
 | Ícones `StopOutlined`, `WarningOutlined`, `RocketOutlined` | já em uso em `web/src/pages/Limites.tsx:177-185` e `web/src/components/BarraUso.tsx:37` |
 | `InfoCircleOutlined`, `MenuFoldOutlined`, `MenuUnfoldOutlined`, `SafetyCertificateOutlined` | conferidos em 10/12/2026 em `web/node_modules/@ant-design/icons/lib/icons/*.d.ts` |
+| `AppstoreOutlined`, `SettingOutlined` (S8), `ArrowLeftOutlined` e `SearchOutlined` (S10) | `AppstoreOutlined`, `SettingOutlined` e `ArrowLeftOutlined` conferidos em 10/12/2026 em `web/node_modules/@ant-design/icons/lib/icons/*.d.ts`; `SearchOutlined` já em uso em `web/src/pages/Chat.tsx` |
 
 `motion` 13.4.4: só o `layoutId` já em uso em `web/src/components/Shell.tsx:95`. Nenhum gráfico nesta rodada.

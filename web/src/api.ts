@@ -282,7 +282,11 @@ export type FiltroRegistros = { event_type: TipoRegistro | null; route: Rota | n
 export type Rota = "numero" | "simples" | "forte";
 
 /** "Como funciona": o mesmo corpo para os três perfis, com as frases já escritas pelo `switch` (porta 1). */
+/** A ajuda de cada tela, por chave de rota (porta 4 do plano `versao-banca`). */
+export type AjudaTelas = Record<string, { titulo: string; texto: string }>;
+
 export type ComoFunciona = {
+  ajuda: AjudaTelas;
   passos: { id: "pergunta" | "rota" | "limite" | "modelo" | "registro" | "resposta"; titulo: string; texto: string; pontos: string[] }[];
   rotas: { id: Rota; nome: string; quando: string; motivos: string[]; responde: string; onde: "maquina" | "fora"; gasta_limite: boolean; limite: string }[];
   regra: { simples_max_caracteres: number; palavras_exemplo: string[]; aviso_percentual: number; bloqueio_percentual: number };

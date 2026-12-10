@@ -3,11 +3,12 @@ import { Card, Col, Flex, Row, Tag, Typography, theme } from "antd";
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion";
 import { tint } from "@/theme/accents";
+import { Ajuda } from "@/components/Ajuda";
 
 type Exemplo = { icon: ReactNode; texto: string };
 
 /** Tela estática da vitrine: não chama a API e nada nela age (PRD:46, 88-89). "MCP corporativo" usa a mesma composição. */
-export function Vitrine({ titulo, abertura, exemplos, fecho }: { titulo: string; abertura: string; exemplos: Exemplo[]; fecho: string }) {
+export function Vitrine({ chave, titulo, abertura, exemplos, fecho }: { chave: "skills" | "mcp"; titulo: string; abertura: string; exemplos: Exemplo[]; fecho: string }) {
   const { token } = theme.useToken();
   return (
     <Flex vertical gap={24}>
@@ -16,6 +17,7 @@ export function Vitrine({ titulo, abertura, exemplos, fecho }: { titulo: string;
           <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
             {titulo}
           </Typography.Title>
+          <Ajuda chave={chave} />
           <Tag variant="filled" style={{ margin: 0, borderRadius: 999, fontWeight: 600, background: token.colorPrimary, color: token.colorTextLightSolid }}>
             Em breve
           </Tag>
@@ -60,6 +62,7 @@ export function Vitrine({ titulo, abertura, exemplos, fecho }: { titulo: string;
 export function Skills() {
   return (
     <Vitrine
+      chave="skills"
       titulo="Skills corporativas"
       abertura="Uma skill é uma instrução que a empresa escreve uma vez para o chat repetir uma tarefa sempre do mesmo jeito."
       exemplos={[

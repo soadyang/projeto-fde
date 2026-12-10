@@ -26,6 +26,7 @@ import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
+import { Ajuda } from "@/components/Ajuda";
 
 const ESPERA_MS = 400; // A3: recalcula 400 ms depois da última tecla, ou no Enter
 const PROXIMO_PASSO = "O arquivo da medição não foi lido. Sem ele o simulador não calcula.";
@@ -491,9 +492,12 @@ function Cabecalho() {
   return (
     <Flex vertical gap={4} style={{ margin: "4px 0 20px" }}>
       <Flex align="center" gap={10} wrap>
-        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-          Simulador de retorno
-        </Typography.Title>
+        <Flex align="center" gap={6}>
+          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+            Simulador de retorno
+          </Typography.Title>
+          <Ajuda chave="simulador" />
+        </Flex>
         <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }} data-testid="tag-simulacao">
           Simulação
         </Tag>

@@ -7,6 +7,7 @@ import { ROTA } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
+import { Ajuda } from "@/components/Ajuda";
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Jornada };
 type RotaInfo = Jornada["rotas"][number];
@@ -29,9 +30,12 @@ export function ComoFunciona({ embutido = false }: { embutido?: boolean }) {
   return (
     <>
       {!embutido && (
-        <Typography.Title level={2} style={{ margin: "4px 0 20px", fontWeight: 700 }}>
-          Como funciona
-        </Typography.Title>
+        <Flex align="center" gap={6} style={{ margin: "4px 0 20px" }}>
+          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+            Como funciona
+          </Typography.Title>
+          <Ajuda chave="como-funciona" />
+        </Flex>
       )}
       {load.kind === "loading" && <JornadaSkeleton />}
       {load.kind === "error" && <BlockError message={load.message} onRetry={fetchJornada} />}

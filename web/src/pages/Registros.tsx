@@ -10,6 +10,7 @@ import { tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
 import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
+import { Ajuda } from "@/components/Ajuda";
 
 // Frases do plano (critérios 8, 9 e 13, A3): a banca lê estas.
 const SEM_TEXTO = "O texto das conversas não entra no registro.";
@@ -447,9 +448,12 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
     <>
       <Flex justify="space-between" align="flex-end" wrap gap={12} style={{ margin: "4px 0 20px" }}>
         <Flex vertical gap={2}>
-          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-            Registros
-          </Typography.Title>
+          <Flex align="center" gap={6}>
+            <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+              Registros
+            </Typography.Title>
+            <Ajuda chave="registros" />
+          </Flex>
           <Typography.Text type="secondary">
             {month ? `${month}, mês corrente` : "Mês corrente"} · {alcance(pessoa)}
           </Typography.Text>

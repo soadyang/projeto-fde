@@ -8,6 +8,7 @@ import { MarcaDesativada } from "@/components/Desativada";
 import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
+import { Ajuda } from "@/components/Ajuda";
 
 const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
@@ -321,9 +322,12 @@ export function Uso({ perfil }: { perfil: Perfil }) {
     <>
       <Flex justify="space-between" align="flex-end" wrap gap={12} style={{ margin: "4px 0 20px" }}>
         <div>
-          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-            Uso
-          </Typography.Title>
+          <Flex align="center" gap={6}>
+            <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+              Uso
+            </Typography.Title>
+            <Ajuda chave="uso" />
+          </Flex>
           <Typography.Text type="secondary">{month ? `${month}, mês corrente` : "Mês corrente"}</Typography.Text>
         </div>
       </Flex>

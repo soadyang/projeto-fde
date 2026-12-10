@@ -5,6 +5,7 @@ import { api, ApiError, type ConversaEquipe, type Equipe as EquipeData } from "@
 import { MarcaDesativada } from "@/components/Desativada";
 import { ConversaSkeleton, Entra, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
+import { Ajuda } from "@/components/Ajuda";
 
 // Frases do plano (critérios 16, 17 e 18, A5): o teste e a banca leem estas.
 const ESCOLHA = "Escolha uma conversa para ler.";
@@ -172,9 +173,12 @@ export function Equipe() {
               </>
             )}
             {(aberta === null || aberta.kind === "error") && (
-              <Typography.Title level={4} style={{ margin: 0 }} ellipsis>
-                {TITULO}
-              </Typography.Title>
+              <Flex align="center" gap={4}>
+                <Typography.Title level={4} style={{ margin: 0 }} ellipsis>
+                  {TITULO}
+                </Typography.Title>
+                <Ajuda chave="equipe" />
+              </Flex>
             )}
           </Flex>
         </Flex>

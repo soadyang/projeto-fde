@@ -8,6 +8,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { BlockError, monthLabel } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
+import { Ajuda } from "@/components/Ajuda";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const errorText = (failure: unknown) => (failure instanceof ApiError ? failure.message : "Não foi possível concluir agora.");
@@ -134,9 +135,12 @@ function Resumo({ titulo, resumo, aviso, index = 0 }: { titulo: ReactNode; resum
 function PageTitle({ subtitle }: { subtitle: string }) {
   return (
     <div style={{ margin: "4px 0 20px" }}>
-      <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-        Limites
-      </Typography.Title>
+      <Flex align="center" gap={6}>
+        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+          Limites
+        </Typography.Title>
+        <Ajuda chave="limites" />
+      </Flex>
       <Typography.Text type="secondary">{subtitle}</Typography.Text>
     </div>
   );

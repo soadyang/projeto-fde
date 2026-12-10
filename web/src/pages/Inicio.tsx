@@ -9,6 +9,7 @@ import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
 import { go } from "@/routes";
 import { tint } from "@/theme/accents";
 import { useThemeState } from "@/theme/theme-context";
+import { Ajuda } from "@/components/Ajuda";
 
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: InicioData };
 
@@ -44,9 +45,12 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
     <>
       <Flex justify="space-between" align="flex-end" wrap gap={12} style={{ margin: "4px 0 20px" }}>
         <div>
-          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-            Início
-          </Typography.Title>
+          <Flex align="center" gap={6}>
+            <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+              Início
+            </Typography.Title>
+            <Ajuda chave="inicio" />
+          </Flex>
           <Typography.Text type="secondary">{month ? `${month}, mês corrente` : "Mês corrente"}</Typography.Text>
         </div>
         <Flex gap={8} wrap>

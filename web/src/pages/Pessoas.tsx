@@ -6,6 +6,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
+import { Ajuda } from "@/components/Ajuda";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const errorText = (failure: unknown) => (failure instanceof ApiError ? failure.message : "Não foi possível concluir agora.");
@@ -21,9 +22,12 @@ function Cabecalho({ onNova, pronta }: { onNova: () => void; pronta: boolean }) 
   return (
     <Flex justify="space-between" align="flex-end" wrap gap={12} style={{ margin: "4px 0 20px" }}>
       <div>
-        <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-          Pessoas
-        </Typography.Title>
+        <Flex align="center" gap={6}>
+          <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
+            Pessoas
+          </Typography.Title>
+          <Ajuda chave="pessoas" />
+        </Flex>
         <Typography.Text type="secondary">Quem pode entrar no chat, com perfil e setor. O gestor de cada setor define o limite.</Typography.Text>
       </div>
       <Button type="primary" icon={<UserAddOutlined />} onClick={onNova} disabled={!pronta}>

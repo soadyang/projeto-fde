@@ -4,6 +4,7 @@ import { Vitrine } from "@/pages/Skills";
 export function Mcp() {
   return (
     <Vitrine
+      chave="mcp"
       titulo="MCP corporativo"
       abertura="MCP é o padrão que liga o chat aos sistemas da empresa, para a resposta consultar o dado onde ele está."
       exemplos={[
