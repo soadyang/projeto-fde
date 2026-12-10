@@ -1,0 +1,80 @@
+# Changelog
+
+O que mudou no chat corporativo com switch, por data, de 25/11 a 12/12/2026. O motivo de cada decisão está em [.specs/STATE.md](.specs/STATE.md).
+
+## v1.0 · 12/12/2026
+
+A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
+
+- Chat individual com conversas separadas, entrada com e-mail e senha e três perfis fixos: colaborador, gestor de setor e administrador.
+- Três rotas por pergunta: número (CPF ou CNPJ formatado, respondida na máquina), simples (pedido curto e direto, modelo barato de fora) e forte (o resto, o único que gasta o limite).
+- Teto por setor, limite por pessoa, bônus do mês, aviso aos 80% e bloqueio da rota forte aos 100%.
+- Uso, registro, indicadores, simulador de retorno, cadastro de pessoas, pesquisa, tela de modelos, "Como funciona" e as telas de vitrine de skills e MCP.
+- Custo em dólar e, com a cotação informada, em real.
+- Documentos da banca em `docs/01` a `docs/06`, com o relatório de impacto e o ROI em três cenários.
+
+## 10/12/2026
+
+- Relatório de impacto em uma página, com ROI e payback em três cenários de adoção e um teste que refaz a conta (`docs/05-relatorio-de-impacto.md`).
+- README nas nove seções, com o "Como rodar" da entrada com senha.
+- Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.
+- Cotação desta versão: R$ 5,6696 por dólar, fechamento de 09/12/2026.
+
+## 09/12/2026
+
+- Uso de preparação: banco novo, preenchido só pela tela, com os modelos de verdade. 17 turnos nas três rotas e os seis estados da demonstração.
+- Teste que confere que modelos e setores somam o custo da empresa em "Uso".
+- Testes manuais do autor como colaborador, gestor e administrador, e o plano da versão da banca.
+
+## 08/12/2026
+
+- Pesquisa nas próprias conversas.
+- Página "Como funciona", com o caminho de uma pergunta e as três rotas, escrita pelo switch.
+- Tela de modelos, só de leitura.
+- Telas de vitrine "Skills corporativas" e "MCP corporativo", marcadas "Em breve".
+- Cadastro de pessoas: revisão e passe de correção. A suíte deixa de abrir o banco da demonstração.
+- "Uso" com a frase de 100% para quem passou do limite e os turnos por rota de cada pessoa.
+
+## 07/12/2026
+
+- Bônus: o gestor zera o limite de uma pessoa.
+- Simulador de retorno.
+- Tela inicial do colaborador e do gestor.
+- Cadastro de pessoas: o administrador cria e desativa pessoas.
+- Conferência do projeto inteiro contra o PRD.
+
+## 04/12/2026
+
+- Leitura das conversas do setor pelo gestor, com aviso fixo no chat do colaborador.
+- Registro em tela própria para os três perfis.
+- Bônus do gestor a partir da reserva e teto do mês subido pelo administrador.
+- Modelo da rota de número carregado na subida; resposta formatada no chat.
+- Movimento reduzido respeitado e erro por bloco nas telas.
+
+## 03/12/2026
+
+- Núcleo do chat novo: entrada com senha, conversas separadas nas três rotas, limite na rota forte, tela "Limites" e painel de indicadores com os 22 casos de avaliação.
+- Colaborador e gestor passam a ver o próprio custo, em dólar e em real.
+- Economia estimada na página de uso.
+- Identidade visual própria, em preto, amarelo e branco, registrada no `DESIGN.md`.
+
+## 02/12/2026
+
+- PRD atualizado: chat individual e privado, interface feita neste projeto, tag em 12/12.
+- O chat de terceiros da primeira versão sai, e a interface recomeça em React com Ant Design.
+- Repositório independente no GitHub, com README, `.env.example` e testes a cada envio.
+
+## 30/11/2026
+
+- Medição de 30/11: R$ 2,79 (US$ 0,492972) com tudo no modelo forte e R$ 1,07 (US$ 0,188126) pelo switch.
+- A rota simples fica no modelo barato de fora, depois do julgamento de qualidade.
+
+## 29/11/2026
+
+- Switch com três rotas, página de uso do administrador e medição das duas passagens com o ponto de empate.
+- Teto por setor, aviso aos 80%, bloqueio da rota forte aos 100%, economia estimada, registro por perfil e bônus do mês.
+- Rota simples movida para o modelo barato de fora; ela não gasta o limite.
+
+## 25/11/2026
+
+- Recorte do projeto fechado no PRD: a troca de licenças por um chat pago por uso, com a comparação de custo como evidência.

@@ -1,0 +1,67 @@
+# Glossário e registro de decisão
+
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito, vale o [PRD](../.prd/chat-corporativo-com-switch.md). O registro completo, com o motivo de cada decisão, está em [.specs/STATE.md](../.specs/STATE.md).
+
+## Glossário
+
+| Termo | Significado neste projeto |
+| --- | --- |
+| Switch | Componente que escolhe uma de três rotas para cada pergunta |
+| Rota de número | Pergunta, anexo ou conversa com CPF ou CNPJ formatado. Respondida na máquina; o texto não sai; não gasta limite |
+| Rota simples | Pedido curto e direto, sem esse número. Respondida pelo modelo barato de fora; não gasta limite. "Curto e direto" é padrão do autor |
+| Rota forte | Qualquer outra pergunta, inclusive contrato sem número. Respondida por modelo de fora, pago por uso; gasta limite |
+| Modelo local, barato e forte | Os três modelos do projeto: o local responde a rota de número, o barato a simples e o forte a forte |
+| Modelo barato | Modelo de fora, pago por uso, da rota simples desde o julgamento de 29/11. Não gasta o limite |
+| Turno | Uma pergunta e a sua resposta, com rota, modelo, tokens e custo |
+| Token | Unidade de consumo medida e cobrada |
+| Limite | Tokens por mês de cada pessoa. Só a rota forte gasta |
+| Teto | Tokens por mês de um setor, definidos pelo administrador. Não há teto para a empresa toda |
+| Reserva do setor | O que o gestor não distribuiu do teto |
+| Bônus | Extra que vale só no mês: da pessoa (gestor, tirado da reserva) ou do setor (administrador sobe o teto) |
+| Entrada | A pessoa entra com e-mail e senha. Na demonstração há um atalho que troca de pessoa entre as do elenco |
+| Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
+| Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas; o gestor do setor lê, e o administrador não |
+| Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado |
+| Conjunto | Perguntas fictícias para medir custo e qualidade. Fora da página de uso e dos limites |
+| Passagem | Uma execução inteira do conjunto: a 1 toda no modelo forte, a 2 pelo switch |
+| Ponto de empate | Tokens por pessoa por mês em que o pago por uso custa o mesmo que a licença. Sem preço de máquina, a conta não divide nada por 200 |
+| Cotação | Valor do dólar em reais informado por quem instala, não buscado num serviço de fora. Nesta versão, R$ 5,6696 (fechamento de 09/12/2026, Investing.com). O real aparece em destaque, com a palavra "estimado", e o dólar ao lado |
+| ROI | (realizado − implantação − operar) ÷ (implantação + operar), em 12 meses. O realizado tira do ganho anunciado o baseline e aplica a captura |
+| Economia estimada | Na rota de número, o que os tokens da máquina custariam no forte. Na rota simples, a diferença entre o preço do forte e o do barato. Sempre com a palavra "estimado" |
+| Frase de segurança | A única garantia: CPF ou CNPJ formatado fica na máquina. Não cita lei |
+| Núcleo e fila | O núcleo não sai; a fila sai na ordem do corte |
+| Tag | Versão de 12/12/2026 que a banca avalia |
+
+## Registro de decisão
+
+| Data | Decisão | Quem | Estado |
+| --- | --- | --- | --- |
+| 25/11/2026 | Construir o recorte menor | Yang Oliveira | Fechada |
+| 25/11/2026 | A troca descrita no problema passa a ser o projeto; a comparação de custo é a evidência | Yang Oliveira | Fechada |
+| 25/11/2026 | Três perfis fixos; elenco de 8 pessoas em 3 setores | Yang Oliveira | Fechada |
+| 25/11/2026 | Três modelos: local, forte e barato de reserva | Yang Oliveira | Fechada |
+| 25/11/2026 | A única garantia é a frase de segurança; nada de detectar outros dados sensíveis | Yang Oliveira | Fechada |
+| 25/11/2026 | Núcleo e fila; núcleo pronto em 04/12; fila cortada em 09/12; nada novo depois | Yang Oliveira | Datas substituídas em 02/12 |
+| 29/11/2026 | A resposta da rota simples dada na máquina não serve. A rota fica no modelo barato de fora e não gasta o limite. Mantida em 30/11 | Yang Oliveira | Fechada |
+| 29/11/2026 | Não há máquina da empresa a precificar. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 | Yang Oliveira | Fechada |
+| 29/11/2026 | Anexo que não é PDF de texto é recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo | Yang Oliveira | Fechada |
+| 02/12/2026 | A interface é refeita por inteiro neste projeto. O chat é individual e privado; o gestor lê as conversas do próprio setor e o administrador não lê nenhuma | Yang Oliveira | Fechada |
+| 02/12/2026 | Revisão em 08/12, corte da fila e tag em 12/12, teste e ensaio em 13 e 14/12, banca em 15/12 | Yang Oliveira | Fechada |
+| 02/12/2026 | Entram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a tela de modelos, a página "Como funciona" e as telas de vitrine | Yang Oliveira | Fechada |
+| 02/12/2026 | As metas dos indicadores foram fixadas depois da medição de 30/11 | Yang Oliveira | Fechada |
+| 02/12/2026 | O repositório é privado, com leitura para a banca até 18/12/2026 | Yang Oliveira | Fechada |
+| 09/12/2026 | O autor assina as seis entregas; o dono do processo é o Administrador da empresa fictícia, como papel | Yang Oliveira | Fechada |
+| Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira | Padrão do autor |
+| 02/12/2026 | Primeira entrada, sem conversas: a pessoa vê a lista vazia e o campo de pergunta | Yang Oliveira | Fechada |
+| 03/12/2026 | Colaborador e gestor veem o próprio custo; com a cotação informada, o custo sai também em real | Yang Oliveira | Fechada |
+| 09/12/2026 | O banco da demonstração é novo e preenchido só pela tela, no uso de preparação | Yang Oliveira | Fechada |
+| 09/12/2026 | O projeto é um produto: implantação de US$ 6.000 uma vez e sustentação de US$ 400 por mês; os tokens, a empresa paga ao provedor | Yang Oliveira | Fechada |
+| 09/12/2026 | O ROI usa o realizado, em 12 meses e três cenários de adoção, com cada premissa escrita como hipótese | Yang Oliveira | Fechada |
+| 09/12/2026 | Com a cotação informada, o real vem em destaque e o dólar ao lado | Yang Oliveira | Fechada |
+| 09/12/2026 | A barra do limite é azul abaixo de 50%, laranja de 50% a 79% e vermelha a partir de 80% | Yang Oliveira | Fechada |
+| 09/12/2026 | Os casos de avaliação ganham categoria, gravidade, origem e critério, e os novos vêm só de falha observada | Yang Oliveira | Fechada |
+| 10/12/2026 | A cotação desta versão é R$ 5,6696, fechamento de 09/12/2026, Investing.com | Yang Oliveira | Fechada |
+
+## Escopo antigo, que não vale
+
+O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo, e das duas primeiras ficam só as telas de vitrine. Em 02/12 saíram também o histórico compartilhado do setor e o chat de terceiros da primeira versão. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.

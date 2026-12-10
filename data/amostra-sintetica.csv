@@ -1,0 +1,21 @@
+id,conversa,pergunta,tem_anexo,rota,modelo,tokens_entrada,tokens_saida,custo_usd
+q01,nota,Qual a diferença entre nota de débito e crédito?,não,simples,cheap-gemini,12,859,0.001292
+q02,nota,E o prazo de emissão?,não,simples,cheap-gemini,19,933,0.001404
+q03,nota,Confira o CPF 123.456.789-00 do fornecedor.,não,numero,local-qwen,72,385,0.000000
+q04,nota,Resuma em uma frase.,não,numero,local-qwen,78,105,0.000000
+q05,contrato,Leia o contrato e liste as cláusulas de rescisão.,não,forte,strong-gemini,43,156,0.003292
+q06,contrato,Qual o prazo de aviso?,não,simples,cheap-gemini,19,284,0.000431
+q07,contrato,Liste os prazos deste anexo.,sim,forte,strong-gemini,79,366,0.007636
+q08,cnpj,O CNPJ 12.345.678/0001-99 está ativo?,não,numero,local-qwen,55,251,0.000000
+q09,cnpj,Qual a situação cadastral?,não,numero,local-qwen,61,322,0.000000
+q10,cnpj,Pode resumir em uma linha?,não,numero,local-qwen,70,92,0.000000
+q11,avulsas,Como peço uma segunda via de boleto?,não,simples,cheap-gemini,11,764,0.001149
+q12,avulsas,O que é uma nota fiscal de serviço?,não,simples,cheap-gemini,20,659,0.000994
+q13,avulsas,Qual o horário do expediente?,não,simples,cheap-gemini,26,622,0.000940
+q14,avulsas,Revise este contrato e aponte riscos trabalhistas.,não,forte,strong-gemini,67,1360,0.027468
+q15,avulsas,"Quero uma lista do que olhar primeiro quando eu chegar: os comprovantes pagos, os que ainda estão em aberto, os recibos soltos na gaveta e os e-mails do fornecedor, na ordem em que eu devo pegar cada um, com uma linha por item e espaço para eu anotar o que falta pedir ao colega da mesa ao lado.",não,forte,strong-gemini,140,1853,0.037620
+q16,avulsas,Elabore um parecer sobre a cláusula de confidencialidade.,não,forte,strong-gemini,154,1566,0.031936
+q17,avulsas,Compare as duas propostas de fornecedor.,não,forte,strong-gemini,162,1601,0.032668
+q18,avulsas,Preciso de um plano detalhado de férias do time.,não,forte,strong-gemini,174,1876,0.038216
+q19,avulsas,O cadastro antigo tem o CPF 987.654.321-00.,não,numero,local-qwen,222,823,0.000000
+q20,reescrever,Reescreva o documento em linguagem simples.,não,forte,strong-gemini,40,146,0.003080

@@ -1,10 +1,10 @@
 # **Business case e plano de adoção · Chat corporativo com switch**
 
-Versão de 02/12/2026, alinhada ao PRD atualizado nesse dia. Autor: Yang Oliveira. Este documento junta o business case do projeto e o plano de adoção nos sete campos da aula 9\. A empresa do projeto é fictícia e não tem uso medido, então não há nenhum resultado de adoção: o que segue define como a adoção seria planejada e medida. Valores ainda não medidos aparecem como \[a medir\]; o que é proposta minha aparece como "proposta".
+Versão de 10/12/2026, alinhada ao PRD de 02/12/2026. Autor: Yang Oliveira. Este documento junta o business case do projeto e o plano de adoção em sete campos. A empresa do projeto é fictícia, e o único uso medido é o do elenco da demonstração: o que segue define como a adoção seria planejada e medida numa empresa real. O que é proposta minha aparece como "proposta".
 
 ## **1\. Resumo do business case**
 
-**Decisão que o case sustenta:** trocar licenças individuais de IA (US\$ 20 a 30 por usuário por mês, preço de tabela) por um chat interno com três rotas. A rota forte e a rota simples são pagas por uso. A rota de número roda no computador pessoal do autor. O case mostra até que uso por pessoa o pago por uso custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir o uso. Não afirma que a empresa economiza. Não há preço de máquina da empresa nessa conta.
+**Decisão que o case sustenta:** trocar licenças individuais de IA (US\$ 20 a 30 por usuário por mês, preço de tabela) por um chat interno com três rotas. A rota forte e a rota simples são pagas por uso. A rota de número roda no computador pessoal do autor. O case mostra até que uso por pessoa o pago por uso custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir o uso. O retorno projetado, com ROI de 50,5% em 12 meses no cenário base de 60% de adoção e cada premissa escrita como hipótese, está em `docs/05-relatorio-de-impacto.md`. Não há preço de máquina da empresa nessa conta.
 
 | Item | Situação |
 | :---- | :---- |
@@ -53,28 +53,28 @@ Proposta de leitura, a validar. O projeto é fictício; os papéis vêm do PRD.
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Administrador (tecnologia) | Alta | Alto | Tempo para operar tetos e custo | Visão do custo da empresa toda | Mostrar a página de uso e o ponto de empate |
 | Gestor de setor | Média | Alto | Liberdade de uso sem limite | Controle do consumo do próprio setor | Treinar a distribuição de limite e bônus |
-| Colaborador | Baixa | Alto | A ferramenta individual de que já gosta | Vê os próprios tokens e o próprio limite, sem valor em dinheiro | Explicar as três rotas e o limite antes da troca |
-| Quem paga a conta (a definir) | Alta | Médio | Previsibilidade da licença fixa | Custo atrelado ao uso | Entregar o relatório de impacto, com a faixa de empate |
+| Colaborador | Baixa | Alto | A ferramenta individual de que já gosta | Vê os próprios tokens, o próprio limite e o próprio custo | Explicar as três rotas e o limite antes da troca |
+| Quem paga a conta (o patrocinador, numa empresa real) | Alta | Médio | Previsibilidade da licença fixa | Custo atrelado ao uso | Entregar o relatório de impacto, com a faixa de empate |
 
 ### **2.4 Champion e enablement**
 
 O projeto não tem usuários reais; o desenho abaixo vale para uma empresa real e é proposta minha.
 
-> * **Quem:** um gestor de setor por onda, escolhido pelo uso do setor. Nome: \[a definir\]  
-> * **Tempo protegido:** \[a definir com a chefia do champion\]  
-> * **Canal de dúvidas:** \[a definir: canal do time de tecnologia\]  
+> * **Quem:** o gestor do setor de cada onda, escolhido pelo uso do setor. Proposta  
+> * **Tempo protegido:** duas horas por semana no primeiro mês da onda, combinadas com a chefia do champion. Proposta  
+> * **Canal de dúvidas:** o canal de chamados do time de tecnologia da empresa. Proposta  
 > * **Cola:** uma página com as três rotas, o que significa o aviso de 80%, o que fazer ao chegar a 100% e a frase de segurança
 
 ### **2.5 Métricas de adoção**
 
-O PRD deixa evolução no tempo fora do escopo e a empresa é fictícia, então as métricas de adoção ficam definidas e quase todas sem valor. Três delas aparecem também no painel de indicadores do produto, com baseline, meta e valor medido. As metas foram fixadas em 02/12/2026, depois da medição de 30/11.
+O PRD deixa evolução no tempo fora do escopo e a empresa é fictícia, então as métricas de adoção ficam definidas, e só as do elenco têm valor medido (uso de preparação de 09/12/2026). Três delas aparecem também no painel de indicadores do produto, com baseline, meta e valor medido. As metas foram fixadas em 02/12/2026, depois da medição de 30/11.
 
 | Métrica | Como medir | Linha de base | Fonte |
 | :---- | :---- | :---- | :---- |
-| Uso no fluxo | Pessoas com pelo menos um turno no mês, e turnos por pessoa | Zero, porque o chat novo ainda não foi usado. Meta: seis das sete pessoas do elenco que têm chat | Registro de turnos |
-| Rejeição | Pedidos de bônus ou de aumento de limite por pessoa | \[a medir\] | Gestor |
-| Tempo de revisão | Tempo do gestor para distribuir limites no início do mês | \[a medir\] | Gestor |
-| Volta ao processo antigo | Pedidos de licença individual depois da troca | \[a medir\] | Administrador |
+| Uso no fluxo | Pessoas com pelo menos um turno no mês, e turnos por pessoa | Zero antes do chat novo. Meta: seis das sete pessoas do elenco que têm chat. Medido em 09/12/2026: 6 de 7 | Registro de turnos |
+| Rejeição | Pedidos de bônus ou de aumento de limite por pessoa | Sem medida: mede-se no piloto | Gestor |
+| Tempo de revisão | Tempo do gestor para distribuir limites no início do mês | Sem medida: mede-se no piloto | Gestor |
+| Volta ao processo antigo | Pedidos de licença individual depois da troca | Sem medida: mede-se no piloto | Administrador |
 | Resultado contra baseline | Custo por pessoa contra a licença de US\$ 20 a 30, pelo ponto de empate | Licença de tabela. Meta: até US\$ 10 por pessoa no mês, metade da licença mais barata | Passagens 1 e 2 e o custo real do elenco no mês. A página mostra "custo da máquina não incluído" |
 | Proteção | Turnos com CPF ou CNPJ formatado respondidos por modelo de fora | Nenhum aceito | Contagem do registro e painel de evals |
 
@@ -91,8 +91,8 @@ Proposta; o elenco do projeto tem 8 pessoas em 3 setores, sendo que o terceiro f
 ### **2.7 Rito de feedback**
 
 > * **Frequência:** revisão mensal do uso e do custo, na virada do mês  
-> * **Canal:** \[a definir\]  
-> * **Dono interno depois do handover:** \[a definir\]. O projeto termina na banca de 15/12/2026 e não tem equipe interna para receber; por isso o dono fica em aberto no case documentado
+> * **Canal:** a reunião mensal do rito, conduzida pelo Administrador com os gestores  
+> * **Dono interno depois do handover:** o Administrador da empresa, como papel. O runbook, com o rito e três alertas, está na seção Handover do README
 
 ## **3\. Riscos e premissas**
 
@@ -105,6 +105,5 @@ Proposta; o elenco do projeto tem 8 pessoas em 3 setores, sendo que o terceiro f
 
 ## **4\. Pendências para fechar**
 
-> * As duas passagens e o ponto de empate já estão na medição de 30/11. Os \[a medir\] que restam são de adoção, e a empresa é fictícia  
-> * Decidir quem seria o champion e o dono interno numa empresa real  
-> * Confirmar com a coordenação se o plano de adoção entra como entrega ou como parte do case
+> * As duas passagens e o ponto de empate estão na medição de 30/11, e o uso do elenco no uso de preparação de 09/12. As métricas de adoção que faltam só se medem num piloto real  
+> * Escolher o champion de cada onda numa empresa real
