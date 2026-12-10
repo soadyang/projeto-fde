@@ -1,6 +1,6 @@
 # Versão da banca, R3c: a pessoa muda de setor e de perfil, e envia a própria imagem
 
-**Approved**:
+**Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -267,14 +267,14 @@ Nada do showcase é importado; `showcase/src/data.ts` e `showcase/src/mocks/` n�
 | Conversas de quem foi gestor | Continuam só dela; a conversa guarda o perfil de quem a criou, preenchido uma vez nas que já existem | Resposta 18 | y |
 | Um gestor por setor | Vale ao criar, promover e mover; gestor desativado não conta | Resposta 19 | y |
 | Quem saiu, em "Uso" | Nos dois setores, marcada no antigo | Resposta 20 | y |
-| Conversa de outro perfil, no mesmo setor | Também fica só para leitura: quem deixa de ser gestor não continua, como colaborador, uma conversa que o gestor novo não lê | Sem isso a resposta 18 abriria um caminho para conversa de colaborador que ninguém lê; o PRD diz que ela "fica com as conversas", e ela as lê | n |
-| Conversa de quem hoje é administrador, no preenchimento | Recebe `'colaborador'` | O banco medido não tem conversa de administrador; se houver noutro banco, o padrão é o que mantém a leitura do gestor | n |
-| Pessoa desativada | Não muda de setor nem de perfil; nome e cargo sim | A desativação já devolveu o limite; mover quem não entra não muda nada para ninguém | n |
-| O bônus do mês na mudança | As linhas do mês são apagadas | "O limite e o bônus dela voltam para a reserva" (PRD); manter a linha faria o bônus voltar sozinho | n |
-| As sessões na mudança | Continuam; o perfil e o setor são lidos a cada pedido | É como o `switch` já lê perfil e setor (`switch/store.py:176-192`) | n |
-| Metadados da imagem | Ficam no arquivo como vieram; a imagem só é servida a quem tem sessão | Tirar metadados pede biblioteca nova; a tela diz para não enviar foto com dado que a pessoa não quer mostrar | n |
-| Estouro de tamanho | 413 para tamanho e 422 para tipo | São recusas diferentes para quem envia | n |
-| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S5 | AD-004 | n |
+| Conversa de outro perfil, no mesmo setor | Também fica só para leitura: quem deixa de ser gestor não continua, como colaborador, uma conversa que o gestor novo não lê | Sem isso a resposta 18 abriria um caminho para conversa de colaborador que ninguém lê; o PRD diz que ela "fica com as conversas", e ela as lê | y |
+| Conversa de quem hoje é administrador, no preenchimento | Recebe `'colaborador'` | O banco medido não tem conversa de administrador; se houver noutro banco, o padrão é o que mantém a leitura do gestor | y |
+| Pessoa desativada | Não muda de setor nem de perfil; nome e cargo sim | A desativação já devolveu o limite; mover quem não entra não muda nada para ninguém | y |
+| O bônus do mês na mudança | As linhas do mês são apagadas | "O limite e o bônus dela voltam para a reserva" (PRD); manter a linha faria o bônus voltar sozinho | y |
+| As sessões na mudança | Continuam; o perfil e o setor são lidos a cada pedido | É como o `switch` já lê perfil e setor (`switch/store.py:176-192`) | y |
+| Metadados da imagem | Ficam no arquivo como vieram; a imagem só é servida a quem tem sessão | Tirar metadados pede biblioteca nova; a tela diz para não enviar foto com dado que a pessoa não quer mostrar | y |
+| Estouro de tamanho | 413 para tamanho e 422 para tipo | São recusas diferentes para quem envia | y |
+| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S5 | AD-004 | y |
 
 **Open questions:** none - all resolved or logged above.
 

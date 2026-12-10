@@ -1,6 +1,6 @@
 # Versão da banca, R3a: vitrines, atalho e a pessoa sem regra nova
 
-**Approved**:
+**Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -301,15 +301,15 @@ No escuro, o cartão focal amarelo de "Usuários" e de "Registros" continua send
 | Avatar e cores | Ilustrado, gerado do e-mail; cinco cores de fundo | Resposta 9 | y |
 | Primeiro acesso pendente | Só quem não tem rastro; o atalho não conta | Resposta 10 | y |
 | Quem edita o quê | Administrador: nome e cargo; pessoa: só a cor; e-mail fixo | Resposta 11 | y |
-| Tamanho do cargo | Até 60 caracteres | O PRD diz "texto livre"; 60 cabe numa linha da lista em 390 px | n |
-| Recusa do atalho a gestor e colaborador | 403 sem evento "entrada recusada" | É como as outras rotas só do administrador respondem hoje (`switch/api.py:712-717`) | n |
-| Sessão aberta conta como já ter entrado | Quem tem sessão por senha aberta antes de a coluna existir não é pendente | Sem isso o administrador se veria como pendente até sair e entrar | n |
-| A faixa de quem entrou | Entra, com "Voltar para <nome>" | O PRD pede o atalho à vista para voltar; a faixa diz de quem é a tela, e sem ela a banca não sabe quem está sendo visto | n |
-| Perguntar vendo outra pessoa | Continua como hoje: a pergunta é da pessoa vista e gasta o limite dela | O PRD diz que quem entrou como administrador "vê o que a pessoa escolhida vê"; a AD-056 já pede para não perguntar na rota forte como Bruno, Carla ou Diego | n |
-| Mudar a cor vendo outra pessoa | Muda a cor da pessoa vista | A sessão é a dela; uma regra à parte só para a cor custaria mais do que vale | n |
-| Onde "Meu perfil" abre | No cartão da pessoa no menu e no avatar do cabeçalho | É onde o showcase abre | n |
+| Tamanho do cargo | Até 60 caracteres | O PRD diz "texto livre"; 60 cabe numa linha da lista em 390 px | y |
+| Recusa do atalho a gestor e colaborador | 403 sem evento "entrada recusada" | É como as outras rotas só do administrador respondem hoje (`switch/api.py:712-717`) | y |
+| Sessão aberta conta como já ter entrado | Quem tem sessão por senha aberta antes de a coluna existir não é pendente | Sem isso o administrador se veria como pendente até sair e entrar | y |
+| A faixa de quem entrou | Entra, com "Voltar para <nome>" | O PRD pede o atalho à vista para voltar; a faixa diz de quem é a tela, e sem ela a banca não sabe quem está sendo visto | y |
+| Perguntar vendo outra pessoa | Continua como hoje: a pergunta é da pessoa vista e gasta o limite dela | O PRD diz que quem entrou como administrador "vê o que a pessoa escolhida vê"; a AD-056 já pede para não perguntar na rota forte como Bruno, Carla ou Diego | y |
+| Mudar a cor vendo outra pessoa | Muda a cor da pessoa vista | A sessão é a dela; uma regra à parte só para a cor custaria mais do que vale | y |
+| Onde "Meu perfil" abre | No cartão da pessoa no menu e no avatar do cabeçalho | É onde o showcase abre | y |
 | Rótulos do passo de recuperação | "Recuperar senha", "E-mail", "Enviar link", "Voltar para a entrada" | Os que o autor aprovou na resposta 8 | y |
-| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S5 | AD-004 | n |
+| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S5 | AD-004 | y |
 
 **Open questions:** none - all resolved or logged above.
 

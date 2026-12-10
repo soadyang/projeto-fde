@@ -1,6 +1,6 @@
 # Versão da banca, R3b: o uso no tempo e o produto com dados de exemplo
 
-**Approved**:
+**Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -270,14 +270,14 @@ Cores: as três rotas usam, no gráfico, as cores que `web/src/components/Turno.
 | Ranking | Aba de "Uso", por total de turnos, empate pelo nome | Resposta 16 | y |
 | "Indicadores" e "Simulador" no exemplo | Só o que sai do banco de exemplo; sem "Simulador" | Resposta 21 | y |
 | A troca de pessoa no gráfico do registro | Conta como um quinto tipo, só para o administrador | Respostas 3 e 5 | y |
-| O dia de um evento | O dia escrito em `created_at`, como está gravado; o build confere o fuso desse campo antes de fechar a S1 e escreve o que achou | O registro não é reescrito; converter fuso mudaria o dia de turnos já gravados | n |
-| Os cinco setores do exemplo | Financeiro, Jurídico, RH, Comercial e Operações; o setor sem uso é o RH, como no medido | Mantém a leitura do produto medido | n |
-| Pessoas do exemplo | Nenhuma com o nome ou o e-mail do elenco medido | Um número fictício não pode parecer de alguém que tem número medido | n |
-| Quem entra no exemplo | Todas as 40 com a senha de `SWITCH_DEMO_PASSWORD`; o administrador do exemplo no README | É como o elenco entra hoje | n |
-| O gerador pára no dia em que roda | Gera até o dia da geração; o arquivo fica no volume e não é regerado | O ensaio e a banca veem o mesmo banco | n |
-| O alternador de "Uso no tempo" | "Tokens" e "Custo", aberto em "Tokens" | A resposta 14 pede a alternância; o limite é em tokens | n |
-| Empate no ranking | Posições seguidas, sem posição repetida | A resposta 16 diz "empate pelo nome" | n |
-| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S6 | AD-004 | n |
+| O dia de um evento | O dia escrito em `created_at`, como está gravado; o build confere o fuso desse campo antes de fechar a S1 e escreve o que achou | O registro não é reescrito; converter fuso mudaria o dia de turnos já gravados | y |
+| Os cinco setores do exemplo | Financeiro, Jurídico, RH, Comercial e Operações; o setor sem uso é o RH, como no medido | Mantém a leitura do produto medido | y |
+| Pessoas do exemplo | Nenhuma com o nome ou o e-mail do elenco medido | Um número fictício não pode parecer de alguém que tem número medido | y |
+| Quem entra no exemplo | Todas as 40 com a senha de `SWITCH_DEMO_PASSWORD`; o administrador do exemplo no README | É como o elenco entra hoje | y |
+| O gerador pára no dia em que roda | Gera até o dia da geração; o arquivo fica no volume e não é regerado | O ensaio e a banca veem o mesmo banco | y |
+| O alternador de "Uso no tempo" | "Tokens" e "Custo", aberto em "Tokens" | A resposta 14 pede a alternância; o limite é em tokens | y |
+| Empate no ranking | Posições seguidas, sem posição repetida | A resposta 16 diz "empate pelo nome" | y |
+| Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S6 | AD-004 | y |
 
 **Open questions:** none - all resolved or logged above.
 
