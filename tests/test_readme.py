@@ -1,0 +1,58 @@
+"""O README que a banca abre primeiro (plano `versao-banca`, S2, critérios 12 a 16)."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+SECOES = [
+    "Em uma frase",
+    "Dor e problema",
+    "O que resolve e o que não resolve",
+    "Indicadores",
+    "Como funciona",
+    "Como rodar",
+    "Falhas conhecidas e limites",
+    "Handover",
+    "Equipe",
+]
+
+
+def _readme() -> str:
+    return (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def _variaveis() -> list[str]:
+    texto = (ROOT / ".env.example").read_text(encoding="utf-8")
+    return re.findall(r"^([A-Z][A-Z0-9_]*)=", texto, flags=re.M)
+
+
+def test_the_readme_has_the_nine_sections_in_order():
+    assert re.findall(r"^## (.+)$", _readme(), flags=re.M) == SECOES
+
+
+def test_every_env_example_variable_is_in_the_readme():
+    variaveis = _variaveis()
+    assert len(variaveis) == 7
+    faltam = [v for v in variaveis if f"`{v}`" not in _readme()]
+    assert faltam == []
+
+
+def test_the_readme_does_not_teach_the_old_way_in():
+    texto = _readme()
+    assert "X-OpenWebUI-User-Email" not in texto
+    assert "user_email" not in texto
+
+
+def test_how_to_run_names_the_password_the_address_and_one_command():
+    secao = _readme().split("## Como rodar", 1)[1].split("\n## ", 1)[0]
+    assert "docker compose up --build" in secao
+    assert "http://localhost:8000" in secao
+    assert "Sem ela ninguém entra" in secao
+    assert len(re.findall(r"`[a-z.]+@empresa\.ficticia`", secao)) == 8
+
+
+def test_the_first_line_says_product_who_and_how_it_is_charged():
+    primeira = _readme().split("## Em uma frase", 1)[1].strip().splitlines()[0]
+    assert primeira.startswith("Produto para empresas")
+    assert "implantação" in primeira and "sustentação" in primeira and "provedor" in primeira

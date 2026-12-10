@@ -1,12 +1,51 @@
 # Chat corporativo com switch
 
+## Em uma frase
+
+Produto para empresas que pagam licença individual de chat de IA: um chat interno pago por uso, instalado na infraestrutura da empresa, que manda cada pergunta para o modelo mais barato que a resolve e deixa a empresa limitar e conferir o gasto de cada pessoa. A cobrança tem duas linhas: implantação de R$ 34.017,60 (US$ 6.000) uma vez e sustentação de R$ 2.267,84 (US$ 400) por mês. Os tokens são pagos pela empresa direto ao provedor.
+
 [![Testes](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml)
 
-Protótipo de um chat interno de IA pago por uso, para uma empresa fictícia de 200 colaboradores que hoje paga licenças individuais de US$ 20 a 30 por pessoa por mês. Cada pergunta passa por um switch que escolhe uma de três rotas, e a empresa vê, limita e confere o uso de cada pessoa e de cada setor.
+A empresa, as pessoas e os dados são fictícios. Os valores em real usam a cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com).
 
-É um trabalho de certificação, com empresa, pessoas e dados fictícios. O autor é Yang Oliveira.
+## Dor e problema
 
-## As três rotas
+A empresa fictícia tem 200 colaboradores e paga licença individual de chat de IA a R$ 113,39 a R$ 170,09 (US$ 20 a 30) por pessoa no mês: de R$ 22.678,40 a R$ 34.017,60 (US$ 4.000 a 6.000) por mês, use a pessoa muito ou nada. Quem paga não sabe quanto cada setor usa, não tem como pôr teto, e uma pergunta com CPF ou CNPJ de cliente sai para o fornecedor como qualquer outra. O dono do problema é o Administrador da empresa, o papel que responde pelo custo de TI e pelo dado de cliente.
+
+## O que resolve e o que não resolve
+
+A mudança é de governo do custo e do dado com CPF ou CNPJ, não de produtividade: o chat responde como os de mercado, e o que muda é quem paga quanto, quem pode gastar e para onde vai o texto.
+
+Resolve:
+
+- Cada pergunta vai para uma de três rotas, e só a mais cara gasta o limite da pessoa.
+- O gestor distribui o teto do setor em limites por pessoa; o administrador define os tetos.
+- Pergunta, anexo ou conversa com CPF ou CNPJ formatado é respondida na máquina, sem sair da empresa.
+- Cada turno fica registrado com quem, setor, rota, motivo, modelo, tokens e custo, sem o texto.
+
+Não resolve, e fica fora: medir ganho de produtividade ou horas economizadas; detectar CPF sem pontuação, cartão, endereço ou outro dado pessoal; busca em documentos da empresa (RAG); escolher modelo por pessoa ou trocar de fornecedor pela tela; entrada por SSO; o custo da máquina da rota de número, que hoje é o computador do autor.
+
+## Indicadores
+
+Valores da tela "Indicadores" (`GET /api/indicadores`) no banco preparado em 09/12/2026. As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026.
+
+| Indicador | Tipo | Baseline | Meta | Medido |
+| --- | --- | --- | --- | --- |
+| Custo por pessoa no mês | resultado | R$ 113,39 a R$ 170,09 (US$ 20 a 30), licença a preço de tabela | até R$ 56,70 (US$ 10) | R$ 0,508801 (US$ 0,089742), a pessoa mais cara das 7 com chat |
+| Rotas certas nos casos de avaliação | qualidade | os casos ainda não tinham rodado por inteiro | 90% dos casos na rota esperada, e todos os de CPF ou CNPJ na rota de número | 18 de 22 (81,8%); 8 de 8 casos de número na rota de número |
+| Custo por turno | operação | R$ 0,13975 (US$ 0,0246), o conjunto no modelo forte | até R$ 0,069872 (US$ 0,0123) | R$ 0,053328 (US$ 0,0094), medição de 30/11/2026 |
+| Pessoas ativas no mês | adoção | 0, o chat novo ainda não tinha sido usado | 6 de 7 | 6 de 7 |
+| Turnos com CPF ou CNPJ formatado respondidos fora | proteção | sem medida antes do switch | nenhum | 0 de 4 |
+
+A conta do retorno, com ROI e payback em três cenários de adoção, está no [relatório de impacto](docs/05-relatorio-de-impacto.md).
+
+## Como funciona
+
+```text
+navegador ──> switch (FastAPI, :8000) ──> LiteLLM (:4000) ──> Ollama (:11434)   rota de número
+  (web/)          │                            └──────────> Gemini             rotas simples e forte
+                  └── SQLite (data/switch.db): pessoas, sessões, conversas, limites e registro
+```
 
 | Rota | Quando | Quem responde | Gasta o limite |
 | --- | --- | --- | --- |
@@ -14,101 +53,96 @@ Protótipo de um chat interno de IA pago por uso, para uma empresa fictícia de 
 | Simples | Mensagem de até 200 caracteres, sem anexo e sem palavra de trabalho pesado (contrato, parecer, análise e outras) | `gemini-3.1-flash-lite`, pago por uso | Não |
 | Forte | Todo o resto | `gemini-4-carbon`, pago por uso | Sim |
 
-A regra está em [switch/router.py](switch/router.py). Cada turno mostra a rota, o motivo e os tokens.
+O switch decide a rota ([switch/router.py](switch/router.py)), confere o limite antes de chamar o modelo, grava o turno e calcula o custo. O LiteLLM é o gateway dos três modelos ([litellm/config.yaml](litellm/config.yaml)). A interface em React fica em `web/` e é servida pelo próprio switch. O registro não guarda o texto da conversa.
 
-A frase de segurança do produto é esta:
+A frase de segurança do produto:
 
 > Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, a resposta é dada na máquina e o texto não sai da empresa. Fora desse caso não há garantia: a pergunta pode ser respondida por um modelo de fora, mesmo que traga outro dado sensível.
 
-## O que foi medido
-
-O mesmo conjunto de cerca de 20 perguntas fictícias ([data/conjunto_medicao.json](data/conjunto_medicao.json)) rodou duas vezes em 30/11/2026:
-
-| Passagem | Custo |
-| --- | --- |
-| Tudo no modelo forte | US$ 0,492972 |
-| Pelo switch | US$ 0,188126 |
-
-O ponto de empate com a licença ficou entre 1.054.137 e 1.581.205 tokens por pessoa no mês, com o uso todo na rota forte.
-
-Esses números têm limites, e o [PRD](.prd/chat-corporativo-com-switch.md) os lista. A licença é preço de tabela. O conjunto não passou por um PDF longo. O custo da máquina não entra, porque a demonstração roda no computador do autor. A empresa é fictícia, então o projeto não afirma que ela economiza.
-
-## Estado
-
-O back-end está pronto e testado: as três rotas, o limite por pessoa e o teto por setor, os bônus do mês, a página de uso, o registro e a medição das duas passagens.
-
-A interface está sendo refeita em React com Ant Design, numa pasta própria que consome a API do switch. Até ela cobrir o que as páginas antigas mostram, `/uso` e `/registros` continuam servidas pelo próprio switch.
-
-## Arquitetura
-
-```
-pergunta ──> switch (FastAPI, :8000) ──> LiteLLM (:4000) ──> Ollama (:11434)   rota de número
-                 │                            └──────────> Gemini             rotas simples e forte
-                 └── SQLite (data/switch.db): uso, limites, bônus e registro
-```
-
-O switch decide a rota, confere o limite antes de chamar o modelo, grava o turno e calcula o custo. O LiteLLM é o gateway dos três modelos ([litellm/config.yaml](litellm/config.yaml)). O texto da conversa não entra no registro.
+O mesmo conjunto de 20 perguntas fictícias ([data/conjunto_medicao.json](data/conjunto_medicao.json)) rodou duas vezes em 30/11/2026: R$ 2,79 (US$ 0,492972) com tudo no modelo forte e R$ 1,07 (US$ 0,188126) pelo switch. Os relatórios estão em [medicoes/](medicoes/).
 
 ## Como rodar
 
-Precisa de Docker com Compose e de uma GPU NVIDIA visível para o Docker, porque o serviço do Ollama pede `gpus: all`. A rota de número baixa o `qwen2.5:7b` na primeira subida.
+Precisa de Docker com Compose e de uma GPU NVIDIA visível para o Docker, porque o serviço do Ollama pede `gpus: all`. Na primeira subida o `qwen2.5:7b` é baixado; a rota de número só responde depois que o serviço `ollama-pull` sai com `Exited (0)`.
 
 ```bash
-cp .env.example .env    # preencha os três valores
+cp .env.example .env    # preencha as variáveis abaixo
 docker compose up --build
 ```
 
-As variáveis do `.env`:
-
 | Variável | Para que serve |
 | --- | --- |
-| `SWITCH_API_KEY` | Chave que o cliente manda ao switch no cabeçalho `Authorization: Bearer` |
+| `SWITCH_API_KEY` | Chave que um cliente de API manda ao switch no cabeçalho `Authorization: Bearer` |
 | `LITELLM_API_KEY` | Chave entre o switch e o LiteLLM |
 | `GEMINI_API_KEY` | Chave do provedor das rotas simples e forte |
+| `SWITCH_DEMO_PASSWORD` | Senha de todo o elenco. Sem ela ninguém entra |
+| `SWITCH_DEMO` | `1` liga o atalho "Trocar de pessoa" da demonstração; o Compose liga por padrão |
+| `SWITCH_USD_BRL` | Cotação do dólar em reais. Vazia, os custos saem só em dólar |
+| `SWITCH_MACHINE_MONTHLY_USD` | Custo mensal da máquina em dólar. Vazio, a tela mostra "custo da máquina não incluído" |
 
-Com tudo no ar, o switch responde em `http://localhost:8000`. A API de chat segue o formato da OpenAI em `/v1/chat/completions` e pede, além da chave, o cabeçalho `X-OpenWebUI-User-Email` com o e-mail de uma pessoa do elenco. O uso fica em `/api/uso` e o registro em `/api/registros`.
+Com tudo no ar, abra `http://localhost:8000` e entre com um e-mail do elenco e a senha de `SWITCH_DEMO_PASSWORD`:
 
-As rotas de uso e de registro ainda identificam a pessoa pelo parâmetro `user_email` e não pedem a chave. Isso é herança da primeira versão, que rodava atrás de um chat de terceiros, e serve só para a demonstração na máquina local. A entrada com e-mail e senha chega com a interface nova.
+| E-mail | Pessoa | Perfil | Setor |
+| --- | --- | --- | --- |
+| `admin@empresa.ficticia` | Administrador | administrador | nenhum |
+| `gestor.financeiro@empresa.ficticia` | Helena Prado | gestor | Financeiro |
+| `ana@empresa.ficticia` | Ana Lima | colaborador | Financeiro |
+| `bruno@empresa.ficticia` | Bruno Dias | colaborador | Financeiro |
+| `gestor.juridico@empresa.ficticia` | Igor Bastos | gestor | Jurídico |
+| `carla@empresa.ficticia` | Carla Nunes | colaborador | Jurídico |
+| `diego@empresa.ficticia` | Diego Paz | colaborador | Jurídico |
+| `gestor.rh@empresa.ficticia` | Lúcia Mendes | gestor | RH |
 
-## Testes
+Os testes não chamam modelo nenhum (o gateway é um dublê e o banco é um SQLite temporário):
 
 ```bash
 pip install -e ".[dev]"
 python -m pytest
 ```
 
-Os testes não chamam modelo nenhum: o gateway é trocado por um dublê e o banco é um SQLite temporário.
+## Falhas conhecidas e limites
 
-## Medição
+| # | Situação | O que acontece | Por quê |
+| --- | --- | --- | --- |
+| F1 | CPF sem pontuação (12345678909) na mensagem | Não vai para a rota de número, e o texto sai da empresa | A garantia cobre só CPF e CNPJ formatados, e a frase de segurança diz isso |
+| F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) | Vai para um modelo de fora | Detectar outros dados está fora do escopo |
+| F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Recusado no envio com "Só aceito PDF de texto. Este arquivo não pôde ser lido.", e o registro guarda "anexo recusado" sem conteúdo | Decisão de 29/11/2026 |
+| F4 | Pedido curto sobre contrato, sem número | Cai na rota forte pela palavra "contrato" | A regra da rota simples procura palavras de trabalho pesado |
+| F5 | Resposta da rota simples dada na máquina | Não serviu no julgamento de 30/11/2026; a rota simples ficou no modelo barato de fora | Qualidade da resposta local |
 
-Com o Compose no ar e a chave do provedor no nível pago, rode da raiz do repositório, apontando para a porta que o LiteLLM publica:
+Casos de avaliação ([evals/casos.jsonl](evals/casos.jsonl)): 18 de 22 na rota esperada. Os quatro que erram estão marcados como falha conhecida. No E11 ("Reescreva em tom cordial: ..."), a palavra "relatório" manda um pedido curto para a rota forte. No E16, no E21 e no E22, a pergunta é curta e cai na rota simples, embora peça uma resposta longa ou não tenha contexto: a regra mede o tamanho da pergunta, não o da resposta. O painel completo está em [docs/04-painel-de-evals.md](docs/04-painel-de-evals.md).
 
-```bash
-export LITELLM_BASE_URL=http://localhost:4000
-export LITELLM_API_KEY=...    # o mesmo valor do .env
-python -m switch.medicao
-```
+Não verificado: Firefox, WebKit e leitor de tela. As telas foram usadas no Chromium. A demonstração roda numa máquina só, sem HTTPS, sem backup automático do banco e sem monitoramento.
 
-O comando roda o conjunto nas duas passagens e grava o relatório em `medicoes/`. Os relatórios de 29/11 e 30/11/2026 estão versionados ali, como evidência dos números.
+## Handover
 
-## Estrutura
+Quem opera depois da implantação é o Administrador da empresa, como papel: define os tetos dos setores, cadastra e desativa pessoas e acompanha "Uso", "Registros" e "Indicadores". Os gestores distribuem o teto do setor em limites por pessoa.
 
-```
-switch/        o pacote: rotas, limite, uso, registro, preço, medição e API
-tests/         a suíte do pytest
-litellm/       configuração do gateway
-data/          o conjunto de medição (o banco SQLite fica fora do git)
-docs/          business case, pacote documental, pesquisa de modelo e diagramas
-.prd/          o PRD, que define o que o produto é
-.specs/        decisões tomadas no caminho (STATE.md)
-.claude/       skills, subagentes e regras usados no desenvolvimento com Claude Code
-```
+Rito mensal, no primeiro dia útil: o Administrador abre "Uso" do mês que fechou, compara o custo de cada setor com o teto, lê os bloqueios e os anexos recusados em "Registros", confere "Indicadores" e ajusta os tetos do mês novo com os gestores.
 
-## Documentos
+| Alerta | Limite | Dono | Primeira ação |
+| --- | --- | --- | --- |
+| Custo do mês | o setor passa de 80% do teto antes do dia 20 | gestor do setor | conferir em "Uso" quem gasta e em que rota, e rever os limites |
+| Proteção | qualquer turno com CPF ou CNPJ formatado respondido fora da máquina | Administrador | achar o turno em "Registros", registrar o caso no painel de evals e abrir chamado com a TI |
+| Ponto de empate | uma pessoa passa de 1.054.137 tokens na rota forte no mês | Administrador | rever o limite da pessoa e comparar o custo dela com a licença |
 
-- [PRD](.prd/chat-corporativo-com-switch.md): o problema, o recorte e a regra de corte.
-- [Decisões](.specs/STATE.md): cada decisão tomada no caminho, com o motivo e a data.
-- [Jornada de uma mensagem](docs/diagramas/jornada-da-mensagem.html): o diagrama do caminho de uma pergunta.
-- [Pesquisa do modelo pago](docs/pesquisa-modelo-pago.md): como o modelo da rota forte foi escolhido.
-- [DESIGN.md](DESIGN.md): a identidade visual (cores, fontes, formas) e o critério que decide quando uma tela está pronta.
-- [CLAUDE.md](CLAUDE.md): as regras que o assistente de código segue neste repositório.
+Hoje os alertas são lidos no rito; o produto não envia aviso sozinho.
+
+O que falta para uma empresa real: uma máquina da empresa com GPU para a rota de número, entrada pela conta corporativa (SSO), HTTPS, backup do banco, monitoramento e a revisão do tratamento de dados pela área responsável. A conexão com sistemas da empresa é do time de TI dela.
+
+Risco de hoje: só o autor sabe manter o sistema. O runbook acima, a suíte de testes e as decisões em [.specs/STATE.md](.specs/STATE.md) são o que permite passar adiante.
+
+## Equipe
+
+O projeto é feito e revisado por Yang Oliveira, dono das seis entregas:
+
+| Entrega | Arquivo | Dono |
+| --- | --- | --- |
+| 1 · Mapa de ontologia | [docs/01-ontologia.md](docs/01-ontologia.md) | Yang Oliveira |
+| 2 · Contrato de sucesso | [docs/02-contrato-de-sucesso.md](docs/02-contrato-de-sucesso.md) | Yang Oliveira |
+| 3 · Sistema funcionando | [docs/03-sistema.md](docs/03-sistema.md) e este repositório | Yang Oliveira |
+| 4 · Painel de evals | [docs/04-painel-de-evals.md](docs/04-painel-de-evals.md) | Yang Oliveira |
+| 5 · Relatório de impacto | [docs/05-relatorio-de-impacto.md](docs/05-relatorio-de-impacto.md) | Yang Oliveira |
+| 6 · Case | [docs/06-case.md](docs/06-case.md) e [docs/06-case.pdf](docs/06-case.pdf) | Yang Oliveira |
+
+Também no repositório: o [PRD](.prd/chat-corporativo-com-switch.md), o [glossário e o registro de decisão](docs/glossario-e-decisoes.md), o [CHANGELOG](CHANGELOG.md), a [amostra sintética](data/amostra-sintetica.csv) e o [DESIGN.md](DESIGN.md).
