@@ -30,6 +30,7 @@ from switch.indicators import build as build_indicators, load_casos, load_medica
 from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.jornada import build as build_jornada, dica_do_motivo
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
+from switch.meses import mes_titulo, meses_recentes
 from switch.modelos import ONLY_ADMIN as ONLY_ADMIN_MODELOS, build as build_modelos
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
@@ -59,6 +60,7 @@ from switch.usage import (
     parse_machine,
     parse_month,
     parse_rate,
+    parse_model_filter,
     parse_route_filter,
     present,
     present_registros,
@@ -567,8 +569,10 @@ def create_app(
         month: str | None = None,
         event_type: str | None = None,
         route: str | None = None,
+        pessoa: str | None = None,
+        modelo: str | None = None,
     ):
-        return _registros(request, month, event_type, route)
+        return _registros(request, month, event_type, route, pessoa, modelo)
 
     @app.get("/registros")
     def registros_page(
@@ -780,15 +784,24 @@ def _usage(request: Request, month: str | None, machine_raw: str | None):
     rate = _rate()
     shown = with_brl(present(payload, viewer), rate)
     shown["cotacao"] = rate_info(rate)
+    _com_meses(shown, month_key)
     return shown
 
 
-def _registros(request, month, event_type, route):
+def _com_meses(shown: dict, month_key: str) -> None:
+    """Os meses que a tela oferece e o subtítulo do mês pedido (critério 66)."""
+    atual = parse_month(None)
+    shown["meses"] = meses_recentes(atual)
+    shown["mes_titulo"] = mes_titulo(month_key, atual)
+
+
+def _registros(request, month, event_type, route, pessoa=None, modelo=None):
     viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         kind = parse_event_type(event_type)
         chosen = parse_route_filter(route)
+        model = parse_model_filter(modelo)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
@@ -800,10 +813,11 @@ def _registros(request, month, event_type, route):
         machine_monthly_usd=None,
     )
     rate = _rate()
-    shown = with_brl(present_registros(payload, viewer, kind, chosen), rate)
+    shown = with_brl(present_registros(payload, viewer, kind, chosen, pessoa, model), rate)
     for event in shown.get("events", []):
         event["motivo_dica"] = dica_do_motivo(event.get("route_reason")) if event.get("event_type") == "turn" else None
     shown["cotacao"] = rate_info(rate)
+    _com_meses(shown, month_key)
     return shown
 
 

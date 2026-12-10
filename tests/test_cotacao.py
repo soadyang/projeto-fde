@@ -98,7 +98,8 @@ def test_collaborator_sees_own_cost_and_nobody_elses(tmp_path, monkeypatch):
     assert person["cost_label"] == "US$ 0,0094"
     assert person["turns"] == {"numero": 1, "simples": 0, "forte": 1}
     assert person["spent_strong_tokens"] == 827
-    assert set(body) == {"viewer", "month", "safety", "person", "events", "cotacao"}
+    # `meses` e `mes_titulo` entram com o critério 66 do plano `versao-banca`.
+    assert set(body) == {"viewer", "month", "safety", "person", "events", "cotacao", "meses", "mes_titulo"}
     assert all(event["email"] == ANA for event in body["events"])
     for leak in ("US$ 0,50", "US$ 0,25", "11110", "5555", "Bruno", "Helena", "company", "sectors"):
         assert leak not in response.text

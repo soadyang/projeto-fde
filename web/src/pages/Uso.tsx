@@ -1,7 +1,7 @@
 import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
-import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type MesOpcao, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
 import { moeda } from "@/components/Moeda";
 import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { MarcaDesativada } from "@/components/Desativada";
@@ -9,6 +9,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
 import { Ajuda } from "@/components/Ajuda";
+import { MesSelect } from "@/components/Mes";
 
 const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
@@ -307,16 +308,25 @@ function ModelsTable({ models, cotacao }: { models: ModeloUso[]; cotacao: Cotaca
 // ---------------------------------------------------------------- página
 export function Uso({ perfil }: { perfil: Perfil }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
+  // O mês escolhido (critério 66); nulo é o corrente. A lista de meses fica da última resposta, para o seletor não sumir num erro.
+  const [mes, setMes] = useState<string | null>(null);
+  const [meses, setMeses] = useState<MesOpcao[]>([]);
+  const pedido = useRef(0);
   const fetchUso = useCallback(() => {
+    const meu = ++pedido.current;
     setLoad({ kind: "loading" });
     api
-      .uso()
-      .then((data) => setLoad({ kind: "ready", data }))
-      .catch((failure: unknown) => setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
-  }, []);
+      .uso(mes)
+      .then((data) => {
+        if (meu !== pedido.current) return;
+        setLoad({ kind: "ready", data });
+        setMeses(data.meses ?? []);
+      })
+      .catch((failure: unknown) => meu === pedido.current && setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
+  }, [mes]);
   useEffect(fetchUso, [fetchUso]);
 
-  const month = load.kind === "ready" ? monthLabel(load.data.month) : null;
+  const titulo = load.kind === "ready" ? load.data.mes_titulo : null;
 
   return (
     <>
@@ -328,8 +338,9 @@ export function Uso({ perfil }: { perfil: Perfil }) {
             </Typography.Title>
             <Ajuda chave="uso" />
           </Flex>
-          <Typography.Text type="secondary">{month ? `${month}, mês corrente` : "Mês corrente"}</Typography.Text>
+          <Typography.Text type="secondary">{titulo ?? meses.find((opcao) => opcao.valor === mes)?.label ?? "Mês corrente"}</Typography.Text>
         </div>
+        <MesSelect meses={meses} valor={mes ?? meses[0]?.valor ?? null} onChange={setMes} disabled={load.kind === "loading"} />
       </Flex>
 
       {load.kind === "ready" && isProprio(load.data) ? (

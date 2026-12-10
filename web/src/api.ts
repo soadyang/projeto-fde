@@ -94,7 +94,11 @@ export type Economia = EconomiaSetor & {
   machine_monthly_brl_label?: string;
 };
 
-export type UsoEquipe = Economia & {
+/** Um mês que "Uso" e "Registros" oferecem, com o nome por extenso pronto (critério 66). */
+export type MesOpcao = { valor: string; label: string };
+type ComMeses = { meses: MesOpcao[]; mes_titulo: string };
+
+export type UsoEquipe = Economia & ComMeses & {
   month: string;
   safety: string;
   machine_notice: string | null;
@@ -104,7 +108,7 @@ export type UsoEquipe = Economia & {
   cotacao: Cotacao;
 };
 
-export type UsoProprio = {
+export type UsoProprio = ComMeses & {
   month: string;
   safety: string;
   person: Custo & {
@@ -178,7 +182,7 @@ export const api = {
   sessao: () => call<Sessao>("GET", "/api/sessao", undefined, true),
   elenco: () => call<{ elenco: Pessoa[] }>("GET", "/api/elenco"),
   trocar: (email: string) => call<Sessao>("POST", "/api/trocar", { email }),
-  uso: () => call<Uso>("GET", "/api/uso"),
+  uso: (month?: string | null) => call<Uso>("GET", month ? `/api/uso?${new URLSearchParams({ month })}` : "/api/uso"),
   conversas: () => call<{ conversas: Conversa[]; aviso: string | null }>("GET", "/api/conversas"),
   criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
   // O texto vai no corpo, nunca no endereço (porta 1).
@@ -216,6 +220,9 @@ export const api = {
     const query = new URLSearchParams();
     if (filtro.event_type) query.set("event_type", filtro.event_type);
     if (filtro.route) query.set("route", filtro.route);
+    if (filtro.pessoa) query.set("pessoa", filtro.pessoa);
+    if (filtro.modelo) query.set("modelo", filtro.modelo);
+    if (filtro.month) query.set("month", filtro.month);
     const qs = query.toString();
     return call<Registros>("GET", qs ? `/api/registros?${qs}` : "/api/registros");
   },
@@ -278,7 +285,8 @@ export type Simulador = {
 };
 
 /** Os filtros de "Registros"; `null` é "Todos". O `switch` filtra `events`, e `summary` vem de antes dos filtros. */
-export type FiltroRegistros = { event_type: TipoRegistro | null; route: Rota | null };
+/** `pessoa`, `modelo` e `month` entram na S11 da versão da banca; o recorte é do `switch` (critérios 63, 64 e 66). */
+export type FiltroRegistros = { event_type: TipoRegistro | null; route: Rota | null; pessoa: string | null; modelo: string | null; month: string | null };
 
 export type Rota = "numero" | "simples" | "forte";
 
@@ -354,11 +362,13 @@ export type Registro = Custo & {
 export type ResumoRegistros = { total: number } & Record<TipoRegistro, number>;
 
 /** `empty`: o alcance não tem evento no mês; a tela mostra o vazio por ele, sem contar. */
-export type Registros = {
+export type Registros = ComMeses & {
   viewer: { email: string; name: string; role: Perfil; sector_slug: string | null };
   month: string;
   event_type: TipoRegistro | null;
   route: Rota | null;
+  pessoa: string | null;
+  modelo: string | null;
   events: Registro[];
   summary: ResumoRegistros;
   empty: boolean;

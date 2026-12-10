@@ -1,5 +1,5 @@
-import { ClearOutlined, DownOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, RightOutlined, StopOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Empty, Flex, Grid, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
+import { ClearOutlined, DownOutlined, SearchOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, RightOutlined, StopOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Drawer, Empty, Flex, Grid, Input, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
 import { moeda } from "@/components/Moeda";
@@ -9,7 +9,8 @@ import { go } from "@/routes";
 import { tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
-import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
+import { BlockBoundary, BlockError } from "@/pages/Uso";
+import { MesSelect } from "@/components/Mes";
 import { Ajuda } from "@/components/Ajuda";
 
 // Frases do plano (critérios 8, 9 e 13, A3): a banca lê estas.
@@ -20,7 +21,8 @@ const VAZIO_PASSO_ADMIN = "Os registros aparecem aqui quando alguém usar o chat
 const VAZIO_FILTRO = "Nenhum registro com este filtro.";
 const NADA = "—";
 const POR_PAGINA = 20;
-const SEM_FILTRO: FiltroRegistros = { event_type: null, route: null };
+const SEM_FILTRO: FiltroRegistros = { event_type: null, route: null, pessoa: null, modelo: null, month: null };
+const BUSCA_PESSOA = "Buscar pelo nome ou e-mail";
 // "Todos" é o valor vazio do Select; o filtro em uso é null (critério 19).
 const TODOS = "todos";
 const OPCOES_TIPO = [
@@ -29,6 +31,13 @@ const OPCOES_TIPO = [
   { value: "blocked_by_limit", label: "bloqueado por limite" },
   { value: "access_denied", label: "entrada recusada" },
   { value: "attachment_rejected", label: "anexo recusado" },
+];
+// Os três apelidos que o registro grava (porta 4); o `switch` recusa outro com 422.
+const OPCOES_MODELO = [
+  { value: TODOS, label: "Todos os modelos" },
+  { value: "local-qwen", label: "local-qwen" },
+  { value: "cheap-gemini", label: "cheap-gemini" },
+  { value: "strong-gemini", label: "strong-gemini" },
 ];
 const OPCOES_ROTA = [
   { value: TODOS, label: "Todas as rotas" },
@@ -179,10 +188,56 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
   tokens: { titulo: "Tokens", draw: (r) => (turno(r) ? <span className="tabular" style={{ whiteSpace: "nowrap" }}>{r.tokens_label}</span> : NADA) },
 };
 
+// O painel da linha escolhida (critério 67): os campos do evento, nenhum texto de conversa, que o registro não guarda.
+function Detalhe({ registro, cotacao, onClose }: { registro: Registro | null; cotacao: Cotacao; onClose: () => void }) {
+  const { token } = theme.useToken();
+  const linhas: [string, ReactNode][] = registro
+    ? [
+        ["Quando", <span className="tabular">{when(registro.created_at)}</span>],
+        ["Quem", CAMPO.quem.draw(registro, cotacao)],
+        ["Setor", registro.sector],
+        ["Tipo", <TipoTag registro={registro} />],
+        ["Rota", registro.route ? <RotaTag rota={registro.route} motivo="" leitura /> : NADA],
+        [
+          "Motivo",
+          registro.route_reason ? (
+            <Flex vertical gap={4}>
+              <span>{registro.route_reason}</span>
+              {registro.motivo_dica && <Typography.Text style={{ color: token.colorTextSecondary }}>{registro.motivo_dica}</Typography.Text>}
+            </Flex>
+          ) : (
+            NADA
+          ),
+        ],
+        ["Modelo", CAMPO.modelo.draw(registro, cotacao)],
+        ["Tokens", turno(registro) ? <span className="tabular">{registro.tokens_label}</span> : NADA],
+        ["Custo", turno(registro) ? <Custo registro={registro} cotacao={cotacao} /> : NADA],
+      ]
+    : [];
+  return (
+    <Drawer open={registro !== null} onClose={onClose} title="Detalhe do registro" size={400} destroyOnHidden>
+      <Flex vertical gap={14}>
+        {linhas.map(([titulo, valor]) => (
+          <Flex key={titulo} vertical gap={2}>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {titulo}
+            </Typography.Text>
+            <div style={{ minWidth: 0 }}>{valor}</div>
+          </Flex>
+        ))}
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {SEM_TEXTO}
+        </Typography.Text>
+      </Flex>
+    </Drawer>
+  );
+}
+
 function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa; onLimpar: () => void }) {
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
   const [page, setPage] = useState(1);
+  const [aberto, setAberto] = useState<Registro | null>(null);
   const cotacao = data.cotacao;
 
   // P4: o colaborador não vê "Quem" nem "Setor"; o gestor não vê "Setor".
@@ -227,11 +282,23 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
   if (data.events.length === 0) return <VazioFiltro onLimpar={onLimpar} />;
 
   return (
+    <>
     <Table<Registro>
       size="small"
       rowKey="id"
       dataSource={data.events}
       columns={columns}
+      // A linha abre o painel com o clique, o toque ou Enter (critério 67); a escolhida fica marcada.
+      onRow={(registro) => ({
+        tabIndex: 0,
+        "aria-label": `Ver o detalhe do registro de ${when(registro.created_at)}`,
+        onClick: () => setAberto(registro),
+        onKeyDown: (event: React.KeyboardEvent) => {
+          if (event.key === "Enter") setAberto(registro);
+        },
+        style: { cursor: "pointer" },
+      })}
+      rowClassName={(registro) => (registro.id === aberto?.id ? "ant-table-row-selected" : "")}
       // "max-content" deixa a tabela no layout automático: cada coluna mede o próprio conteúdo e, se
       // não couber, a tabela rola dentro do cartão em vez de uma etiqueta cobrir a vizinha (A1).
       scroll={mobile ? undefined : { x: "max-content" }}
@@ -247,7 +314,11 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
                   aria-label={expanded ? "Colapsar linha" : "Expandir linha"}
                   aria-expanded={expanded}
                   icon={expanded ? <DownOutlined /> : <RightOutlined />}
-                  onClick={(event) => onExpand(record, event)}
+                  onClick={(event) => {
+                    // Expandir a linha não abre o painel.
+                    event.stopPropagation();
+                    onExpand(record, event);
+                  }}
                 />
               ),
               expandedRowRender: (r) => (
@@ -273,6 +344,8 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
         showTotal: (total) => `${total} ${total === 1 ? "registro" : "registros"}`,
       }}
     />
+    <Detalhe registro={aberto} cotacao={cotacao} onClose={() => setAberto(null)} />
+    </>
   );
 }
 
@@ -307,11 +380,28 @@ function VazioFiltro({ onLimpar }: { onLimpar: () => void }) {
 }
 
 // Critério 19: dois controles com rótulo visível; escolher já filtra, sem botão de consultar.
-function Filtros({ filtro, onChange }: { filtro: FiltroRegistros; onChange: (filtro: FiltroRegistros) => void }) {
+function Filtros({ filtro, onChange, busca, onBusca, perfil }: { filtro: FiltroRegistros; onChange: (filtro: FiltroRegistros) => void; busca: string; onBusca: (texto: string) => void; perfil: Pessoa["perfil"] }) {
   const { token } = theme.useToken();
   const rotulo = { display: "block", marginBottom: 4, fontWeight: 500, color: token.colorTextSecondary };
   return (
     <Row gutter={[12, 12]} style={{ padding: "16px 20px" }}>
+      {/* O colaborador só vê os próprios registros: sem o campo de pessoa (critério 65). */}
+      {perfil !== "colaborador" && (
+        <Col xs={24} sm={12} lg={6}>
+          <label htmlFor="registros-pessoa" style={rotulo}>
+            Pessoa
+          </label>
+          <Input
+            id="registros-pessoa"
+            prefix={<SearchOutlined aria-hidden />}
+            allowClear={{ label: "Limpar a busca" }}
+            maxLength={100}
+            value={busca}
+            onChange={(event) => onBusca(event.target.value)}
+            placeholder={BUSCA_PESSOA}
+          />
+        </Col>
+      )}
       <Col xs={24} sm={12} lg={6}>
         <label htmlFor="registros-tipo" style={rotulo}>
           Tipo
@@ -336,6 +426,18 @@ function Filtros({ filtro, onChange }: { filtro: FiltroRegistros; onChange: (fil
           onChange={(value: string) => onChange({ ...filtro, route: value === TODOS ? null : (value as Rota) })}
         />
       </Col>
+      <Col xs={24} sm={12} lg={6}>
+        <label htmlFor="registros-modelo" style={rotulo}>
+          Modelo
+        </label>
+        <Select
+          id="registros-modelo"
+          style={{ width: "100%" }}
+          options={OPCOES_MODELO}
+          value={filtro.modelo ?? TODOS}
+          onChange={(value: string) => onChange({ ...filtro, modelo: value === TODOS ? null : value })}
+        />
+      </Col>
     </Row>
   );
 }
@@ -357,11 +459,14 @@ type ListaProps = {
   erroLista: string | null;
   filtro: FiltroRegistros;
   pessoa: Pessoa;
+  busca: string;
+  onBusca: (texto: string) => void;
   onFiltro: (filtro: FiltroRegistros) => void;
+  onLimpar: () => void;
   onRetry: () => void;
 };
 
-function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, onFiltro, onRetry }: ListaProps) {
+function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, busca, onBusca, onFiltro, onLimpar, onRetry }: ListaProps) {
   // O mês sem registro não tem o que filtrar (critério 13): os controles saem junto com a lista.
   const mesVazio = load.kind === "ready" && load.data.empty;
   return (
@@ -375,7 +480,7 @@ function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, onFiltro, onRe
         }
         styles={{ body: { padding: 0 } }}
       >
-        {!mesVazio && <Filtros filtro={filtro} onChange={onFiltro} />}
+        {!mesVazio && <Filtros filtro={filtro} onChange={onFiltro} busca={busca} onBusca={onBusca} perfil={pessoa.perfil} />}
         {(load.kind === "loading" || filtrando) && <ListaSkeleton />}
         {(load.kind === "error" || erroLista !== null) && !filtrando && (
           <div style={{ padding: 20 }}>
@@ -390,7 +495,7 @@ function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, onFiltro, onRe
               </div>
             ) : (
               // A chave muda com o filtro: a lista nova abre na página 1 (critério 22).
-              <Lista key={`${filtro.event_type ?? TODOS}-${filtro.route ?? TODOS}`} data={load.data} pessoa={pessoa} onLimpar={() => onFiltro(SEM_FILTRO)} />
+              <Lista key={`${filtro.event_type ?? TODOS}-${filtro.route ?? TODOS}-${filtro.modelo ?? TODOS}-${filtro.pessoa ?? ""}-${filtro.month ?? ""}`} data={load.data} pessoa={pessoa} onLimpar={onLimpar} />
             )}
           </BlockBoundary>
         )}
@@ -441,8 +546,35 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
     setFiltro(novo);
     buscar(novo, load.kind === "ready");
   };
+  // A pessoa e o mês mudam também as contagens (critérios 63 e 66): a página inteira recarrega.
+  const recortar = (novo: FiltroRegistros) => {
+    setFiltro(novo);
+    buscar(novo, false);
+  };
 
-  const month = load.kind === "ready" ? monthLabel(load.data.month) : null;
+  // A busca por pessoa espera a digitação parar e vai ao `switch`.
+  const [busca, setBusca] = useState("");
+  const filtroAtual = useRef(filtro);
+  filtroAtual.current = filtro;
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) {
+      primeira.current = false;
+      return;
+    }
+    const espera = window.setTimeout(() => recortar({ ...filtroAtual.current, pessoa: busca.trim() || null }), 300);
+    return () => window.clearTimeout(espera);
+  }, [busca]);
+  const limpar = () => {
+    setBusca("");
+    recortar({ ...SEM_FILTRO, month: filtro.month });
+  };
+
+  const [meses, setMeses] = useState<RegistrosData["meses"]>([]);
+  useEffect(() => {
+    if (load.kind === "ready" && load.data.meses) setMeses(load.data.meses);
+  }, [load]);
+  const titulo = load.kind === "ready" ? load.data.mes_titulo : (meses.find((opcao) => opcao.valor === filtro.month)?.label ?? "Mês corrente");
 
   return (
     <>
@@ -455,20 +587,23 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
             <Ajuda chave="registros" />
           </Flex>
           <Typography.Text type="secondary">
-            {month ? `${month}, mês corrente` : "Mês corrente"} · {alcance(pessoa)}
+            {titulo} · {alcance(pessoa)}
           </Typography.Text>
           <Typography.Text type="secondary">{SEM_TEXTO}</Typography.Text>
         </Flex>
-        <Button icon={<ReloadOutlined />} onClick={fetchRegistros} loading={load.kind === "loading"}>
-          Atualizar
-        </Button>
+        <Flex gap={12} align="center" wrap>
+          <MesSelect meses={meses} valor={filtro.month ?? meses[0]?.valor ?? null} onChange={(mes) => recortar({ ...filtro, month: mes })} disabled={load.kind === "loading"} />
+          <Button icon={<ReloadOutlined />} onClick={fetchRegistros} loading={load.kind === "loading"}>
+            Atualizar
+          </Button>
+        </Flex>
       </Flex>
 
       <Flex vertical gap={16}>
         <BlockBoundary onRetry={fetchRegistros}>
           <Contagens load={load} onRetry={fetchRegistros} />
         </BlockBoundary>
-        <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} onFiltro={filtrar} onRetry={fetchRegistros} />
+        <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} busca={busca} onBusca={setBusca} onFiltro={filtrar} onLimpar={limpar} onRetry={fetchRegistros} />
       </Flex>
     </>
   );

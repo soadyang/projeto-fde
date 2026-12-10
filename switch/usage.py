@@ -440,11 +440,31 @@ def parse_route_filter(value: str | None) -> str | None:
 
 
 SUMMARY_TYPES = ("turn", "blocked_by_limit", "access_denied", "attachment_rejected")
+MODELOS = ("local-qwen", "cheap-gemini", "strong-gemini")
+MODELO_DESCONHECIDO = "Modelo desconhecido."
 
 
-def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None) -> dict:
-    events = payload["events"]
-    # Porta 1: a contagem é do alcance no mês, antes dos filtros, com os quatro tipos sempre.
+def parse_model_filter(value: str | None) -> str | None:
+    """O filtro de modelo do registro (critério 64): um dos três apelidos que o registro grava, ou nada."""
+    if value is None or not value.strip():
+        return None
+    if value not in MODELOS:
+        raise UsageInputError(MODELO_DESCONHECIDO)
+    return value
+
+
+def pessoa_contem(event: dict, pessoa: str | None) -> bool:
+    """A busca por pessoa do registro (critério 63): o trecho no nome ou no e-mail, sem diferenciar maiúsculas."""
+    trecho = (pessoa or "").strip().casefold()
+    return not trecho or trecho in (event.get("name") or "").casefold() or trecho in (event.get("email") or "").casefold()
+
+
+def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None, pessoa: str | None = None, modelo: str | None = None) -> dict:
+    # `empty` é do mês no alcance, antes de qualquer recorte: a busca sem resultado não vira o vazio do mês.
+    empty = not any(event.get("event_type") in SUMMARY_TYPES for event in payload["events"])
+    # A busca por pessoa recorta também as contagens (critério 63); tipo, rota e modelo recortam só a lista.
+    events = [event for event in payload["events"] if pessoa_contem(event, pessoa)]
+    # Porta 1: a contagem é do alcance no mês, antes dos filtros de tipo e rota, com os quatro tipos sempre.
     summary = {kind: 0 for kind in SUMMARY_TYPES}
     for event in events:
         if event.get("event_type") in summary:
@@ -454,14 +474,18 @@ def present_registros(payload: dict, viewer: dict, event_type: str | None, route
         events = [event for event in events if event.get("event_type") == event_type]
     if route:
         events = [event for event in events if event.get("route") == route]
+    if modelo:
+        events = [event for event in events if event.get("model_id") == modelo]
     return {
         "viewer": _viewer_dict(viewer),
         "month": payload["month"],
         "event_type": event_type,
         "route": route,
+        "pessoa": (pessoa or "").strip() or None,
+        "modelo": modelo,
         "events": events,
         "summary": summary,
-        "empty": summary["total"] == 0,
+        "empty": empty,
     }
 
 
