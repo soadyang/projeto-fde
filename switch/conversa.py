@@ -114,7 +114,7 @@ def account_view(store, user: dict, rate) -> dict:
     else:
         pct = percent(spent, limit)
         state = "bloqueio" if pct >= 100 else "aviso" if pct >= 80 else "normal"
-        text = f"{spent} / {limit} tokens ({pct}%)"
+        text = f"{_mil(spent)} / {_mil(limit)} tokens ({pct}%)"
     return {
         "limite": limit,
         "gasto": spent,

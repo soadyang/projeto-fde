@@ -113,7 +113,7 @@ def test_bar_follows_the_strong_spend_against_the_limit(world, gasto, percentual
     assert conta["percentual"] == percentual
     assert conta["estado"] == estado
     assert conta["aviso"] == aviso
-    assert conta["texto"] == f"{gasto} / 1000 tokens ({percentual}%)"
+    assert conta["texto"] == f"{gasto:,} / 1,000 tokens ({percentual}%)".replace(",", ".")
     assert conta["mensagem"] == (AT_LIMIT_COLAB if estado == "bloqueio" else None)
 
 
@@ -339,10 +339,39 @@ def test_turn_of_the_month_starts_the_bar_at_zero_and_keeps_limit_and_cap(world,
     _cap(client, 10000)
     _limit(client, ANA, 1000)
     _spend(client, ANA, 900)
-    assert _conta(client, ANA)["texto"] == "900 / 1000 tokens (90%)"
+    assert _conta(client, ANA)["texto"] == "900 / 1.000 tokens (90%)"
     monkeypatch.setattr(switch.store, "datetime", _December)
     conta = _conta(client, ANA)
-    assert conta["texto"] == "0 / 1000 tokens (0%)"
+    assert conta["texto"] == "0 / 1.000 tokens (0%)"
     assert conta["mes"]["tokens"] == 0
     assert client.app.state.store.user_by_email(ANA)["monthly_limit_tokens"] == 1000
     assert client.app.state.store.sector_by_slug("financeiro")["monthly_cap_tokens"] == 10000
+
+
+# ------------------------------------------------------------------ achados da banca, critério 4
+def test_account_text_has_the_thousands_point(world):
+    client, _, _ = world
+    _cap(client, 10000)
+    _limit(client, ANA, 6200)
+    _spend(client, ANA, 5405)
+    assert _conta(client, ANA)["texto"] == "5.405 / 6.200 tokens (87%)"
+
+
+def test_turn_line_two_text_has_the_thousands_point(world):
+    client, _, _ = world
+    _cap(client, 10000)
+    _limit(client, ANA, 6200)
+    _spend(client, ANA, 5395)
+    como(client, ANA)
+    _conv, response = _ask(client, FORTE)
+    _rota, resposta = _lines(response)
+    assert resposta["conta"]["gasto"] == 5405
+    assert resposta["conta"]["texto"] == "5.405 / 6.200 tokens (87%)"
+
+
+def test_three_digits_stay_without_a_point(world):
+    client, _, _ = world
+    _cap(client, 10000)
+    _limit(client, ANA, 999)
+    _spend(client, ANA, 500)
+    assert _conta(client, ANA)["texto"] == "500 / 999 tokens (50%)"

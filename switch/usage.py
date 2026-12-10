@@ -269,7 +269,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["percent"] = pct
             row["faixa"] = faixa(pct)
             row["state"] = state
-            label = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
+            label = "sem limite" if limit is None else f"{_mil(spent)} / {_mil(limit)} ({pct}%)"
             row["percent_label"] = label if not state else f"{label} {state}"
             # A mesma frase que o chat mostra no estado (AD-035): 100% do perfil, ou o aviso de 80%.
             if pct is not None and pct >= 100:

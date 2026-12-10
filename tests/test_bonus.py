@@ -91,7 +91,7 @@ def test_person_bonus_comes_from_the_reserve_and_reopens_the_route(tmp_path):
     assert body["sector"]["reserve_tokens"] == 500
     page = como(client, HELENA).get("/uso", params={"month": month}).text
     assert "reserva 500" in page
-    assert "1050 / 1500 (70%)" in page
+    assert "1.050 / 1.500 (70%)" in page
     opened = client.post(
         "/v1/chat/completions",
         headers={"Authorization": "Bearer test-key", "X-OpenWebUI-User-Email": ANA},

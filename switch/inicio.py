@@ -1,6 +1,6 @@
 """A tela inicial: em que tela cada perfil abre e o que "Início" mostra (plano `tela-inicial`)."""
 
-from switch.usage import ROUTES
+from switch.usage import ROUTES, _mil
 
 HOME = {"admin": "indicadores", "gestor": "inicio", "colaborador": "inicio"}
 ADMIN_HOME = "O administrador abre no painel de indicadores."
@@ -39,7 +39,7 @@ def _pessoa(row: dict, viewer_email: str) -> dict:
         "limite": limite,
         "percentual": percentual,
         "faixa": row["faixa"],
-        "texto": NO_LIMIT_TEXT if limite is None else f"{gasto} / {limite} tokens ({percentual}%)",
+        "texto": NO_LIMIT_TEXT if limite is None else f"{_mil(gasto)} / {_mil(limite)} tokens ({percentual}%)",
     }
 
 

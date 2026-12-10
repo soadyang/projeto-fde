@@ -583,10 +583,10 @@ def test_usage_page_names_eighty_and_blocked(tmp_path):
     _seed_strong(store, BRUNO, 850, hour=13)
     _seed_strong(store, HELENA, 790, hour=14)
     admin = como(client, ADMIN).get("/uso", params={"month": "2026-11"}).text
-    assert "1050 / 1000 (105%) bloqueado" in admin
-    assert "850 / 1000 (85%) acima de 80%" in admin
-    assert "790 / 1000 (79%)" in admin
-    assert "790 / 1000 (79%) acima de 80%" not in admin
+    assert "1.050 / 1.000 (105%) bloqueado" in admin
+    assert "850 / 1.000 (85%) acima de 80%" in admin
+    assert "790 / 1.000 (79%)" in admin
+    assert "790 / 1.000 (79%) acima de 80%" not in admin
     gestor = como(client, HELENA).get("/uso", params={"month": "2026-11"}).text
     assert "bloqueado" in gestor
     assert "acima de 80%" in gestor

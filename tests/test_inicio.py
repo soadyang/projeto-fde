@@ -177,7 +177,7 @@ def test_conta_follows_the_strong_spend_against_the_limit(client, gasto, percent
     assert conta["estado"] == estado
     assert conta["aviso"] == aviso
     assert conta["mensagem"] == mensagem
-    assert conta["texto"] == f"{gasto} / 2500 tokens ({percentual}%)"
+    assert conta["texto"] == f"{gasto:,} / 2,500 tokens ({percentual}%)".replace(",", ".")
 
 
 def test_conta_without_limit(client):
@@ -522,11 +522,11 @@ def test_person_fields_and_voce(client):
     setor = _inicio(client, HELENA)["setor"]
     assert setor["acima_80"] == [
         {"nome": "Ana Lima", "email": ANA, "voce": False, "gasto": 2000, "limite": 2500, "percentual": 80, "faixa": "alta",
-         "texto": "2000 / 2500 tokens (80%)"}
+         "texto": "2.000 / 2.500 tokens (80%)"}
     ]
     assert setor["bloqueados"] == [
         {"nome": "Helena Prado", "email": HELENA, "voce": True, "gasto": 1000, "limite": 1000, "percentual": 100, "faixa": "bloqueio",
-         "texto": "1000 / 1000 tokens (100%)"}
+         "texto": "1.000 / 1.000 tokens (100%)"}
     ]
     assert setor["sem_limite"] == [
         {"nome": "Bruno Dias", "email": BRUNO, "voce": False, "gasto": 0, "limite": None, "percentual": None, "faixa": None,
@@ -539,7 +539,7 @@ def test_limit_with_bonus_in_the_row(client):
     _bonus(client, ANA, 500)
     _event(client, ANA, tokens=2500)
     ana = _inicio(client, HELENA)["setor"]["acima_80"][0]
-    assert (ana["limite"], ana["percentual"], ana["texto"]) == (3000, 83, "2500 / 3000 tokens (83%)")
+    assert (ana["limite"], ana["percentual"], ana["texto"]) == (3000, 83, "2.500 / 3.000 tokens (83%)")
 
 
 def test_order_by_percent_desc(client):
@@ -584,3 +584,20 @@ def test_only_the_strong_route_counts_for_groups(client):
     assert setor["em_dia"] == 3
     linha = next(p for p in _uso_setor(client, HELENA)["people"] if p["email"] == ANA)
     assert linha["spent_strong_tokens"] == 0
+
+
+# ------------------------------------------------------------------ achados da banca, critérios 4 e 5
+def test_conta_person_and_usage_label_have_the_thousands_point(client):
+    _cap(client, 10000)
+    _limit(client, ANA, 6200)
+    _limit(client, BRUNO, 1000)
+    _event(client, ANA, tokens=5405)
+    _event(client, BRUNO, tokens=900)
+    assert _inicio(client, ANA)["conta"]["texto"] == "5.405 / 6.200 tokens (87%)"
+    setor = _inicio(client, HELENA)["setor"]
+    linhas = {p["email"]: p["texto"] for grupo in setor.values() if isinstance(grupo, list) for p in grupo if isinstance(p, dict) and "texto" in p}
+    assert linhas[ANA] == "5.405 / 6.200 tokens (87%)"
+    assert linhas[BRUNO] == "900 / 1.000 tokens (90%)"
+    pessoas = {p["email"]: p["percent_label"] for p in _uso_setor(client, HELENA)["people"]}
+    assert pessoas[ANA] == "5.405 / 6.200 (87%) acima de 80%"
+    assert pessoas[BRUNO] == "900 / 1.000 (90%) acima de 80%"
