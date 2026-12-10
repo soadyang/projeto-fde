@@ -23,7 +23,7 @@ MARCOS = "marcos@empresa.ficticia"
 SETORES = {"financeiro", "juridico", "rh"}
 NO_SESSION = "Entre com seu e-mail e senha."
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
-FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "limite", "desativada", "desativada_em", "voce"}
+FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "limite", "desativada", "desativada_em", "voce", "cargo", "primeiro_acesso_pendente"}
 
 
 class Gateway:
@@ -161,6 +161,8 @@ def test_cria_com_nome_e_email_normalizados(client, db):
         "desativada": False,
         "desativada_em": None,
         "voce": False,
+        "cargo": None,
+        "primeiro_acesso_pendente": True,
     }
     assert _rows(db, "SELECT name, email, role, monthly_limit_tokens FROM users WHERE email = ?", (ELISA,)) == [
         ("Elisa Rocha", ELISA, "colaborador", None)

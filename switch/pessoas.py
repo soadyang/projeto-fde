@@ -8,6 +8,7 @@ DEACTIVATED = "Esta pessoa está desativada."
 PERFIS = ("admin", "gestor", "colaborador")
 NAME_MAX = 80
 EMAIL_MAX = 254
+CARGO_MAX = 60
 
 RECUSA = {
     "nome_vazio": ("Informe o nome.", "nome"),
@@ -17,6 +18,9 @@ RECUSA = {
     "sem_setor": ("Escolha o setor.", "setor"),
     "setor_inexistente": ("Este setor não existe.", "setor"),
     "admin_com_setor": ("O administrador não tem setor.", "setor"),
+    "cargo_longo": (f"O cargo tem no máximo {CARGO_MAX} caracteres.", "cargo"),
+    "cargo_texto": ("Informe o cargo como texto.", "cargo"),
+    "corpo": ("Envie os campos da pessoa.", None),
 }
 
 
@@ -54,7 +58,29 @@ def parse_nova(body, setores: set[str]) -> dict:
             raise PessoaInputError("sem_setor")
         if not isinstance(setor, str) or setor not in setores:
             raise PessoaInputError("setor_inexistente")
-    return {"nome": nome, "email": email, "perfil": perfil, "setor": setor}
+    return {"nome": nome, "email": email, "perfil": perfil, "setor": setor, "cargo": parse_cargo(body.get("cargo"))}
+
+
+def parse_cargo(value) -> str | None:
+    """O cargo (critério 9): texto livre e opcional, aparado, até 60 caracteres; vazio ou ausente é sem cargo."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise PessoaInputError("cargo_texto")
+    cargo = value.strip()
+    if len(cargo) > CARGO_MAX:
+        raise PessoaInputError("cargo_longo")
+    return cargo or None
+
+
+def parse_edicao(body) -> dict:
+    """O corpo parcial de `PUT /api/pessoas/{email}` (porta 6): só os campos enviados mudam."""
+    if not isinstance(body, dict):
+        raise PessoaInputError("corpo")
+    changes = {}
+    if "cargo" in body:
+        changes["cargo"] = parse_cargo(body["cargo"])
+    return changes
 
 
 def _email_ok(email: str) -> bool:
@@ -78,6 +104,8 @@ def present_pessoa(row: dict, viewer_email: str) -> dict:
         "desativada": row.get("deactivated_at") is not None,
         "desativada_em": row.get("deactivated_at"),
         "voce": row["email"].casefold() == viewer_email.casefold(),
+        "cargo": row.get("job_title"),
+        "primeiro_acesso_pendente": bool(row.get("pending")),
     }
 
 

@@ -37,7 +37,7 @@ from switch.modelos import ONLY_ADMIN as ONLY_ADMIN_MODELOS, build as build_mode
 from switch.page import render_page, render_registros
 from switch.pdf import REFUSAL, Rejected, extract_text
 from switch.pesquisa import PesquisaInputError, parse_texto, search as search_conversations
-from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_nova, present_pessoa
+from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_edicao, parse_nova, present_pessoa
 from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as SELF_DEACTIVATE
 from switch.pessoas import build as build_pessoas
 from switch.pricing import cost_usd
@@ -220,6 +220,7 @@ def create_app(
         # A senha é conferida antes do estado: a demora não diz se a pessoa existe nem se foi desativada.
         if not check_password(senha, stored) or person is None or person["deactivated_at"] is not None:
             raise HTTPException(status_code=401, detail=DENIED)
+        request.app.state.store.record_first_login(person["id"])
         return _opened(request, person)
 
     @app.post("/api/sair")
@@ -255,8 +256,11 @@ def create_app(
         )
         if target is None or target["deactivated_at"] is not None:
             raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
+        # Porta 2: a sessão nova guarda quem entrou; uma troca de dentro de outra copia a origem.
+        viewer = _viewer(request)
+        origin = viewer["origin_user_id"] or viewer["id"]
         request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
-        return _opened(request, target)
+        return _opened(request, target, origin=None if target["id"] == origin else origin)
 
     @app.get("/api/conversas")
     def listar_conversas(request: Request):
@@ -497,10 +501,24 @@ def create_app(
             role=entrada["perfil"],
             sector_slug=entrada["setor"],
             password_hash=hash_password(password) if password else None,
+            job_title=entrada["cargo"],
         )
         if created is None:
             return JSONResponse(status_code=409, content={"detail": DUPLICATE, "campo": "email"})
         return present_pessoa(created, viewer["email"])
+
+    @app.put("/api/pessoas/{email}")
+    async def editar_pessoa(request: Request, email: str):
+        # Porta 6: corpo parcial; o campo ausente não muda. O 403 não grava evento, como nas outras rotas de pessoas.
+        viewer = _admin_pessoas(request)
+        try:
+            changes = parse_edicao(await _maybe_body(request))
+        except PessoaInputError as exc:
+            return JSONResponse(status_code=422, content={"detail": str(exc), "campo": exc.campo})
+        person = request.app.state.store.update_person(email, changes)
+        if person is None:
+            raise HTTPException(status_code=404, detail=PESSOA_NOT_FOUND)
+        return present_pessoa(person, viewer["email"])
 
     @app.post("/api/pessoas/{email}/desativar")
     def desativar_pessoa(request: Request, email: str):
@@ -731,11 +749,12 @@ def _pessoa(person: dict) -> dict:
         "setor": person.get("sector_name"),
         "setor_slug": person.get("sector_slug"),
         "inicio": home(person["role"]),
+        "cargo": person.get("job_title"),
     }
 
 
-def _opened(request: Request, person: dict) -> JSONResponse:
-    token = request.app.state.store.open_session(person["id"])
+def _opened(request: Request, person: dict, origin: int | None = None) -> JSONResponse:
+    token = request.app.state.store.open_session(person["id"], origin)
     response = JSONResponse({"pessoa": _pessoa(person), "demo": request.app.state.demo})
     response.set_cookie(
         COOKIE,

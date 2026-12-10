@@ -259,6 +259,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row = _public(person)
             row["name"] = user["name"]
             row["email"] = user["email"]
+            row["cargo"] = user.get("job_title")
             row["role"] = user.get("role")
             row["desativada"] = deactivated
             row["monthly_limit_tokens"] = base_limit

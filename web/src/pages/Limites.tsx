@@ -191,6 +191,7 @@ function PessoaNome({ row }: { row: PessoaUso }) {
         <FaixaTag faixa={row.faixa} />
         {row.desativada && <MarcaDesativada />}
       </Flex>
+      {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
       <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
         {row.email}
       </Typography.Text>

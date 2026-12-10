@@ -1,7 +1,7 @@
-import { IdcardOutlined, InfoCircleOutlined, StopOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
-import { Alert, App, Button, Card, Col, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, PERFIL_LABEL, type Cadastro, type NovaPessoa, type PessoaCadastro, type Perfil } from "@/api";
+import { ClockCircleOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, SaveOutlined, StopOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
+import { Alert, App, Button, Card, Col, Descriptions, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, ApiError, PERFIL_LABEL, type Cadastro, type EdicaoPessoa, type NovaPessoa, type PessoaCadastro, type Perfil } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
@@ -15,7 +15,8 @@ const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Cadastro };
 
 const PERFIS: { value: Perfil; label: string }[] = (["colaborador", "gestor", "admin"] as Perfil[]).map((value) => ({ value, label: PERFIL_LABEL[value] }));
-const CAMPOS = ["nome", "email", "perfil", "setor"] as const;
+const CAMPOS = ["nome", "email", "perfil", "setor", "cargo"] as const;
+const CARGO_MAX = 60;
 
 // ---------------------------------------------------------------- cabeçalho
 function Cabecalho({ onNova, pronta }: { onNova: () => void; pronta: boolean }) {
@@ -89,6 +90,7 @@ function Nome({ row }: { row: PessoaCadastro }) {
           </Tag>
         )}
       </Flex>
+      {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
       <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
         {row.email}
       </Typography.Text>
@@ -115,8 +117,15 @@ function Estado({ row }: { row: PessoaCadastro }) {
     );
   }
   return (
-    <Flex vertical>
+    <Flex vertical gap={2}>
       <span>pode entrar</span>
+      {row.primeiro_acesso_pendente && (
+        <span>
+          <Tag variant="outlined" icon={<ClockCircleOutlined />} style={{ margin: 0, borderRadius: 999 }}>
+            primeiro acesso pendente
+          </Tag>
+        </span>
+      )}
       {row.perfil !== "admin" && row.limite === null && (
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           sem limite definido
@@ -127,6 +136,24 @@ function Estado({ row }: { row: PessoaCadastro }) {
 }
 
 type OnDesativar = (row: PessoaCadastro) => Promise<void>;
+type OnEditar = (row: PessoaCadastro) => void;
+
+function Editar({ row, onEditar }: { row: PessoaCadastro; onEditar: OnEditar }) {
+  return (
+    <Button icon={<EditOutlined />} aria-label={`Editar ${row.nome}`} onClick={() => onEditar(row)}>
+      Editar
+    </Button>
+  );
+}
+
+function Acoes({ row, onDesativar, onEditar }: { row: PessoaCadastro; onDesativar: OnDesativar; onEditar: OnEditar }) {
+  return (
+    <Flex gap={8} wrap justify="flex-end">
+      <Editar row={row} onEditar={onEditar} />
+      <Desativar row={row} onDesativar={onDesativar} />
+    </Flex>
+  );
+}
 
 const SELF = "Você não pode desativar a própria conta.";
 
@@ -180,7 +207,7 @@ function PerfilSetor({ row }: { row: PessoaCadastro }) {
 }
 
 /** Em 390 px a tabela pediria rolagem lateral: vira uma lista, um bloco por pessoa, como em "Limites". */
-function Linhas({ rows, onDesativar }: { rows: PessoaCadastro[]; onDesativar: OnDesativar }) {
+function Linhas({ rows, onDesativar, onEditar }: { rows: PessoaCadastro[]; onDesativar: OnDesativar; onEditar: OnEditar }) {
   const { token } = theme.useToken();
   return (
     <Flex vertical role="list">
@@ -193,16 +220,19 @@ function Linhas({ rows, onDesativar }: { rows: PessoaCadastro[]; onDesativar: On
             </Flex>
             <Flex vertical gap={8} align="flex-end" style={{ flexShrink: 0, textAlign: "right" }}>
               <Estado row={row} />
-              <Desativar row={row} onDesativar={onDesativar} />
             </Flex>
           </Flex>
+          {/* Com "Editar" e "Desativar" ao lado, a coluna do nome ficaria estreita demais em 390 px. */}
+          <div style={{ marginTop: 10 }}>
+            <Acoes row={row} onDesativar={onDesativar} onEditar={onEditar} />
+          </div>
         </div>
       ))}
     </Flex>
   );
 }
 
-function Lista({ pessoas, onDesativar }: { pessoas: PessoaCadastro[]; onDesativar: OnDesativar }) {
+function Lista({ pessoas, onDesativar, onEditar }: { pessoas: PessoaCadastro[]; onDesativar: OnDesativar; onEditar: OnEditar }) {
   const mobile = !Grid.useBreakpoint().md;
   return (
     <Reveal index={1}>
@@ -216,7 +246,7 @@ function Lista({ pessoas, onDesativar }: { pessoas: PessoaCadastro[]; onDesativa
         styles={{ body: { padding: mobile ? "0 20px" : 0 } }}
       >
         {mobile ? (
-          <Linhas rows={pessoas} onDesativar={onDesativar} />
+          <Linhas rows={pessoas} onDesativar={onDesativar} onEditar={onEditar} />
         ) : (
           <Table<PessoaCadastro>
             rowKey="email"
@@ -227,7 +257,7 @@ function Lista({ pessoas, onDesativar }: { pessoas: PessoaCadastro[]; onDesativa
               { title: "Perfil", dataIndex: "perfil", render: (perfil: Perfil) => PERFIL_LABEL[perfil] },
               { title: "Setor", dataIndex: "setor", render: (setor: string | null) => setor ?? <Typography.Text type="secondary">sem setor</Typography.Text> },
               { title: "Estado", key: "estado", render: (_: unknown, row) => <Estado row={row} /> },
-              { title: "Ação", key: "acao", align: "right", render: (_: unknown, row) => <Desativar row={row} onDesativar={onDesativar} /> },
+              { title: "Ação", key: "acao", align: "right", render: (_: unknown, row) => <Acoes row={row} onDesativar={onDesativar} onEditar={onEditar} /> },
             ]}
           />
         )}
@@ -254,7 +284,7 @@ function LoadingView() {
 }
 
 // ---------------------------------------------------------------- nova pessoa
-type Valores = { nome?: string; email?: string; perfil?: Perfil; setor?: string };
+type Valores = { nome?: string; email?: string; perfil?: Perfil; setor?: string; cargo?: string };
 
 /**
  * O formulário de "Nova pessoa". O `switch` confere a entrada; a recusa dele fica junto do campo que
@@ -286,7 +316,7 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
     setSending(true);
     setAviso(null);
     form.setFields(CAMPOS.map((name) => ({ name, errors: [] })));
-    const nova: NovaPessoa = { nome: valores.nome ?? "", email: valores.email ?? "", perfil: valores.perfil ?? null, setor: valores.setor ?? null };
+    const nova: NovaPessoa = { nome: valores.nome ?? "", email: valores.email ?? "", perfil: valores.perfil ?? null, setor: valores.setor ?? null, cargo: valores.cargo ?? null };
     try {
       onCreated(await api.criarPessoa(nova));
     } catch (failure) {
@@ -338,11 +368,103 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
           <Form.Item name="setor" label="Setor" extra={semSetor ? "O administrador não tem setor." : undefined}>
             <Select options={setores.map((s) => ({ value: s.slug, label: s.nome }))} placeholder={semSetor ? "Sem setor" : "Escolha o setor"} disabled={semSetor} />
           </Form.Item>
+          <Form.Item name="cargo" label="Cargo (opcional)">
+            <Input maxLength={CARGO_MAX} showCount autoComplete="off" placeholder="Ex.: Analista fiscal" />
+          </Form.Item>
         </Form>
         <Typography.Text type="secondary" style={{ fontSize: 13 }}>
           <InfoCircleOutlined /> A pessoa entra com a senha da demonstração e começa sem limite definido. O gestor do setor define o limite em "Limites".
         </Typography.Text>
       </Flex>
+    </Drawer>
+  );
+}
+
+// ---------------------------------------------------------------- editar pessoa
+type Edicao = { cargo?: string };
+const CAMPOS_EDICAO = ["cargo"] as const;
+
+/**
+ * "Editar pessoa" (critério 17): o administrador troca o cargo; e-mail, perfil e setor ficam só para leitura.
+ * A recusa do `switch` fica no campo que ele aponta e o painel continua aberto; falha de rede, aviso no topo.
+ */
+function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: PessoaCadastro | null; onClose: () => void; onSaved: (pessoa: PessoaCadastro) => void }) {
+  // Enquanto o painel fecha, ele continua mostrando a última pessoa aberta.
+  const ultima = useRef<PessoaCadastro | null>(null);
+  if (aberta) ultima.current = aberta;
+  const pessoa = aberta ?? ultima.current;
+  const [form] = Form.useForm<Edicao>();
+  const mobile = !Grid.useBreakpoint().sm;
+  const [sending, setSending] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  // O formulário é o mesmo entre aberturas: cada abertura começa do que a pessoa tem agora, sem erro antigo.
+  useEffect(() => {
+    if (!aberta) return;
+    setAviso(null);
+    form.setFields([{ name: "cargo", value: aberta.cargo ?? "", errors: [] }]);
+  }, [aberta, form]);
+
+  const salvar = async (valores: Edicao) => {
+    if (!pessoa || sending) return;
+    setSending(true);
+    setAviso(null);
+    form.setFields(CAMPOS_EDICAO.map((name) => ({ name, errors: [] })));
+    const campos: EdicaoPessoa = { cargo: valores.cargo ?? "" };
+    try {
+      onSaved(await api.editarPessoa(pessoa.email, campos));
+    } catch (failure) {
+      const campo = failure instanceof ApiError ? failure.campo : null;
+      if (failure instanceof ApiError && campo && (CAMPOS_EDICAO as readonly string[]).includes(campo)) {
+        form.setFields([{ name: campo as (typeof CAMPOS_EDICAO)[number], errors: [failure.message] }]);
+        form.focusField(campo as (typeof CAMPOS_EDICAO)[number]);
+      } else {
+        setAviso(errorText(failure));
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const limpar = (mudou: Edicao) => form.setFields(Object.keys(mudou).map((name) => ({ name: name as keyof Edicao, errors: [] })));
+
+  return (
+    <Drawer
+      open={aberta !== null}
+      onClose={() => !sending && onClose()}
+      title="Editar pessoa"
+      size={mobile ? "100%" : 440}
+      destroyOnHidden
+      footer={
+        <Flex justify="flex-end" gap={8}>
+          <Button onClick={onClose} disabled={sending}>
+            Cancelar
+          </Button>
+          <Button type="primary" htmlType="submit" form="editar-pessoa" icon={<SaveOutlined />} loading={sending}>
+            Salvar
+          </Button>
+        </Flex>
+      }
+    >
+      {pessoa && (
+        <Flex vertical gap={16}>
+          {aviso && <Alert type="error" showIcon title={aviso} />}
+          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ cargo: pessoa.cargo ?? "" }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
+            <Form.Item name="cargo" label="Cargo (opcional)">
+              <Input maxLength={CARGO_MAX} showCount autoComplete="off" placeholder="Ex.: Analista fiscal" />
+            </Form.Item>
+          </Form>
+          <Descriptions
+            column={1}
+            size="small"
+            items={[
+              { key: "email", label: "E-mail", children: pessoa.email },
+              { key: "perfil", label: "Perfil", children: PERFIL_LABEL[pessoa.perfil] },
+              { key: "setor", label: "Setor", children: pessoa.setor ?? "sem setor" },
+            ]}
+          />
+        </Flex>
+      )}
     </Drawer>
   );
 }
@@ -363,6 +485,7 @@ export function Pessoas() {
   const { message } = App.useApp();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [novaAberta, setNovaAberta] = useState(false);
+  const [editando, setEditando] = useState<PessoaCadastro | null>(null);
 
   const fetchData = useCallback(() => {
     setLoad({ kind: "loading" });
@@ -382,6 +505,18 @@ export function Pessoas() {
       setLoad({ kind: "ready", data });
     } catch {
       setLoad((atual) => (atual.kind === "ready" ? { kind: "ready", data: { ...atual.data, pessoas: [...atual.data.pessoas, pessoa] } } : atual));
+      message.warning("Não foi possível atualizar a lista agora.");
+    }
+  };
+
+  // Salvo, o painel fecha e a lista é relida; se a releitura falha, a linha troca pela pessoa que voltou.
+  const onSaved = async (pessoa: PessoaCadastro) => {
+    setEditando(null);
+    message.success("Pessoa atualizada.");
+    try {
+      setLoad({ kind: "ready", data: await api.pessoas() });
+    } catch {
+      setLoad((atual) => (atual.kind === "ready" ? { kind: "ready", data: { ...atual.data, pessoas: atual.data.pessoas.map((p) => (p.email === pessoa.email ? pessoa : p)) } } : atual));
       message.warning("Não foi possível atualizar a lista agora.");
     }
   };
@@ -419,10 +554,11 @@ export function Pessoas() {
             <Resumo resumo={load.data.resumo} />
           </Col>
           <Col xs={24}>
-            <Lista pessoas={load.data.pessoas} onDesativar={onDesativar} />
+            <Lista pessoas={load.data.pessoas} onDesativar={onDesativar} onEditar={setEditando} />
           </Col>
         </Row>
       )}
+      <EditarPessoaDrawer pessoa={editando} onClose={() => setEditando(null)} onSaved={(pessoa) => void onSaved(pessoa)} />
       {load.kind === "ready" && <NovaPessoaDrawer open={novaAberta} setores={load.data.setores} onClose={() => setNovaAberta(false)} onCreated={(pessoa) => void onCreated(pessoa)} />}
     </>
   );

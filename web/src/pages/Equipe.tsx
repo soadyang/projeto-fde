@@ -73,6 +73,11 @@ function Pessoas({ load, busca, escolhida, onBusca, onEscolher, onRetry }: { loa
                         <Typography.Text strong={marcada} ellipsis>
                           {pessoa.nome}
                         </Typography.Text>
+                        {pessoa.cargo && (
+                          <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
+                            {pessoa.cargo}
+                          </Typography.Text>
+                        )}
                         {/* A marca vai na segunda linha, para não cortar o nome na lista estreita. */}
                         <Flex align="center" gap={8} wrap>
                           <Typography.Text type="secondary" style={{ fontSize: 12 }}>

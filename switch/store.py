@@ -72,6 +72,12 @@ class Store:
             )
             _ensure_column(con, "users", "password_hash", "password_hash TEXT")
             _ensure_column(con, "users", "deactivated_at", "deactivated_at TEXT")
+            # Porta 1 da R3a: nascem nulas e nenhuma linha antiga é preenchida.
+            _ensure_column(con, "users", "job_title", "job_title TEXT")
+            _ensure_column(con, "users", "avatar_color", "avatar_color TEXT")
+            _ensure_column(con, "users", "first_login_at", "first_login_at TEXT")
+            # Porta 2 da R3a: NULL quando a sessão nasceu da senha; o id de quem entrou quando nasceu do atalho.
+            _ensure_column(con, "sessions", "origin_user_id", "origin_user_id INTEGER REFERENCES users(id)")
             for slug, name in SECTORS:
                 con.execute(
                     "INSERT OR IGNORE INTO sectors (slug, name) VALUES (?, ?)",
@@ -158,27 +164,40 @@ class Store:
             return None, None
         return self._person(row["id"]), row["password_hash"]
 
-    def open_session(self, user_id: int) -> str:
+    def open_session(self, user_id: int, origin_user_id: int | None = None) -> str:
+        """`origin_user_id` é quem entrou, quando a sessão nasce do atalho (porta 2); `None` na entrada com senha."""
         token = new_token()
         now = datetime.now().astimezone()
         with self._session() as con:
             con.execute(
-                "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                """
+                INSERT INTO sessions (token_hash, user_id, created_at, expires_at, origin_user_id)
+                VALUES (?, ?, ?, ?, ?)
+                """,
                 (
                     token_hash(token),
                     user_id,
                     now.isoformat(timespec="seconds"),
                     (now + timedelta(hours=HOURS)).isoformat(timespec="seconds"),
+                    origin_user_id,
                 ),
             )
         return token
+
+    def record_first_login(self, user_id: int) -> None:
+        """A primeira entrada com senha (critério 13): grava uma vez; as seguintes não mudam o valor."""
+        with self._session() as con:
+            con.execute(
+                "UPDATE users SET first_login_at = ? WHERE id = ? AND first_login_at IS NULL",
+                (_stamp(), user_id),
+            )
 
     def session_user(self, token: str) -> dict | None:
         if not token:
             return None
         with self._session() as con:
             row = con.execute(
-                "SELECT user_id, expires_at FROM sessions WHERE token_hash = ?",
+                "SELECT user_id, expires_at, origin_user_id FROM sessions WHERE token_hash = ?",
                 (token_hash(token),),
             ).fetchone()
         if row is None:
@@ -189,6 +208,7 @@ class Store:
         # A desativada não passa nem com uma sessão que sobrou (critério 19).
         if person is None or person["deactivated_at"] is not None:
             return None
+        person["origin_user_id"] = row["origin_user_id"]
         return person
 
     def close_session(self, token: str) -> None:
@@ -208,9 +228,10 @@ class Store:
             rows = [
                 dict(row)
                 for row in con.execute(
-                    """
+                    f"""
                     SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens, u.deactivated_at,
-                           s.slug AS sector_slug, s.name AS sector_name
+                           u.job_title, u.avatar_color, s.slug AS sector_slug, s.name AS sector_name,
+                           {_PENDING}
                     FROM users u
                     LEFT JOIN sectors s ON s.id = u.sector_id
                     """
@@ -220,7 +241,14 @@ class Store:
         return rows, sectors
 
     def create_person(
-        self, *, name: str, email: str, role: str, sector_slug: str | None, password_hash: str | None
+        self,
+        *,
+        name: str,
+        email: str,
+        role: str,
+        sector_slug: str | None,
+        password_hash: str | None,
+        job_title: str | None = None,
     ) -> dict | None:
         """Grava a pessoa com limite `NULL` (AD-009); `None` se o e-mail já é de alguém, sem diferenciar maiúsculas."""
         with self.immediate() as con:
@@ -231,10 +259,23 @@ class Store:
             if sector_slug is not None:
                 sector_id = con.execute("SELECT id FROM sectors WHERE slug = ?", (sector_slug,)).fetchone()["id"]
             user_id = con.execute(
-                "INSERT INTO users (email, name, role, sector_id, password_hash) VALUES (?, ?, ?, ?, ?)",
-                (email, name, role, sector_id, password_hash),
+                "INSERT INTO users (email, name, role, sector_id, password_hash, job_title) VALUES (?, ?, ?, ?, ?, ?)",
+                (email, name, role, sector_id, password_hash, job_title),
             ).lastrowid
         return self._person(user_id)
+
+    # Colunas que a edição da pessoa troca (porta 6); a R3c acrescenta perfil e setor.
+    _EDITAVEIS = {"nome": "name", "cargo": "job_title"}
+
+    def update_person(self, email: str, changes: dict) -> dict | None:
+        """Troca só os campos de `changes` (`nome`, `cargo`); `None` se o e-mail não existe. Inclui a desativada."""
+        with self.immediate() as con:
+            row = con.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
+            if row is None:
+                return None
+            for campo, valor in changes.items():
+                con.execute(f"UPDATE users SET {self._EDITAVEIS[campo]} = ? WHERE id = ?", (valor, row["id"]))
+        return self._person(row["id"])
 
     def deactivate_person(self, email: str, *, month_key: str | None = None) -> tuple[dict | None, int]:
         """Desativa numa transação só (porta 2): `deactivated_at`, limite `NULL` e as sessões apagadas.
@@ -275,10 +316,10 @@ class Store:
     def _person(self, user_id: int) -> dict | None:
         with self._session() as con:
             row = con.execute(
-                """
+                f"""
                 SELECT u.id, u.email, u.name, u.role, u.sector_id,
-                       u.monthly_limit_tokens, u.deactivated_at, s.slug AS sector_slug,
-                       s.name AS sector_name
+                       u.monthly_limit_tokens, u.deactivated_at, u.job_title, u.avatar_color,
+                       s.slug AS sector_slug, s.name AS sector_name, {_PENDING}
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
                 WHERE u.id = ?
@@ -586,7 +627,11 @@ class Store:
             users = [
                 dict(row)
                 for row in con.execute(
-                    "SELECT id, email, name, role, sector_id, monthly_limit_tokens, deactivated_at FROM users"
+                    """
+                    SELECT id, email, name, role, sector_id, monthly_limit_tokens, deactivated_at,
+                           job_title, avatar_color
+                    FROM users
+                    """
                 )
             ]
             events = [
@@ -700,7 +745,7 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     """
-                    SELECT id, email, name, deactivated_at FROM users
+                    SELECT id, email, name, deactivated_at, job_title, avatar_color FROM users
                     WHERE role = 'colaborador' AND sector_id = ?
                     ORDER BY name, email
                     """,
@@ -869,6 +914,13 @@ class Store:
             ).fetchone()
             return dict(row)
 
+
+# Critério 14: pendente é quem está ativo e não tem rastro nenhum: nunca entrou com senha, não tem evento
+# no registro e não tem sessão aberta por senha. A sessão do atalho (`origin_user_id` não nulo) não conta.
+_PENDING = """(u.deactivated_at IS NULL
+    AND u.first_login_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM usage_events e WHERE e.user_id = u.id)
+    AND NOT EXISTS (SELECT 1 FROM sessions x WHERE x.user_id = u.id AND x.origin_user_id IS NULL)) AS pending"""
 
 NEW_TITLE = "Nova conversa"
 TITLE_LENGTH = 60

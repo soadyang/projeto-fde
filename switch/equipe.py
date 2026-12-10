@@ -39,6 +39,7 @@ def present_team(people: list[dict], conversations: list[dict], busca: str | Non
         {
             "email": person["email"],
             "nome": person["name"],
+            "cargo": person.get("job_title"),
             "desativada": person["deactivated_at"] is not None,
             "conversas": by_person[person["id"]],
             "conversas_label": conversas_label(len(by_person[person["id"]])),

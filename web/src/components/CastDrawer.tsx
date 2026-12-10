@@ -76,6 +76,11 @@ export function CastDrawer({ open, current, onClose, onSwap }: Props) {
                     <Typography.Text strong ellipsis>
                       {person.nome}
                     </Typography.Text>
+                    {person.cargo && (
+                      <Typography.Text style={{ fontSize: 12 }} ellipsis>
+                        {person.cargo}
+                      </Typography.Text>
+                    )}
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                       {PERFIL_LABEL[person.perfil]} · {person.setor ?? "sem setor"}
                     </Typography.Text>
