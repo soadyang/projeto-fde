@@ -2,6 +2,7 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 import { Alert, Card, Col, Flex, Row, Skeleton, Tag, Typography, theme } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Cotacao, type Modelos as ModelosData } from "@/api";
+import { moeda } from "@/components/Moeda";
 import { Reveal } from "@/components/motion";
 import { ROTA } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
@@ -133,15 +134,16 @@ function Preco({ modelo, data, ink, muted }: { modelo: Modelo; data: ModelosData
 }
 
 function Valor({ rotulo, usd, brl, cotacao, ink, muted }: { rotulo: string; usd: string; brl?: string; cotacao: Cotacao; ink?: string; muted: string }) {
+  const { principal, nota } = moeda(usd, brl, cotacao);
   return (
     <Flex vertical gap={2}>
       <Typography.Text style={{ color: muted, fontSize: 12 }}>{rotulo}</Typography.Text>
       <Typography.Text strong className="tabular" style={{ fontSize: 28, lineHeight: 1.2, color: ink }}>
-        {usd}
+        {principal}
       </Typography.Text>
-      {cotacao && brl && (
+      {nota && (
         <Typography.Text className="tabular" style={{ color: muted, fontSize: 12 }}>
-          {brl} estimado, cotação de {cotacao.label}
+          {nota}
         </Typography.Text>
       )}
     </Flex>

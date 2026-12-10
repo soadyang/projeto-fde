@@ -2,6 +2,7 @@ import { ClearOutlined, DownOutlined, FileSearchOutlined, FilterOutlined, LockOu
 import { Button, Card, Col, Empty, Flex, Grid, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
+import { moeda } from "@/components/Moeda";
 import { CountUp, Reveal } from "@/components/motion";
 import { Motivo, RotaTag, when } from "@/components/Turno";
 import { go } from "@/routes";
@@ -140,16 +141,17 @@ function TipoTag({ registro }: { registro: Registro }) {
 
 const turno = (r: Registro) => r.event_type === "turn";
 
-// O mesmo desenho do Dinheiro de "Uso", com o valor em dólar sem partir no meio (A1, M1);
+// O mesmo desenho do Dinheiro de "Uso", com o valor em destaque sem partir no meio (A1, M1);
 // a linha do real quebra entre palavras.
 function Custo({ registro, cotacao }: { registro: Registro; cotacao: Cotacao }) {
   const { token } = theme.useToken();
+  const { principal, nota } = moeda(registro.cost_label, registro.cost_brl_label, cotacao);
   return (
     <span className="tabular">
-      <span style={{ whiteSpace: "nowrap" }}>{registro.cost_label}</span>
-      {cotacao && registro.cost_brl_label && (
+      <span style={{ whiteSpace: "nowrap" }}>{principal}</span>
+      {nota && (
         <Typography.Text style={{ display: "block", fontSize: 12, color: token.colorTextSecondary }}>
-          {registro.cost_brl_label} estimado, cotação de {cotacao.label}
+          {nota}
         </Typography.Text>
       )}
     </span>

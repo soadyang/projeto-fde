@@ -12,6 +12,7 @@ import {
 import { Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
+import { moeda } from "@/components/Moeda";
 import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
@@ -58,14 +59,15 @@ function Medido({ card, naoMedido, cotacao, onAccent }: { card: Indicador; naoMe
       </Typography.Text>
     );
   }
+  const { principal, nota } = moeda(card.medido, card.medido_brl_label, cotacao);
   return (
     <div>
       <Typography.Text className="tabular" style={{ display: "block", fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: fg }} data-testid={`${card.id}-medido`}>
-        {card.medido}
+        {principal}
       </Typography.Text>
-      {cotacao && card.medido_brl_label && (
+      {nota && (
         <Typography.Text style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
-          {card.medido_brl_label} estimado, cotação de {cotacao.label}
+          {nota}
         </Typography.Text>
       )}
       {card.detalhe && <Typography.Text style={{ display: "block", marginTop: 4, color: onAccent ? tint(token.colorTextLightSolid, 0.8) : token.colorTextSecondary }}>{card.detalhe}</Typography.Text>}
@@ -134,12 +136,7 @@ function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
             )}
           </Flex>
           <Flex vertical align="flex-end">
-            <span className="tabular">{p.cost_label}</span>
-            {cotacao && p.cost_brl_label && (
-              <Typography.Text type="secondary" style={{ fontSize: 12 }} className="tabular">
-                {p.cost_brl_label} estimado
-              </Typography.Text>
-            )}
+            <ValorPessoa usd={p.cost_label} brl={p.cost_brl_label} cotacao={cotacao} />
           </Flex>
         </Flex>
       ))}
@@ -314,6 +311,20 @@ export function Indicadores() {
             ) : null,
           )}
         </Row>
+      )}
+    </>
+  );
+}
+
+function ValorPessoa({ usd, brl, cotacao }: { usd: string; brl?: string; cotacao: Cotacao }) {
+  const { principal, nota } = moeda(usd, brl, cotacao);
+  return (
+    <>
+      <span className="tabular">{principal}</span>
+      {nota && (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }} className="tabular">
+          {nota}
+        </Typography.Text>
       )}
     </>
   );

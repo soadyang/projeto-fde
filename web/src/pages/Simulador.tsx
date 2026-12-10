@@ -21,6 +21,7 @@ import {
   type SituacaoSimulador,
   type TextosSimulador,
 } from "@/api";
+import { moeda } from "@/components/Moeda";
 import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
 import { tint } from "@/theme/accents";
@@ -47,25 +48,26 @@ function textosDe(data: Resposta): TextosSimulador {
 }
 
 // ---------------------------------------------------------------- peças do resultado
-function Real({ label, cotacao, onAccent }: { label?: string; cotacao: Cotacao; onAccent: boolean }) {
+function Nota({ texto, onAccent }: { texto: string | null; onAccent: boolean }) {
   const { token } = theme.useToken();
-  if (!cotacao || !label) return null;
+  if (!texto) return null;
   return (
     <Typography.Text className="tabular" style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
-      {label} estimado, cotação de {cotacao.label}
+      {texto}
     </Typography.Text>
   );
 }
 
 function Total({ titulo, valor, real, cotacao, onAccent, testId }: { titulo: string; valor: string; real?: string; cotacao: Cotacao; onAccent: boolean; testId: string }) {
   const { token } = theme.useToken();
+  const { principal, nota } = moeda(valor, real, cotacao);
   return (
     <Flex vertical gap={2}>
       <Typography.Text style={{ fontSize: 13, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>{titulo}</Typography.Text>
       <Typography.Text className="tabular" data-testid={testId} style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: onAccent ? token.colorTextLightSolid : undefined, overflowWrap: "anywhere" }}>
-        {valor}
+        {principal}
       </Typography.Text>
-      <Real label={real} cotacao={cotacao} onAccent={onAccent} />
+      <Nota texto={nota} onAccent={onAccent} />
     </Flex>
   );
 }
@@ -76,12 +78,15 @@ function Resultado({ data, onAccent }: { data: Resposta; onAccent: boolean }) {
   if (!r) return null;
   const muted = onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary;
   const fg = onAccent ? token.colorTextLightSolid : undefined;
-  const comReal = (valor: string, real?: string) => (
-    <div>
-      <span className="tabular">{valor}</span>
-      <Real label={real} cotacao={data.cotacao} onAccent={onAccent} />
-    </div>
-  );
+  const comReal = (valor: string, real?: string) => {
+    const { principal, nota } = moeda(valor, real, data.cotacao);
+    return (
+      <div>
+        <span className="tabular">{principal}</span>
+        <Nota texto={nota} onAccent={onAccent} />
+      </div>
+    );
+  };
   return (
     <Flex vertical gap={18}>
       <Row gutter={[24, 16]}>
@@ -146,8 +151,8 @@ function Premissas({ data }: { data: Resposta }) {
           label: "Custo por turno",
           children: (
             <div>
-              <span className="tabular">{p.custo_turno_label}</span>
-              <Real label={p.custo_turno_brl_label} cotacao={data.cotacao} onAccent={false} />
+              <span className="tabular">{moeda(p.custo_turno_label, p.custo_turno_brl_label, data.cotacao).principal}</span>
+              <Nota texto={moeda(p.custo_turno_label, p.custo_turno_brl_label, data.cotacao).nota} onAccent={false} />
             </div>
           ),
         },

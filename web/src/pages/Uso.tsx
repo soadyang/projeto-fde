@@ -2,6 +2,7 @@ import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlin
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { moeda } from "@/components/Moeda";
 import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { MarcaDesativada } from "@/components/Desativada";
 import { CountUp, Reveal } from "@/components/motion";
@@ -94,12 +95,13 @@ function Block({ title, icon, load, onRetry, skeleton, children, focal, index = 
 // ---------------------------------------------------------------- peças
 export function Dinheiro({ custo, cotacao, onAccent }: { custo: Custo; cotacao: Cotacao; onAccent?: boolean }) {
   const { token } = theme.useToken();
+  const { principal, nota } = moeda(custo.cost_label, custo.cost_brl_label, cotacao);
   return (
     <span className="tabular" style={onAccent ? { color: token.colorTextLightSolid } : undefined}>
-      {custo.cost_label}
-      {cotacao && custo.cost_brl_label && (
+      {principal}
+      {nota && (
         <Typography.Text style={{ display: "block", fontSize: 12, color: onAccent ? tint(token.colorTextLightSolid, 0.75) : token.colorTextSecondary }}>
-          {custo.cost_brl_label} estimado, cotação de {cotacao.label}
+          {nota}
         </Typography.Text>
       )}
     </span>
@@ -131,12 +133,13 @@ function BigNumber({ value, suffix, onAccent }: { value: number; suffix: string;
 // Um rótulo pronto do switch e, com a cotação, o real embaixo (AD-033). Nada é formatado aqui.
 function Valor({ label, brl, cotacao }: { label: string; brl?: string; cotacao: Cotacao }) {
   const { token } = theme.useToken();
+  const { principal, nota } = moeda(label, brl, cotacao);
   return (
     <span className="tabular">
-      {label}
-      {cotacao && brl && (
+      {principal}
+      {nota && (
         <Typography.Text style={{ display: "block", fontSize: 12, fontWeight: 400, color: token.colorTextSecondary }}>
-          {brl} estimado, cotação de {cotacao.label}
+          {nota}
         </Typography.Text>
       )}
     </span>
