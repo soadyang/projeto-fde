@@ -677,6 +677,10 @@ export type SerieIndicadores = {
   resumo_ativas: string;
 };
 
+/** Os eventos por dia do registro (porta 7), do mesmo recorte da tabela. */
+export type PorDia = { dia: string; rotulo: string; tipo: TipoRegistro; tipo_nome: string; total: number };
+export type RegistrosComDia = Registros & { por_dia?: PorDia[] };
+
 export const series = {
   uso: (periodo: Periodo, month?: string | null) => call<SerieUso>("GET", `/api/uso/serie?${serieQuery(periodo, month)}`),
   indicadores: (periodo: Periodo, month?: string | null) =>

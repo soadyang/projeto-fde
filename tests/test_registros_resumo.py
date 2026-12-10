@@ -145,8 +145,9 @@ def test_the_fields_of_today_stay(tmp_path):
     client, store = _client(tmp_path)
     _november(store)
     body = _get(client, ADMIN)
-    # `pessoa`, `modelo`, `meses` e `mes_titulo` entram com os critérios 63, 64 e 66 do plano `versao-banca`.
-    assert set(body) == {"viewer", "month", "event_type", "route", "pessoa", "modelo", "events", "summary", "empty", "cotacao", "meses", "mes_titulo"}
+    # `pessoa`, `modelo`, `meses` e `mes_titulo` entram com os critérios 63, 64 e 66 do plano `versao-banca`;
+    # `por_dia`, com o critério 33 do plano `versao-banca-r3b`.
+    assert set(body) == {"viewer", "month", "event_type", "route", "pessoa", "modelo", "events", "summary", "empty", "cotacao", "meses", "mes_titulo", "por_dia"}
     assert body["month"] == "2026-11"
     assert body["event_type"] is None and body["route"] is None
     created = [event["created_at"] for event in body["events"]]

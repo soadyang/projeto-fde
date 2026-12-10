@@ -13,6 +13,10 @@ import { useThemeState } from "@/theme/theme-context";
 import { BlockBoundary, BlockError } from "@/pages/Uso";
 import { MesSelect } from "@/components/Mes";
 import { Ajuda } from "@/components/Ajuda";
+import { BarChartOutlined } from "@ant-design/icons";
+import type { RegistrosComDia } from "@/api";
+import { Grafico, GraficoSkeleton } from "@/components/Grafico";
+import { useChartTheme } from "@/theme/chart-theme";
 
 // Frases do plano (critérios 8, 9 e 13, A3): a banca lê estas.
 const SEM_TEXTO = "O texto das conversas não entra no registro.";
@@ -538,6 +542,62 @@ function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, busca, onBusca
   );
 }
 
+// ---------------------------------------------------------------- eventos por dia (R3b, S4)
+const ALTURA_DIA = 220;
+
+/**
+ * Os eventos por dia, acima da tabela (critérios 35 a 37): colunas empilhadas por tipo, nas cores das
+ * contagens, do mesmo pedido da tabela. Some no mês sem evento; a dica só tem dia, tipo e contagem.
+ */
+function PorDiaBloco({ load, filtrando, erroLista }: { load: Load; filtrando: boolean; erroLista: string | null }) {
+  const c = useChartTheme();
+  const amber = useTom("amber");
+  const orange = useTom("orange");
+  const slate = useTom("slate");
+  if (load.kind !== "ready" || load.data.empty || erroLista !== null) return null;
+  const pontos = (load.data as RegistrosComDia).por_dia ?? [];
+  if (!filtrando && !pontos.some((p) => p.total > 0)) return null;
+  const cor: Record<TipoRegistro, string> = { turn: c.rotas.numero, blocked_by_limit: amber!.color, access_denied: orange!.color, attachment_rejected: slate!.color };
+  const nomes = ORDEM.map((tipo) => ({ tipo, nome: pontos.find((p) => p.tipo === tipo)?.tipo_nome ?? tipo }));
+  const totais = ORDEM.map((tipo) => `${nomes.find((n) => n.tipo === tipo)!.nome}, ${pontos.filter((p) => p.tipo === tipo).reduce((soma, p) => soma + p.total, 0)}`);
+  return (
+    <Reveal index={3}>
+      <Card
+        title={
+          <Flex align="center" gap={8}>
+            <BarChartOutlined />
+            <span>Eventos por dia</span>
+          </Flex>
+        }
+        styles={{ body: { padding: 20 } }}
+      >
+        {filtrando ? (
+          <GraficoSkeleton altura={ALTURA_DIA} />
+        ) : (
+          <Grafico
+            tipo="coluna"
+            stack
+            data={pontos}
+            xField="rotulo"
+            yField="total"
+            colorField="tipo_nome"
+            series={nomes.map((n) => ({ valor: n.nome, cor: cor[n.tipo] }))}
+            altura={ALTURA_DIA}
+            yNome="eventos"
+            yInteiro
+            resumo={`${load.data.mes_titulo}, eventos por dia. Total do mês: ${totais.join("; ")}.`}
+            focaveis={pontos.filter((p) => p.total > 0)}
+            dica={{
+              titulo: (d) => String(d.rotulo),
+              item: (d) => ({ name: String(d.tipo_nome), value: fmt(Number(d.total)), color: cor[d.tipo as TipoRegistro] }),
+            }}
+          />
+        )}
+      </Card>
+    </Reveal>
+  );
+}
+
 // ---------------------------------------------------------------- página
 export function Registros({ pessoa }: { pessoa: Pessoa }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -636,6 +696,9 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
       <Flex vertical gap={16}>
         <BlockBoundary onRetry={fetchRegistros}>
           <Contagens load={load} admin={pessoa.perfil === "admin"} onRetry={fetchRegistros} />
+        </BlockBoundary>
+        <BlockBoundary onRetry={fetchRegistros}>
+          <PorDiaBloco load={load} filtrando={filtrando} erroLista={erroLista} />
         </BlockBoundary>
         <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} busca={busca} onBusca={setBusca} onFiltro={filtrar} onLimpar={limpar} onRetry={fetchRegistros} />
       </Flex>

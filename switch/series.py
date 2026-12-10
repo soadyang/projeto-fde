@@ -266,3 +266,24 @@ def _resumo_ativas(titulo: str, vazio: bool, ativas: list[dict]) -> str:
         return f"{titulo}: nenhum uso neste período."
     pico = max(ativas, key=lambda a: a["ativas"])
     return f"{titulo}. Pessoas ativas: no máximo {pico['ativas']} de {pico['total']}, em {pico['rotulo']}."
+
+
+def registros_por_dia(events, month_key: str, tipos) -> list[dict]:
+    """Os eventos por dia do registro (porta 7): um item por dia do mês e por tipo que o perfil enxerga.
+
+    `events` é a lista que a tabela recebe no mesmo pedido, já no alcance e com os filtros aplicados;
+    por isso a soma de um tipo é o número de linhas daquele tipo na tabela (critério 33).
+    """
+    from switch.usage import EVENT_LABEL
+
+    ano, mes = int(month_key[:4]), int(month_key[5:7])
+    dias = [date(ano, mes, d).isoformat() for d in range(1, monthrange(ano, mes)[1] + 1)]
+    conta: dict = {}
+    for e in events:
+        chave = ((e.get("created_at") or "")[:10], e.get("event_type"))
+        conta[chave] = conta.get(chave, 0) + 1
+    return [
+        {"dia": dia, "rotulo": _ddmm(date.fromisoformat(dia)), "tipo": tipo, "tipo_nome": EVENT_LABEL[tipo], "total": conta.get((dia, tipo), 0)}
+        for dia in dias
+        for tipo in tipos
+    ]

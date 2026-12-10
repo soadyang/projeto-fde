@@ -131,6 +131,7 @@ export function IndicadoresNoTempo({ index }: { index: number }) {
                         altura={ALTURA}
                         resumo={load.data.resumo_ativas}
                         yNome="pessoas"
+                        yInteiro
                         focaveis={load.data.ativas.filter((a) => a.ativas > 0)}
                         annotations={load.data.meta_ativas !== null ? (meta(load.data.meta_ativas, corMeta) as never) : undefined}
                         dica={{

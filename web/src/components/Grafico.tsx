@@ -1,5 +1,5 @@
 import type { ColumnConfig, LineConfig } from "@ant-design/charts";
-import { Skeleton } from "antd";
+import { Grid, Skeleton } from "antd";
 import { useInView, useReducedMotion } from "motion/react";
 import { lazy, Suspense, useRef, type KeyboardEvent } from "react";
 import { useChartTheme } from "@/theme/chart-theme";
@@ -32,15 +32,18 @@ type Props = {
   focaveis?: Ponto[];
   /** O eixo y precisa de um rótulo de unidade quando a série não diz (custo, pessoas). */
   yNome?: string;
+  /** Contagem (eventos, pessoas): o eixo y só marca números inteiros. */
+  yInteiro?: boolean;
 };
 
 /**
  * Um gráfico do `@ant-design/charts`, montado só perto da janela (padrão do LazyMount) e carregado sob demanda.
  * Pelo teclado: Tab foca o gráfico e abre a dica do primeiro ponto; as setas andam entre os pontos; Esc fecha.
  */
-export function Grafico({ tipo, data, xField, yField, colorField, series, altura, resumo, dica, stack, annotations, focaveis, yNome }: Props) {
+export function Grafico({ tipo, data, xField, yField, colorField, series, altura, resumo, dica, stack, annotations, focaveis, yNome, yInteiro }: Props) {
   const c = useChartTheme();
   const reduzido = useReducedMotion();
+  const estreita = !Grid.useBreakpoint().sm;
   const ref = useRef<HTMLDivElement>(null);
   const perto = useInView(ref, { once: true, margin: "200px" });
   const chart = useRef<Chart | null>(null);
@@ -81,8 +84,9 @@ export function Grafico({ tipo, data, xField, yField, colorField, series, altura
     theme: c.g2Theme as never,
     animate: reduzido ? false : undefined,
     scale: { color: { domain: series.map((s) => s.valor), range: series.map((s) => s.cor) } },
-    legend: { color: { position: "top" as const } },
-    axis: yNome ? { y: { title: yNome } } : undefined,
+    // Em tela estreita, com mais de três séries, a legenda vira grade de duas colunas em vez de paginar.
+    legend: { color: { position: "top" as const, ...(estreita && series.length > 3 ? { cols: 2, gridRow: 2, size: 44 } : {}) } },
+    axis: yNome ? { y: { title: yNome, ...(yInteiro ? { tickFilter: (v: number) => Number.isInteger(v) } : {}) } } : undefined,
     tooltip: { title: dica.titulo, items: [dica.item] },
     annotations,
     onReady: (instance: unknown) => {

@@ -49,6 +49,8 @@ from switch.series import SeriesInputError, meses_para_ler, parse_periodo
 from switch.series import uso_serie as build_uso_serie
 from switch.indicators import META_ATIVAS, META_FRACAO_CUSTO
 from switch.series import indicadores_serie as build_indicadores_serie
+from switch.series import registros_por_dia
+from switch.usage import SUMMARY_TYPES
 from switch.session import (
     COOKIE,
     DENIED,
@@ -970,6 +972,8 @@ def _registros(request, month, event_type, route, pessoa=None, modelo=None, troc
         event["motivo_dica"] = dica_do_motivo(event.get("route_reason")) if event.get("event_type") == "turn" else None
     shown["cotacao"] = rate_info(rate)
     _com_meses(shown, month_key)
+    # O gráfico do registro (R3b, S4): do mesmo recorte da tabela, no mesmo pedido (critérios 33 e 36).
+    shown["por_dia"] = registros_por_dia(shown["events"], month_key, SUMMARY_TYPES)
     return shown
 
 
