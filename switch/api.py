@@ -42,6 +42,7 @@ from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaIn
 from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as SELF_DEACTIVATE
 from switch.pessoas import build as build_pessoas
 from switch.mudanca import MudancaRecusada
+from switch.jornada import so_leitura
 from switch.pessoas import SEM_MUDANCA, parse_mudanca
 from switch.pricing import cost_usd
 from switch.router import decide
@@ -313,12 +314,12 @@ def create_app(
     def listar_conversas(request: Request):
         viewer = _chatter(request)
         rows = request.app.state.store.conversations(viewer["id"])
-        return {"conversas": [present_historico(row) for row in rows], "aviso": notice(viewer["role"])}
+        return {"conversas": [_com_leitura(present_historico(row), row, viewer) for row in rows], "aviso": notice(viewer["role"])}
 
     @app.post("/api/conversas", status_code=201)
     def criar_conversa(request: Request):
         viewer = _chatter(request)
-        conversation_id = request.app.state.store.create_conversation(viewer["id"], viewer["sector_id"])
+        conversation_id = request.app.state.store.create_conversation(viewer["id"], viewer["sector_id"], viewer["role"])
         return {"id": conversation_id}
 
     @app.get("/api/conversas/{conversation_id}")
@@ -328,7 +329,7 @@ def create_app(
         rate = _rate()
         turns = request.app.state.store.turns(conversation_id)
         return {
-            **present_conversation(row),
+            **_com_leitura(present_conversation(row), row, viewer),
             "turnos": [present_turn(turn, rate) for turn in turns],
             "esta_conversa": esta_conversa(turns),
             "cotacao": rate_info(rate),
@@ -337,7 +338,7 @@ def create_app(
     @app.put("/api/conversas/{conversation_id}/anexo")
     async def anexar(request: Request, conversation_id: int):
         viewer = _chatter(request)
-        _own(request, viewer, conversation_id)
+        _writable(_own(request, viewer, conversation_id), viewer)
         data = await request.body()
         try:
             text = extract_text(request.headers.get("content-type", ""), data)
@@ -355,7 +356,7 @@ def create_app(
     @app.post("/api/conversas/{conversation_id}/turnos")
     async def perguntar(request: Request, conversation_id: int):
         viewer = _chatter(request)
-        _own(request, viewer, conversation_id)
+        _writable(_own(request, viewer, conversation_id), viewer)
         store = request.app.state.store
         body = await _maybe_json(request)
         raw = body.get("mensagem")
@@ -401,8 +402,8 @@ def create_app(
     @app.get("/api/equipe")
     def equipe(request: Request, pessoa: str | None = None):
         viewer = _manager(request)
-        people, conversations = request.app.state.store.team(viewer["sector_id"])
-        return present_team(people, conversations, pessoa)
+        people, conversations = request.app.state.store.team(viewer["sector_id"], viewer["id"])
+        return present_team(people, conversations, pessoa, viewer["sector_id"])
 
     @app.get("/api/equipe/conversas/{conversation_id}")
     def ler_conversa(request: Request, conversation_id: int):
@@ -411,7 +412,7 @@ def create_app(
         row = store.conversation(conversation_id)
         if row is None:
             raise HTTPException(status_code=404, detail=NOT_FOUND)
-        author = store.team_author(conversation_id, viewer["sector_id"])
+        author = store.team_author(conversation_id, viewer["sector_id"], viewer["id"])
         if author is None:
             _deny(request, viewer, NOT_TEAM)
         rate = _rate()
@@ -869,6 +870,19 @@ def _own(request: Request, viewer: dict, conversation_id: int) -> dict:
         )
         raise HTTPException(status_code=403, detail=NOT_YOURS)
     return row
+
+
+def _com_leitura(shown: dict, row: dict, viewer: dict) -> dict:
+    """`somente_leitura` e `aviso` da conversa da pessoa (R3c, porta 5)."""
+    aviso = so_leitura(row, viewer)
+    return {**shown, "somente_leitura": aviso is not None, "aviso": aviso}
+
+
+def _writable(row: dict, viewer: dict) -> None:
+    """Porta 5: a conversa só para leitura recusa pergunta e anexo com 409, antes de modelo, turno ou evento."""
+    aviso = so_leitura(row, viewer)
+    if aviso is not None:
+        raise HTTPException(status_code=409, detail=aviso)
 
 
 def _admin_pessoas(request: Request) -> dict:

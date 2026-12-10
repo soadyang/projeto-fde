@@ -3,6 +3,7 @@ import {
   EyeOutlined,
   FilePdfOutlined,
   LoadingOutlined,
+  LockOutlined,
   MessageOutlined,
   PaperClipOutlined,
   PlusOutlined,
@@ -33,7 +34,8 @@ const SEARCH_PAUSE_MS = 300;
 const ONDE: Record<OndePesquisa, string> = { pergunta: "Sua pergunta", anexo: "Anexo", resposta: "Resposta", titulo: "Título" };
 
 type Load<T> = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: T };
-type Aberta = { turnos: Turno[]; cotacao: Cotacao; esta_conversa?: string };
+// `aviso` vem com a conversa só para leitura (R3c, porta 5): nasceu noutro setor ou noutro perfil da dona.
+type Aberta = { turnos: Turno[]; cotacao: Cotacao; esta_conversa?: string; somente_leitura?: boolean; aviso?: string | null };
 type Anexo = { anexo_id: number; nome: string };
 type Pendente = { pergunta: string; anexo: string | null; rota: LinhaRota | null };
 type Falha = { pergunta: string; anexo: Anexo | null; detalhe: string };
@@ -116,6 +118,12 @@ function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load
                             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                               {diaHora(item.atualizada_em)}
                               {item.tokens_total_label && ` · ${item.tokens_total_label}`}
+                              {item.somente_leitura && (
+                                // A marca ao lado da data (critério 22): neutra, com ícone e texto.
+                                <Tag variant="outlined" icon={<LockOutlined />} style={{ marginInlineStart: 8, borderRadius: 999, fontSize: 11, lineHeight: "18px", paddingInline: 6 }}>
+                                  só leitura
+                                </Tag>
+                              )}
                             </Typography.Text>
                           </Flex>
                         </Button>
@@ -314,7 +322,7 @@ export function Chat() {
     setAberta({ kind: "loading" });
     api
       .conversa(id)
-      .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao, esta_conversa: data.esta_conversa } }))
+      .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao, esta_conversa: data.esta_conversa, somente_leitura: data.somente_leitura, aviso: data.aviso } }))
       .catch((failure: unknown) => meu === pedido.current && setAberta({ kind: "error", message: errorText(failure) }));
   }, [ativa, aberta.kind]);
 
@@ -372,6 +380,9 @@ export function Chat() {
   };
 
   const ocupado = pendente !== null || anexando;
+  // A conversa que nasceu noutro setor ou perfil da dona se lê e não recebe pergunta (critério 21).
+  const soLeitura = aberta.kind === "ready" && Boolean(aberta.data.somente_leitura);
+  const travado = exemplo || soLeitura;
   const vazio = !rascunho.trim() && anexo === null;
 
   const enviar = async (texto: string, comAnexo: Anexo | null) => {
@@ -556,6 +567,20 @@ export function Chat() {
               </Typography.Text>
             )}
             {aviso && <Alert type="error" showIcon title={aviso} closable={{ onClose: () => setAviso(null) }} role="alert" />}
+            {soLeitura && aberta.kind === "ready" && (
+              <Alert
+                type="info"
+                showIcon
+                icon={<LockOutlined />}
+                role="status"
+                title={aberta.data.aviso}
+                action={
+                  <Button size="small" icon={<PlusOutlined />} onClick={nova} disabled={ocupado}>
+                    Nova conversa
+                  </Button>
+                }
+              />
+            )}
             {anexo && (
               <Tag icon={<FilePdfOutlined />} closable={{ closeIcon: <CloseOutlined aria-label={`Tirar ${anexo.nome}`} /> }} onClose={() => setAnexo(null)} style={{ alignSelf: "flex-start", margin: 0, borderRadius: 999, padding: "2px 10px" }}>
                 {anexo.nome}
@@ -564,14 +589,14 @@ export function Chat() {
             <Flex gap={8} align="flex-end">
               <Upload
                 showUploadList={false}
-                disabled={ocupado || aberta.kind !== "ready"}
+                disabled={travado || ocupado || aberta.kind !== "ready"}
                 beforeUpload={(file) => {
                   void anexar(file);
                   return false;
                 }}
               >
                 <Tooltip title="Anexar um PDF de texto">
-                  <Button icon={<PaperClipOutlined />} loading={anexando} disabled={exemplo || ocupado || aberta.kind !== "ready"} aria-label="Anexar um PDF de texto" />
+                  <Button icon={<PaperClipOutlined />} loading={anexando} disabled={travado || ocupado || aberta.kind !== "ready"} aria-label="Anexar um PDF de texto" />
                 </Tooltip>
               </Upload>
               <Input.TextArea
@@ -587,11 +612,11 @@ export function Chat() {
                   }
                 }}
                 autoSize={{ minRows: 1, maxRows: 6 }}
-                placeholder={exemplo ? SO_LEITURA : "Escreva sua pergunta. Enter envia, Shift+Enter quebra a linha."}
-                disabled={exemplo || ocupado || aberta.kind !== "ready"}
+                placeholder={exemplo ? SO_LEITURA : soLeitura ? "Esta conversa fica só para leitura." : "Escreva sua pergunta. Enter envia, Shift+Enter quebra a linha."}
+                disabled={travado || ocupado || aberta.kind !== "ready"}
                 aria-label="Pergunta"
               />
-              <Button type="primary" icon={<SendOutlined />} onClick={() => enviar(rascunho, anexo)} disabled={exemplo || vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
+              <Button type="primary" icon={<SendOutlined />} onClick={() => enviar(rascunho, anexo)} disabled={travado || vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
                 {!mobile && "Enviar"}
               </Button>
             </Flex>

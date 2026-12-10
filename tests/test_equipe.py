@@ -135,11 +135,14 @@ def test_a_name_tie_is_broken_by_email(world):
 
 
 def test_only_collaborators_conversations_with_a_turn_recorded_in_the_sector_appear(world):
-    client, _, _ = world
+    # R3c, critério 16: a conversa conta pelo setor em que nasceu e pelo perfil de quem a escreveu.
+    client, _, db_path = world
     with_turn = _conversation_with_turn(client, ANA)
     without_turn = _new(client, ANA)
     helena_own = _conversation_with_turn(client, HELENA)
     carla = _conversation_with_turn(client, CARLA)
+    written_as_manager = _conversation_with_turn(client, ANA, "Escrita como gestora")
+    _exec(db_path, "UPDATE conversations SET author_role = 'gestor' WHERE id = ?", (written_as_manager,))
 
     payload = _team(client, HELENA)
     assert _ids(payload, "Ana Lima") == [with_turn]
@@ -147,20 +150,20 @@ def test_only_collaborators_conversations_with_a_turn_recorded_in_the_sector_app
     assert without_turn not in every
     assert helena_own not in every
     assert carla not in every
+    assert written_as_manager not in every
     assert "Helena Prado" not in [p["nome"] for p in payload["pessoas"]]
     assert payload["pessoas"][0]["conversas"][0].keys() == {"id", "titulo", "atualizada_em"}
 
 
-def test_a_conversation_recorded_in_another_sector_appears_for_nobody(world):
+def test_a_conversation_recorded_in_another_sector_appears_for_the_manager_of_that_sector(world):
+    # R3c, critério 16: a conversa fica no setor em que nasceu, e não no setor de hoje da dona.
     client, _, db_path = world
     kept = _conversation_with_turn(client, ANA)
     moved = _conversation_with_turn(client, ANA, "Outra pergunta")
     _move_to_juridico(db_path, moved)
 
     assert _ids(_team(client, HELENA), "Ana Lima") == [kept]
-    igor = _team(client, IGOR)
-    assert all(moved not in [c["id"] for c in p["conversas"]] for p in igor["pessoas"])
-    assert "Ana Lima" not in [p["nome"] for p in igor["pessoas"]]
+    assert _ids(_team(client, IGOR), "Ana Lima") == [moved]
 
 
 def test_conversations_come_by_updated_at_then_id_descending(world):
@@ -185,7 +188,8 @@ def test_a_collaborator_without_conversation_comes_with_an_empty_list(world):
     payload = _team(client, HELENA)
     bruno = next(p for p in payload["pessoas"] if p["nome"] == "Bruno Dias")
     # `conversas_label` entra com o critério 58 do plano `versao-banca`.
-    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}
+    # `situacao` entra com o critério 17 da R3c.
+    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "situacao": None, "conversas": [], "conversas_label": "nenhuma conversa"}
 
 
 # ------------------------------------------------------------------ critério 3
@@ -209,11 +213,13 @@ def test_vazio_follows_whether_anyone_has_a_conversation(world):
     assert _team(client, HELENA)["vazio"] is False
 
 
-def test_vazio_ignores_a_conversation_recorded_in_another_sector(world):
+def test_vazio_follows_the_sector_where_the_conversation_was_recorded(world):
+    # R3c, critérios 16 e 17: para o gestor do setor gravado, a equipe deixa de estar vazia.
     client, _, db_path = world
     moved = _conversation_with_turn(client, ANA)
     _move_to_juridico(db_path, moved)
     assert _team(client, HELENA)["vazio"] is True
+    assert _team(client, IGOR)["vazio"] is False
 
 
 # ------------------------------------------------------------------ critério 4
@@ -316,12 +322,15 @@ def test_a_manager_cannot_read_their_own_or_another_managers_conversation_here(w
     _assert_not_team(client, db_path, HELENA, igor)
 
 
-def test_a_conversation_recorded_in_another_sector_is_refused_to_both_managers(world):
+def test_a_conversation_recorded_in_another_sector_is_read_by_its_manager_and_refused_to_the_other(world):
+    # R3c, critério 16: Igor, gestor do setor gravado, lê; Helena recebe 403 com "entrada recusada".
     client, _, db_path = world
     conv = _conversation_with_turn(client, ANA, "Pergunta-movida")
     _move_to_juridico(db_path, conv)
     _assert_not_team(client, db_path, HELENA, conv)
-    _assert_not_team(client, db_path, IGOR, conv)
+    response = como(client, IGOR).get(f"/api/equipe/conversas/{conv}")
+    assert response.status_code == 200, response.text
+    assert [t["pergunta"] for t in response.json()["turnos"]] == ["Pergunta-movida"]
 
 
 # ------------------------------------------------------------------ critério 6
@@ -531,4 +540,5 @@ def test_a_collaborator_who_can_log_in_stays_listed_without_a_conversation(world
     _desativar(client, ANA)
     payload = _team(client, HELENA)
     # `conversas_label` entra com o critério 58 do plano `versao-banca`.
-    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}]
+    # `situacao` entra com o critério 17 da R3c.
+    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "situacao": None, "conversas": [], "conversas_label": "nenhuma conversa"}]

@@ -318,7 +318,15 @@ def test_subida_sobre_o_esquema_de_hoje_cria_colunas_nulas_sem_mudar_linhas(tmp_
     con = sqlite3.connect(db)
     con.executescript(_ESQUEMA_DE_HOJE)
     con.commit()
-    antes = {t: con.execute(f"SELECT * FROM {t} ORDER BY id").fetchall() for t in ("usage_events", "turns", "conversations")}
+    # `conversations` compara as colunas deste esquema: a R3c acrescenta `author_role`, preenchida na subida
+    # pelo critério 15, que tem teste próprio (decisão do autor em 10/12/2026, plano `versao-banca-r3c`).
+    colunas_conversa = "id, user_id, sector_id, title, created_at, updated_at"
+    consultas = {
+        "usage_events": "SELECT * FROM usage_events ORDER BY id",
+        "turns": "SELECT * FROM turns ORDER BY id",
+        "conversations": f"SELECT {colunas_conversa} FROM conversations ORDER BY id",
+    }
+    antes = {t: con.execute(sql).fetchall() for t, sql in consultas.items()}
     sql_eventos = con.execute("SELECT sql FROM sqlite_master WHERE name = 'usage_events'").fetchone()[0]
     con.close()
 
@@ -331,7 +339,7 @@ def test_subida_sobre_o_esquema_de_hoje_cria_colunas_nulas_sem_mudar_linhas(tmp_
         assert con.execute("SELECT job_title, avatar_color, first_login_at FROM users WHERE id = 1").fetchone() == (None, None, None)
         assert con.execute("SELECT COUNT(*) FROM users WHERE job_title IS NOT NULL OR avatar_color IS NOT NULL OR first_login_at IS NOT NULL").fetchone()[0] == 0
         for tabela, linhas in antes.items():
-            assert con.execute(f"SELECT * FROM {tabela} ORDER BY id").fetchall() == linhas
+            assert con.execute(consultas[tabela]).fetchall() == linhas
         assert con.execute("SELECT sql FROM sqlite_master WHERE name = 'usage_events'").fetchone()[0] == sql_eventos
     finally:
         con.close()

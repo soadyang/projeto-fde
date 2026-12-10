@@ -3,7 +3,7 @@ import { Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Typography, t
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type ConversaEquipe, type Equipe as EquipeData, type PessoaEquipe } from "@/api";
 import { PessoaAvatar } from "@/components/PessoaAvatar";
-import { MarcaDesativada } from "@/components/Desativada";
+import { MarcaDesativada, MarcaSituacao } from "@/components/Desativada";
 import { ConversaSkeleton, Entra, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
 import { Ajuda } from "@/components/Ajuda";
@@ -85,6 +85,7 @@ function Pessoas({ load, busca, escolhida, onBusca, onEscolher, onRetry }: { loa
                             {pessoa.conversas_label}
                           </Typography.Text>
                           {pessoa.desativada && <MarcaDesativada />}
+                          {pessoa.situacao && pessoa.situacao !== "desativada" && <MarcaSituacao situacao={pessoa.situacao} />}
                         </Flex>
                       </Flex>
                     </Flex>
@@ -215,8 +216,8 @@ export function Equipe() {
   const tituloConversas = escolhida ? `Conversas de ${escolhida.nome}` : "Conversas";
   const lida = aberta?.kind === "ready" ? aberta.data : null;
   // A conversa aberta não traz o estado da autora; ele vem da lista de GET /api/equipe que a tela já tem.
-  const autoraDesativada =
-    lida !== null && lista.kind === "ready" && lista.data.pessoas.some((p) => p.desativada && p.email.toLowerCase() === lida.pessoa.email.toLowerCase());
+  const autora = lida !== null && lista.kind === "ready" ? lista.data.pessoas.find((p) => p.email.toLowerCase() === lida.pessoa.email.toLowerCase()) : undefined;
+  const autoraDesativada = Boolean(autora?.desativada);
 
   return (
     <Flex gap={16} style={{ height: altura, minHeight: 460 }}>
@@ -257,6 +258,7 @@ export function Equipe() {
                     {lida.pessoa.nome}
                   </Typography.Text>
                   {autoraDesativada && <MarcaDesativada />}
+                  {autora?.situacao && autora.situacao !== "desativada" && <MarcaSituacao situacao={autora.situacao} />}
                 </Flex>
                 <Typography.Title level={4} style={{ margin: 0 }} ellipsis>
                   {lida.titulo}

@@ -1,7 +1,7 @@
 # Versão da banca, R3c: a pessoa muda de setor e de perfil, e envia a própria imagem
 
 **Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
-**Settled mid-build:** none
+**Settled mid-build:** 10/12/2026, S2 - `tests/test_cargo.py:316` quebrou com a coluna `conversations.author_role` (compara `SELECT *` das conversas antes e depois da subida). Pergunta: comparar as colunas antigas, usar tabela à parte ou parar. Autor: "Comparar as colunas antigas (Recomendado)". A comparação de `conversations` passa a usar as colunas que o teste conhecia; `turns` e `usage_events` seguem inteiras.
 **Review:**
 **Fix pass:**
 

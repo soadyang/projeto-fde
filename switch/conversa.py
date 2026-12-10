@@ -162,14 +162,19 @@ def turn_lines(*, store, gateway, user, conversation_id, question, attachment, d
         {
             "tipo": "resposta",
             "turno": present_turn(row, rate),
-            # O item do histórico sobe com o total e a prévia já somados (critérios 68 e 70).
-            "conversa": present_historico(
-                {
-                    **store.conversation(conversation_id),
-                    "tokens_total": sum(int(turn.get("total_tokens") or 0) for turn in turns),
-                    "first_question": turns[0]["question"] if turns else "",
-                }
-            ),
+            # O item do histórico sobe com o total e a prévia já somados (critérios 68 e 70). Só a conversa
+            # em que se escreve chega a responder, então ela nunca é só para leitura (R3c, porta 5).
+            "conversa": {
+                **present_historico(
+                    {
+                        **store.conversation(conversation_id),
+                        "tokens_total": sum(int(turn.get("total_tokens") or 0) for turn in turns),
+                        "first_question": turns[0]["question"] if turns else "",
+                    }
+                ),
+                "somente_leitura": False,
+                "aviso": None,
+            },
             "esta_conversa": esta_conversa(turns),
             "conta": account_view(store, user, rate),
             "cotacao": rate_info(rate),

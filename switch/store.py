@@ -80,6 +80,20 @@ class Store:
             _ensure_column(con, "users", "first_login_at", "first_login_at TEXT")
             # Porta 2 da R3a: NULL quando a sessão nasceu da senha; o id de quem entrou quando nasceu do atalho.
             _ensure_column(con, "sessions", "origin_user_id", "origin_user_id INTEGER REFERENCES users(id)")
+            # Porta 1 da R3c: o perfil de quem criou a conversa. Na subida, a conversa sem o campo recebe o
+            # perfil atual da dona, uma vez ('colaborador' para quem hoje é administrador). É a única escrita
+            # em linha antiga; nenhum outro campo de `conversations` muda, nem `turns` ou `usage_events`.
+            _ensure_column(con, "conversations", "author_role", "author_role TEXT")
+            con.execute(
+                """
+                UPDATE conversations
+                SET author_role = CASE
+                    WHEN (SELECT role FROM users WHERE users.id = conversations.user_id) = 'gestor' THEN 'gestor'
+                    ELSE 'colaborador'
+                END
+                WHERE author_role IS NULL
+                """
+            )
             for slug, name in SECTORS:
                 con.execute(
                     "INSERT OR IGNORE INTO sectors (slug, name) VALUES (?, ?)",
@@ -764,15 +778,20 @@ class Store:
 
     # ------------------------------------------------------------ conversas (door 1)
 
-    def create_conversation(self, user_id: int, sector_id: int | None) -> int:
+    def create_conversation(self, user_id: int, sector_id: int | None, author_role: str | None = None) -> int:
+        """A conversa nasce com o setor e o perfil da pessoa naquele momento (porta 1 da R3c).
+
+        Sem `author_role`, vale o perfil atual da dona, pela mesma regra do preenchimento da subida.
+        """
         now = _stamp()
         with self._session() as con:
             cur = con.execute(
                 """
-                INSERT INTO conversations (user_id, sector_id, title, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO conversations (user_id, sector_id, author_role, title, created_at, updated_at)
+                VALUES (?, ?, COALESCE(?, CASE (SELECT role FROM users WHERE id = ?) WHEN 'gestor' THEN 'gestor'
+                                                ELSE 'colaborador' END), ?, ?, ?)
                 """,
-                (user_id, sector_id, NEW_TITLE, now, now),
+                (user_id, sector_id, author_role, user_id, NEW_TITLE, now, now),
             )
             return int(cur.lastrowid)
 
@@ -782,7 +801,8 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     """
-                    SELECT id, title, updated_at,
+                    SELECT conversations.id, title, updated_at, conversations.sector_id, author_role,
+                           s.name AS sector_name,
                            (SELECT COALESCE(SUM(e.total_tokens), 0)
                               FROM turns t JOIN usage_events e ON e.id = t.usage_event_id
                              WHERE t.conversation_id = conversations.id) AS tokens_total,
@@ -790,9 +810,10 @@ class Store:
                              WHERE t.conversation_id = conversations.id
                              ORDER BY t.id LIMIT 1) AS first_question
                     FROM conversations
+                    LEFT JOIN sectors s ON s.id = conversations.sector_id
                     WHERE user_id = ?
                       AND EXISTS (SELECT 1 FROM turns WHERE turns.conversation_id = conversations.id)
-                    ORDER BY updated_at DESC, id DESC
+                    ORDER BY updated_at DESC, conversations.id DESC
                     """,
                     (user_id,),
                 )
@@ -819,54 +840,64 @@ class Store:
                 )
             ]
 
-    def team(self, sector_id: int | None) -> tuple[list[dict], list[dict]]:
-        """Os colaboradores do setor, por nome e e-mail, e as conversas deles gravadas no setor que têm turno."""
+    def team(self, sector_id: int | None, viewer_id: int) -> tuple[list[dict], list[dict]]:
+        """As conversas que o gestor lê (porta 1 da R3c) e as pessoas da lista.
+
+        Conversas: nascidas no setor, escritas por quem era colaborador, que não são do gestor e têm turno.
+        Pessoas: os colaboradores do setor hoje e quem tem conversa legível nele, por nome e e-mail, com o
+        perfil e o setor atuais para a `situacao`.
+        """
         with self._session() as con:
-            people = [
-                dict(row)
-                for row in con.execute(
-                    """
-                    SELECT id, email, name, deactivated_at, job_title, avatar_color FROM users
-                    WHERE role = 'colaborador' AND sector_id = ?
-                    ORDER BY name, email
-                    """,
-                    (sector_id,),
-                )
-            ]
             conversations = [
                 dict(row)
                 for row in con.execute(
-                    """
+                    f"""
                     SELECT c.id, c.user_id, c.title, c.updated_at
                     FROM conversations c
-                    JOIN users u ON u.id = c.user_id
-                    WHERE u.role = 'colaborador' AND u.sector_id = ? AND c.sector_id = ?
+                    WHERE {_READABLE}
                       AND EXISTS (SELECT 1 FROM turns WHERE turns.conversation_id = c.id)
                     ORDER BY c.updated_at DESC, c.id DESC
                     """,
-                    (sector_id, sector_id),
+                    (sector_id, viewer_id),
+                )
+            ]
+            authors = sorted({row["user_id"] for row in conversations})
+            marks = ",".join("?" for _ in authors) or "NULL"
+            people = [
+                dict(row)
+                for row in con.execute(
+                    f"""
+                    SELECT id, email, name, role, sector_id, deactivated_at, job_title, avatar_color FROM users
+                    WHERE (role = 'colaborador' AND sector_id = ?) OR id IN ({marks})
+                    ORDER BY name, email
+                    """,
+                    (sector_id, *authors),
                 )
             ]
         return people, conversations
 
-    def team_author(self, conversation_id: int, sector_id: int | None) -> dict | None:
-        """Quem escreveu a conversa, se for colaborador do setor e a conversa foi gravada nele; senão `None`."""
+    def team_author(self, conversation_id: int, sector_id: int | None, viewer_id: int) -> dict | None:
+        """Quem escreveu a conversa, se o gestor a lê pela porta 1 da R3c; senão `None`."""
         with self._session() as con:
             row = con.execute(
-                """
+                f"""
                 SELECT u.email, u.name
                 FROM conversations c
                 JOIN users u ON u.id = c.user_id
-                WHERE c.id = ? AND u.role = 'colaborador' AND u.sector_id = ? AND c.sector_id = ?
+                WHERE c.id = ? AND {_READABLE}
                 """,
-                (conversation_id, sector_id, sector_id),
+                (conversation_id, sector_id, viewer_id),
             ).fetchone()
         return dict(row) if row else None
 
     def conversation(self, conversation_id: int) -> dict | None:
         with self._session() as con:
             row = con.execute(
-                "SELECT id, user_id, sector_id, title, updated_at FROM conversations WHERE id = ?",
+                """
+                SELECT c.id, c.user_id, c.sector_id, c.author_role, c.title, c.updated_at, s.name AS sector_name
+                FROM conversations c LEFT JOIN sectors s ON s.id = c.sector_id
+                WHERE c.id = ?
+                """,
                 (conversation_id,),
             ).fetchone()
         return dict(row) if row else None
@@ -1036,6 +1067,10 @@ _PENDING = """(u.deactivated_at IS NULL
     AND u.first_login_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM usage_events e WHERE e.user_id = u.id)
     AND NOT EXISTS (SELECT 1 FROM sessions x WHERE x.user_id = u.id AND x.origin_user_id IS NULL)) AS pending"""
+
+# Porta 1 da R3c: o gestor lê a conversa que nasceu no setor dele, escrita por quem era colaborador,
+# e que não é dele. Parâmetros: o setor do gestor e o id dele.
+_READABLE = "c.sector_id = ? AND c.author_role = 'colaborador' AND c.user_id != ?"
 
 NEW_TITLE = "Nova conversa"
 TITLE_LENGTH = 60

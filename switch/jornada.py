@@ -49,6 +49,23 @@ DICA_MOTIVO = {
 NOTA_LIMITE = "Só a rota forte gasta este limite. As rotas de número e simples continuam respondendo."
 
 
+# A conversa só para leitura (R3c, porta 5): nasceu noutro setor ou noutro perfil da dona.
+_PERFIL = {"gestor": "gestor", "colaborador": "colaborador"}
+
+
+def so_leitura(conversa: dict, dona: dict) -> str | None:
+    """A frase da conversa só para leitura, ou `None` quando ela aceita pergunta e anexo.
+
+    Aceita enquanto o setor e o perfil gravados nela são o setor e o perfil atuais da dona.
+    """
+    if conversa.get("sector_id") != dona.get("sector_id"):
+        return f"Esta conversa é do setor {conversa.get('sector_name')}, em que você estava. Ela fica só para leitura."
+    papel = conversa.get("author_role")
+    if papel is not None and papel != dona.get("role"):
+        return f"Esta conversa é de quando você era {_PERFIL.get(papel, papel)}. Ela fica só para leitura."
+    return None
+
+
 def dica_do_motivo(motivo) -> str | None:
     """A explicação do motivo gravado; `None` para motivo vazio ou desconhecido."""
     return DICA_MOTIVO.get(motivo) if isinstance(motivo, str) else None
