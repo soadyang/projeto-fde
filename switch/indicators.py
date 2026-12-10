@@ -138,7 +138,7 @@ def build(
     number_models: dict[str, int],
     rate: Decimal | None = None,
 ) -> dict:
-    people = [person for sector in report["sectors"] for person in sector["people"]]
+    people = _uma_vez(report)
     return {
         "month": report["month"],
         "nota_metas": NOTA_METAS,
@@ -152,6 +152,31 @@ def build(
         ],
         "protecao": _protecao(number_models),
     }
+
+
+def _uma_vez(report: dict) -> list[dict]:
+    """As pessoas do relatório, cada uma uma vez (critério 6 da R3c).
+
+    Quem mudou de setor no mês aparece nos dois setores de "Uso"; aqui as duas linhas viram uma,
+    com o custo, os tokens e os turnos somados. A linha do setor atual dá o resto.
+    """
+    juntas: dict[str, dict] = {}
+    for sector in report["sectors"]:
+        for person in sector["people"]:
+            chave = person["email"].casefold()
+            atual = juntas.get(chave)
+            if atual is None:
+                juntas[chave] = {**person, "turns": dict(person["turns"])}
+                continue
+            base = atual if not atual.get("mudou_de_setor") else {**person, "turns": dict(person["turns"])}
+            outra = person if base is atual else atual
+            custo = Decimal(base["cost_usd"]) + Decimal(outra["cost_usd"])
+            base["cost_usd"] = f"{custo:.6f}"
+            base["cost_label"] = format_usd(custo)
+            base["tokens"] = int(base["tokens"]) + int(outra["tokens"])
+            base["turns"] = {route: base["turns"].get(route, 0) + outra["turns"].get(route, 0) for route in base["turns"]}
+            juntas[chave] = base
+    return list(juntas.values())
 
 
 def _card(id_: str, titulo: str, baseline: str | None, meta: str | None) -> dict:
@@ -381,7 +406,7 @@ def build_exemplo(report: dict, number_models: dict[str, int], rate: Decimal | N
 
     Sem baseline e sem meta; os cartões da medição e dos casos de avaliação não vêm.
     """
-    people = [person for sector in report["sectors"] for person in sector["people"]]
+    people = _uma_vez(report)
     cards = [_custo_pessoa(people, report, None, rate), _ativas(people), _protecao(number_models)]
     for card in cards:
         card.update(baseline=None, meta=None, atingida=None, estado=None)

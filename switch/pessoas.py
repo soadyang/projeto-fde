@@ -95,6 +95,16 @@ def parse_edicao(body) -> dict:
     return changes
 
 
+SEM_MUDANCA = "Escolha o setor ou o perfil."
+
+
+def parse_mudanca(body) -> dict:
+    """`perfil` e `setor` do corpo de `PUT /api/pessoas/{email}` (R3c, porta 8); `mudanca.decidir` os confere."""
+    if not isinstance(body, dict):
+        return {}
+    return {key: body[key] for key in ("perfil", "setor") if key in body}
+
+
 def _email_ok(email: str) -> bool:
     if not email or len(email) > EMAIL_MAX or any(ch.isspace() for ch in email):
         return False

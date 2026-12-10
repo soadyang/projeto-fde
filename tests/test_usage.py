@@ -163,6 +163,8 @@ def test_each_person_turns_by_route_add_up_to_the_sector():
         _turn(id=4, user_id=2, route="simples"),
         _turn(id=5, user_id=3, route="simples", user_name="Helena Prado", user_email="helena@empresa.ficticia"),
         _turn(id=6, user_id=3, route="numero", user_name="Helena Prado", user_email="helena@empresa.ficticia"),
+        # R3c, critério 5: Igor está no Jurídico hoje e tem um turno gravado no Financeiro no mês.
+        _turn(id=7, user_id=4, route="forte", user_name="Igor Bastos", user_email="igor@empresa.ficticia"),
     ]
     financeiro = report(SECTORS, CAST, events, month="2026-11", machine_monthly_usd=None)["sectors"][0]
     people = {person["name"]: person["turns"] for person in financeiro["people"]}
@@ -170,8 +172,9 @@ def test_each_person_turns_by_route_add_up_to_the_sector():
         "Ana Lima": {"numero": 1, "simples": 0, "forte": 2},
         "Bruno Dias": {"numero": 0, "simples": 1, "forte": 0},
         "Helena Prado": {"numero": 1, "simples": 1, "forte": 0},
+        "Igor Bastos": {"numero": 0, "simples": 0, "forte": 1},
     }
-    assert financeiro["turns"] == {"numero": 2, "simples": 2, "forte": 2}
+    assert financeiro["turns"] == {"numero": 2, "simples": 2, "forte": 3}
     for route in ("numero", "simples", "forte"):
         assert sum(turns[route] for turns in people.values()) == financeiro["turns"][route]
 

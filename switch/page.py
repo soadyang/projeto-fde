@@ -209,7 +209,8 @@ def _people(people: list, *, editable: bool = False) -> str:
         turns = person["turns"]
         email = escape(person["email"], quote=True)
         label = escape(person.get("percent_label") or "sem limite")
-        if editable:
+        # Quem mudou de setor está aqui só pelo turno gravado no setor: sem campo de limite (R3c, porta 6).
+        if editable and not person.get("mudou_de_setor"):
             current = person.get("monthly_limit_tokens")
             value = "" if current is None else str(current)
             limit_cell = (

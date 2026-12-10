@@ -121,6 +121,7 @@ New: nenhuma tabela. Em `conversations`, o perfil de quem a criou; em `users`, a
 | 8. A mudança na rota de edição | `PUT /api/pessoas/{email}` aceita `perfil` (`"admin"`, `"gestor"`, `"colaborador"`) e `setor` (o slug) junto de `nome` e `cargo`, e aplica tudo numa transação; `perfil: "admin"` ignora `setor`; sair de administrador sem `setor` dá 422 com `campo: "setor"` | Duas rotas, uma para setor e outra para perfil: a mudança de administrador para colaborador precisa das duas coisas de uma vez |
 
 - Nothing else in this change is hard to reverse
+- Decidido no build da S1 (AD-075): a porta 6 conta quem tem turno gravado no setor no mês, a mesma regra da desativada; um evento de recusa sozinho não põe a pessoa na lista. A linha vem com `mudou_de_setor`, sem limite, percentual nem faixa, e Limites, o Início do gestor e a página HTML da V1 a pulam. Rejeitado: contar qualquer evento, que poria na lista do setor antigo, com zero turnos, quem só teve uma entrada recusada
 
 ## Criteria
 

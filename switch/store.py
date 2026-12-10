@@ -12,6 +12,7 @@ from switch.limits import (
     effective,
     month_distributed,
 )
+from switch.mudanca import Decisao, MudancaRecusada, decidir
 from switch.session import HOURS, hash_password, new_token, token_hash
 
 SECTORS = (
@@ -310,18 +311,52 @@ class Store:
             con.execute("UPDATE users SET avatar_color = ? WHERE id = ?", (cor, user_id))
         return self._person(user_id)
 
-    # Colunas que a edição da pessoa troca (porta 6); a R3c acrescenta perfil e setor.
+    # Colunas que a edição da pessoa troca (porta 6); perfil e setor passam por `decidir` (R3c, porta 8).
     _EDITAVEIS = {"nome": "name", "cargo": "job_title"}
 
-    def update_person(self, email: str, changes: dict) -> dict | None:
-        """Troca só os campos de `changes` (`nome`, `cargo`); `None` se o e-mail não existe. Inclui a desativada."""
+    def update_person(
+        self, email: str, changes: dict, mudanca: dict | None = None, *, month_key: str | None = None
+    ) -> tuple[dict | None, Decisao | None]:
+        """Troca `nome` e `cargo` e aplica a mudança de setor e de perfil numa transação só (portas 3, 4 e 8).
+
+        `(None, None)` se o e-mail não existe. A desativada edita nome e cargo. Uma mudança recusada
+        levanta `MudancaRecusada` antes de qualquer escrita: nada do pedido é gravado (critério 29).
+        """
+        month = month_key or _month_now()
         with self.immediate() as con:
             row = con.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
             if row is None:
-                return None
+                return None, None
+            decisao = None
+            if mudanca:
+                # A checagem e a escrita na mesma transação, com o banco travado para escrita (porta 4).
+                decisao = _decidir(con, row["id"], mudanca, month)
+                if not decisao.permitida:
+                    raise MudancaRecusada(decisao.recusa["detail"], decisao.recusa["campo"])
             for campo, valor in changes.items():
                 con.execute(f"UPDATE users SET {self._EDITAVEIS[campo]} = ? WHERE id = ?", (valor, row["id"]))
-        return self._person(row["id"])
+            if decisao is not None and decisao.mudou:
+                con.execute(
+                    "UPDATE users SET role = ?, sector_id = ? WHERE id = ?",
+                    (decisao.perfil, decisao.sector_id, row["id"]),
+                )
+                if decisao.zera_limite:
+                    # Porta 3: limite a nulo e o bônus do mês apagado; eventos, turnos e conversas não mudam.
+                    con.execute("UPDATE users SET monthly_limit_tokens = NULL WHERE id = ?", (row["id"],))
+                    con.execute(
+                        "DELETE FROM user_month_bonuses WHERE user_id = ? AND month_key = ?",
+                        (row["id"], month),
+                    )
+        return self._person(row["id"]), decisao
+
+    def preview_change(self, email: str, mudanca: dict, *, month_key: str | None = None) -> Decisao | None:
+        """A prévia da porta 2: a mesma decisão de `update_person`, sem gravar nada. `None` se o e-mail não existe."""
+        month = month_key or _month_now()
+        with self._session() as con:
+            row = con.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
+            if row is None:
+                return None
+            return _decidir(con, row["id"], mudanca, month)
 
     def deactivate_person(self, email: str, *, month_key: str | None = None) -> tuple[dict | None, int]:
         """Desativa numa transação só (porta 2): `deactivated_at`, limite `NULL` e as sessões apagadas.
@@ -1011,6 +1046,38 @@ def conversation_title(question: str, attachment: dict | None) -> str:
     if not text and attachment:
         text = attachment["name"]
     return text[:TITLE_LENGTH] or NEW_TITLE
+
+
+def _decidir(con, user_id: int, mudanca: dict, month: str) -> Decisao:
+    """Lê o estado que `mudanca.decidir` precisa, dentro da conexão de quem chama."""
+    pessoa = dict(
+        con.execute(
+            """
+            SELECT u.id, u.name, u.role, u.sector_id, u.monthly_limit_tokens, u.deactivated_at,
+                   s.name AS sector_name
+            FROM users u LEFT JOIN sectors s ON s.id = u.sector_id
+            WHERE u.id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+    )
+    setores = {row["slug"]: {"id": row["id"], "name": row["name"]} for row in con.execute("SELECT id, slug, name FROM sectors")}
+    gestor_de = {
+        row["sector_id"]: {"id": row["id"], "name": row["name"]}
+        for row in con.execute(
+            """
+            SELECT id, name, sector_id FROM users
+            WHERE role = 'gestor' AND deactivated_at IS NULL AND sector_id IS NOT NULL
+            ORDER BY id
+            """
+        )
+    }
+    bonus = con.execute(
+        "SELECT COALESCE(SUM(tokens), 0) AS tokens FROM user_month_bonuses WHERE user_id = ? AND month_key = ?",
+        (user_id, month),
+    ).fetchone()["tokens"]
+    admins = con.execute("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND deactivated_at IS NULL").fetchone()["n"]
+    return decidir(pessoa, mudanca, setores=setores, gestor_de=gestor_de, bonus_mes=int(bonus), admins_ativos=int(admins))
 
 
 def _stamp() -> str:

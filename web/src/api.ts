@@ -68,6 +68,8 @@ export type PessoaUso = Custo & EconomiaPessoa & {
   warning: string | null;
   /** A desativada só vem no mês em que tem turno no setor (critério 25 do cadastro). */
   desativada: boolean;
+  /** Está na lista só pelo turno gravado neste setor no mês: sem limite e sem percentual aqui (R3c, porta 6). */
+  mudou_de_setor: boolean;
 };
 
 export type SetorUso = Custo & EconomiaSetor & {
@@ -225,7 +227,15 @@ export const api = {
   /** Corpo parcial (porta 6 da R3a): só os campos enviados mudam; a recusa vem com `campo`. */
   /** A cor do avatar da pessoa que a sessão vê (critério 22). */
   mudarCor: (cor: CorAvatar) => call<{ pessoa: Pessoa }>("PUT", "/api/perfil/cor", { cor }),
-  editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
+  /** `limite_devolvido` vem quando o setor ou o perfil mudou (R3c, porta 8). */
+  editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro & { limite_devolvido?: number }>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
+  /** Não grava nada (R3c, porta 2). */
+  previaMudanca: (email: string, pedido: { perfil?: Perfil; setor?: string }) => {
+    const query = new URLSearchParams();
+    if (pedido.perfil) query.set("perfil", pedido.perfil);
+    if (pedido.setor) query.set("setor", pedido.setor);
+    return call<PreviaMudanca>("GET", `/api/pessoas/${encodeURIComponent(email)}/mudanca?${query}`);
+  },
   desativarPessoa: (email: string) => call<PessoaCadastro & { limite_devolvido: number }>("POST", `/api/pessoas/${encodeURIComponent(email)}/desativar`),
   /** Os três textos vão como foram digitados; sem eles, o cenário inicial. O `switch` lê, recusa e calcula. */
   simulador: (textos?: TextosSimulador) => {
@@ -425,7 +435,8 @@ export type Indicadores = {
   cotacao: Cotacao;
 };
 
-export type Conversa = { id: number; titulo: string; atualizada_em: string; tokens_total?: number; tokens_total_label?: string; previa?: string };
+/** `somente_leitura` e `aviso` (R3c, porta 5): a conversa nasceu noutro setor ou noutro perfil da dona, e só se lê. */
+export type Conversa = { id: number; titulo: string; atualizada_em: string; tokens_total?: number; tokens_total_label?: string; previa?: string; somente_leitura?: boolean; aviso?: string | null };
 
 /** De onde saiu o trecho de um resultado da pesquisa (porta 1 do plano `pesquisa`). */
 export type OndePesquisa = "pergunta" | "anexo" | "resposta" | "titulo";
@@ -454,7 +465,8 @@ export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao; est
 
 /** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
 /** A desativada só vem se tem conversa (P4 do cadastro). */
-export type PessoaEquipe = { email: string; nome: string; cargo: string | null; avatar: AvatarPessoa; desativada: boolean; conversas: Conversa[]; conversas_label: string };
+/** `situacao` (R3c, critério 17): "mudou de setor", "agora é gestor", "agora é administrador" ou "desativada"; nulo para quem é colaborador do setor. */
+export type PessoaEquipe = { email: string; nome: string; cargo: string | null; avatar: AvatarPessoa; desativada: boolean; situacao: string | null; conversas: Conversa[]; conversas_label: string };
 
 /** `vazio`: ninguém da equipe tem conversa; a tela mostra o vazio por ele, sem contar. */
 export type Equipe = { pessoas: PessoaEquipe[]; vazio: boolean };
@@ -609,10 +621,16 @@ export type Cadastro = {
   pessoas: PessoaCadastro[];
   setores: { slug: string; nome: string }[];
   resumo: { podem_entrar: number; desativadas: number; sem_limite: number };
+  /** O setor sem gestor ativo (R3c, critério 25). */
+  setores_sem_gestor: { slug: string; nome: string }[];
 };
 
 export type NovaPessoa = { nome: string; email: string; perfil: Perfil | null; setor: string | null; cargo?: string | null };
-export type EdicaoPessoa = { nome?: string; cargo?: string | null };
+/** `perfil` e `setor` entram com a R3c (porta 8): a mudança vai na mesma transação do nome e do cargo. */
+export type EdicaoPessoa = { nome?: string; cargo?: string | null; perfil?: Perfil; setor?: string };
+
+/** A prévia da mudança de setor ou de perfil (R3c, porta 2): as frases vêm do `switch`. */
+export type PreviaMudanca = { permitida: boolean; recusa: { detail: string; campo: string } | null; consequencias: string[] };
 
 export function isProprio(uso: Uso): uso is UsoProprio {
   return "person" in uso;

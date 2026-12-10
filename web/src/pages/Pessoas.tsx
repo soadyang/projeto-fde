@@ -1,7 +1,8 @@
-import { ClockCircleOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, SaveOutlined, StopOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
+import { ClockCircleOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, SaveOutlined, StopOutlined, SwapOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Col, Descriptions, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, PERFIL_LABEL, type Cadastro, type EdicaoPessoa, type NovaPessoa, type PessoaCadastro, type Perfil } from "@/api";
+import { api, ApiError, PERFIL_LABEL, type Cadastro, type EdicaoPessoa, type NovaPessoa, type PessoaCadastro, type Perfil, type PreviaMudanca } from "@/api";
+import { SO_LEITURA, useAmbiente } from "@/components/Exemplo";
 import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
@@ -333,6 +334,9 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
       if (failure instanceof ApiError && campo && (CAMPOS as readonly string[]).includes(campo)) {
         form.setFields([{ name: campo as (typeof CAMPOS)[number], errors: [failure.message] }]);
         setFoco(campo as (typeof CAMPOS)[number]);
+      } else if (failure instanceof ApiError && campo === "perfil") {
+        form.setFields([{ name: "setor", errors: [failure.message] }]);
+        form.focusField("setor");
       } else {
         setAviso(errorText(failure));
       }
@@ -390,41 +394,127 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
 }
 
 // ---------------------------------------------------------------- editar pessoa
-type Edicao = { nome?: string; cargo?: string };
-const CAMPOS_EDICAO = ["nome", "cargo"] as const;
+type Edicao = { nome?: string; cargo?: string; setor?: string };
+const CAMPOS_EDICAO = ["nome", "cargo", "setor"] as const;
+const DESATIVADA_NAO_MUDA = "Pessoa desativada não muda de setor nem de perfil.";
+
+type Previa = { kind: "idle" } | { kind: "loading" } | { kind: "ready"; data: PreviaMudanca } | { kind: "error"; message: string };
+export type Salva = PessoaCadastro & { limite_devolvido?: number };
+
+/** As consequências que o `switch` escreveu para a mudança escolhida, acima de "Salvar" (critério 10). */
+function Consequencias({ previa, onRetry }: { previa: Previa; onRetry: () => void }) {
+  if (previa.kind === "idle") return null;
+  if (previa.kind === "loading") {
+    return (
+      <Card size="small" aria-busy="true" aria-label="Carregando o que acontece ao salvar">
+        <Skeleton active title={{ width: "45%" }} paragraph={{ rows: 3 }} />
+      </Card>
+    );
+  }
+  if (previa.kind === "error") {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        title="Não foi possível ver o que acontece ao salvar."
+        description={previa.message}
+        action={
+          <Button size="small" onClick={onRetry}>
+            Tentar de novo
+          </Button>
+        }
+      />
+    );
+  }
+  if (!previa.data.permitida) return null;
+  return (
+    <Alert
+      type="info"
+      showIcon
+      icon={<SwapOutlined />}
+      title="O que acontece ao salvar"
+      description={
+        <ul style={{ margin: "4px 0 0", paddingInlineStart: 18 }}>
+          {previa.data.consequencias.map((frase) => (
+            <li key={frase}>{frase}</li>
+          ))}
+        </ul>
+      }
+    />
+  );
+}
 
 /**
- * "Editar pessoa" (critérios 17 e 28): o administrador troca o nome e o cargo; e-mail, perfil e setor ficam só para leitura.
- * A recusa do `switch` fica no campo que ele aponta e o painel continua aberto; falha de rede, aviso no topo.
+ * "Editar pessoa": o administrador troca o nome, o cargo e o setor (R3a, critérios 17 e 28; R3c, critérios 10 e 11).
+ * Ao escolher outro setor, o painel pede a prévia ao `switch` e mostra as consequências antes de "Salvar";
+ * a recusa fica no campo que ela aponta e desliga "Salvar". Falha de rede, aviso no topo.
  */
-function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: PessoaCadastro | null; onClose: () => void; onSaved: (pessoa: PessoaCadastro) => void }) {
+function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pessoa: PessoaCadastro | null; setores: Cadastro["setores"]; onClose: () => void; onSaved: (pessoa: Salva, antes: PessoaCadastro) => void }) {
   // Enquanto o painel fecha, ele continua mostrando a última pessoa aberta.
   const ultima = useRef<PessoaCadastro | null>(null);
   if (aberta) ultima.current = aberta;
   const pessoa = aberta ?? ultima.current;
   const [form] = Form.useForm<Edicao>();
   const mobile = !Grid.useBreakpoint().sm;
+  const { exemplo } = useAmbiente();
   const [sending, setSending] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [previa, setPrevia] = useState<Previa>({ kind: "idle" });
+  const pedido = useRef(0);
+  const setor = Form.useWatch("setor", form);
+  const semSetor = pessoa?.perfil === "admin";
+  const travado = exemplo || Boolean(pessoa?.desativada) || semSetor;
+  const mudaSetor = Boolean(pessoa && setor && setor !== pessoa.setor_slug);
+  const recusada = previa.kind === "ready" && !previa.data.permitida;
 
   // O formulário é o mesmo entre aberturas: cada abertura começa do que a pessoa tem agora, sem erro antigo.
   useEffect(() => {
     if (!aberta) return;
     setAviso(null);
+    setPrevia({ kind: "idle" });
+    pedido.current += 1;
     form.setFields([
       { name: "nome", value: aberta.nome, errors: [] },
       { name: "cargo", value: aberta.cargo ?? "", errors: [] },
+      { name: "setor", value: aberta.setor_slug ?? undefined, errors: [] },
     ]);
   }, [aberta, form]);
 
+  // A prévia sai do `switch` a cada escolha; uma resposta antiga não troca a de uma escolha mais nova.
+  const pedirPrevia = useCallback(
+    (slug: string | undefined) => {
+      const vez = ++pedido.current;
+      form.setFields([{ name: "setor", errors: [] }]);
+      if (!pessoa || !slug || slug === pessoa.setor_slug) {
+        setPrevia({ kind: "idle" });
+        return;
+      }
+      setPrevia({ kind: "loading" });
+      api.previaMudanca(pessoa.email, { setor: slug }).then(
+        (data) => {
+          if (vez !== pedido.current) return;
+          setPrevia({ kind: "ready", data });
+          if (data.recusa && (CAMPOS_EDICAO as readonly string[]).includes(data.recusa.campo)) {
+            form.setFields([{ name: data.recusa.campo as (typeof CAMPOS_EDICAO)[number], errors: [data.recusa.detail] }]);
+          } else if (data.recusa) {
+            form.setFields([{ name: "setor", errors: [data.recusa.detail] }]);
+          }
+        },
+        (failure: unknown) => vez === pedido.current && setPrevia({ kind: "error", message: errorText(failure) }),
+      );
+    },
+    [pessoa, form],
+  );
+
   const salvar = async (valores: Edicao) => {
-    if (!pessoa || sending) return;
+    if (!pessoa || sending || recusada) return;
     setSending(true);
     setAviso(null);
     form.setFields(CAMPOS_EDICAO.map((name) => ({ name, errors: [] })));
     const campos: EdicaoPessoa = { nome: valores.nome ?? "", cargo: valores.cargo ?? "" };
+    if (valores.setor && valores.setor !== pessoa.setor_slug) campos.setor = valores.setor;
     try {
-      onSaved(await api.editarPessoa(pessoa.email, campos));
+      onSaved(await api.editarPessoa(pessoa.email, campos), pessoa);
     } catch (failure) {
       const campo = failure instanceof ApiError ? failure.campo : null;
       if (failure instanceof ApiError && campo && (CAMPOS_EDICAO as readonly string[]).includes(campo)) {
@@ -438,7 +528,13 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
     }
   };
 
-  const limpar = (mudou: Edicao) => form.setFields(Object.keys(mudou).map((name) => ({ name: name as keyof Edicao, errors: [] })));
+  // Sem `rules`, o Form não tira sozinho a recusa do servidor: ela sai quando o campo muda.
+  const limpar = (mudou: Edicao) => {
+    form.setFields(Object.keys(mudou).map((name) => ({ name: name as keyof Edicao, errors: [] })));
+    if ("setor" in mudou) pedirPrevia(mudou.setor);
+  };
+
+  const ajudaSetor = exemplo ? SO_LEITURA : pessoa?.desativada ? DESATIVADA_NAO_MUDA : semSetor ? "O administrador não tem setor." : mudaSetor ? undefined : "Ao trocar, a pessoa chega ao setor novo sem limite definido.";
 
   return (
     <Drawer
@@ -452,7 +548,7 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
           <Button onClick={onClose} disabled={sending}>
             Cancelar
           </Button>
-          <Button type="primary" htmlType="submit" form="editar-pessoa" icon={<SaveOutlined />} loading={sending}>
+          <Button type="primary" htmlType="submit" form="editar-pessoa" icon={<SaveOutlined />} loading={sending} disabled={recusada || (mudaSetor && previa.kind !== "ready")}>
             Salvar
           </Button>
         </Flex>
@@ -461,21 +557,24 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
       {pessoa && (
         <Flex vertical gap={16}>
           {aviso && <Alert type="error" showIcon title={aviso} />}
-          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ nome: pessoa.nome, cargo: pessoa.cargo ?? "" }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
+          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ nome: pessoa.nome, cargo: pessoa.cargo ?? "", setor: pessoa.setor_slug ?? undefined }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
             <Form.Item name="nome" label="Nome">
               <Input maxLength={80} autoComplete="off" placeholder="Nome e sobrenome" />
             </Form.Item>
             <Form.Item name="cargo" label="Cargo (opcional)">
               <Input maxLength={CARGO_MAX} showCount autoComplete="off" placeholder="Ex.: Analista fiscal" />
             </Form.Item>
+            <Form.Item name="setor" label="Setor" extra={ajudaSetor}>
+              <Select options={setores.map((s) => ({ value: s.slug, label: s.nome }))} placeholder="Sem setor" disabled={travado} />
+            </Form.Item>
           </Form>
+          <Consequencias previa={previa} onRetry={() => pedirPrevia(setor)} />
           <Descriptions
             column={1}
             size="small"
             items={[
               { key: "email", label: "E-mail", children: pessoa.email },
               { key: "perfil", label: "Perfil", children: PERFIL_LABEL[pessoa.perfil] },
-              { key: "setor", label: "Setor", children: pessoa.setor ?? "sem setor" },
             ]}
           />
         </Flex>
@@ -487,6 +586,14 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
 function criada(pessoa: PessoaCadastro): ReactNode {
   if (pessoa.perfil === "admin") return `${pessoa.nome} entrou no cadastro como administrador.`;
   return `Cadastro de ${pessoa.nome} criado sem limite definido. O gestor do ${pessoa.setor} define o limite.`;
+}
+
+/** A mensagem de "Salvar" (critério 11): com mudança de setor, o que voltou à reserva do setor antigo. */
+function salva(pessoa: Salva, antes: PessoaCadastro): string {
+  if (pessoa.limite_devolvido === undefined || pessoa.setor_slug === antes.setor_slug) return "Pessoa atualizada.";
+  const chegou = `${pessoa.nome} agora está no ${pessoa.setor}, sem limite definido.`;
+  if (pessoa.limite_devolvido > 0) return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.`;
+  return `${chegou} Não havia limite, então a reserva do ${antes.setor} não mudou.`;
 }
 
 function desativada(pessoa: PessoaCadastro & { limite_devolvido: number }): string {
@@ -526,9 +633,9 @@ export function Pessoas() {
   };
 
   // Salvo, o painel fecha e a lista é relida; se a releitura falha, a linha troca pela pessoa que voltou.
-  const onSaved = async (pessoa: PessoaCadastro) => {
+  const onSaved = async (pessoa: Salva, antes: PessoaCadastro) => {
     setEditando(null);
-    message.success("Pessoa atualizada.");
+    message.success({ content: salva(pessoa, antes), duration: 6 });
     // O administrador que corrige o próprio nome vê o nome novo no menu e no cabeçalho (critério 28).
     if (pessoa.voce) void api.sessao().then((sessao) => atualizarPessoa(sessao.pessoa), () => undefined);
     try {
@@ -576,7 +683,7 @@ export function Pessoas() {
           </Col>
         </Row>
       )}
-      <EditarPessoaDrawer pessoa={editando} onClose={() => setEditando(null)} onSaved={(pessoa) => void onSaved(pessoa)} />
+      <EditarPessoaDrawer pessoa={editando} setores={load.kind === "ready" ? load.data.setores : []} onClose={() => setEditando(null)} onSaved={(pessoa, antes) => void onSaved(pessoa, antes)} />
       {load.kind === "ready" && <NovaPessoaDrawer open={novaAberta} setores={load.data.setores} onClose={() => setNovaAberta(false)} onCreated={(pessoa) => void onCreated(pessoa)} />}
     </>
   );

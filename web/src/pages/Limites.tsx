@@ -402,6 +402,8 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
 
   const semTeto = sector.monthly_cap_tokens === null;
   const semReserva = !semTeto && (sector.reserve_tokens ?? 0) <= 0;
+  // Quem mudou de setor vem em "Uso" pelo turno gravado aqui, mas o limite dela é do setor novo (R3c, critério 12).
+  const pessoas = sector.people.filter((row) => !row.mudou_de_setor);
   const acoes = (row: PessoaUso) => (
     <Flex vertical gap={4} align="flex-start">
       <Flex gap={8} wrap>
@@ -436,16 +438,16 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
       <Col xs={24}>
         <Reveal index={1}>
           <Card title="Limite de cada pessoa na rota forte" styles={{ body: { padding: 20 } }}>
-            {semReserva && sector.people.length > 0 && (
+            {semReserva && pessoas.length > 0 && (
               <Typography.Text strong style={{ display: "block", marginBottom: 12 }}>
                 <InfoCircleOutlined /> {SEM_RESERVA}
               </Typography.Text>
             )}
-            {sector.people.length === 0 ? (
+            {pessoas.length === 0 ? (
               <Empty image={<TeamOutlined style={{ fontSize: 32 }} />} description="Nenhuma pessoa neste setor." />
             ) : mobile ? (
               <Linhas
-                rows={sector.people}
+                rows={pessoas}
                 rowKey={(row) => row.email}
                 render={(row) => (
                   <Flex vertical gap={8}>
@@ -472,7 +474,7 @@ function Gestor({ sector: initial, month, onRefresh }: { sector: SetorUso; month
                 size="small"
                 rowKey="email"
                 pagination={false}
-                dataSource={sector.people}
+                dataSource={pessoas}
                 scroll={{ x: 720 }}
                 columns={[
                   {

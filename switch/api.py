@@ -41,6 +41,8 @@ from switch.pesquisa import PesquisaInputError, parse_texto, search as search_co
 from switch.pessoas import DUPLICATE, ONLY_ADMIN as ONLY_ADMIN_PESSOAS, PessoaInputError, parse_edicao, parse_nova, present_pessoa
 from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as SELF_DEACTIVATE
 from switch.pessoas import build as build_pessoas
+from switch.mudanca import MudancaRecusada
+from switch.pessoas import SEM_MUDANCA, parse_mudanca
 from switch.pricing import cost_usd
 from switch.router import decide
 from switch.exemplo import MARCA, SO_LEITURA, exemplo_on, preparar
@@ -561,14 +563,35 @@ def create_app(
     async def editar_pessoa(request: Request, email: str):
         # Porta 6: corpo parcial; o campo ausente não muda. O 403 não grava evento, como nas outras rotas de pessoas.
         viewer = _admin_pessoas(request)
+        body = await _maybe_body(request)
         try:
-            changes = parse_edicao(await _maybe_body(request))
+            changes = parse_edicao(body)
         except PessoaInputError as exc:
             return JSONResponse(status_code=422, content={"detail": str(exc), "campo": exc.campo})
-        person = request.app.state.store.update_person(email, changes)
+        mudanca = parse_mudanca(body)
+        try:
+            person, decisao = request.app.state.store.update_person(email, changes, mudanca)
+        except MudancaRecusada as exc:
+            # Porta 2: a mesma `recusa` da prévia; nada do pedido foi gravado (critério 29).
+            return JSONResponse(status_code=422, content=exc.recusa)
         if person is None:
             raise HTTPException(status_code=404, detail=PESSOA_NOT_FOUND)
-        return present_pessoa(person, viewer["email"])
+        shown = present_pessoa(person, viewer["email"])
+        if decisao is not None and decisao.mudou:
+            shown["limite_devolvido"] = decisao.devolve
+        return shown
+
+    @app.get("/api/pessoas/{email}/mudanca")
+    def previa_mudanca(request: Request, email: str, perfil: str | None = None, setor: str | None = None):
+        # Porta 2: a prévia não grava nada; o 403 não grava evento, como nas outras rotas de pessoas.
+        _admin_pessoas(request)
+        mudanca = {key: value for key, value in (("perfil", perfil), ("setor", setor)) if value is not None}
+        if not mudanca:
+            return JSONResponse(status_code=422, content={"detail": SEM_MUDANCA, "campo": "setor"})
+        decisao = request.app.state.store.preview_change(email, mudanca)
+        if decisao is None:
+            raise HTTPException(status_code=404, detail=PESSOA_NOT_FOUND)
+        return decisao.previa()
 
     @app.post("/api/pessoas/{email}/desativar")
     def desativar_pessoa(request: Request, email: str):

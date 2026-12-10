@@ -18,6 +18,9 @@ from switch.limits import (
 )
 
 
+MOVED = "mudou de setor"
+
+
 def _mil(n: int) -> str:
     return f"{int(n):,}".replace(",", ".")
 
@@ -244,8 +247,12 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             _add(bucket, event)
         pairs = []
         people = []
+        # Porta 6 da R3c: quem tem turno gravado no setor no mês entra na lista, mesmo que esteja noutro
+        # setor ou perfil hoje; a soma das pessoas continua igual ao total do setor.
+        with_turns = {event.get("user_id") for event in sector_events}
         for user in users:
-            if user.get("sector_id") != sector["id"] or user.get("role") == "admin":
+            member = user.get("sector_id") == sector["id"] and user.get("role") != "admin"
+            if not member and user["id"] not in with_turns:
                 continue
             person = _blank()
             person_events = [
@@ -253,15 +260,16 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             ]
             for event in person_events:
                 _add(person, event)
-            base_limit = user.get("monthly_limit_tokens")
-            bonus = int(user.get("bonus_tokens") or 0)
-            pairs.append((base_limit, bonus))
+            base_limit = user.get("monthly_limit_tokens") if member else None
+            bonus = int(user.get("bonus_tokens") or 0) if member else 0
+            if member:
+                pairs.append((base_limit, bonus))
             deactivated = user.get("deactivated_at") is not None
             # A desativada só aparece no mês em que tem turno no setor (critério 25).
             if deactivated and not person_events:
                 continue
             limit = effective(base_limit, bonus)
-            spent = strong.get(user["id"], 0)
+            spent = user["spent_strong_tokens"] if "spent_strong_tokens" in user else strong.get(user["id"], 0)
             pct = None if limit is None else percent(spent, limit)
             row = _public(person)
             row["name"] = user["name"]
@@ -280,6 +288,10 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["state"] = state
             label = "sem limite" if limit is None else f"{_mil(spent)} / {_mil(limit)} ({pct}%)"
             row["percent_label"] = label if not state else f"{label} {state}"
+            # Quem está na lista só pelo turno gravado aqui: sem limite e sem percentual neste setor.
+            row["mudou_de_setor"] = not member
+            if not member:
+                row["percent_label"] = MOVED
             # A mesma frase que o chat mostra no estado (AD-035): 100% do perfil, ou o aviso de 80%.
             if pct is not None and pct >= 100:
                 row["warning"] = AT_LIMIT_GESTOR if user.get("role") == "gestor" else AT_LIMIT_COLAB
@@ -548,8 +560,15 @@ def scope_snapshot(snap: dict, viewer: dict) -> dict:
     sector_id = viewer.get("sector_id")
     snap["sectors"] = [sector for sector in snap["sectors"] if sector["id"] == sector_id]
     if role == "gestor":
-        snap["users"] = [user for user in snap["users"] if user.get("sector_id") == sector_id]
+        # A barra do limite conta a rota forte do mês em todos os setores (critério 3 da R3c): o gasto
+        # sai antes do recorte, que deixa só os eventos do setor.
+        strong = _strong_spent(snap["events"])
+        for user in snap["users"]:
+            user["spent_strong_tokens"] = strong.get(user["id"], 0)
         snap["events"] = [event for event in snap["events"] if event.get("sector_id") == sector_id]
+        # Quem saiu do setor e tem evento nele no mês continua na lista do gestor (porta 6 da R3c).
+        here = {event.get("user_id") for event in snap["events"]}
+        snap["users"] = [user for user in snap["users"] if user.get("sector_id") == sector_id or user["id"] in here]
         return snap
     snap["users"] = [user for user in snap["users"] if user["id"] == viewer["id"]]
     snap["events"] = [event for event in snap["events"] if event.get("user_id") == viewer["id"]]

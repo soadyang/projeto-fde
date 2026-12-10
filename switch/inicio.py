@@ -57,8 +57,9 @@ def _setor(sector: dict, viewer_email: str) -> dict:
     acima_80, bloqueados, sem_limite = [], [], []
     em_dia = 0
     for row in sector["people"]:
-        # A desativada fica fora dos grupos e da contagem, com turno ou sem (critério 26).
-        if row.get("desativada"):
+        # A desativada fica fora dos grupos e da contagem, com turno ou sem (critério 26); quem mudou
+        # de setor também: está na lista só pelo turno gravado aqui, sem limite neste setor (R3c, porta 6).
+        if row.get("desativada") or row.get("mudou_de_setor"):
             continue
         pessoa = _pessoa(row, viewer_email)
         if pessoa["limite"] is None:
