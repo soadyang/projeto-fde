@@ -189,6 +189,7 @@ New: nothing - read only. Nenhuma tabela, coluna ou índice novo; as consultas n
 | `GET /api/conversas` | nada novo | acrescenta `tokens_total` e `previa` em cada conversa | `200`, `401`, `403` | colaborador e gestor, só as próprias; o administrador recebe 403 como hoje |
 | `GET /api/conversas/{id}` | nada novo | acrescenta `motivo_dica` e `tokens_label` ("entrada 1.160 · saída 2.416 · total 3.576", acrescentado no build da S6) em cada turno, também na linha 2 do envio | `200`, `401`, `404` | a dona da conversa; outra pessoa recebe a recusa de hoje |
 | `GET /api/como-funciona` | nada novo | acrescenta `ajuda` | `200`, `401` | quem tem sessão |
+| `GET /api/equipe` | acrescenta `pessoa`, opcional: trecho do nome ou do e-mail, sem diferenciar maiúsculas (acrescentado no build da S10, para a busca do critério 59 rodar no `switch`, como a do registro) | acrescenta `conversas_label` em cada pessoa ("nenhuma conversa", "1 conversa", "3 conversas"), para a tela não contar; `vazio` continua sendo da equipe inteira | `200`, `401`, `403` | o gestor, só o próprio setor |
 
 ## Landing
 

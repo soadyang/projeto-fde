@@ -343,10 +343,10 @@ def create_app(
         return StreamingResponse(lines, media_type="application/x-ndjson")
 
     @app.get("/api/equipe")
-    def equipe(request: Request):
+    def equipe(request: Request, pessoa: str | None = None):
         viewer = _manager(request)
         people, conversations = request.app.state.store.team(viewer["sector_id"])
-        return present_team(people, conversations)
+        return present_team(people, conversations, pessoa)
 
     @app.get("/api/equipe/conversas/{conversation_id}")
     def ler_conversa(request: Request, conversation_id: int):

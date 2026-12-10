@@ -183,7 +183,8 @@ def test_a_collaborator_without_conversation_comes_with_an_empty_list(world):
     _conversation_with_turn(client, ANA)
     payload = _team(client, HELENA)
     bruno = next(p for p in payload["pessoas"] if p["nome"] == "Bruno Dias")
-    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": []}
+    # `conversas_label` entra com o critério 58 do plano `versao-banca`.
+    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}
 
 
 # ------------------------------------------------------------------ critério 3
@@ -528,4 +529,5 @@ def test_a_collaborator_who_can_log_in_stays_listed_without_a_conversation(world
     client, _, _ = world
     _desativar(client, ANA)
     payload = _team(client, HELENA)
-    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": []}]
+    # `conversas_label` entra com o critério 58 do plano `versao-banca`.
+    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}]

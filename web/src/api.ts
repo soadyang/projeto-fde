@@ -190,7 +190,8 @@ export const api = {
   inicio: () => call<Inicio>("GET", "/api/inicio"),
   comoFunciona: () => call<ComoFunciona>("GET", "/api/como-funciona"),
   modelos: () => call<Modelos>("GET", "/api/modelos"),
-  equipe: () => call<Equipe>("GET", "/api/equipe"),
+  /** `pessoa`: trecho do nome ou do e-mail; o recorte é do `switch` (critério 59). */
+  equipe: (pessoa?: string) => call<Equipe>("GET", pessoa ? `/api/equipe?${new URLSearchParams({ pessoa })}` : "/api/equipe"),
   conversaEquipe: (id: number) => call<ConversaEquipe>("GET", `/api/equipe/conversas/${id}`),
   definirLimite: (email: string, tokens: number | null) =>
     call<{ email: string; monthly_limit_tokens: number | null; effective_limit_tokens: number | null; sector: ResumoSetor }>("PUT", `/api/pessoas/${encodeURIComponent(email)}/limite`, { monthly_limit_tokens: tokens }),
@@ -421,7 +422,7 @@ export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
 
 /** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
 /** A desativada só vem se tem conversa (P4 do cadastro). */
-export type PessoaEquipe = { email: string; nome: string; desativada: boolean; conversas: Conversa[] };
+export type PessoaEquipe = { email: string; nome: string; desativada: boolean; conversas: Conversa[]; conversas_label: string };
 
 /** `vazio`: ninguém da equipe tem conversa; a tela mostra o vazio por ele, sem contar. */
 export type Equipe = { pessoas: PessoaEquipe[]; vazio: boolean };
