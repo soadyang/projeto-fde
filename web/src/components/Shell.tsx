@@ -331,10 +331,13 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
               </Typography.Text>
             )}
           </Flex>
-          <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
-            {PERFIL_LABEL[pessoa.perfil]}
-            {pessoa.setor && !mobile ? ` · ${pessoa.setor}` : ""}
-          </Tag>
+          {/* Em 390 px o avatar ocupa o lugar da etiqueta: o nome fica legível, e o perfil está em "Meu perfil" e no cartão do menu. */}
+          {!mobile && (
+            <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
+              {PERFIL_LABEL[pessoa.perfil]}
+              {pessoa.setor ? ` · ${pessoa.setor}` : ""}
+            </Tag>
+          )}
           <div style={{ flex: 1 }} />
           <Flex gap={mobile ? 4 : 12} align="center">
             {demo && (
