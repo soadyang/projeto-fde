@@ -256,7 +256,7 @@ Quem confere o repositório pela lista de entrega acha cada arquivo, e nenhum de
 24. The `docs/06-case.pdf` SHALL existir, exportado de `docs/06-case.md` sem dependência nova no repositório, e o `.gitignore` SHALL abrir exceção só para ele e para `data/amostra-sintetica.csv`.
 25. The `data/amostra-sintetica.csv` SHALL ter 20 linhas, q01 a q20, com o cabeçalho da porta 3; IF a rota, os tokens ou o custo de uma linha diferirem da passagem pelo switch em `medicoes/20261130T081633329158.json` THEN `python -m pytest` SHALL falhar.
 26. The `CHANGELOG.md` SHALL listar, por data, o que mudou de 25/11 a 12/12/2026, com a entrada `v1.0` no topo.
-27. IF um arquivo versionado por este plano cita curso, professor, aluno, empresa de terceiros ou o nome da origem THEN the build SHALL parar antes do commit; a referência às aulas é só "analise-banca.md, seção X", e só em `.specs/`.
+27. IF um arquivo versionado por este plano cita curso, professor, aluno, empresa de terceiros ou o nome da origem THEN the build SHALL parar antes do commit; a referência ao material de referência é só "analise-banca.md, seção X", e só em `.specs/`.
 
 ### S4: Os casos de avaliação dizem de onde vieram (P1)
 
@@ -453,9 +453,9 @@ Risco dito ao autor: a R2 mexe na navegação e na cor do limite na véspera da 
 ## Sources
 
 - `.specs/features/versao-banca/request.md` - binding - o pedido
-- `C:\Users\Yang Oliveira\WorkSpace\_aulas-transcricao\analise-banca.md` (fora do repositório) - binding - os critérios, seções 1 a 4
+- `analise-banca.md`, na pasta da análise (fora do repositório) - binding - os critérios, seções 1 a 4
 - `docs/Usuario Bruno Dias.docx`, `docs/Já em gestors.docx`, `docs/admin.docx` (fora do git) - binding - os pedidos dos testes de 09/12
-- `WorkSpace\_aulas-transcricao\testes-0912\Usuario_Bruno_Dias_img01.png` a `img06.png` (fora do repositório) - binding como evidência do estado de hoje, não como desenho de destino
+- `Usuario_Bruno_Dias_img01.png` a `img06.png`, na pasta da análise (fora do repositório) - binding como evidência do estado de hoje, não como desenho de destino
 
 Componentes e props, conferidos em 09/12/2026 nos tipos instalados de `web/node_modules/antd/es` (antd 6.7.0):
 
