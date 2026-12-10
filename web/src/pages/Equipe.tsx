@@ -2,6 +2,7 @@ import { ArrowLeftOutlined, ReadOutlined, SearchOutlined, TeamOutlined, Unordere
 import { Button, Card, Drawer, Empty, Flex, Grid, Input, Skeleton, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type ConversaEquipe, type Equipe as EquipeData, type PessoaEquipe } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { MarcaDesativada } from "@/components/Desativada";
 import { ConversaSkeleton, Entra, TurnoView, when } from "@/components/Turno";
 import { BlockError } from "@/pages/Uso";
@@ -68,7 +69,7 @@ function Pessoas({ load, busca, escolhida, onBusca, onEscolher, onRetry }: { loa
                     style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
                   >
                     <Flex align="center" gap={10} style={{ minWidth: 0, width: "100%" }}>
-                      <UserOutlined style={{ color: marcada ? token.colorText : token.colorTextTertiary }} aria-hidden />
+                      <PessoaAvatar avatar={pessoa.avatar} size={32} />
                       <Flex vertical style={{ minWidth: 0, flex: 1 }}>
                         <Typography.Text strong={marcada} ellipsis>
                           {pessoa.nome}

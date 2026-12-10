@@ -2,8 +2,10 @@ import { ClockCircleOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, 
 import { Alert, App, Button, Card, Col, Descriptions, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, PERFIL_LABEL, type Cadastro, type EdicaoPessoa, type NovaPessoa, type PessoaCadastro, type Perfil } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
+import { useAtualizarPessoa } from "@/components/SessaoPessoa";
 import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
 import { Ajuda } from "@/components/Ajuda";
@@ -81,19 +83,22 @@ function Resumo({ resumo }: { resumo: Cadastro["resumo"] }) {
 // ---------------------------------------------------------------- lista
 function Nome({ row }: { row: PessoaCadastro }) {
   return (
-    <Flex vertical style={{ minWidth: 0 }}>
-      <Flex gap={8} align="center" wrap>
-        <Typography.Text type={row.desativada ? "secondary" : undefined}>{row.nome}</Typography.Text>
-        {row.voce && (
-          <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
-            você
-          </Tag>
-        )}
+    <Flex align="center" gap={10} style={{ minWidth: 0 }}>
+      <PessoaAvatar avatar={row.avatar} size={36} style={{ opacity: row.desativada ? 0.5 : 1 }} />
+      <Flex vertical style={{ minWidth: 0 }}>
+        <Flex gap={8} align="center" wrap>
+          <Typography.Text type={row.desativada ? "secondary" : undefined}>{row.nome}</Typography.Text>
+          {row.voce && (
+            <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
+              você
+            </Tag>
+          )}
+        </Flex>
+        {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
+        <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
+          {row.email}
+        </Typography.Text>
       </Flex>
-      {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
-      <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
-        {row.email}
-      </Typography.Text>
     </Flex>
   );
 }
@@ -276,7 +281,11 @@ function LoadingView() {
       </Col>
       <Col xs={24}>
         <Card styles={{ body: { padding: 20 } }}>
-          <Skeleton active title={false} paragraph={{ rows: 8 }} />
+          <Flex vertical gap={20}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <Skeleton key={i} active avatar title={{ width: "30%" }} paragraph={{ rows: 1, width: ["50%"] }} />
+            ))}
+          </Flex>
         </Card>
       </Col>
     </Row>
@@ -381,11 +390,11 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
 }
 
 // ---------------------------------------------------------------- editar pessoa
-type Edicao = { cargo?: string };
-const CAMPOS_EDICAO = ["cargo"] as const;
+type Edicao = { nome?: string; cargo?: string };
+const CAMPOS_EDICAO = ["nome", "cargo"] as const;
 
 /**
- * "Editar pessoa" (critério 17): o administrador troca o cargo; e-mail, perfil e setor ficam só para leitura.
+ * "Editar pessoa" (critérios 17 e 28): o administrador troca o nome e o cargo; e-mail, perfil e setor ficam só para leitura.
  * A recusa do `switch` fica no campo que ele aponta e o painel continua aberto; falha de rede, aviso no topo.
  */
 function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: PessoaCadastro | null; onClose: () => void; onSaved: (pessoa: PessoaCadastro) => void }) {
@@ -402,7 +411,10 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
   useEffect(() => {
     if (!aberta) return;
     setAviso(null);
-    form.setFields([{ name: "cargo", value: aberta.cargo ?? "", errors: [] }]);
+    form.setFields([
+      { name: "nome", value: aberta.nome, errors: [] },
+      { name: "cargo", value: aberta.cargo ?? "", errors: [] },
+    ]);
   }, [aberta, form]);
 
   const salvar = async (valores: Edicao) => {
@@ -410,7 +422,7 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
     setSending(true);
     setAviso(null);
     form.setFields(CAMPOS_EDICAO.map((name) => ({ name, errors: [] })));
-    const campos: EdicaoPessoa = { cargo: valores.cargo ?? "" };
+    const campos: EdicaoPessoa = { nome: valores.nome ?? "", cargo: valores.cargo ?? "" };
     try {
       onSaved(await api.editarPessoa(pessoa.email, campos));
     } catch (failure) {
@@ -449,7 +461,10 @@ function EditarPessoaDrawer({ pessoa: aberta, onClose, onSaved }: { pessoa: Pess
       {pessoa && (
         <Flex vertical gap={16}>
           {aviso && <Alert type="error" showIcon title={aviso} />}
-          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ cargo: pessoa.cargo ?? "" }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
+          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ nome: pessoa.nome, cargo: pessoa.cargo ?? "" }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
+            <Form.Item name="nome" label="Nome">
+              <Input maxLength={80} autoComplete="off" placeholder="Nome e sobrenome" />
+            </Form.Item>
             <Form.Item name="cargo" label="Cargo (opcional)">
               <Input maxLength={CARGO_MAX} showCount autoComplete="off" placeholder="Ex.: Analista fiscal" />
             </Form.Item>
@@ -486,6 +501,7 @@ export function Pessoas() {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [novaAberta, setNovaAberta] = useState(false);
   const [editando, setEditando] = useState<PessoaCadastro | null>(null);
+  const atualizarPessoa = useAtualizarPessoa();
 
   const fetchData = useCallback(() => {
     setLoad({ kind: "loading" });
@@ -513,6 +529,8 @@ export function Pessoas() {
   const onSaved = async (pessoa: PessoaCadastro) => {
     setEditando(null);
     message.success("Pessoa atualizada.");
+    // O administrador que corrige o próprio nome vê o nome novo no menu e no cabeçalho (critério 28).
+    if (pessoa.voce) void api.sessao().then((sessao) => atualizarPessoa(sessao.pessoa), () => undefined);
     try {
       setLoad({ kind: "ready", data: await api.pessoas() });
     } catch {

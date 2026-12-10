@@ -2,6 +2,7 @@ import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from switch.avatar import avatar
 from switch.pricing import cost_usd
 from switch.limits import (
     AT_LIMIT_COLAB,
@@ -260,6 +261,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["name"] = user["name"]
             row["email"] = user["email"]
             row["cargo"] = user.get("job_title")
+            row["avatar"] = avatar(user["email"], user.get("avatar_color"))
             row["role"] = user.get("role")
             row["desativada"] = deactivated
             row["monthly_limit_tokens"] = base_limit
@@ -328,6 +330,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
                 "when": _when(event.get("created_at") or ""),
                 "name": event.get("user_name") or "",
                 "email": event.get("user_email") or "",
+                "avatar": avatar(event.get("user_email") or "", event.get("user_avatar_color")),
                 "sector": event.get("sector_name") or "sem setor",
                 "event_type": event.get("event_type"),
                 "event_label": EVENT_LABEL.get(event.get("event_type"), ""),
@@ -555,6 +558,7 @@ def _colaborador(payload: dict, view: dict) -> dict:
         "person": {
             "name": found["name"],
             "email": found["email"],
+            "avatar": found.get("avatar") or avatar(view["email"], None),
             "tokens": found["tokens"],
             "cost_usd": found["cost_usd"],
             "cost_label": found["cost_label"],

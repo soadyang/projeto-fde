@@ -2,6 +2,7 @@ import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SafetyCe
 import { App, Button, Card, Col, Empty, Flex, Grid, Input, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tooltip, Typography, theme, type InputRef } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { MarcaDesativada } from "@/components/Desativada";
 import { FaixaTag } from "@/components/Faixa";
 import { CountUp, Reveal } from "@/components/motion";
@@ -180,21 +181,24 @@ function Linhas<T>({ rows, rowKey, render }: { rows: T[]; rowKey: (row: T) => st
 
 function PessoaNome({ row }: { row: PessoaUso }) {
   return (
-    <Flex vertical style={{ minWidth: 0 }}>
-      <Flex gap={8} align="center" wrap>
-        <span>{row.name}</span>
-        {row.role === "gestor" && (
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            <SafetyCertificateOutlined aria-hidden /> gestor
-          </Typography.Text>
-        )}
-        <FaixaTag faixa={row.faixa} />
-        {row.desativada && <MarcaDesativada />}
+    <Flex align="center" gap={10} style={{ minWidth: 0 }}>
+      <PessoaAvatar avatar={row.avatar} size={32} />
+      <Flex vertical style={{ minWidth: 0 }}>
+        <Flex gap={8} align="center" wrap>
+          <span>{row.name}</span>
+          {row.role === "gestor" && (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              <SafetyCertificateOutlined aria-hidden /> gestor
+            </Typography.Text>
+          )}
+          <FaixaTag faixa={row.faixa} />
+          {row.desativada && <MarcaDesativada />}
+        </Flex>
+        {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
+        <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
+          {row.email}
+        </Typography.Text>
       </Flex>
-      {row.cargo && <Typography.Text style={{ fontSize: 13 }}>{row.cargo}</Typography.Text>}
-      <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
-        {row.email}
-      </Typography.Text>
     </Flex>
   );
 }

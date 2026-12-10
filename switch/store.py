@@ -264,6 +264,12 @@ class Store:
             ).lastrowid
         return self._person(user_id)
 
+    def set_avatar_color(self, user_id: int, cor: str) -> dict:
+        """A cor do avatar que a pessoa escolheu (critério 22); devolve a pessoa com a cor nova."""
+        with self._session() as con:
+            con.execute("UPDATE users SET avatar_color = ? WHERE id = ?", (cor, user_id))
+        return self._person(user_id)
+
     # Colunas que a edição da pessoa troca (porta 6); a R3c acrescenta perfil e setor.
     _EDITAVEIS = {"nome": "name", "cargo": "job_title"}
 
@@ -642,7 +648,7 @@ class Store:
                            e.route, e.route_reason, e.model_id, e.prompt_tokens,
                            e.completion_tokens, e.total_tokens, e.cost_usd,
                            u.name AS user_name, u.email AS user_email,
-                           s.name AS sector_name
+                           u.avatar_color AS user_avatar_color, s.name AS sector_name
                     FROM usage_events e
                     JOIN users u ON u.id = e.user_id
                     LEFT JOIN sectors s ON s.id = e.sector_id

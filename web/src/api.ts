@@ -1,4 +1,9 @@
+import type { CorAvatar } from "@/theme/avatar";
+
 export type Perfil = "admin" | "gestor" | "colaborador";
+
+/** Porta 4 da R3a: o front desenha o rosto pela semente, com o fundo na cor; `imagem` fica `null` até a R3c. */
+export type AvatarPessoa = { semente: string; cor: CorAvatar; imagem: string | null };
 
 export type Pessoa = {
   email: string;
@@ -10,6 +15,7 @@ export type Pessoa = {
   inicio: string;
   /** Texto livre do administrador, sem efeito em regra; `null` sem cargo (R3a, critério 12). */
   cargo: string | null;
+  avatar: AvatarPessoa;
 };
 
 export type Sessao = { pessoa: Pessoa; demo: boolean; frase_seguranca?: string };
@@ -44,6 +50,7 @@ export type PessoaUso = Custo & EconomiaPessoa & {
   name: string;
   email: string;
   cargo: string | null;
+  avatar: AvatarPessoa;
   role: Perfil;
   tokens: number;
   turns: Turnos;
@@ -117,6 +124,7 @@ export type UsoProprio = ComMeses & {
   person: Custo & {
     name: string;
     email: string;
+    avatar: AvatarPessoa;
     tokens: number;
     turns: Turnos;
     spent_strong_tokens: number;
@@ -214,6 +222,8 @@ export const api = {
   criarPessoa: (nova: NovaPessoa) => call<PessoaCadastro>("POST", "/api/pessoas", nova),
   /** `limite_devolvido`: os tokens do limite e do bônus do mês que voltaram para a reserva do setor. */
   /** Corpo parcial (porta 6 da R3a): só os campos enviados mudam; a recusa vem com `campo`. */
+  /** A cor do avatar da pessoa que a sessão vê (critério 22). */
+  mudarCor: (cor: CorAvatar) => call<{ pessoa: Pessoa }>("PUT", "/api/perfil/cor", { cor }),
   editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
   desativarPessoa: (email: string) => call<PessoaCadastro & { limite_devolvido: number }>("POST", `/api/pessoas/${encodeURIComponent(email)}/desativar`),
   /** Os três textos vão como foram digitados; sem eles, o cenário inicial. O `switch` lê, recusa e calcula. */
@@ -350,6 +360,7 @@ export type Registro = Custo & {
   when: string;
   name: string;
   email: string;
+  avatar: AvatarPessoa;
   sector: string;
   event_type: TipoRegistro;
   event_label: string;
@@ -394,7 +405,7 @@ export type Indicador = {
   estado: string | null;
   detalhe: string | null;
   barra: { percent: number; rotulo: string } | null;
-  pessoas?: (Custo & { nome: string; email: string; destaque: boolean })[];
+  pessoas?: (Custo & { nome: string; email: string; avatar: AvatarPessoa; destaque: boolean })[];
   casos?: { id: string; bate: boolean; falha_conhecida: boolean; esperada: string; obtida: string }[];
   periodo?: string;
   fora?: number;
@@ -439,7 +450,7 @@ export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao; est
 
 /** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
 /** A desativada só vem se tem conversa (P4 do cadastro). */
-export type PessoaEquipe = { email: string; nome: string; cargo: string | null; desativada: boolean; conversas: Conversa[]; conversas_label: string };
+export type PessoaEquipe = { email: string; nome: string; cargo: string | null; avatar: AvatarPessoa; desativada: boolean; conversas: Conversa[]; conversas_label: string };
 
 /** `vazio`: ninguém da equipe tem conversa; a tela mostra o vazio por ele, sem contar. */
 export type Equipe = { pessoas: PessoaEquipe[]; vazio: boolean };
@@ -585,6 +596,7 @@ export type PessoaCadastro = {
   desativada_em: string | null;
   voce: boolean;
   cargo: string | null;
+  avatar: AvatarPessoa;
   /** Ativa, nunca entrou com senha, sem evento no registro e sem sessão aberta por senha (critério 14). */
   primeiro_acesso_pendente: boolean;
 };

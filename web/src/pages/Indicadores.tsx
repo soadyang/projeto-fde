@@ -12,6 +12,7 @@ import {
 import { Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { moeda } from "@/components/Moeda";
 import { Reveal } from "@/components/motion";
 import { BlockError } from "@/pages/Uso";
@@ -161,6 +162,7 @@ function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
           style={{ padding: "6px 10px", borderRadius: 8, background: p.destaque ? tint(token.colorPrimary, 0.18) : undefined }}
         >
           <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+            <PessoaAvatar avatar={p.avatar} size={28} />
             <Typography.Text strong={p.destaque} ellipsis>
               {p.nome}
             </Typography.Text>

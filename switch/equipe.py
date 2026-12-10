@@ -1,5 +1,6 @@
 """A leitura das conversas da equipe pelo gestor (porta 1 do plano `leitura-gestor`)."""
 
+from switch.avatar import avatar
 from switch.conversa import present_conversation
 from switch.usage import _mil
 
@@ -40,6 +41,7 @@ def present_team(people: list[dict], conversations: list[dict], busca: str | Non
             "email": person["email"],
             "nome": person["name"],
             "cargo": person.get("job_title"),
+            "avatar": avatar(person["email"], person.get("avatar_color")),
             "desativada": person["deactivated_at"] is not None,
             "conversas": by_person[person["id"]],
             "conversas_label": conversas_label(len(by_person[person["id"]])),

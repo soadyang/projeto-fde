@@ -2,6 +2,7 @@ import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlin
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type MesOpcao, type ModeloUso, type Perfil, type PessoaUso, type Rota, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { moeda } from "@/components/Moeda";
 import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { MarcaDesativada } from "@/components/Desativada";
@@ -246,7 +247,7 @@ function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotaca
       dataSource={people}
       scroll={{ x: 900 }}
       columns={[
-        { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex vertical><Flex gap={8} align="center" wrap><span>{name}</span>{row.desativada && <MarcaDesativada />}</Flex><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex> },
+        { title: "Pessoa", dataIndex: "name", render: (name: string, row) => <Flex align="center" gap={10}><PessoaAvatar avatar={row.avatar} size={32} /><Flex vertical style={{ minWidth: 0 }}><Flex gap={8} align="center" wrap><span>{name}</span>{row.desativada && <MarcaDesativada />}</Flex><Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.email}</Typography.Text></Flex></Flex> },
         { title: "Tokens", dataIndex: "tokens", align: "right", render: (n: number) => <span className="tabular">{fmt(n)}</span> },
         { title: "Turnos por rota", key: "turnos", render: (_: unknown, row) => <Rotas turns={row.turns} /> },
         { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },

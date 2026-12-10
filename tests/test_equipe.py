@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
+from switch.avatar import avatar
 from tests.pdf_bytes import pdf_with_text
 from tests.sessao import como
 
@@ -184,7 +185,7 @@ def test_a_collaborator_without_conversation_comes_with_an_empty_list(world):
     payload = _team(client, HELENA)
     bruno = next(p for p in payload["pessoas"] if p["nome"] == "Bruno Dias")
     # `conversas_label` entra com o critério 58 do plano `versao-banca`.
-    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}
+    assert bruno == {"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}
 
 
 # ------------------------------------------------------------------ critério 3
@@ -530,4 +531,4 @@ def test_a_collaborator_who_can_log_in_stays_listed_without_a_conversation(world
     _desativar(client, ANA)
     payload = _team(client, HELENA)
     # `conversas_label` entra com o critério 58 do plano `versao-banca`.
-    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}]
+    assert payload["pessoas"] == [{"email": BRUNO, "nome": "Bruno Dias", "cargo": None, "avatar": avatar(BRUNO, None), "desativada": False, "conversas": [], "conversas_label": "nenhuma conversa"}]

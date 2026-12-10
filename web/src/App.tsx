@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Flex, Skeleton } from "antd";
-import { api, ApiError, whenExpired, type Sessao } from "@/api";
+import { api, ApiError, whenExpired, type Pessoa, type Sessao } from "@/api";
+import { AtualizarPessoa } from "@/components/SessaoPessoa";
 import { Shell } from "@/components/Shell";
 import { Entrada } from "@/pages/Entrada";
 import { go, homeFor } from "@/routes";
@@ -28,6 +29,8 @@ export default function App() {
   }, []);
 
   const left = useCallback(() => setState({ kind: "out", notice: null }), []);
+  // A mesma pessoa com dado novo (cor, nome): a casca não remonta, porque a chave é o e-mail.
+  const atualizarPessoa = useCallback((pessoa: Pessoa) => setState((s) => (s.kind === "in" ? { kind: "in", sessao: { ...s.sessao, pessoa } } : s)), []);
 
   if (state.kind === "checking") {
     return (
@@ -38,5 +41,9 @@ export default function App() {
   }
   if (state.kind === "out") return <Entrada notice={state.notice} onOpened={opened} />;
   // key: trocar de pessoa remonta a casca e as telas com a sessão nova.
-  return <Shell key={state.sessao.pessoa.email} sessao={state.sessao} onSwap={opened} onLeft={left} />;
+  return (
+    <AtualizarPessoa.Provider value={atualizarPessoa}>
+      <Shell key={state.sessao.pessoa.email} sessao={state.sessao} onSwap={opened} onLeft={left} />
+    </AtualizarPessoa.Provider>
+  );
 }

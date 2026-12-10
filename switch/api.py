@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from switch.auth import allowed
+from switch.avatar import DESCONHECIDA, avatar, parse_cor
 from switch.conversa import (
     ADMIN_DENIED,
     EMPTY,
@@ -234,6 +235,16 @@ def create_app(
     def sessao(request: Request):
         person = _viewer(request)
         return {"pessoa": _pessoa(person), "demo": request.app.state.demo, "frase_seguranca": SAFETY}
+
+    @app.put("/api/perfil/cor")
+    async def perfil_cor(request: Request):
+        # A cor é da pessoa que a sessão vê (critério 22); nada mais da pessoa muda por aqui.
+        viewer = _viewer(request)
+        try:
+            cor = parse_cor(await _maybe_body(request))
+        except ValueError:
+            return JSONResponse(status_code=422, content={"detail": DESCONHECIDA, "campo": "cor"})
+        return {"pessoa": _pessoa(request.app.state.store.set_avatar_color(viewer["id"], cor))}
 
     @app.get("/api/como-funciona")
     def como_funciona(request: Request):
@@ -750,6 +761,7 @@ def _pessoa(person: dict) -> dict:
         "setor_slug": person.get("sector_slug"),
         "inicio": home(person["role"]),
         "cargo": person.get("job_title"),
+        "avatar": avatar(person["email"], person.get("avatar_color")),
     }
 
 

@@ -2,6 +2,7 @@ import { ClearOutlined, DownOutlined, SearchOutlined, FileSearchOutlined, Filter
 import { Button, Card, Col, Drawer, Empty, Flex, Grid, Input, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { moeda } from "@/components/Moeda";
 import { CountUp, Reveal } from "@/components/motion";
 import { Motivo, RotaTag, when } from "@/components/Turno";
@@ -173,11 +174,14 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
   quem: {
     titulo: "Quem",
     draw: (r) => (
-      <Flex vertical style={{ minWidth: 0 }}>
-        <span>{r.name}</span>
-        <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
-          {r.email}
-        </Typography.Text>
+      <Flex align="center" gap={10} style={{ minWidth: 0 }}>
+        <PessoaAvatar avatar={r.avatar} size={32} />
+        <Flex vertical style={{ minWidth: 0 }}>
+          <span>{r.name}</span>
+          <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+            {r.email}
+          </Typography.Text>
+        </Flex>
       </Flex>
     ),
   },

@@ -1,5 +1,7 @@
 """Cadastro de pessoas: a entrada de "Nova pessoa", a lista e o resumo do administrador (porta 3)."""
 
+from switch.avatar import avatar
+
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
 DUPLICATE = "Já existe uma pessoa com este e-mail."
 NOT_FOUND = "Esta pessoa não existe."
@@ -21,6 +23,7 @@ RECUSA = {
     "cargo_longo": (f"O cargo tem no máximo {CARGO_MAX} caracteres.", "cargo"),
     "cargo_texto": ("Informe o cargo como texto.", "cargo"),
     "corpo": ("Envie os campos da pessoa.", None),
+    "email_fixo": ("O e-mail não muda.", "email"),
 }
 
 
@@ -77,7 +80,16 @@ def parse_edicao(body) -> dict:
     """O corpo parcial de `PUT /api/pessoas/{email}` (porta 6): só os campos enviados mudam."""
     if not isinstance(body, dict):
         raise PessoaInputError("corpo")
+    if "email" in body:
+        raise PessoaInputError("email_fixo")
     changes = {}
+    if "nome" in body:
+        nome = body["nome"].strip() if isinstance(body["nome"], str) else ""
+        if not nome:
+            raise PessoaInputError("nome_vazio")
+        if len(nome) > NAME_MAX:
+            raise PessoaInputError("nome_longo")
+        changes["nome"] = nome
     if "cargo" in body:
         changes["cargo"] = parse_cargo(body["cargo"])
     return changes
@@ -106,6 +118,7 @@ def present_pessoa(row: dict, viewer_email: str) -> dict:
         "voce": row["email"].casefold() == viewer_email.casefold(),
         "cargo": row.get("job_title"),
         "primeiro_acesso_pendente": bool(row.get("pending")),
+        "avatar": avatar(row["email"], row.get("avatar_color")),
     }
 
 

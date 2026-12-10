@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
+from switch.avatar import avatar
 from switch.pessoas import PessoaInputError, build, parse_nova
 from tests.conftest import FROZEN_NOW
 from tests.sessao import como
@@ -23,7 +24,7 @@ MARCOS = "marcos@empresa.ficticia"
 SETORES = {"financeiro", "juridico", "rh"}
 NO_SESSION = "Entre com seu e-mail e senha."
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
-FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "limite", "desativada", "desativada_em", "voce", "cargo", "primeiro_acesso_pendente"}
+FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "limite", "desativada", "desativada_em", "voce", "cargo", "primeiro_acesso_pendente", "avatar"}
 
 
 class Gateway:
@@ -163,6 +164,7 @@ def test_cria_com_nome_e_email_normalizados(client, db):
         "voce": False,
         "cargo": None,
         "primeiro_acesso_pendente": True,
+        "avatar": avatar(ELISA, None),
     }
     assert _rows(db, "SELECT name, email, role, monthly_limit_tokens FROM users WHERE email = ?", (ELISA,)) == [
         ("Elisa Rocha", ELISA, "colaborador", None)

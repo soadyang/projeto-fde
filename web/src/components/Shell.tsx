@@ -6,6 +6,9 @@ import { api, PERFIL_LABEL, type Sessao } from "@/api";
 import { AjudaProvider } from "@/components/Ajuda";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
+import { MeuPerfil } from "@/components/MeuPerfil";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
+import { useAtualizarPessoa } from "@/components/SessaoPessoa";
 import { usePageVariants } from "@/components/motion";
 import { Chat } from "@/pages/Chat";
 import { ComoFunciona } from "@/pages/ComoFunciona";
@@ -67,6 +70,8 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
   const [asked, setAsked] = useState<RouteKey | null>(readHash);
   const [menuOpen, setMenuOpen] = useState(false);
   const [castOpen, setCastOpen] = useState(false);
+  const [perfilOpen, setPerfilOpen] = useState(false);
+  const atualizarPessoa = useAtualizarPessoa();
   const [leaving, setLeaving] = useState(false);
   const { mode, setMode } = useThemeState();
   const { token } = theme.useToken();
@@ -230,17 +235,31 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
                   </Tooltip>
                 </div>
               )}
-              {!collapsed && (
-                <div style={{ padding: "12px 22px 20px", color: sidebarSurface.text, fontSize: 12 }}>
-                  <Typography.Text style={{ color: sidebarSurface.textStrong, display: "block" }} strong ellipsis>
-                    {pessoa.nome}
-                  </Typography.Text>
-                  <Typography.Text style={{ color: sidebarSurface.muted, fontSize: 12 }}>
-                    {PERFIL_LABEL[pessoa.perfil]}
-                    {pessoa.setor ? ` · ${pessoa.setor}` : ""}
-                  </Typography.Text>
-                </div>
-              )}
+              {/* O cartão da pessoa abre "Meu perfil" (critério 25); recolhida, fica só o avatar. */}
+              <div style={{ padding: collapsed ? "12px 16px 20px" : "12px 14px 20px" }}>
+                <Button
+                  type="text"
+                  block
+                  onClick={() => setPerfilOpen(true)}
+                  aria-label={`Meu perfil: ${pessoa.nome}`}
+                  style={{ height: "auto", padding: collapsed ? 6 : "8px 8px", justifyContent: collapsed ? "center" : "flex-start", textAlign: "left", color: sidebarSurface.text, borderRadius: 16 }}
+                >
+                  <Flex align="center" gap={10} style={{ minWidth: 0, width: "100%", justifyContent: collapsed ? "center" : "flex-start" }}>
+                    <PessoaAvatar avatar={pessoa.avatar} size={36} />
+                    {!collapsed && (
+                      <Flex vertical style={{ minWidth: 0, lineHeight: 1.3 }}>
+                        <Typography.Text style={{ color: sidebarSurface.textStrong }} strong ellipsis>
+                          {pessoa.nome}
+                        </Typography.Text>
+                        <Typography.Text style={{ color: sidebarSurface.muted, fontSize: 12 }} ellipsis>
+                          {PERFIL_LABEL[pessoa.perfil]}
+                          {pessoa.setor ? ` · ${pessoa.setor}` : ""}
+                        </Typography.Text>
+                      </Flex>
+                    )}
+                  </Flex>
+                </Button>
+              </div>
             </Flex>
           </ConfigProvider>
         </Sider>
@@ -268,6 +287,9 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
           }}
         >
           {mobile && <Button type="text" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} icon={<MenuOutlined />} onClick={() => setMenuOpen(!menuOpen)} />}
+          <Button type="text" shape="circle" aria-label={`Meu perfil: ${pessoa.nome}`} onClick={() => setPerfilOpen(true)} style={{ width: 40, height: 40, padding: 0, flexShrink: 0 }}>
+            <PessoaAvatar avatar={pessoa.avatar} size={36} />
+          </Button>
           <Flex vertical style={{ minWidth: 0, lineHeight: 1.25 }}>
             <Typography.Text strong ellipsis>
               {pessoa.nome}
@@ -336,6 +358,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
         </Content>
       </Layout>
 
+      <MeuPerfil open={perfilOpen} pessoa={pessoa} onClose={() => setPerfilOpen(false)} onPessoa={atualizarPessoa} />
       {demo && <CastDrawer open={castOpen} current={pessoa.email} onClose={() => setCastOpen(false)} onSwap={onSwap} />}
     </Layout>
     </AjudaProvider>

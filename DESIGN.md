@@ -252,6 +252,14 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 - **Gráficos.** Amarelo é a primeira série e laranja a segunda; depois vêm os neutros. A rampa sequencial vai do amarelo claro ao âmbar. Verde e vermelho só aparecem como estado e delta.
 - **Lateral.** Ícones neutros em `sidebar-text`; o item ativo é a pílula amarela.
 
+### Avatar
+
+- **Desenho.** Cada pessoa tem um rosto desenhado em SVG no próprio front, a partir da semente que o `switch` devolve (o e-mail). A mesma semente dá o mesmo rosto em toda tela. Sem foto e sem serviço de fora. O componente é `PessoaAvatar`, sobre o `Avatar` do antd, redondo.
+- **Fundo.** A pessoa escolhe a cor do fundo em "Meu perfil", entre cinco nomes que apontam para tokens que já existem: `amarelo` (`accent`), `laranja` (`accent-2`), `ambar` (`light-tone-amber`), `ardosia` (`light-tone-slate`) e `preto` (`sidebar`). Quem não escolheu recebe uma das cinco calculada do e-mail, no `switch`. O banco guarda o nome, nunca o hex.
+- **Rosto.** Pele e cabelo são cores de ilustração, a roupa sai da paleta e o traço (olhos, boca, óculos) é `on-accent`, que também vale sobre o fundo amarelo. Todas ficam em `web/src/theme/avatar.ts`; nenhuma cor do desenho fica no componente.
+- **Tamanhos.** 28 a 36 px nas listas, 36 px no cartão do menu e no cabeçalho, 88 px em "Meu perfil", com borda de 4 px na cor da superfície para descolar da faixa preta.
+- **Leitura.** O nome da pessoa está sempre ao lado, então o desenho é decorativo (`alt` vazio). Em "Meu perfil" as cinco cores são rádios com o nome escrito ("Amarelo", "Laranja", "Âmbar", "Ardósia", "Preto").
+
 ### Botões
 
 - **Forma:** pílula (`pill`) em todos os tamanhos.

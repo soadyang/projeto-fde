@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 import switch.store
 from switch.api import create_app
+from switch.avatar import avatar
 from switch.session import check_password, hash_password, token_hash
 from switch.usage import SAFETY
 from tests.conftest import FROZEN_NOW
@@ -71,6 +72,7 @@ def test_right_password_opens_a_session_with_a_safe_cookie(tmp_path, demo_env):
         "setor_slug": "financeiro",
         "inicio": "inicio",
         "cargo": None,
+        "avatar": avatar(ANA, None),
     }
     assert body["demo"] is True
     cookie = response.headers["set-cookie"]
@@ -251,7 +253,7 @@ def test_demo_lists_the_cast_and_swaps_without_a_password(tmp_path, demo_env):
     assert {person["perfil"] for person in people} == {"admin", "gestor", "colaborador"}
     admin = next(person for person in people if person["email"] == ADMIN)
     assert admin["setor"] is None
-    assert all(set(person) == {"email", "nome", "perfil", "setor", "setor_slug", "inicio", "cargo"} for person in people)
+    assert all(set(person) == {"email", "nome", "perfil", "setor", "setor_slug", "inicio", "cargo", "avatar"} for person in people)
 
     swapped = client.post("/api/trocar", json={"email": HELENA})
     assert swapped.status_code == 200

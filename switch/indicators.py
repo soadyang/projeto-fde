@@ -286,6 +286,7 @@ def _custo_pessoa(people: list[dict], report: dict, medicao: dict | None, rate: 
         {
             "nome": p["name"],
             "email": p["email"],
+            "avatar": p["avatar"],
             "cost_usd": p["cost_usd"],
             "cost_label": p["cost_label"],
             "destaque": p is top,

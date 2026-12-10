@@ -1,7 +1,8 @@
-import { CheckOutlined, UserOutlined } from "@ant-design/icons";
-import { Alert, Avatar, Button, Drawer, Flex, Skeleton, Tag, Typography, theme } from "antd";
+import { CheckOutlined } from "@ant-design/icons";
+import { Alert, Button, Drawer, Flex, Skeleton, Tag, Typography, theme } from "antd";
 import { useEffect, useState } from "react";
 import { api, ApiError, PERFIL_LABEL, type Pessoa, type Sessao } from "@/api";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 
 type Props = { open: boolean; current: string; onClose: () => void; onSwap: (sessao: Sessao) => void };
 
@@ -71,7 +72,7 @@ export function CastDrawer({ open, current, onClose, onSwap }: Props) {
                 style={{ height: "auto", padding: "10px 14px", justifyContent: "flex-start", textAlign: "left", borderRadius: token.borderRadiusLG }}
               >
                 <Flex align="center" gap={12} style={{ width: "100%" }}>
-                  <Avatar icon={<UserOutlined />} />
+                  <PessoaAvatar avatar={person.avatar} size={36} />
                   <Flex vertical style={{ flex: 1, minWidth: 0, lineHeight: 1.3 }}>
                     <Typography.Text strong ellipsis>
                       {person.nome}
