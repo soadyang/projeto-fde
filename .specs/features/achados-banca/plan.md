@@ -1,9 +1,9 @@
 # Achados da revisão da versão da banca
 
 **Approved**: 2026-12-10 - user: "aprovo o plano, realizar em nova sessao, forneça o prompty"
-**Settled mid-build:** 2026-12-10 - user, sobre os três testes da V1 que prendem o `percent_label` (`tests/test_bonus.py:94`, `tests/test_limits.py:586-587`): "Mudar junto (Recommended)", eles mudam com o critério 5. Sobre o critério 27 do plano da versão da banca, que a procura do critério 6 acha: "Trocar só “às aulas” (Recommended)", só esse trecho vira termo neutro; as categorias e a regra ficam.
-**Review:**
-**Fix pass:**
+**Settled mid-build:** 2026-12-10 - user, sobre os três testes da V1 que prendem o `percent_label` (`tests/test_bonus.py:94`, `tests/test_limits.py:586-587`): "Mudar junto (Recommended)", eles mudam com o critério 5. Sobre o critério 27 do plano da versão da banca, que a procura do critério 6 acha: a opção "(Recommended)", trocar só o trecho que cita a origem; as categorias e a regra ficam.
+**Review:** sent at b6b870b
+**Fix pass:** done - a linha Settled mid-build deste plano e as citações do achado 1 no `review.md` deixaram de citar a origem (achado 1 da revisão). Não mudaram: o texto do critério 6 (linhas 108 e 109), que é critério aprovado e fica para o autor; a mensagem do commit `b6b870b`, porque o histórico do git está fora do escopo; e o real calculado a partir do dólar arredondado (achado 2), que é o que o exemplo do critério 1 pede.
 
 ## Problem
 
