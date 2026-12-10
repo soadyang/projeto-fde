@@ -131,16 +131,22 @@ def run_casos(casos: list[dict]) -> list[dict]:
 
 
 # ---------------------------------------------------------------- montagem
-def build(report: dict, medicao: dict | None, casos: list[dict] | None, number_models: dict[str, int]) -> dict:
+def build(
+    report: dict,
+    medicao: dict | None,
+    casos: list[dict] | None,
+    number_models: dict[str, int],
+    rate: Decimal | None = None,
+) -> dict:
     people = [person for sector in report["sectors"] for person in sector["people"]]
     return {
         "month": report["month"],
         "nota_metas": NOTA_METAS,
         "nao_medido": NAO_MEDIDO,
         "indicadores": [
-            _custo_conjunto(medicao),
-            _custo_turno(medicao),
-            _custo_pessoa(people, report, medicao),
+            _custo_conjunto(medicao, rate),
+            _custo_turno(medicao, rate),
+            _custo_pessoa(people, report, medicao, rate),
             _ativas(people),
             _rotas(casos),
         ],
@@ -179,6 +185,21 @@ def _whole_usd(amount: Decimal) -> str:
     return format_usd(amount).removesuffix(",00")
 
 
+def _brl_like(number: str, rate: Decimal) -> str:
+    """O número em dólar ("0,0246", "20") em real, com as mesmas casas: o real sai do valor que se lê."""
+    places = len(number.partition(",")[2])
+    brl = (Decimal(number.replace(",", ".")) * rate).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return f"{brl:.{places}f}".replace(".", ",")
+
+
+def _em_real(usd: str, rate: Decimal | None) -> str:
+    """ "US$ 0,0246" vira "R$ 0,1353 (US$ 0,0246)" com a cotação; sem ela, fica só o dólar (critérios 1 e 2)."""
+    if rate is None:
+        return usd
+    numbers = usd.removeprefix("US$ ").split(" a ")
+    return "R$ " + " a ".join(_brl_like(n, rate) for n in numbers) + f" ({usd})"
+
+
 def _pct(part: int, whole: int) -> Decimal:
     return (Decimal(part) * 100 / Decimal(whole)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
@@ -193,7 +214,7 @@ def _barra(part: Decimal, whole: Decimal, rotulo: str) -> dict:
     return {"percent": percent, "rotulo": rotulo.format(percent=percent)}
 
 
-def _custo_conjunto(medicao: dict | None) -> dict:
+def _custo_conjunto(medicao: dict | None, rate: Decimal | None) -> dict:
     if medicao is None:
         return _card("custo_conjunto", "Custo do conjunto pelo switch", None, None)
     baseline = medicao["forte_usd"]
@@ -202,8 +223,8 @@ def _custo_conjunto(medicao: dict | None) -> dict:
     card = _card(
         "custo_conjunto",
         "Custo do conjunto pelo switch",
-        f"{format_usd(baseline)}, o conjunto todo no modelo forte",
-        f"até {format_usd(meta)}, a metade do baseline",
+        f"{_em_real(format_usd(baseline), rate)}, o conjunto todo no modelo forte",
+        f"até {_em_real(format_usd(meta), rate)}, a metade do baseline",
     )
     card.update(
         baseline_usd=_usd(baseline),
@@ -217,7 +238,7 @@ def _custo_conjunto(medicao: dict | None) -> dict:
     return card
 
 
-def _custo_turno(medicao: dict | None) -> dict:
+def _custo_turno(medicao: dict | None, rate: Decimal | None) -> dict:
     if medicao is None or not medicao["forte_turnos"] or not medicao["switch_turnos"]:
         return _card("custo_turno", "Custo por turno", None, None)
     baseline = medicao["forte_usd"] / medicao["forte_turnos"]
@@ -227,8 +248,8 @@ def _custo_turno(medicao: dict | None) -> dict:
     card = _card(
         "custo_turno",
         "Custo por turno",
-        f"{_usd4(baseline)}, a média do conjunto no modelo forte",
-        f"até {_usd4(meta)}, a metade",
+        f"{_em_real(_usd4(baseline), rate)}, a média do conjunto no modelo forte",
+        f"até {_em_real(_usd4(meta), rate)}, a metade",
     )
     card.update(
         baseline_usd=_usd(baseline),
@@ -243,7 +264,7 @@ def _custo_turno(medicao: dict | None) -> dict:
     return card
 
 
-def _custo_pessoa(people: list[dict], report: dict, medicao: dict | None) -> dict:
+def _custo_pessoa(people: list[dict], report: dict, medicao: dict | None, rate: Decimal | None) -> dict:
     if medicao is None:
         card = _card("custo_pessoa", "Custo por pessoa no mês", None, None)
         meta = None
@@ -252,8 +273,8 @@ def _custo_pessoa(people: list[dict], report: dict, medicao: dict | None) -> dic
         card = _card(
             "custo_pessoa",
             "Custo por pessoa no mês",
-            f"{_whole_usd(medicao['licenca_min'])} a {_whole_usd(medicao['licenca_max']).removeprefix('US$ ')}, licença a {medicao['licenca_rotulo']}",
-            f"até {_whole_usd(meta)}",
+            f"{_em_real(_whole_usd(medicao['licenca_min']) + ' a ' + _whole_usd(medicao['licenca_max']).removeprefix('US$ '), rate)}, licença a {medicao['licenca_rotulo']}",
+            f"até {_em_real(_whole_usd(meta), rate)}",
         )
         card["meta_usd"] = _usd(meta)
     card["pessoas"] = []

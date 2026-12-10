@@ -1,7 +1,7 @@
 # Achados da revisão da versão da banca
 
 **Approved**: 2026-12-10 - user: "aprovo o plano, realizar em nova sessao, forneça o prompty"
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-10 - user, sobre os três testes da V1 que prendem o `percent_label` (`tests/test_bonus.py:94`, `tests/test_limits.py:586-587`): "Mudar junto (Recommended)", eles mudam com o critério 5. Sobre o critério 27 do plano da versão da banca, que a procura do critério 6 acha: "Trocar só “às aulas” (Recommended)", só esse trecho vira termo neutro; as categorias e a regra ficam.
 **Review:**
 **Fix pass:**
 

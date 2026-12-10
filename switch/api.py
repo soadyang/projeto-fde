@@ -413,13 +413,14 @@ def create_app(
         store = request.app.state.store
         snap = store.snapshot(month_key)
         payload = report(snap["sectors"], snap["users"], snap["events"], month=month_key, machine_monthly_usd=None)
+        rate = _rate()
         panel = build_indicators(
             payload,
             load_medicao(request.app.state.medicao_path),
             load_casos(request.app.state.evals_path),
             store.number_route_models(),
+            rate,
         )
-        rate = _rate()
         shown = with_brl(panel, rate)
         shown["cotacao"] = rate_info(rate)
         return shown
