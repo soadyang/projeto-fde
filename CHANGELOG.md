@@ -19,6 +19,7 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - README nas nove seções, com o "Como rodar" da entrada com senha.
 - Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.
 - Cotação desta versão: R$ 5,6696 por dólar, fechamento de 09/12/2026.
+- Casos de avaliação com categoria, gravidade, origem e critério, e sete casos novos (E23 a E29) vindos de falha observada. Placar: 25 de 29 na rota esperada.
 
 ## 09/12/2026
 

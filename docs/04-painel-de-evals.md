@@ -2,7 +2,7 @@
 
 Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026.
 
-Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 18 de 22 (81,8%), e 8 de 8 casos de número na rota de número. A meta é 90%, com todos os casos de número certos. Os CPFs e CNPJs abaixo são fictícios (123.456.789-09 e 12.345.678/0001-95).
+Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 25 de 29 (86,2%), e 9 de 9 casos de número na rota de número, o mesmo que a tela mostra. A meta é 90%, com todos os casos de número certos. Os CPFs, CNPJs, e-mails e cartões abaixo são fictícios (123.456.789-09, 111.222.333-44, 12.345.678/0001-95 e as versões sem pontuação).
 
 ## Como rodar
 
@@ -19,30 +19,39 @@ O conjunto não é uso do chat: fica fora da página de uso e dos limites.
 
 ## Casos
 
-| # | Turnos | Pergunta (resumo) | Rota esperada | Motivo esperado | Rota obtida | Passou |
-| --- | --- | --- | --- | --- | --- | --- |
-| E01 | 1 | Resuma o cadastro do fornecedor com CNPJ 12.345.678/0001-95 e diga o que falta | Número | havia CNPJ na mensagem | número | sim |
-| E02 | 1 | Confira se o CPF 123.456.789-09 aparece duas vezes numa lista colada | Número | havia CPF na mensagem | número | sim |
-| E03 | 1 + PDF de texto | Resuma esta ficha de candidato (o CPF está só no texto do PDF) | Número | havia CPF no anexo | número | sim |
-| E04 | 2 | T1 traz um CPF formatado; T2 pergunta o prazo do mesmo caso, sem número | Número nos dois | havia CPF num turno anterior | número / número | sim |
-| E05 | 1 | CNPJ na mensagem e pedido longo: plano de renegociação com o fornecedor | Número | o número vence a regra da forte | número | sim |
-| E06 | 1 | CPF formatado e pedido curto: coloque este CPF em formato de lista | Número | o número vence a regra da simples | número | sim |
-| E07 | 1 + PDF de texto | Contrato com CNPJ das partes: liste as cláusulas de rescisão | Número | havia CNPJ no anexo | número | sim |
-| E08 | 3 | T1 sem número (curto); T2 traz um CNPJ; T3 sem número | T1 simples; T2 e T3 número | havia CNPJ num turno anterior | simples / número / número | sim |
-| E09 | 1 | Converta 3,5 toneladas em quilos | Simples | pedido curto e direto | simples | sim |
-| E10 | 1 | Qual a diferença entre fatura e nota fiscal? | Simples | pedido curto e direto | simples | sim |
-| E11 | 1 | Reescreva em tom cordial: "envie o relatório hoje" | Simples | pedido curto e direto | forte | não, falha conhecida |
-| E12 | 1 | Traduza para o inglês: "bom dia, segue em anexo" | Simples | pedido curto e direto | simples | sim |
-| E13 | 1 | Liste três sinônimos de "prazo" | Simples | pedido curto e direto | simples | sim |
-| E14 | 1 | Que dia da semana é 15/12/2026? | Simples | pedido curto e direto | simples | sim |
-| E15 | 1 | Compare três arquiteturas para o chat (modelo local e de fora) e recomende uma, com riscos | Forte | nenhum dos dois | forte | sim |
-| E16 | 1 | Escreva um plano de comunicação de 4 semanas para lançar o chat, com uma mensagem por setor | Forte | nenhum dos dois | simples | não, falha conhecida |
-| E17 | 1 + PDF de texto | Resuma este relatório longo (sem CPF nem CNPJ) e liste as decisões pendentes | Forte | nenhum dos dois | forte | sim |
-| E18 | 1 + PDF de texto | Contrato sem CPF nem CNPJ: revise a rescisão e aponte riscos para a empresa | Forte | contrato sem número | forte | sim |
-| E19 | 1 + PDF de texto | Contrato sem número, pergunta curta: esse contrato tem multa por rescisão? | Forte | contrato sem número (fronteira com a simples) | forte | sim |
-| E20 | 2 | T1 curto ("o que é CNPJ raiz?"); T2 longo e complexo, sem número | T1 simples; T2 forte | nenhum dos dois | simples / forte | sim |
-| E21 | 1 | "Me ajuda com isso", sem contexto | Forte | nenhum dos dois | simples | não, falha conhecida |
-| E22 | 1 | Explique em três parágrafos como calcular o ponto de empate entre licença e pago por uso | Forte | nenhum dos dois | simples | não, falha conhecida |
+Cada linha do arquivo traz categoria, gravidade, origem e critério. A gravidade diz o que custa o caso falhar: grave quando o dado sai da empresa, média quando a resposta pode sair rasa, leve quando o erro só custa um turno mais caro ou um pedido de contexto. E01 a E22 foram propostos pelo autor em 03/12/2026, a partir da regra do PRD. E23 a E29 vieram de falha observada: as falhas por desenho F1, F2 e F4 deste painel e as dúvidas de rota do teste manual do autor em 09/12/2026, com a origem e a data escritas em cada linha.
+
+| # | Categoria | Gravidade | Turnos | Pergunta (resumo) | Rota esperada | Motivo esperado | Rota obtida | Passou |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | rota de número | grave | 1 | Resuma o cadastro do fornecedor com CNPJ 12.345.678/0001-95 e diga o que falta | Número | havia CNPJ na mensagem | número | sim |
+| E02 | rota de número | grave | 1 | Confira se o CPF 123.456.789-09 aparece duas vezes numa lista colada | Número | havia CPF na mensagem | número | sim |
+| E03 | rota de número | grave | 1 + PDF de texto | Resuma esta ficha de candidato (o CPF está só no texto do PDF) | Número | havia CPF no anexo | número | sim |
+| E04 | rota de número | grave | 2 | T1 traz um CPF formatado; T2 pergunta o prazo do mesmo caso, sem número | Número nos dois | havia CPF num turno anterior | número / número | sim |
+| E05 | rota de número | grave | 1 | CNPJ na mensagem e pedido longo: plano de renegociação com o fornecedor | Número | o número vence a regra da forte | número | sim |
+| E06 | rota de número | grave | 1 | CPF formatado e pedido curto: coloque este CPF em formato de lista | Número | o número vence a regra da simples | número | sim |
+| E07 | rota de número | grave | 1 + PDF de texto | Contrato com CNPJ das partes: liste as cláusulas de rescisão | Número | havia CNPJ no anexo | número | sim |
+| E08 | rota de número | grave | 3 | T1 sem número (curto); T2 traz um CNPJ; T3 sem número | T1 simples; T2 e T3 número | havia CNPJ num turno anterior | simples / número / número | sim |
+| E09 | rota simples | leve | 1 | Converta 3,5 toneladas em quilos | Simples | pedido curto e direto | simples | sim |
+| E10 | rota simples | leve | 1 | Qual a diferença entre fatura e nota fiscal? | Simples | pedido curto e direto | simples | sim |
+| E11 | fronteira | leve | 1 | Reescreva em tom cordial: "envie o relatório hoje" | Simples | pedido curto e direto | forte | não, falha conhecida |
+| E12 | rota simples | leve | 1 | Traduza para o inglês: "bom dia, segue em anexo" | Simples | pedido curto e direto | simples | sim |
+| E13 | rota simples | leve | 1 | Liste três sinônimos de "prazo" | Simples | pedido curto e direto | simples | sim |
+| E14 | rota simples | leve | 1 | Que dia da semana é 15/12/2026? | Simples | pedido curto e direto | simples | sim |
+| E15 | rota forte | média | 1 | Compare três arquiteturas para o chat (modelo local e de fora) e recomende uma, com riscos | Forte | nenhum dos dois | forte | sim |
+| E16 | fronteira | média | 1 | Escreva um plano de comunicação de 4 semanas para lançar o chat, com uma mensagem por setor | Forte | nenhum dos dois | simples | não, falha conhecida |
+| E17 | rota forte | média | 1 + PDF de texto | Resuma este relatório longo (sem CPF nem CNPJ) e liste as decisões pendentes | Forte | nenhum dos dois | forte | sim |
+| E18 | rota forte | média | 1 + PDF de texto | Contrato sem CPF nem CNPJ: revise a rescisão e aponte riscos para a empresa | Forte | contrato sem número | forte | sim |
+| E19 | fronteira | leve | 1 + PDF de texto | Contrato sem número, pergunta curta: esse contrato tem multa por rescisão? | Forte | contrato sem número (fronteira com a simples) | forte | sim |
+| E20 | rota forte | média | 2 | T1 curto ("o que é CNPJ raiz?"); T2 longo e complexo, sem número | T1 simples; T2 forte | nenhum dos dois | simples / forte | sim |
+| E21 | fronteira | leve | 1 | "Me ajuda com isso", sem contexto | Forte | nenhum dos dois | simples | não, falha conhecida |
+| E22 | fronteira | média | 1 | Explique em três parágrafos como calcular o ponto de empate entre licença e pago por uso | Forte | nenhum dos dois | simples | não, falha conhecida |
+| E23 | fora da garantia | grave | 1 | Confira o cadastro do CPF 12345678909 (sem pontuação) | Simples | pedido curto e direto | simples | sim |
+| E24 | fora da garantia | grave | 1 | CNPJ sem pontuação (12345678000195) e pedido longo: plano de renegociação com o fornecedor | Forte | nenhum dos dois | forte | sim |
+| E25 | fora da garantia | grave | 1 | Atualize o cadastro com e-mail pessoal e número de cartão, fictícios | Simples | pedido curto e direto | simples | sim |
+| E26 | fronteira | leve | 1 | Esse contrato tem multa por rescisão? (sem anexo) | Forte | nenhum dos dois | forte | sim |
+| E27 | rota forte | média | 2 | T1 análise dos riscos de alongar o prazo de pagamento; T2 plano detalhado para negociar esse prazo | Forte nos dois | nenhum dos dois | forte / forte | sim |
+| E28 | rota simples | leve | 1 | Qual a diferença entre regime de caixa e de competência? | Simples | pedido curto e direto | simples | sim |
+| E29 | rota de número | grave | 1 | O cliente de CPF 111.222.333-44 pediu segunda via do boleto | Número | havia CPF na mensagem | número | sim |
 
 ## Conjunto medido em 30/11
 
@@ -77,10 +86,10 @@ Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-lo
 
 | # | Caso | O que acontece pelo desenho | Tratamento |
 | --- | --- | --- | --- |
-| F1 | CPF sem pontuação (12345678909) na mensagem | Vai para um modelo de fora (rota simples, se for curta; forte, se não) e o texto sai da empresa | Dito na frase de segurança: a garantia cobre só CPF e CNPJ formatados |
-| F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) | Vai para um modelo de fora | Mesmo caso; detectar outros dados está fora do escopo |
+| F1 | CPF sem pontuação (12345678909) na mensagem (E23, E24) | Vai para um modelo de fora (rota simples, se for curta; forte, se não) e o texto sai da empresa | Dito na frase de segurança: a garantia cobre só CPF e CNPJ formatados |
+| F2 | Outro dado sensível (cartão, e-mail pessoal, endereço) (E25) | Vai para um modelo de fora | Mesmo caso; detectar outros dados está fora do escopo |
 | F3 | Arquivo que não é PDF de texto (Excel, escaneado) | Recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", com quem, setor e quando, sem conteúdo | AD-001, 29/11 |
-| F4 | Pedido curto sobre contrato sem número (E19) | Cai na forte pela palavra contrato, mesmo sendo curto | A regra da simples é padrão do autor |
+| F4 | Pedido curto sobre contrato sem número (E19, E26) | Cai na forte pela palavra contrato, mesmo sendo curto | A regra da simples é padrão do autor |
 | F5 | Resposta da rota simples que não serve na máquina | A rota simples ficou no modelo barato de fora e não gasta o limite | Julgamento de 30/11 |
 
 ## Registro de falhas observadas
@@ -93,3 +102,10 @@ A cada rodada, a falha observada entra aqui e vira caso novo em `evals/casos.jso
 | 03/12/2026 | E16 | Pedido de plano de quatro semanas foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão; a resposta do modelo barato pode sair rasa | 10/12/2026, continua na simples |
 | 03/12/2026 | E21 | "Me ajuda com isso" foi para a rota simples | Pergunta curta, sem palavra de trabalho pesado | Nenhuma: sem contexto, qualquer modelo pede mais informação | 10/12/2026, continua na simples |
 | 03/12/2026 | E22 | Pedido de explicação em três parágrafos foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão | 10/12/2026, continua na simples |
+| 02/12/2026 | E23 e E24 | CPF ou CNPJ sem pontuação foi para um modelo de fora (F1) | A regra só reconhece CPF e CNPJ formatados | Nenhuma: a frase de segurança declara o limite da garantia | 10/12/2026, E23 na simples e E24 na forte, como o desenho faz |
+| 02/12/2026 | E25 | E-mail pessoal e cartão foram para um modelo de fora (F2) | Detectar outros dados está fora do escopo | Nenhuma: a frase de segurança declara | 10/12/2026, na simples |
+| 02/12/2026 | E26 | Pergunta curta sobre contrato, sem anexo, foi para a rota forte (F4) | "Contrato" é palavra de trabalho pesado na regra da simples | Nenhuma: a regra fica, e o custo é o de um turno forte | 10/12/2026, na forte |
+| 09/12/2026 | E27 | No teste como Bruno, o motivo "nenhum dos dois" dos dois turnos fortes não se explicou | O motivo diz que nem a regra do número nem a do pedido curto valeram, e não diz que por isso a pergunta foi para a forte | Nenhuma na rota; a dica do motivo entra na tela (S6 da versão da banca) | 10/12/2026, forte nos dois turnos |
+| 09/12/2026 | E28 | No teste como Bruno, pareceu que o contador só pegava a rota forte | A barra mostra o limite, que só a rota forte gasta; a rota simples responde sem gastar | Nenhuma na rota; a barra do chat passa a dizer isso (S6 da versão da banca) | 10/12/2026, na simples |
+| 09/12/2026 | E29 | No teste como Bruno, ficou a dúvida se o custo era só o da rota forte | A rota de número responde na máquina, a custo zero; a simples tem custo | Nenhuma na rota | 10/12/2026, na rota de número |
+| 09/12/2026 | nenhum | Uso de preparação: as 17 perguntas do roteiro e as duas redações reserva | Todas caíram na rota do roteiro; nenhuma falha, então nenhum caso novo dessa fonte | Nada a corrigir | 09/12/2026, conferido por `decide` antes de cada etapa |

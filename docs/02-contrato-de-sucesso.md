@@ -35,7 +35,7 @@ As metas de custo do conjunto, custo por turno, custo por pessoa, rotas certas e
 | Entrada | Custo do conjunto, passagem 1 contra passagem 2 | R$ 2,79 (US$ 0,492972) | Até a metade, R$ 1,40 (US$ 0,246486) | R$ 1,07 (US$ 0,188126) | Medição de 30/11 |
 | Entrada | Custo por turno | R$ 0,1395 (US$ 0,0246), o conjunto no modelo forte | Até R$ 0,0697 (US$ 0,0123) | R$ 0,0533 (US$ 0,0094) | Medição de 30/11 |
 | Entrada | Custo por pessoa no mês | Licença de US$ 20 a 30 (tabela) | Até R$ 56,70 (US$ 10) | R$ 0,51 (US$ 0,089742), a pessoa mais cara | Uso de preparação de 09/12 |
-| Entrada | Rotas certas nos casos de avaliação | Os casos ainda não tinham rodado por inteiro | 90% na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número | 18 de 22 (81,8%); 8 de 8 de número | [Painel de evals](04-painel-de-evals.md) |
+| Entrada | Rotas certas nos casos de avaliação | Os casos ainda não tinham rodado por inteiro | 90% na rota esperada, e todos os casos com CPF ou CNPJ formatado na rota de número | 25 de 29 (86,2%); 9 de 9 de número | [Painel de evals](04-painel-de-evals.md) |
 | Entrada | Pessoas ativas no mês | Zero, porque o chat novo ainda não tinha sido usado | Seis das sete pessoas que têm chat | 6 de 7 | Uso de preparação de 09/12 |
 | Entrada | Turnos da passagem 2 respondidos na máquina, só a rota de número | Nenhum, com tudo no modelo forte | Registrar o que a medição mostrou | 6 de 20 turnos, 2536 tokens, R$ 0,00 | Medição de 30/11 |
 | Proteção | Qualidade da rota simples, com a passagem 1 como referência | A resposta na máquina não serve | A rota simples fica no modelo barato e não gasta o limite | Mantida em 30/11 | Julgamento do autor |

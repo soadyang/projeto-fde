@@ -19,14 +19,13 @@ Autor: Yang Oliveira. Versão de 10/12/2026, alinhada ao PRD de 02/12/2026. A ta
 - As entregas em `docs/01-ontologia.md`, `docs/02-contrato-de-sucesso.md`, `docs/03-sistema.md`, `docs/04-painel-de-evals.md`, `docs/05-relatorio-de-impacto.md` e `docs/06-case.md`, mais o glossário e registro de decisão, o CHANGELOG e a amostra sintética.
 - Medição de 30/11, conjunto q01 a q20. Passagem 1, tudo no modelo forte: US$ 0,492972. Passagem 2, pelo switch: US$ 0,188126. Turno médio de 827 tokens.
 - Uso de preparação de 09/12/2026, feito pela tela com os modelos de verdade: 19.390 tokens, US$ 0,233138, 17 turnos (número 4, simples 6, forte 7), 6 de 7 pessoas ativas. Os seis estados: Carla bloqueada (154%), Bruno acima de 80% (87%), Diego sem limite definido, Ana, Helena e Igor em dia, o RH com teto de 10.000 e sem uso, e os tetos de 40.000 no Financeiro e 12.000 no Jurídico.
-- Casos de avaliação: 18 de 22 na rota esperada, e os quatro que erram são falhas conhecidas.
+- Casos de avaliação: 25 de 29 na rota esperada, e os quatro que erram são falhas conhecidas. Cada caso traz categoria, gravidade, origem e critério; E23 a E29 vieram de falha observada.
 - Câmbio escolhido: R$ 5,6696 por dólar, fechamento de 09/12/2026, Investing.com.
 
 ## O que falta
 
 | Item | Quando | Quem |
 | --- | --- | --- |
-| Casos de avaliação com categoria, gravidade, origem e critério, e casos novos das falhas observadas | 11/12/2026 | Yang Oliveira |
 | A cotação no `.env` da demonstração, com o container recriado | 11/12/2026, com o sim do autor | Yang Oliveira |
 | A cor do limite igual em toda tela e os rótulos lidos errado nos testes de 09/12 | 11/12/2026 | Yang Oliveira |
 | O visual da versão da banca: real em destaque, menu em grupos, ajuda por tela, busca na equipe e no registro | 11/12/2026, sai pela regra de corte se não fechar | Yang Oliveira |
