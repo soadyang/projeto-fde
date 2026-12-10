@@ -21,6 +21,11 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Cargo da pessoa, a marca "primeiro acesso pendente" em Usuários e a edição de nome e cargo pelo administrador.
 - Um avatar desenhado para cada pessoa, em toda lista, com a cor escolhida em "Meu perfil".
 - O atalho "Trocar de pessoa" passa a ser só de quem entrou como administrador, com uma faixa que diz quem entrou e o botão de voltar. Cada troca fica no registro, e só o administrador a vê.
+- Uso no tempo em "Uso": tokens e custo por rota, por dia, semana, mês ou ano, no alcance de quem olha.
+- Custo por pessoa (média de quem usou e a mais cara) e pessoas ativas no tempo em "Indicadores", com a meta como linha tracejada no período "Mês".
+- Eventos por dia acima da tabela do registro, do mesmo pedido e com os mesmos filtros da tabela.
+- Aba "Ranking" em "Uso": quem fez mais turnos no mês, por rota e por motivo.
+- Produto de exemplo em `http://localhost:8001`: 40 pessoas fictícias e 12 meses de uso, só leitura, com a faixa "Dados de exemplo" em toda tela. O produto da demonstração continua só com o que foi medido.
 - Relatório de impacto em uma página, com ROI e payback em três cenários de adoção e um teste que refaz a conta (`docs/05-relatorio-de-impacto.md`).
 - README nas nove seções, com o "Como rodar" da entrada com senha.
 - Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.

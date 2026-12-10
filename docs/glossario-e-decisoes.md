@@ -32,6 +32,10 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | Frase de segurança | A única garantia: CPF ou CNPJ formatado fica na máquina. Não cita lei |
 | Núcleo e fila | O núcleo não sai; a fila sai na ordem do corte |
 | Tag | Versão de 12/12/2026 que a banca avalia |
+| Produto de exemplo | O segundo endereço (`http://localhost:8001`): o mesmo switch sobre um banco com 40 pessoas fictícias e 12 meses de uso, gerado por programa. Só leitura. Todo número dele é fictício e nenhum entra no relatório de impacto, no contrato nem no case |
+| Produto medido | O endereço da demonstração (`http://localhost:8000`), com o banco preenchido só pela tela e pela medição. Mostra só o que foi medido |
+| Série no tempo | O uso, o custo por pessoa e as pessoas ativas por dia, semana, mês ou ano, sempre no alcance de quem olha |
+| Ranking | Quem fez mais turnos no mês, quantos em cada rota e por qual motivo gravado no registro. Empate pelo nome |
 
 ## Registro de decisão
 
@@ -64,6 +68,8 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | 09/12/2026 | A barra do limite é azul abaixo de 50%, laranja de 50% a 79% e vermelha a partir de 80% | Yang Oliveira | Fechada |
 | 09/12/2026 | Os casos de avaliação ganham categoria, gravidade, origem e critério, e os novos vêm só de falha observada | Yang Oliveira | Fechada |
 | 10/12/2026 | A cotação desta versão é R$ 5,6696, fechamento de 09/12/2026, Investing.com | Yang Oliveira | Fechada |
+| 10/12/2026 | Entram o uso no tempo (dia, semana, mês e ano), os indicadores no tempo, os eventos por dia no registro e o ranking por rota e motivo | Yang Oliveira | Fechada |
+| 10/12/2026 | As telas cheias ficam num segundo endereço, só com dados fictícios e só leitura. O produto da demonstração continua só com o que foi medido, e nenhum número de exemplo entra no relatório, no contrato nem no case | Yang Oliveira | Fechada |
 
 ## Escopo antigo, que não vale
 
