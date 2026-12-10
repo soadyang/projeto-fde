@@ -1,6 +1,6 @@
 # Relatório de impacto
 
-Chat corporativo com switch, 10/12/2026. Valores em real, com o dólar ao lado, na cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com). Os valores medidos vêm da medição de 30/11/2026 e do uso de preparação de 09/12/2026. Cada premissa que não vem deles traz a palavra hipótese.
+Chat corporativo com switch, 10/12/2026. Valores em real, com o dólar ao lado, na cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com). Os valores medidos vêm da medição de 30/11/2026 e do uso de preparação de 09/12/2026. Cada premissa que não vem deles traz a palavra hipótese. Na tabela de indicadores, a licença aparece em real inteiro, como na tela: US$ 20 a 30 dá R$ 113 a 170. As contas usam o valor com centavos, R$ 113,39 por pessoa (20 × 5,6696 = 113,392), e é dele que saem os totais.
 
 ## 1. Resultado em uma frase
 
