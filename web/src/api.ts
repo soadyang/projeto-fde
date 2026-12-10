@@ -50,6 +50,8 @@ export type PessoaUso = Custo & EconomiaPessoa & {
   effective_limit_tokens: number | null;
   spent_strong_tokens: number;
   percent: number | null;
+  /** A faixa de cor do limite, calculada no switch (porta 1 da versão da banca). */
+  faixa: Faixa;
   state: string | null;
   percent_label: string;
   warning: string | null;
@@ -114,6 +116,7 @@ export type UsoProprio = {
     monthly_limit_tokens: number | null;
     effective_limit_tokens: number | null;
     percent: number | null;
+    faixa: Faixa;
     state: string | null;
     notice: string | null;
     warning: string | null;
@@ -333,6 +336,8 @@ export type Registro = Custo & {
   route: Rota | null;
   route_label: string;
   route_reason: string;
+  /** A explicação do motivo, só em turno (porta 4 da versão da banca). */
+  motivo_dica: string | null;
   model_id: string;
   prompt_tokens: number;
   completion_tokens: number;
@@ -400,10 +405,12 @@ export type Turno = Custo & {
   resposta: string;
   rota: Rota;
   motivo: string;
+  motivo_dica: string | null;
   modelo: string;
   tokens_entrada: number;
   tokens_saida: number;
   tokens_total: number;
+  tokens_label: string;
 };
 
 export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
@@ -420,15 +427,21 @@ export type ConversaEquipe = ConversaAberta & { pessoa: { email: string; nome: s
 
 export type EstadoConta = "normal" | "aviso" | "bloqueio" | "sem_limite";
 
+/** Faixa de cor do limite (AD-057): abaixo de 50%, de 50% a 79%, de 80% a 99%, 100% ou mais; nula sem limite. */
+export type Faixa = "baixa" | "media" | "alta" | "bloqueio" | null;
+
 /** A conta do mês no chat (critérios 48 a 53): rota forte contra o limite e o total em todas as rotas. */
 export type Conta = {
   limite: number | null;
   gasto: number;
   percentual: number | null;
+  faixa: Faixa;
   estado: EstadoConta;
   aviso: string | null;
   mensagem: string | null;
   texto: string;
+  /** O que o limite conta e o que continua respondendo, junto do rótulo da barra (critério 43). */
+  nota: string;
   mes: Custo & { tokens: number; prompt_tokens: number; completion_tokens: number };
 };
 
@@ -451,6 +464,7 @@ export type PessoaInicio = {
   gasto: number;
   limite: number | null;
   percentual: number | null;
+  faixa: Faixa;
   texto: string;
 };
 

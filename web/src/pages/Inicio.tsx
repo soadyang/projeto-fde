@@ -2,6 +2,7 @@ import { BarChartOutlined, CheckCircleOutlined, MessageOutlined, QuestionCircleO
 import { Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Tag, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, type Conta, type Inicio as InicioData, type Perfil, type PessoaInicio, type SetorInicio } from "@/api";
+import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
 import { go } from "@/routes";
@@ -173,6 +174,7 @@ function Bloco({ title, icon, focal, index = 0, ready, id, children }: { title: 
 // Gestor de setor sem teto: a reserva já mostra a frase do teto, então o limite não a repete.
 function Limite({ conta, onAccent, semTeto }: { conta: Conta; onAccent: boolean; semTeto: boolean }) {
   const { token } = theme.useToken();
+  const tons = useFaixaCor(conta.faixa, onAccent);
   const fg = onAccent ? token.colorTextLightSolid : undefined;
 
   if (conta.estado === "sem_limite" || conta.percentual === null) {
@@ -187,7 +189,6 @@ function Limite({ conta, onAccent, semTeto }: { conta: Conta; onAccent: boolean;
 
   const bloqueio = conta.estado === "bloqueio";
   const aviso = conta.estado === "aviso";
-  const tagStyle = { margin: 0, borderRadius: 999, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) };
   const frase = bloqueio ? conta.mensagem : aviso ? conta.aviso : null;
   return (
     <Flex vertical gap={10} id="inicio-limite" data-estado={conta.estado}>
@@ -195,22 +196,13 @@ function Limite({ conta, onAccent, semTeto }: { conta: Conta; onAccent: boolean;
         <Typography.Text style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: fg }}>
           <CountUp value={conta.percentual} format={(n) => `${Math.round(n)}%`} />
         </Typography.Text>
-        {bloqueio && (
-          <Tag variant="filled" color={onAccent ? undefined : "error"} icon={<StopOutlined />} style={tagStyle}>
-            bloqueado
-          </Tag>
-        )}
-        {aviso && (
-          <Tag variant="filled" color={onAccent ? undefined : "warning"} icon={<WarningOutlined />} style={tagStyle}>
-            acima de 80%
-          </Tag>
-        )}
+        <FaixaTag faixa={conta.faixa} sobreAmarelo={onAccent} />
       </Flex>
       <Progress
         percent={Math.min(conta.percentual, 100)}
         showInfo={false}
         status={bloqueio ? "exception" : "normal"}
-        strokeColor={onAccent ? token.colorTextLightSolid : aviso ? token.colorWarning : bloqueio ? undefined : token.colorPrimary}
+        strokeColor={tons?.cor}
         railColor={onAccent ? tint(token.colorTextLightSolid, 0.15) : undefined}
         aria-label={`${conta.percentual}% do limite mensal na rota forte`}
       />
@@ -218,7 +210,7 @@ function Limite({ conta, onAccent, semTeto }: { conta: Conta; onAccent: boolean;
         {conta.texto}
       </Typography.Text>
       {frase && (
-        <Typography.Text strong type={onAccent ? undefined : bloqueio ? "danger" : "warning"} style={{ color: fg }} role="status">
+        <Typography.Text strong style={{ color: fg ?? tons?.cor }} role="status">
           {bloqueio ? <StopOutlined /> : <WarningOutlined />} {frase}
         </Typography.Text>
       )}
@@ -361,9 +353,13 @@ function Linha({ pessoa, estado }: { pessoa: PessoaInicio; estado: EstadoLista }
         <Typography.Text className="tabular" type="secondary">
           {pessoa.texto}
         </Typography.Text>
-        <Tag variant="filled" color={tag.color} icon={tag.icon} style={{ margin: 0, borderRadius: 999 }}>
-          {tag.label}
-        </Tag>
+        {estado === "sem_limite" ? (
+          <Tag variant="filled" color={tag.color} icon={tag.icon} style={{ margin: 0, borderRadius: 999 }}>
+            {tag.label}
+          </Tag>
+        ) : (
+          <FaixaTag faixa={pessoa.faixa} />
+        )}
       </Flex>
     </Flex>
   );

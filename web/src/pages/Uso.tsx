@@ -1,7 +1,8 @@
 import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { MarcaDesativada } from "@/components/Desativada";
 import { CountUp, Reveal } from "@/components/motion";
 import { useThemeState } from "@/theme/theme-context";
@@ -234,7 +235,7 @@ function PeopleTable({ people, cotacao }: { people: PessoaUso[]; cotacao: Cotaca
         { title: "Turnos por rota", key: "turnos", render: (_: unknown, row) => <Rotas turns={row.turns} /> },
         { title: "Custo", key: "custo", align: "right", render: (_: unknown, row) => <Dinheiro custo={row} cotacao={cotacao} /> },
         { title: "Economia estimada", key: "economia", align: "right", render: (_: unknown, row) => <Valor label={row.estimated_gross_label} brl={row.estimated_gross_brl_label} cotacao={cotacao} /> },
-        { title: "Limite (rota forte)", dataIndex: "percent_label", align: "right", render: (label: string) => <span className="tabular">{label}</span> },
+        { title: "Limite (rota forte)", dataIndex: "percent_label", align: "right", render: (label: string, row) => <LimiteRotulo label={label} faixa={row.faixa} /> },
       ]}
     />
   );
@@ -451,6 +452,7 @@ function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetr
   const onAccent = mode === "dark";
   const fg = onAccent ? token.colorTextLightSolid : undefined;
   const pct = person.percent;
+  const tons = useFaixaCor(person.faixa, onAccent);
   const status = pct !== null && pct >= 100 ? "exception" : "normal";
   return (
     <Row gutter={[16, 16]}>
@@ -472,17 +474,13 @@ function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetr
                   <Typography.Text style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.27, color: fg }}>
                     <CountUp value={pct} format={(n) => `${Math.round(n)}%`} />
                   </Typography.Text>
-                  {person.state && (
-                    <Tag variant="filled" style={{ margin: 0, borderRadius: 999, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) }}>
-                      {person.state}
-                    </Tag>
-                  )}
+                  <FaixaTag faixa={person.faixa} sobreAmarelo={onAccent} />
                 </Flex>
                 <Progress
                   percent={Math.min(pct, 100)}
                   showInfo={false}
                   status={status}
-                  strokeColor={onAccent ? token.colorTextLightSolid : undefined}
+                  strokeColor={tons?.cor}
                   railColor={onAccent ? tint(token.colorTextLightSolid, 0.15) : undefined}
                   aria-label={`${pct}% do limite`}
                 />
@@ -512,5 +510,15 @@ function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetr
         </Block>
       </Col>
     </Row>
+  );
+}
+
+/** O percentual do limite na tabela do setor, na cor da faixa (critério 37). */
+function LimiteRotulo({ label, faixa }: { label: string; faixa: Faixa }) {
+  const tons = useFaixaCor(faixa);
+  return (
+    <span className="tabular" data-faixa={faixa ?? undefined} style={tons ? { color: tons.cor, fontWeight: 600 } : undefined}>
+      {label}
+    </span>
   );
 }

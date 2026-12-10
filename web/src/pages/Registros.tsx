@@ -3,7 +3,7 @@ import { Button, Card, Col, Empty, Flex, Grid, Row, Select, Skeleton, Table, Tag
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
 import { CountUp, Reveal } from "@/components/motion";
-import { RotaTag, when } from "@/components/Turno";
+import { Motivo, RotaTag, when } from "@/components/Turno";
 import { go } from "@/routes";
 import { tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
@@ -171,7 +171,7 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
   },
   setor: { titulo: "Setor", draw: (r) => <span style={{ whiteSpace: "nowrap" }}>{r.sector}</span> },
   rota: { titulo: "Rota", draw: (r) => (r.route ? <RotaTag rota={r.route} motivo="" leitura /> : NADA) },
-  motivo: { titulo: "Motivo", draw: (r) => r.route_reason || NADA },
+  motivo: { titulo: "Motivo", draw: (r) => (r.route_reason ? <Motivo texto={r.route_reason} dica={r.motivo_dica} fontSize={14} /> : NADA) },
   modelo: { titulo: "Modelo", draw: (r) => (r.model_id ? <Typography.Text code style={{ whiteSpace: "nowrap" }}>{r.model_id}</Typography.Text> : NADA) },
   tokens: { titulo: "Tokens", draw: (r) => (turno(r) ? <span className="tabular" style={{ whiteSpace: "nowrap" }}>{r.tokens_label}</span> : NADA) },
 };

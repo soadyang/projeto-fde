@@ -182,12 +182,12 @@ New: nothing - read only. Nenhuma tabela, coluna ou índice novo; as consultas n
 
 | Route | In | Out | Status | Who |
 | --- | --- | --- | --- | --- |
-| `GET /api/conta` | nada novo | acrescenta `faixa` | `200`, `401` | colaborador e gestor; sem sessão, 401 |
+| `GET /api/conta` | nada novo | acrescenta `faixa` e `nota` (a frase do critério 43, de `switch/jornada.py`; acrescentada no build da S6) | `200`, `401` | colaborador e gestor; sem sessão, 401 |
 | `GET /api/inicio` | nada novo | acrescenta `faixa` em cada pessoa com limite e no bloco do próprio limite | `200`, `401` | quem tem sessão |
 | `GET /api/uso` | nada novo | acrescenta `faixa` em `person` e em cada linha de pessoa | `200`, `401`, `422` | quem tem sessão, no próprio alcance |
 | `GET /api/registros` | acrescenta `pessoa` e `modelo`, opcionais | acrescenta `motivo_dica` em cada evento de turno | `200`, `401`, `422` | quem tem sessão, no próprio alcance; o colaborador que manda `pessoa` de outra pessoa recebe a lista vazia |
 | `GET /api/conversas` | nada novo | acrescenta `tokens_total` e `previa` em cada conversa | `200`, `401`, `403` | colaborador e gestor, só as próprias; o administrador recebe 403 como hoje |
-| `GET /api/conversas/{id}` | nada novo | acrescenta `motivo_dica` em cada turno | `200`, `401`, `404` | a dona da conversa; outra pessoa recebe a recusa de hoje |
+| `GET /api/conversas/{id}` | nada novo | acrescenta `motivo_dica` e `tokens_label` ("entrada 1.160 · saída 2.416 · total 3.576", acrescentado no build da S6) em cada turno, também na linha 2 do envio | `200`, `401`, `404` | a dona da conversa; outra pessoa recebe a recusa de hoje |
 | `GET /api/como-funciona` | nada novo | acrescenta `ajuda` | `200`, `401` | quem tem sessão |
 
 ## Landing
@@ -473,6 +473,6 @@ Componentes e props, conferidos em 09/12/2026 nos tipos instalados de `web/node_
 | `Collapse`: `activeKey`, `onChange` | `collapse/Collapse.d.ts:25,35`; `items` a conferir no mesmo arquivo antes de usar |
 | `Segmented`: `options` | `segmented/index.d.ts:37` |
 | Ícones `StopOutlined`, `WarningOutlined`, `RocketOutlined` | já em uso em `web/src/pages/Limites.tsx:177-185` e `web/src/components/BarraUso.tsx:37` |
-| `InfoCircleOutlined`, `MenuFoldOutlined`, `MenuUnfoldOutlined` | a conferir em `web/node_modules/@ant-design/icons` antes de usar |
+| `InfoCircleOutlined`, `MenuFoldOutlined`, `MenuUnfoldOutlined`, `SafetyCertificateOutlined` | conferidos em 10/12/2026 em `web/node_modules/@ant-design/icons/lib/icons/*.d.ts` |
 
 `motion` 13.4.4: só o `layoutId` já em uso em `web/src/components/Shell.tsx:95`. Nenhum gráfico nesta rodada.

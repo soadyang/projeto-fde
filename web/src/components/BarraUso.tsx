@@ -1,7 +1,9 @@
 import { RocketOutlined, WarningOutlined } from "@ant-design/icons";
 import { Flex, Progress, Skeleton, Typography, theme } from "antd";
+import type { CSSProperties } from "react";
 import type { Conta, Cotacao } from "@/api";
 import { BlockError, Dinheiro } from "@/pages/Uso";
+import { FaixaTag, useFaixaCor } from "./Faixa";
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
@@ -27,9 +29,13 @@ export function BarraUso({ load, onRetry, compact }: { load: ContaLoad; onRetry:
     );
   }
 
-  const { conta, cotacao } = load;
+  return <BarraPronta conta={load.conta} cotacao={load.cotacao} compact={compact} strip={strip} />;
+}
+
+function BarraPronta({ conta, cotacao, compact, strip }: { conta: Conta; cotacao: Cotacao; compact: boolean; strip: CSSProperties }) {
+  const { token } = theme.useToken();
+  const tons = useFaixaCor(conta.faixa);
   const comBarra = conta.estado !== "sem_limite" && conta.percentual !== null;
-  const cor = conta.estado === "aviso" ? token.colorWarning : conta.estado === "bloqueio" ? undefined : token.colorPrimary;
 
   const forte = (
     <Flex vertical gap={4} style={{ flex: 1, minWidth: 0 }}>
@@ -38,27 +44,31 @@ export function BarraUso({ load, onRetry, compact }: { load: ContaLoad; onRetry:
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           Rota forte no mês
         </Typography.Text>
-        <Typography.Text strong className="tabular" id="conta-texto" data-estado={conta.estado}>
+        <Typography.Text strong className="tabular" id="conta-texto" data-estado={conta.estado} data-faixa={conta.faixa ?? undefined} style={tons ? { color: tons.cor } : undefined}>
           {conta.texto}
         </Typography.Text>
+        <FaixaTag faixa={conta.faixa} />
       </Flex>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }} id="conta-nota">
+        {conta.nota}
+      </Typography.Text>
       {comBarra && (
         <Progress
           percent={Math.min(conta.percentual ?? 0, 100)}
           showInfo={false}
           status={conta.estado === "bloqueio" ? "exception" : "normal"}
-          strokeColor={cor}
+          strokeColor={tons?.cor}
           size="small"
           aria-label={`${conta.percentual}% do limite mensal na rota forte`}
         />
       )}
       {conta.estado === "aviso" && conta.aviso && (
-        <Typography.Text type="warning" style={{ fontSize: 13 }} role="status">
+        <Typography.Text style={{ fontSize: 13, color: tons?.cor }} role="status">
           <WarningOutlined /> {conta.aviso}
         </Typography.Text>
       )}
       {conta.estado === "bloqueio" && conta.mensagem && (
-        <Typography.Text type="danger" style={{ fontSize: 13 }} role="status">
+        <Typography.Text style={{ fontSize: 13, color: tons?.cor }} role="status">
           <WarningOutlined /> {conta.mensagem}
         </Typography.Text>
       )}

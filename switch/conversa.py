@@ -5,9 +5,10 @@ import sqlite3
 from decimal import Decimal
 
 from switch.gateway import GatewayError
-from switch.limits import WARNING, forte_block, percent
+from switch.jornada import NOTA_LIMITE, dica_do_motivo
+from switch.limits import WARNING, faixa, forte_block, percent
 from switch.pricing import cost_usd
-from switch.usage import format_usd, own_month, rate_info, with_brl
+from switch.usage import format_usd, own_month, rate_info, tokens_label, with_brl
 
 ADMIN_DENIED = "O administrador não pergunta no chat."
 NOT_YOURS = "Esta conversa não é sua."
@@ -60,10 +61,12 @@ def present_turn(row: dict, rate) -> dict:
             "resposta": row["answer"],
             "rota": row["route"],
             "motivo": row["route_reason"],
+            "motivo_dica": dica_do_motivo(row["route_reason"]),
             "modelo": row["model_id"],
             "tokens_entrada": int(row["prompt_tokens"] or 0),
             "tokens_saida": int(row["completion_tokens"] or 0),
             "tokens_total": int(row["total_tokens"] or 0),
+            "tokens_label": tokens_label(row["prompt_tokens"] or 0, row["completion_tokens"] or 0, row["total_tokens"] or 0),
             "cost_usd": f"{cost:.6f}",
             "cost_label": format_usd(cost),
         },
@@ -94,10 +97,12 @@ def account_view(store, user: dict, rate) -> dict:
         "limite": limit,
         "gasto": spent,
         "percentual": pct,
+        "faixa": faixa(pct),
         "estado": state,
         "aviso": WARNING if state in ("aviso", "bloqueio") else None,
         "mensagem": blocked,
         "texto": text,
+        "nota": NOTA_LIMITE,
         "mes": with_brl(own_month(store.month_turns(user["id"])), rate),
     }
 

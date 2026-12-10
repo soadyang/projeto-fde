@@ -17,6 +17,19 @@ colors:
   # Fundo amarelado de seleção (linha marcada, botão primário filled): tinta de 16% do accent
   light-accent-bg: "#FFF8D8"
   dark-accent-bg: "#494527"
+  # Escala do limite (AD-057): baixa abaixo de 50%, média de 50% a 79%, alta a partir de 80%; texto, barra e fundo da etiqueta
+  light-limit-low: "#1D5A9E"
+  light-limit-mid: "#A14600"
+  light-limit-high: "#C2261F"
+  light-limit-low-bg: "#E8F0FA"
+  light-limit-mid-bg: "#FDEEE3"
+  light-limit-high-bg: "#FDECEA"
+  dark-limit-low: "#7FB2F0"
+  dark-limit-mid: "#FF9A52"
+  dark-limit-high: "#FF7A70"
+  dark-limit-low-bg: "#1E2A3A"
+  dark-limit-mid-bg: "#3A2A1E"
+  dark-limit-high-bg: "#3D2524"
   # Claro
   light-canvas: "#F4F4F2"
   light-surface: "#FFFFFF"
@@ -178,6 +191,7 @@ O contraste dos pares abaixo é conferido por `tests/test_design_tokens.py` no `
 - **Lateral (`sidebar`)** é preta nos dois modos, um passo abaixo do grafite do conteúdo no escuro.
 - **Verde e vermelho** (`*-success`, `*-error`) ficam para erro, sucesso e aviso de sistema e para os deltas ▲▼. Não são série de gráfico, decoração nem acento.
 - **Informação** usa o texto secundário do modo, não azul.
+- **Escala do limite** (`*-limit-low`, `*-limit-mid`, `*-limit-high`, AD-057): barra e etiqueta do limite em azul-tinta abaixo de 50%, laranja de 50% a 79% e vermelho a partir de 80%, iguais no Início, no chat, em "Uso" e em "Limites". A faixa vem do `switch`; o bloqueio usa o vermelho da faixa alta e se distingue pelo ícone e pela palavra "bloqueado". Esse azul é do projeto e só aparece nessa escala.
 - **Foco** é `light-focus` (preto) no claro e `dark-focus` (amarelo) no escuro.
 
 ## Typography
@@ -292,7 +306,7 @@ Plano por padrão. A profundidade vem do tom da superfície e da borda de 1 px, 
 
 ### Don't:
 
-- **Don't** usar o azul padrão do antd, nem como informação: informação é o texto secundário.
+- **Don't** usar o azul padrão do antd, nem como informação: informação é o texto secundário. O único azul é o `*-limit-low` da escala do limite.
 - **Don't** pôr amarelo como texto, link, aba ativa ou contorno fino sobre superfície clara.
 - **Don't** usar verde ou vermelho como série de gráfico, acento ou decoração.
 - **Don't** pôr vidro ou blur fora do fundo preto.

@@ -25,6 +25,35 @@ MOTIVOS = {
     "forte": ("nenhum dos dois",),
 }
 
+# A dica de cada motivo gravado, para a tela explicar o motivo sem trocar a frase (versão da banca, S6).
+_ONDE = ("na mensagem", "no anexo", "na conversa anterior")
+DICA_MOTIVO = {
+    **{
+        f"havia {doc} {onde}": (
+            f"Havia um {doc} formatado {onde}: a pergunta foi para o modelo da máquina, "
+            "e o texto não saiu da empresa."
+        )
+        for doc in ("CPF", "CNPJ")
+        for onde in _ONDE
+    },
+    "pedido curto e direto": (
+        f"Não havia CPF ou CNPJ formatado, e o pedido era curto e direto (sem anexo, com até {SIMPLE_LIMIT} "
+        "caracteres e sem palavra de análise): a pergunta foi para o modelo barato, que não gasta o limite."
+    ),
+    "nenhum dos dois": (
+        "Não havia CPF ou CNPJ formatado e o pedido não era curto e direto: a pergunta foi para o modelo forte."
+    ),
+}
+
+# Junto do rótulo da barra do chat: o que o limite conta e o que continua respondendo (critério 43).
+NOTA_LIMITE = "Só a rota forte gasta este limite. As rotas de número e simples continuam respondendo."
+
+
+def dica_do_motivo(motivo) -> str | None:
+    """A explicação do motivo gravado; `None` para motivo vazio ou desconhecido."""
+    return DICA_MOTIVO.get(motivo) if isinstance(motivo, str) else None
+
+
 # Cada coluna de `usage_events` e o dado que a página diz que ela guarda; `None` é controle da linha.
 # O teste compara com as colunas da tabela: coluna nova sem entrada aqui derruba a suíte.
 REGISTRO_COLUNAS = {

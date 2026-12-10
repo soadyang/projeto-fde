@@ -350,7 +350,8 @@ def test_without_valid_rate_no_brl_and_cotacao_null(client, monkeypatch, valor):
 
 # ------------------------------------------------------------------ critério 17
 SETOR_KEYS = {"nome", "slug", "teto", "distribuido", "reserva", "aviso_teto", "acima_80", "bloqueados", "sem_limite", "em_dia"}
-PESSOA_KEYS = {"nome", "email", "voce", "gasto", "limite", "percentual", "texto"}
+# "faixa" entrou na versão da banca (critério 36, porta 1).
+PESSOA_KEYS = {"nome", "email", "voce", "gasto", "limite", "percentual", "faixa", "texto"}
 
 
 def _bonus(client, email, tokens, gestor=HELENA):
@@ -520,15 +521,15 @@ def test_person_fields_and_voce(client):
     _event(client, HELENA, tokens=1000)
     setor = _inicio(client, HELENA)["setor"]
     assert setor["acima_80"] == [
-        {"nome": "Ana Lima", "email": ANA, "voce": False, "gasto": 2000, "limite": 2500, "percentual": 80,
+        {"nome": "Ana Lima", "email": ANA, "voce": False, "gasto": 2000, "limite": 2500, "percentual": 80, "faixa": "alta",
          "texto": "2000 / 2500 tokens (80%)"}
     ]
     assert setor["bloqueados"] == [
-        {"nome": "Helena Prado", "email": HELENA, "voce": True, "gasto": 1000, "limite": 1000, "percentual": 100,
+        {"nome": "Helena Prado", "email": HELENA, "voce": True, "gasto": 1000, "limite": 1000, "percentual": 100, "faixa": "bloqueio",
          "texto": "1000 / 1000 tokens (100%)"}
     ]
     assert setor["sem_limite"] == [
-        {"nome": "Bruno Dias", "email": BRUNO, "voce": False, "gasto": 0, "limite": None, "percentual": None,
+        {"nome": "Bruno Dias", "email": BRUNO, "voce": False, "gasto": 0, "limite": None, "percentual": None, "faixa": None,
          "texto": "sem limite definido"}
     ]
 

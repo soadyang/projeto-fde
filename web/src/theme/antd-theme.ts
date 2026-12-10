@@ -26,6 +26,11 @@ export const palette = {
     light: { amber: "#7A5700", orange: "#9A3D00", slate: "#4B5058" },
     dark: { slate: "#A3A8AF" },
   },
+  // Escala do limite (DESIGN.md: *-limit-low, *-limit-mid, *-limit-high e os fundos -bg; AD-057).
+  limit: {
+    light: { low: "#1D5A9E", mid: "#A14600", high: "#C2261F", lowBg: "#E8F0FA", midBg: "#FDEEE3", highBg: "#FDECEA" },
+    dark: { low: "#7FB2F0", mid: "#FF9A52", high: "#FF7A70", lowBg: "#1E2A3A", midBg: "#3A2A1E", highBg: "#3D2524" },
+  },
   // Seleção amarelada (DESIGN.md: light-accent-bg, dark-accent-bg).
   accentBg: { light: "#FFF8D8", dark: "#494527" },
   light: {

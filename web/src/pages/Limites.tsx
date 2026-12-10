@@ -1,8 +1,9 @@
-import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SaveOutlined, SlidersOutlined, StopOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
-import { App, Button, Card, Col, Empty, Flex, Grid, Input, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tag, Tooltip, Typography, theme, type InputRef } from "antd";
+import { ClearOutlined, GiftOutlined, InfoCircleOutlined, RiseOutlined, SafetyCertificateOutlined, SaveOutlined, SlidersOutlined, TeamOutlined } from "@ant-design/icons";
+import { App, Button, Card, Col, Empty, Flex, Grid, Input, InputNumber, Modal, Popconfirm, Row, Skeleton, Table, Tooltip, Typography, theme, type InputRef } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, isProprio, type PessoaUso, type ResumoSetor, type SetorUso, type UsoEquipe } from "@/api";
 import { MarcaDesativada } from "@/components/Desativada";
+import { FaixaTag } from "@/components/Faixa";
 import { CountUp, Reveal } from "@/components/motion";
 import { BlockError, monthLabel } from "@/pages/Uso";
 import { useThemeState } from "@/theme/theme-context";
@@ -173,28 +174,17 @@ function Linhas<T>({ rows, rowKey, render }: { rows: T[]; rowKey: (row: T) => st
   );
 }
 
-/** O estado vem pronto em `state` (critério 8); "bloqueado" não é vermelho, que fica para a recusa (AD-025). */
-function Estado({ state }: { state: string | null }) {
-  if (!state) return null;
-  const bloqueado = state === "bloqueado";
-  return (
-    <Tag variant={bloqueado ? "solid" : "outlined"} icon={bloqueado ? <StopOutlined /> : <WarningOutlined />} style={{ margin: 0, borderRadius: 999 }}>
-      {state}
-    </Tag>
-  );
-}
-
 function PessoaNome({ row }: { row: PessoaUso }) {
   return (
     <Flex vertical style={{ minWidth: 0 }}>
       <Flex gap={8} align="center" wrap>
         <span>{row.name}</span>
         {row.role === "gestor" && (
-          <Tag variant="filled" style={{ margin: 0, borderRadius: 999 }}>
-            gestor
-          </Tag>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            <SafetyCertificateOutlined aria-hidden /> gestor
+          </Typography.Text>
         )}
-        <Estado state={row.state} />
+        <FaixaTag faixa={row.faixa} />
         {row.desativada && <MarcaDesativada />}
       </Flex>
       <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>

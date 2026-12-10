@@ -10,10 +10,21 @@ from switch.limits import (
     NO_CAP_PAGE,
     WARNING,
     effective,
+    faixa,
     limit_state,
     month_distributed,
     percent,
 )
+
+
+def _mil(n: int) -> str:
+    return f"{int(n):,}".replace(",", ".")
+
+
+def tokens_label(prompt: int, completion: int, total: int) -> str:
+    """O que cada parcela dos tokens mede (critério 40): "entrada 1.160 · saída 2.416 · total 3.576"."""
+    return f"entrada {_mil(prompt)} · saída {_mil(completion)} · total {_mil(total)}"
+
 
 SAFETY = (
     "Quando a pergunta, o anexo ou a conversa anterior trazem um CPF ou CNPJ formatado, "
@@ -256,6 +267,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["spent_strong_tokens"] = spent
             state = limit_state(pct)
             row["percent"] = pct
+            row["faixa"] = faixa(pct)
             row["state"] = state
             label = "sem limite" if limit is None else f"{spent} / {limit} ({pct}%)"
             row["percent_label"] = label if not state else f"{label} {state}"
@@ -325,7 +337,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
                 "prompt_tokens": prompt,
                 "completion_tokens": completion,
                 "total_tokens": total,
-                "tokens_label": f"{prompt} + {completion} = {total}",
+                "tokens_label": tokens_label(prompt, completion, total),
                 "cost_usd": f"{cost:.6f}",
                 "cost_label": format_usd(cost),
             }
@@ -526,6 +538,7 @@ def _colaborador(payload: dict, view: dict) -> dict:
             "monthly_limit_tokens": found.get("monthly_limit_tokens"),
             "effective_limit_tokens": found.get("effective_limit_tokens"),
             "percent": found.get("percent"),
+            "faixa": found.get("faixa"),
             "state": found.get("state"),
             "notice": notice,
             "warning": found.get("warning"),

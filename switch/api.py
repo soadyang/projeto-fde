@@ -28,7 +28,7 @@ from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, notice, present
 from switch.gateway import GatewayError, LiteLLMGateway
 from switch.indicators import build as build_indicators, load_casos, load_medicao
 from switch.inicio import ADMIN_HOME, build as build_inicio, home
-from switch.jornada import build as build_jornada
+from switch.jornada import build as build_jornada, dica_do_motivo
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
 from switch.modelos import ONLY_ADMIN as ONLY_ADMIN_MODELOS, build as build_modelos
 from switch.page import render_page, render_registros
@@ -801,6 +801,8 @@ def _registros(request, month, event_type, route):
     )
     rate = _rate()
     shown = with_brl(present_registros(payload, viewer, kind, chosen), rate)
+    for event in shown.get("events", []):
+        event["motivo_dica"] = dica_do_motivo(event.get("route_reason")) if event.get("event_type") == "turn" else None
     shown["cotacao"] = rate_info(rate)
     return shown
 

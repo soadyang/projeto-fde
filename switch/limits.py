@@ -97,6 +97,19 @@ def limit_state(pct) -> str | None:
     return None
 
 
+def faixa(pct) -> str | None:
+    """A faixa de cor do limite (AD-057), sobre o mesmo percentual inteiro que a tela mostra."""
+    if pct is None:
+        return None
+    if pct >= 100:
+        return "bloqueio"
+    if pct >= 80:
+        return "alta"
+    if pct >= 50:
+        return "media"
+    return "baixa"
+
+
 def forte_block(role: str, cap, limit, spent: int = 0) -> str | None:
     if role == "colaborador" and limit is None:
         return COLAB_NO_LIMIT

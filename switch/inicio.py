@@ -38,6 +38,7 @@ def _pessoa(row: dict, viewer_email: str) -> dict:
         "gasto": gasto,
         "limite": limite,
         "percentual": percentual,
+        "faixa": row["faixa"],
         "texto": NO_LIMIT_TEXT if limite is None else f"{gasto} / {limite} tokens ({percentual}%)",
     }
 

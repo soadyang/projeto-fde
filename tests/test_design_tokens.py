@@ -40,6 +40,19 @@ REQUIRED_KEYS = (
     "dark-success",
     "dark-error",
     "dark-warning",
+    # Escala do limite (versão da banca, porta 7)
+    "light-limit-low",
+    "light-limit-mid",
+    "light-limit-high",
+    "light-limit-low-bg",
+    "light-limit-mid-bg",
+    "light-limit-high-bg",
+    "dark-limit-low",
+    "dark-limit-mid",
+    "dark-limit-high",
+    "dark-limit-low-bg",
+    "dark-limit-mid-bg",
+    "dark-limit-high-bg",
 )
 
 # (texto, fundo): mínimo 4,5:1
@@ -75,6 +88,25 @@ TEXT_PAIRS = (
     ("dark-text-secondary", "dark-accent-bg"),
     ("dark-success", "dark-accent-bg"),
     ("accent", "dark-accent-bg"),
+    # Escala do limite (versão da banca, porta 7): texto e barra sobre a superfície, o canvas e o fundo da etiqueta
+    ("light-limit-low", "light-surface"),
+    ("light-limit-low", "light-canvas"),
+    ("light-limit-low", "light-limit-low-bg"),
+    ("light-limit-mid", "light-surface"),
+    ("light-limit-mid", "light-canvas"),
+    ("light-limit-mid", "light-limit-mid-bg"),
+    ("light-limit-high", "light-surface"),
+    ("light-limit-high", "light-canvas"),
+    ("light-limit-high", "light-limit-high-bg"),
+    ("dark-limit-low", "dark-surface"),
+    ("dark-limit-low", "dark-canvas"),
+    ("dark-limit-low", "dark-limit-low-bg"),
+    ("dark-limit-mid", "dark-surface"),
+    ("dark-limit-mid", "dark-canvas"),
+    ("dark-limit-mid", "dark-limit-mid-bg"),
+    ("dark-limit-high", "dark-surface"),
+    ("dark-limit-high", "dark-canvas"),
+    ("dark-limit-high", "dark-limit-high-bg"),
 )
 
 # (tom, fundo): o tom como texto sobre a tinta de 16% dele, pousada no fundo (Tag, contador,
@@ -421,3 +453,14 @@ def test_tone_too_light_for_its_tint_is_named():
 def test_pair_with_missing_key_is_named():
     fails = pair_failures({"light-text": "#141414"}, (("light-text", "light-accent-bg"),), TEXT_MIN)
     assert fails == ["light-text sobre light-accent-bg: chave ausente (light-accent-bg)"]
+
+
+ANTD_BLUES = {"#1677FF", "#1890FF", "#4096FF", "#0958D9"}
+
+
+def test_limit_low_blue_is_the_projects_not_antds(design):
+    colors = design[0]
+    for mode in ("light", "dark"):
+        low = colors[f"{mode}-limit-low"].upper()
+        assert low not in ANTD_BLUES, mode
+        assert low != colors["accent"].upper(), mode

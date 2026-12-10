@@ -7,7 +7,6 @@ import { Dinheiro } from "@/pages/Uso";
 import { Resposta } from "./Resposta";
 
 // Um turno se desenha de um jeito só: no chat de quem perguntou e na leitura do gestor.
-const fmt = (n: number) => n.toLocaleString("pt-BR");
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export const ROTA: Record<Rota, { label: string; icon: ReactNode; hint: string }> = {
@@ -29,7 +28,25 @@ export function when(iso: string) {
   return date.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-export function RotaTag({ rota, motivo, leitura = false }: { rota: Rota; motivo: string; leitura?: boolean }) {
+/** O motivo gravado, com a dica do switch ao passar o mouse ou focar (critério 42). Sem dica, só o texto. */
+export function Motivo({ texto, dica, fontSize = 13 }: { texto: string; dica: string | null | undefined; fontSize?: number }) {
+  const { token } = theme.useToken();
+  const base = (
+    <Typography.Text type="secondary" style={{ fontSize }}>
+      {texto}
+    </Typography.Text>
+  );
+  if (!dica) return base;
+  return (
+    <Tooltip title={dica} trigger={["hover", "focus"]}>
+      <span tabIndex={0} className="motivo-dica" aria-label={`${texto}. ${dica}`} style={{ cursor: "help", textDecoration: "underline dotted", textUnderlineOffset: 3, textDecorationColor: token.colorTextTertiary }}>
+        {base}
+      </span>
+    </Tooltip>
+  );
+}
+
+export function RotaTag({ rota, motivo, dica, leitura = false }: { rota: Rota; motivo: string; dica?: string | null; leitura?: boolean }) {
   const { token } = theme.useToken();
   const info = ROTA[rota];
   // A rota forte é a que gasta: preenchimento amarelo com texto on-accent (DESIGN.md).
@@ -41,9 +58,7 @@ export function RotaTag({ rota, motivo, leitura = false }: { rota: Rota; motivo:
           {info.label}
         </Tag>
       </Tooltip>
-      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-        {motivo}
-      </Typography.Text>
+      {motivo && <Motivo texto={motivo} dica={dica} />}
     </Flex>
   );
 }
@@ -119,15 +134,13 @@ export function TurnoView({ turno, cotacao, leitura = false }: { turno: Turno; c
     <Flex vertical gap={10}>
       <Pergunta texto={turno.pergunta} anexo={turno.anexo} />
       <Flex vertical gap={8}>
-        <RotaTag rota={turno.rota} motivo={turno.motivo} leitura={leitura} />
+        <RotaTag rota={turno.rota} motivo={turno.motivo} dica={turno.motivo_dica} leitura={leitura} />
         <Resposta texto={turno.resposta} />
         <Flex gap={16} wrap align="flex-start" style={{ fontSize: 12, color: token.colorTextSecondary }}>
           <Typography.Text code style={{ fontSize: 12 }}>
             {turno.modelo}
           </Typography.Text>
-          <span className="tabular">
-            {fmt(turno.tokens_entrada)} + {fmt(turno.tokens_saida)} = {fmt(turno.tokens_total)} tokens
-          </span>
+          <span className="tabular">{turno.tokens_label}</span>
           <Dinheiro custo={turno} cotacao={cotacao} />
         </Flex>
       </Flex>
