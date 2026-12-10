@@ -124,6 +124,7 @@ function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
           justify="space-between"
           align="center"
           gap={8}
+          wrap
           style={{ padding: "6px 10px", borderRadius: 8, background: p.destaque ? tint(token.colorPrimary, 0.18) : undefined }}
         >
           <Flex align="center" gap={8} style={{ minWidth: 0 }}>
@@ -136,7 +137,7 @@ function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
               </Tag>
             )}
           </Flex>
-          <Flex vertical align="flex-end">
+          <Flex vertical align="flex-end" style={{ marginLeft: "auto", textAlign: "right" }}>
             <ValorPessoa usd={p.cost_label} brl={p.cost_brl_label} cotacao={cotacao} />
           </Flex>
         </Flex>
