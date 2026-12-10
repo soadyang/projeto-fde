@@ -10,7 +10,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
 import { moeda } from "@/components/Moeda";
 import { Reveal } from "@/components/motion";
@@ -112,11 +112,44 @@ function Metas({ card, onAccent }: { card: Indicador; onAccent: boolean }) {
   );
 }
 
+// Todas as linhas seguem o mesmo arranjo: se uma não cabe com nome e valor lado a lado, o valor desce em todas.
+function useEmpilhar(deps: unknown[]) {
+  const lista = useRef<HTMLElement>(null);
+  const [empilhar, setEmpilhar] = useState(false);
+  useLayoutEffect(() => {
+    const el = lista.current;
+    if (!el) return;
+    const linhas = [...el.querySelectorAll<HTMLElement>("[role=listitem]")];
+    const medir = () => {
+      const precisa = Math.max(
+        0,
+        ...linhas.map((linha) => {
+          const [nome, valor] = [linha.children[0], linha.children[1]];
+          const larguraValor = Math.max(0, ...[...valor.children].map((c) => c.getBoundingClientRect().width));
+          const estilo = getComputedStyle(linha);
+          return nome.getBoundingClientRect().width + parseFloat(estilo.columnGap || "0") + larguraValor + parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+        }),
+      );
+      setEmpilhar(precisa > el.clientWidth);
+    };
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(el);
+    for (const linha of linhas) {
+      observador.observe(linha.children[0]);
+      for (const c of linha.children[1].children) observador.observe(c);
+    }
+    return () => observador.disconnect();
+  }, deps);
+  return { lista, empilhar };
+}
+
 function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
   const { token } = theme.useToken();
+  const { lista, empilhar } = useEmpilhar([card.pessoas, cotacao]);
   if (!card.pessoas || card.pessoas.length === 0) return null;
   return (
-    <Flex vertical gap={2} role="list" aria-label="Custo de cada pessoa no mês">
+    <Flex ref={lista} vertical gap={2} role="list" aria-label="Custo de cada pessoa no mês">
       {card.pessoas.map((p) => (
         <Flex
           key={p.email}
@@ -137,7 +170,7 @@ function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
               </Tag>
             )}
           </Flex>
-          <Flex vertical align="flex-end" style={{ marginLeft: "auto", textAlign: "right" }}>
+          <Flex vertical align="flex-end" style={{ marginLeft: "auto", textAlign: "right", flexBasis: empilhar ? "100%" : undefined }}>
             <ValorPessoa usd={p.cost_label} brl={p.cost_brl_label} cotacao={cotacao} />
           </Flex>
         </Flex>
