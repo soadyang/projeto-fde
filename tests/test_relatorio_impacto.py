@@ -1,0 +1,234 @@
+"""O relatório de impacto confere com a própria conta (plano `versao-banca`, S1, critérios 1 a 10).
+
+`conferir` lê as premissas escritas em `docs/05-relatorio-de-impacto.md`, o custo por turno do
+arquivo da medição de 30/11/2026, refaz a cascata, o ROI e o payback, e devolve cada número escrito
+que não bate. Um número digitado à mão, ou uma premissa trocada sem refazer a tabela, aparece ali.
+"""
+
+import json
+import re
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+
+from switch.indicators import load_medicao
+
+ROOT = Path(__file__).resolve().parents[1]
+RELATORIO = ROOT / "docs" / "05-relatorio-de-impacto.md"
+MEDICAO = ROOT / "medicoes" / "20261130T081633329158.json"
+
+# O uso de preparação de 09/12/2026 (`.specs/STATE.md`, item 74): custo e turnos da empresa.
+PREPARACAO_USD = Decimal("0.233138")
+PREPARACAO_TURNOS = 17
+
+BLOCOS = [
+    "Resultado em uma frase",
+    "Indicadores",
+    "Do anunciado ao realizado",
+    "Investimento e custo de operar",
+    "ROI e payback em três cenários",
+    "O que não está na conta",
+    "Riscos e métrica de proteção",
+    "Decisão pedida",
+]
+
+_MONEY = re.compile(r"R\$ ([\d.]+,\d{2}) \(US\$ ([\d.]+,\d{2})\)")
+
+
+def _q(value: Decimal, exp: str = "0.01") -> Decimal:
+    return value.quantize(Decimal(exp), rounding=ROUND_HALF_UP)
+
+
+def _num(text: str) -> Decimal:
+    return Decimal(text.replace(".", "").replace(",", "."))
+
+
+def _pct(value: Decimal) -> str:
+    return f"{_q(value * 100, '0.1')}".replace(".", ",").replace("-", "−") + "%"
+
+
+def _secoes(texto: str) -> dict[str, str]:
+    partes = re.split(r"^## \d+\. (.+)$", texto, flags=re.M)
+    return {partes[i].strip(): partes[i + 1] for i in range(1, len(partes), 2)}
+
+
+def _linhas(secao: str) -> list[list[str]]:
+    rows = []
+    for line in secao.splitlines():
+        if line.startswith("|") and not line.startswith("| ---"):
+            rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows
+
+
+def _linha(secao: str, rotulo: str) -> list[str]:
+    for row in _linhas(secao):
+        if row[0].startswith(rotulo):
+            return row
+    raise AssertionError(f"sem a linha '{rotulo}'")
+
+
+def _usd(cell: str) -> Decimal:
+    found = re.search(r"US\$ ([\d.]+,\d+)", cell)
+    assert found, cell
+    return _num(found.group(1))
+
+
+def _primeiro_inteiro(cell: str) -> int:
+    return int(re.search(r"\d+", cell).group())
+
+
+def _fracao(cell: str) -> Decimal:
+    return Decimal(re.search(r"(\d+)%", cell).group(1)) / 100
+
+
+def _conta(adotam: int, p: dict, custo_turno: Decimal) -> dict:
+    anunciado = adotam * p["licenca"]
+    realizado = anunciado * (1 - p["baseline"]) * p["captura"]
+    operar = adotam * p["turnos"] * custo_turno + p["sustentacao"]
+    meses = p["janela"]
+    roi = (meses * realizado - p["implantacao"] - meses * operar) / (p["implantacao"] + meses * operar)
+    payback, acumulado = None, Decimal(0)
+    if realizado > operar:
+        mes = 0
+        while acumulado < p["implantacao"]:
+            mes += 1
+            acumulado += realizado - operar
+        payback = mes
+    liquido = meses * realizado - p["implantacao"] - meses * operar
+    return {"anunciado": anunciado, "realizado": realizado, "operar": operar, "roi": roi, "payback": payback, "liquido": liquido}
+
+
+def _confere_dinheiro(cell: str, usd: Decimal, cotacao: Decimal, onde: str, erros: list[str]) -> None:
+    found = _MONEY.search(cell)
+    if not found:
+        erros.append(f"{onde}: sem 'R$ ... (US$ ...)' em '{cell}'")
+        return
+    brl, escrito = _num(found.group(1)), _num(found.group(2))
+    if escrito != _q(usd):
+        erros.append(f"{onde}: US$ {escrito} escrito, a conta dá {_q(usd)}")
+    if brl != _q(usd * cotacao):
+        erros.append(f"{onde}: R$ {brl} escrito, a conta dá {_q(usd * cotacao)}")
+
+
+def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
+    erros: list[str] = []
+    secoes = _secoes(texto)
+    if list(secoes) != BLOCOS:
+        return [f"blocos fora da ordem: {list(secoes)}"]
+
+    cotacao = _num(re.search(r"R\$ ([\d,]+) por dólar", texto).group(1))
+    medicao = load_medicao(medicao_path)
+    custo_turno = _q(medicao["switch_usd"] / medicao["switch_turnos"], "0.0001")
+
+    investimento = secoes["Investimento e custo de operar"]
+    premissas = secoes["ROI e payback em três cenários"]
+    p = {
+        "implantacao": _usd(_linha(investimento, "Implantação")[2]),
+        "sustentacao": _usd(_linha(investimento, "Sustentação")[2]),
+        "pessoas": _primeiro_inteiro(_linha(premissas, "Pessoas na empresa")[1]),
+        "licenca": _usd(_linha(premissas, "Licença por pessoa")[1]),
+        "turnos": _primeiro_inteiro(_linha(premissas, "Turnos por pessoa")[1]),
+        "adocao": [Decimal(a) / 100 for a in re.findall(r"(\d+)%", _linha(premissas, "Adoção")[1])],
+        "baseline": _fracao(_linha(premissas, "Baseline")[1]),
+        "captura": _fracao(_linha(premissas, "Captura")[1]),
+        "janela": _primeiro_inteiro(_linha(premissas, "Janela")[1]),
+    }
+    for rotulo, secao in [("Implantação", investimento), ("Sustentação", investimento)] + [
+        (r[0], premissas) for r in _linhas(premissas) if r[0] != "Premissa" and "%" not in r[0] and not r[0].startswith("Cenário")
+    ]:
+        if "hipótese" not in " ".join(_linha(secao, rotulo)):
+            erros.append(f"premissa sem a palavra 'hipótese': {rotulo}")
+    if _usd(_linha(investimento, "Tokens")[2]) != custo_turno:
+        erros.append(f"custo por turno escrito difere do medido, US$ {custo_turno}")
+
+    contas = {}
+    for adocao in p["adocao"]:
+        adotam = int(p["pessoas"] * adocao)
+        conta = contas[adocao] = _conta(adotam, p, custo_turno)
+        rotulo = f"{int(adocao * 100)}%"
+        row = next((r for r in _linhas(premissas) if r[0].endswith(rotulo)), None)
+        if row is None:
+            erros.append(f"sem o cenário de {rotulo}")
+            continue
+        if _primeiro_inteiro(row[1]) != adotam:
+            erros.append(f"{rotulo}: pessoas {row[1]}, a conta dá {adotam}")
+        _confere_dinheiro(row[2], conta["anunciado"], cotacao, f"{rotulo} anunciado", erros)
+        _confere_dinheiro(row[3], conta["realizado"], cotacao, f"{rotulo} realizado", erros)
+        _confere_dinheiro(row[4], conta["operar"], cotacao, f"{rotulo} operar", erros)
+        if row[5] != _pct(conta["roi"]):
+            erros.append(f"{rotulo}: ROI {row[5]}, a conta dá {_pct(conta['roi'])}")
+        if _primeiro_inteiro(row[6]) != conta["payback"]:
+            erros.append(f"{rotulo}: payback {row[6]}, a conta dá o {conta['payback']}º mês")
+        if ("fora da janela" in row[6]) != (conta["payback"] > p["janela"]):
+            erros.append(f"{rotulo}: 'fora da janela' não confere com o payback")
+
+    base = contas.get(Decimal("0.6"))
+    if base is None:
+        return erros + ["sem o cenário base de 60%"]
+    resultado = secoes["Resultado em uma frase"]
+    _confere_dinheiro(resultado, base["liquido"], cotacao, "resultado, líquido", erros)
+    if f"ROI de {_pct(base['roi'])}" not in resultado or f"{base['payback']}º mês" not in resultado:
+        erros.append("o resultado não traz o ROI e o payback do cenário base")
+
+    cascata = _linhas(secoes["Do anunciado ao realizado"])[1:]
+    for row, usd in zip(cascata, [base["anunciado"], base["anunciado"] * (1 - p["baseline"]), base["realizado"]]):
+        _confere_dinheiro(row[1], usd, cotacao, f"cascata '{row[0][:20]}'", erros)
+
+    minimo = next(n for n in range(1, p["pessoas"] + 1) if _conta(n, p, custo_turno)["roi"] >= 0)
+    if f"menos de {minimo} pessoas ({_pct(Decimal(minimo) / p['pessoas'])})" not in premissas:
+        erros.append(f"a adoção mínima não confere: {minimo} pessoas")
+
+    riscos = secoes["Riscos e métrica de proteção"]
+    empate = json.loads(medicao_path.read_text(encoding="utf-8"))["breakeven"]["scenarios"]
+    forte = next(s for s in empate if s["id"] == "forte")
+    tokens = next(pt["tokens"] for pt in forte["points"] if Decimal(pt["license_usd"]) == p["licenca"])
+    if f"{tokens:,}".replace(",", ".") + " tokens" not in riscos:
+        erros.append(f"o ponto de empate não confere: {tokens} tokens")
+    turno_preparacao = _q(PREPARACAO_USD / PREPARACAO_TURNOS, "0.0001")
+    caro = _conta(int(p["pessoas"] * Decimal("0.6")), p, turno_preparacao)
+    if f"US$ {turno_preparacao}".replace(".", ",") not in riscos or f"ROI de {_pct(caro['roi'])} e payback no {caro['payback']}º mês" not in riscos:
+        erros.append(f"o risco do turno mais caro não confere: ROI {_pct(caro['roi'])}, {caro['payback']}º mês")
+    return erros
+
+
+def _texto() -> str:
+    return RELATORIO.read_text(encoding="utf-8")
+
+
+def test_the_report_matches_its_own_arithmetic():
+    assert conferir(_texto()) == []
+
+
+def test_the_report_fits_one_page_in_eight_blocks():
+    texto = _texto()
+    assert len(texto.splitlines()) <= 70
+    assert list(_secoes(texto)) == BLOCOS
+
+
+def test_the_written_values_are_the_planned_ones():
+    """Os números do critério 4, calculados à mão no plano, saem da conta do relatório."""
+    linhas = {r[0]: r for r in _linhas(_secoes(_texto())["ROI e payback em três cenários"]) if r[0].startswith(("Conservador", "Base", "Otimista"))}
+    assert (linhas["Conservador, 30%"][5], linhas["Conservador, 30%"][6]) == ("−15,6%", "18º mês, fora da janela")
+    assert (linhas["Base, 60%"][5], linhas["Base, 60%"][6]) == ("50,5%", "6º mês")
+    assert (linhas["Otimista, 80%"][5], linhas["Otimista, 80%"][6]) == ("87,2%", "4º mês")
+
+
+def test_a_hand_typed_roi_fails():
+    assert conferir(_texto().replace("| 50,5% |", "| 51% |"))
+
+
+def test_a_changed_premise_without_redoing_the_table_fails():
+    assert conferir(_texto().replace("| Captura | 80%, hipótese |", "| Captura | 100%, hipótese |"))
+
+
+def test_a_changed_cost_per_turn_fails():
+    assert conferir(_texto().replace("R$ 3.674,81 (US$ 648,16)", "R$ 3.674,81 (US$ 648,00)"))
+
+
+def test_a_premise_without_the_word_hypothesis_fails():
+    assert conferir(_texto().replace("| Baseline | 10%, hipótese |", "| Baseline | 10% |"))
+
+
+def test_the_report_names_the_quote_source_and_date():
+    texto = _texto()
+    assert "R$ 5,6696 por dólar" in texto
+    assert "09/12/2026" in texto and "Investing.com" in texto

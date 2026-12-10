@@ -25,6 +25,7 @@ CLAUDE.local.md
 .claude/settings.local.json
 .vscode/
 docs/*.pdf
+docs/*.docx
 
 # Sincronização de pasta
 .tmp.drivedownload/

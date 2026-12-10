@@ -1,7 +1,7 @@
 # Versão da banca
 
 **Approved**: 2026-12-09 - user: "plano aprovado, tudo salvo? preciso do prompt para a sessão do Opus"
-**Settled mid-build:** none
+**Settled mid-build:** 10/12/2026, cotação (critério 9): o autor indicou a fonte, "https://br.investing.com/currencies/usd-brl"; o valor lido nessa página foi 5,6696, fechamento de 09/12/2026. Valor único em todo documento e no `.env`: R$ 5,6696 por dólar, USD/BRL de fechamento em 09/12/2026, Investing.com.
 **Review:**
 **Fix pass:**
 
