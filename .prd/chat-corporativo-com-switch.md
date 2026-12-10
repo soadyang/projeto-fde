@@ -1,18 +1,18 @@
 # Chat corporativo com switch
 
 > Leia este PRD e tome a aposta como fechada. Não a refaça.
-> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine. Em 03/12/2026 o autor decidiu que colaborador e gestor veem o próprio custo, em dólar e em real, no chat e na página de uso.
+> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine. Em 03/12/2026 o autor decidiu que colaborador e gestor veem o próprio custo, em dólar e em real, no chat e na página de uso. Em 10/12/2026 o autor adiou a tag v1.0: ela deixa de ter a data de 12/12 e é criada quando ele avisar. No mesmo dia entraram o perfil da pessoa com avatar, cor e edição pelo administrador, o cargo, a marca de primeiro acesso pendente, as séries no tempo, o produto com dados de exemplo aberto à parte, o gráfico do registro, o ranking por rota e motivo e os botões de vitrine da entrada e da tela de modelos; o atalho de troca de pessoa passou a ser só de quem entrou como administrador.
 
 ## Situation
 
 - Effort: em construção. As três rotas, o limite, o registro e a medição das duas passagens já existem e foram medidos em 30/11/2026. A interface é refeita do zero neste projeto, a partir de 02/12/2026. É um protótipo de certificação FDE, com empresa, dados e setores fictícios, que o autor, Yang Oliveira, apresenta na banca.
 - Decision: fechada por Yang Oliveira em 25/11/2026, com o recorte emendado no mesmo dia: o projeto é a troca descrita em Problem, e a comparação de custo é a evidência dela. Em 02/12/2026 o autor decidiu refazer a interface inteira aqui, trocar o histórico compartilhado do setor por conversas privadas de cada pessoa e abandonar as datas intermediárias antigas. O projeto é desenvolvido só pelo autor desde 29/11/2026.
 - In flight: o pacote documental, o checklist de finalização e o business case foram alinhados a este documento em 02/12/2026. Eles descrevem o chat individual, a interface feita neste projeto, a revisão em 08/12 e a tag em 12/12. Onde ainda houver conflito, vale este documento. A análise do PRD de 02/12/2026 e a pesquisa do modelo pago são registros datados e não foram atualizadas.
-- At stake: errar o recorte custa a entrega. A banca avalia a tag de 12/12/2026 e o que entra depois não conta. Os dias 13 e 14/12 são de teste e ensaio, sem nada novo. A banca é em 15/12/2026. É caminho sem volta.
+- At stake: errar o recorte custa a entrega. A banca avalia a tag v1.0 e o que entra depois dela não conta. A tag não tem data marcada: o autor a cria quando avisar (decisão de 10/12/2026, no lugar da data de 12/12). Os ensaios são em 13 e 14/12. A banca é em 15/12/2026. É caminho sem volta.
 
 ## Problem
 
-Construção. Uma empresa fictícia de 200 colaboradores paga licenças individuais de IA, de US$ 20 a 30 por usuário por mês, o que dá de US$ 4.000 a 6.000 por mês a preço de tabela, e não vê quem usa nem quanto. Ela troca as licenças por um chat interno pago por uso, mais um modelo local. Esta peça existe para a banca ver duas coisas: até que uso por pessoa a troca custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir esse uso. Sem a interface nova, a demonstração não acontece: o chat que existia dependia de um produto de terceiros que saiu do projeto. É agora porque a tag que a banca avalia é a de 12/12/2026.
+Construção. Uma empresa fictícia de 200 colaboradores paga licenças individuais de IA, de US$ 20 a 30 por usuário por mês, o que dá de US$ 4.000 a 6.000 por mês a preço de tabela, e não vê quem usa nem quanto. Ela troca as licenças por um chat interno pago por uso, mais um modelo local. Esta peça existe para a banca ver duas coisas: até que uso por pessoa a troca custa o mesmo que a licença, e que a empresa consegue ver, limitar e conferir esse uso. Sem a interface nova, a demonstração não acontece: o chat que existia dependia de um produto de terceiros que saiu do projeto. É agora porque a banca é em 15/12/2026 e avalia a tag v1.0.
 
 O número que sustenta a aposta, da medição de 30/11/2026: o conjunto de perguntas custou US$ 0,492972 todo no modelo forte e US$ 0,188126 pelo switch. O ponto de empate com a licença ficou entre 1.054.137 e 1.581.205 tokens por pessoa no mês com o uso todo na rota forte, cerca de 1.274 a 1.911 turnos de 827 tokens.
 
@@ -20,7 +20,7 @@ O que esse número não cobre. A licença é preço de tabela, não retorno medi
 
 ## Success
 
-- Worked if: na banca de 15/12/2026, sobre a tag de 12/12/2026, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate e o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido.
+- Worked if: na banca de 15/12/2026, sobre a tag v1.0, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate e o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido.
 - Going wrong: 08/12/2026 chega e o chat novo ainda não responde nas três rotas.
 - Review: 08/12/2026 - Yang Oliveira.
 
@@ -29,8 +29,10 @@ O que esse número não cobre. A licença é preço de tabela, não retorno medi
 In:
 
 - Interface: todas as telas são deste projeto e são refeitas aqui: a entrada, a tela inicial de cada perfil, o chat, a pesquisa, a distribuição de limite, a página de uso, o registro, a leitura das conversas da equipe pelo gestor, o painel de indicadores, o simulador de retorno, o cadastro de pessoas, a tela de modelos, a página "Como funciona" e as telas de vitrine.
-- Entrada: a pessoa entra com e-mail e senha. Para a demonstração há um atalho que troca de pessoa entre as do elenco sem digitar a senha de novo.
-- Cadastro de pessoas: o administrador cria uma pessoa, com perfil e setor, e a desativa. A pessoa desativada não entra mais, e os turnos dela continuam no registro e no custo do mês.
+- Entrada: a pessoa entra com e-mail e senha. Para a demonstração há um atalho que troca de pessoa entre as do elenco sem digitar a senha de novo. Só quem entrou como administrador vê o atalho, e ele continua à vista depois da troca, para voltar (decisão de 10/12/2026). Quem entra como gestor ou colaborador não o vê. Pelo atalho, quem entrou como administrador vê o que a pessoa escolhida vê, inclusive as conversas dela; fora da demonstração, o administrador continua sem ler conversa nenhuma.
+- Vitrine na entrada (decisão de 10/12/2026): a tela de entrada mostra os botões "Entrar com SSO", "Entrar com Google" e "Esqueci minha senha". São só os botões, sem nenhuma ação: nada conecta e nenhum e-mail é enviado. A conexão de verdade é do time de tecnologia da empresa, fora deste projeto.
+- Cadastro de pessoas: o administrador cria uma pessoa, com perfil e setor, e a desativa. A pessoa desativada não entra mais, e os turnos dela continuam no registro e no custo do mês. O cargo é um texto livre e opcional, escrito pelo administrador ao criar ou editar a pessoa; aparece no perfil e nas listas de pessoas e não muda perfil, limite nem registro. Quem nunca entrou aparece na lista como "primeiro acesso pendente" (decisões de 10/12/2026).
+- Perfil da pessoa (decisão de 10/12/2026, "completo"): cada pessoa tem um avatar gerado a partir do nome e pode enviar uma imagem no lugar dele. A pessoa escolhe a cor do próprio avatar entre as cores da paleta. O administrador edita uma pessoa que já existe, inclusive o perfil e o setor. Imagem de exemplo e de teste é sintética, nunca de pessoa real.
 - Tela inicial: cada perfil abre numa tela com os seus números. O colaborador vê o limite e os turnos por rota. O gestor vê a reserva do setor, quem passou de 80% e quem está bloqueado. O administrador vê o painel de indicadores.
 - Painel de indicadores: cinco indicadores, cada um com baseline, meta e valor medido, e um de proteção ao lado. As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026, e o painel diz isso.
   - Custo por pessoa no mês. Baseline: a licença de US$ 20 a 30, preço de tabela. Meta: até US$ 10, metade da licença mais barata. Medido: o custo real de cada pessoa do elenco no mês.
@@ -41,11 +43,11 @@ In:
   - Proteção. Meta: nenhum turno com CPF ou CNPJ formatado respondido por modelo de fora. Medido: a contagem do registro.
 - Simulador de retorno: o administrador informa quantas pessoas, o preço da licença e quantas perguntas por pessoa por dia, e vê o custo pago por uso contra o custo das licenças e o ponto de empate. O custo por turno é o medido no conjunto. A tela diz que é simulação, que o custo da máquina não está incluído e que a medição não passou por PDF longo. Não é resultado medido da empresa.
 - Pesquisa: a pessoa procura um texto nas próprias conversas e abre a conversa encontrada.
-- Tela de modelos: o administrador vê os três modelos, a rota que cada um atende e o preço de cada um. Só leitura.
+- Tela de modelos: o administrador vê os três modelos, a rota que cada um atende e o preço de cada um. Só leitura. Os controles "Trocar modelo" e "Modelo por pessoa" aparecem marcados "Em breve" e não fazem nada (decisão de 10/12/2026).
 - Como funciona: uma página, aberta a todos os perfis, com o diagrama da jornada de uma mensagem e a frase de segurança.
 - Vitrine: dois itens de menu, "Skills corporativas" e "MCP corporativo", abrem telas estáticas marcadas "Em breve". Mostram para onde o produto pode crescer e não fazem nada.
 - Chat individual: cada pessoa tem o próprio chat, com conversas separadas. Só ela vê e continua as próprias conversas. Cada turno mostra a rota, o motivo e os tokens.
-- Leitura pelo gestor: o gestor lê as conversas das pessoas do próprio setor numa área própria, separada do chat dele. Ele não pergunta dentro delas. O administrador não lê conversa nenhuma.
+- Leitura pelo gestor: o gestor lê as conversas das pessoas do próprio setor numa área própria, separada do chat dele. Ele não pergunta dentro delas. O administrador não lê conversa nenhuma. Cada conversa fica no setor em que nasceu: quando a pessoa muda de setor, as conversas antigas continuam com o gestor do setor antigo e só as novas vão para o gestor do setor novo. Depois da troca, a pessoa lê as conversas antigas e não pergunta mais nelas; conversa nova nasce no setor novo. As conversas de quem virou administrador continuam com o gestor do setor em que nasceram (decisões de 10/12/2026).
 - Pergunta: a mensagem e, se houver, um PDF de texto.
 - Switch: escolhe uma de três rotas para cada pergunta. As rotas são a de número, a simples e a forte. A de número é respondida na máquina, pelo modelo local, e não gasta o limite. A simples é respondida por um modelo barato de fora, pago por uso, e não gasta o limite. A forte é respondida por um modelo de fora, pago por uso, e gasta o limite. A regra de cada uma está em Journey.
 - Alcance da rota de número: o CPF ou CNPJ formatado conta quando está na mensagem, no texto do anexo ou num turno anterior da mesma conversa. Uma conversa não afeta a outra.
@@ -56,6 +58,9 @@ In:
 - Contador no chat: os tokens de entrada e de saída de cada turno e o custo dele, ao lado da rota, e uma barra com o total da pessoa contra o limite dela. Junto da barra, o total do mês da pessoa em tokens de entrada, tokens de saída e custo.
 - Custo à vista de quem usa: colaborador e gestor veem o próprio custo, por turno no chat e no total do mês na página de uso, para usarem sabendo quanto custa. Ninguém vê o custo de um colega; o gestor continua vendo o do setor e o administrador o da empresa. O custo aparece em dólar e, quando uma cotação do dólar foi informada por quem instala o produto, também em real, com a palavra "estimado" e a cotação à vista. Sem cotação informada, aparece só o dólar.
 - Página de uso: tokens, custo, percentual do limite consumido, turnos por rota, custo por modelo e economia estimada. O alcance de cada perfil está em Journey.
+- Séries no tempo (decisão de 10/12/2026): em "Uso", cada perfil vê, no alcance que já tem, os tokens e o custo por período, separados por rota. Em "Indicadores", o administrador vê o custo por pessoa e as pessoas ativas ao longo do tempo. A pessoa escolhe o período: dia, semana, mês ou ano. Período sem uso mostra o estado vazio, sem número inventado.
+- Ranking por rota e motivo (decisão de 10/12/2026): um ranking por pessoa de quantos turnos ela fez em cada rota e por qual motivo, tirado do registro, sem texto de conversa. Aparece no alcance de cada perfil, como a página de uso: a pessoa vê só o dela, o gestor o do setor, o administrador o da empresa. Entrou no lugar do ranking de temas, que está em Out.
+- Gráfico do registro (decisão de 10/12/2026): acima da tabela do registro, a contagem de eventos por dia no mês escolhido, por tipo. Segue os mesmos filtros e o mesmo alcance da tabela e não mostra texto de conversa.
 - Economia estimada: na rota de número, quanto os tokens respondidos na máquina custariam no preço do modelo forte. Na rota simples, a diferença entre o preço do modelo forte e o do barato. Sempre com a palavra "estimado". As duas rotas aparecem separadas. Um turno da rota simples já respondido na máquina continua no preço inteiro do modelo forte. Na mesma tela ficam o custo mensal da máquina e o saldo, quando esse custo for informado.
 - Limite: em tokens por mês. Só a rota forte gasta o limite. O administrador define o teto de cada setor. O gestor define o limite de cada pessoa do setor, e o próprio, dentro do teto. O que ele não distribui é a reserva do setor. Limites e bônus somados nunca passam do teto.
 - Bônus: vale só no mês. O da pessoa é dado pelo gestor e sai da reserva do setor. O do setor é o administrador subindo o teto daquele mês.
@@ -65,14 +70,16 @@ In:
 - Ponto de empate: quantos tokens por pessoa por mês fazem o pago por uso custar o mesmo que a licença. Não há preço de máquina da empresa para dividir pelos 200 colaboradores. Aparece como faixa, com tradução aproximada em turnos pelo tamanho médio de turno medido no conjunto.
 - Conjunto: cerca de 20 perguntas fictícias, com algumas conversas de mais de um turno. Cobre as três rotas e um contrato sem número. Não é uso do chat: fica fora da página de uso e dos limites.
 - Qualidade: o julgamento do autor, em 29/11/2026 e mantido em 30/11/2026, é que a resposta da rota simples dada na máquina não serve. A referência é a passagem toda no modelo forte.
-- Uso de preparação: antes da banca o chat novo é usado de verdade em nome do elenco, no mês da banca, até existirem turnos das três rotas, uso nos dois setores que têm colaboradores, uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso é digitado à mão.
+- Uso de preparação: antes da banca o chat novo é usado de verdade em nome do elenco, no mês da banca, até existirem turnos das três rotas, uso nos dois setores que têm colaboradores, uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso do produto medido é digitado à mão.
+- Dados de exemplo (decisão de 10/12/2026): existe uma segunda abertura do produto, à parte, só com dados fictícios e com mais pessoas fictícias que o elenco, feita para dar forma às séries no tempo. Tudo nela é exemplo, e toda tela dela traz a marca "dados de exemplo". O produto da demonstração ao vivo continua só com o que foi medido. Nenhum número de exemplo aparece na mesma tela que um medido, e nada de exemplo entra no que os documentos chamam de medido.
 
 Regra de corte:
 
 - Núcleo, que não sai: o chat novo respondendo nas três rotas, com a rota, o contador, o aviso e o bloqueio; a distribuição de limite pelo gestor e o teto pelo administrador; as duas passagens medidas; o ponto de empate; a frase de segurança; a página de uso do administrador com tokens e custo por pessoa e por setor; o painel de indicadores.
+- Fila dos itens de 10/12/2026, que saem antes de qualquer item da fila seguinte, do primeiro ao último a sair: o envio de imagem do avatar; a troca de perfil e de setor pelo administrador, com a regra das conversas; o ranking por rota e motivo; o gráfico do registro; as séries no tempo e o produto com dados de exemplo; o atalho "Trocar de pessoa" só para o administrador, voltando a valer para todos; a cor do avatar e a edição do nome; o cargo e a marca "primeiro acesso pendente"; os botões de vitrine da entrada e da tela de modelos.
 - Fila, do primeiro ao último a sair: as telas de vitrine; a tela de modelos; a página "Como funciona", ficando o diagrama na apresentação; a pesquisa; o cadastro de pessoas, ficando o elenco fixo; a entrada com senha, ficando a escolha de uma pessoa do elenco; a tela inicial do colaborador e a do gestor, abrindo cada um no chat; o simulador de retorno, ficando o ponto de empate na apresentação; os bônus; o registro em tela própria, ficando o motivo da rota e os tokens no turno do chat; a leitura das conversas pelo gestor; a economia estimada na página de uso, ficando o custo por modelo.
 - 08/12/2026: se o chat novo ainda não responde nas três rotas, a fila inteira sai de uma vez.
-- 12/12/2026: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. A tag é criada nesse dia e nada entra depois.
+- No dia da tag, que o autor cria quando avisar: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. Nada entra depois da tag.
 - Quem decide: Yang Oliveira.
 
 Out:
@@ -81,7 +88,9 @@ Out:
 - Administrador lendo conversas - o administrador vê uso e custo, não texto.
 - Gestor perguntando dentro da conversa de outra pessoa - ele só lê.
 - Apagar uma pessoa junto com os turnos dela - o custo do mês mudaria. A pessoa é desativada.
-- Trocar de fornecedor de modelo pela tela e escolher modelo por pessoa - os três modelos são os medidos, e quem usa o modelo forte é quem tem limite.
+- Trocar de fornecedor de modelo pela tela e escolher modelo por pessoa, funcionando - os três modelos são os medidos, e quem usa o modelo forte é quem tem limite. Na tela de modelos ficam só os controles de vitrine, marcados "Em breve". Reabre com as duas passagens medidas de novo para o modelo trocado.
+- Troca de senha pela pessoa e senha provisória no primeiro acesso - ficam para depois da banca, por decisão de 10/12/2026. Uma senha trocada e esquecida travaria a pessoa na demonstração, e a recuperação de senha não conecta a nada.
+- Renomear as rotas - os nomes "de número", "simples" e "forte" ficam, por decisão de 10/12/2026. Estão no registro gravado, nos testes e nos documentos da banca, e "Sensível" prometeria mais que a frase de segurança, que cobre só CPF e CNPJ formatados.
 - Excel - o único anexo é PDF de texto.
 - Nota fiscal como arquivo próprio - mesmo motivo: só PDF de texto entra como anexo.
 - PDF escaneado - o anexo precisa ser PDF de texto.
@@ -97,8 +106,9 @@ Out:
 - Marca de "sigiloso" feita pelo colaborador - a garantia cobre só CPF e CNPJ formatados.
 - Detecção de outros dados sensíveis, inclusive CPF ou CNPJ sem pontuação - ninguém garante reconhecer todo dado sensível, e a frase de segurança deixaria de ser verdadeira.
 - Teto para a empresa toda - o consumo é pago depois do uso e o administrador é a última parada.
-- Números de exemplo digitados na página de uso - todo token mostrado foi realmente gasto.
-- Ranking, evolução no tempo e comparação entre setores - o ranking já sai da lista por pessoa, e uma empresa fictícia não tem período de uso.
+- Números de exemplo no produto medido - nele, todo token mostrado foi realmente gasto. O exemplo vive só na abertura à parte, marcada "dados de exemplo".
+- Comparação entre setores - continua fora. A evolução no tempo e o ranking por rota e motivo saíram daqui em 10/12/2026 e estão em In.
+- Ranking de temas por pessoa - o tema só sai do texto da conversa, o registro não guarda texto e o administrador não lê conversa. Reabre se o tema for extraído na máquina e visto só por quem já lê o texto: a própria pessoa e o gestor do setor.
 - Cotação do dólar buscada num serviço de fora - a cotação é informada por quem instala, para o valor em real não mudar entre o ensaio e a banca nem depender de um terceiro.
 - Colaborador vendo o custo de um colega - cada pessoa vê só o próprio custo.
 - Economia dos 200 colaboradores como resultado medido - depende de um uso por pessoa que não existe. O simulador mostra um cenário, com a premissa à vista.
@@ -112,15 +122,25 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 | State | What should happen | Person sees |
 |---|---|---|
 | Alguém abre o produto | Entra com e-mail e senha. | A tela de entrada. |
+| Alguém clica em "Entrar com SSO", "Entrar com Google" ou "Esqueci minha senha" | Nada acontece. Nada conecta e nenhum e-mail é enviado. | Os três botões na tela de entrada, sem ação. |
 | E-mail ou senha errados, ou pessoa desativada | Não entra. | Que o e-mail ou a senha não conferem. |
-| Na demonstração, quem está dentro troca de pessoa | Passa a ser outra pessoa do elenco, sem digitar a senha de novo. | A lista do elenco, com o perfil e o setor de cada pessoa, e depois a tela inicial da pessoa escolhida. |
+| Na demonstração, quem entrou como administrador troca de pessoa | Passa a ser outra pessoa do elenco, sem digitar a senha de novo. O atalho continua à vista depois da troca, para voltar. | A lista do elenco, com o perfil e o setor de cada pessoa, e depois a tela inicial da pessoa escolhida. |
+| Quem entrou como gestor ou colaborador procura o atalho | Não troca de pessoa. | Nenhum atalho no menu. |
 | Pessoa entra | Abre a tela inicial do perfil dela. | O colaborador vê o limite e os turnos por rota. O gestor vê a reserva, quem passou de 80% e quem está bloqueado. O administrador vê o painel de indicadores. |
 | Administrador cria uma pessoa | A pessoa passa a existir com perfil e setor, sem limite definido. | A pessoa na lista. O gestor do setor a vê para definir o limite. |
+| Pessoa criada ainda não entrou nenhuma vez | Fica marcada até a primeira entrada. A senha é a mesma de antes; nada muda na entrada. | O administrador vê "primeiro acesso pendente" ao lado da pessoa. |
 | Administrador desativa uma pessoa | Ela não entra mais. O limite dela volta para a reserva do setor. Os turnos dela continuam no registro e no custo do mês. | A pessoa marcada como desativada. |
+| Administrador muda uma pessoa de setor | O limite e o bônus dela voltam para a reserva do setor antigo. Ela chega ao setor novo sem limite definido. O consumo do mês acompanha a pessoa. Os turnos já gravados continuam no registro e no custo do setor antigo. | A pessoa no setor novo, sem limite definido. O gestor de lá a vê para definir o limite. |
+| Pessoa que mudou de setor abre uma conversa antiga | Lê os turnos e não pergunta mais nela. Conversa nova nasce no setor novo. | A conversa só para leitura, com o aviso de que ela é do setor anterior e o caminho para começar uma nova. |
+| Gestor abre as conversas de quem veio de outro setor | Lê só as conversas que nasceram no setor dele. As que nasceram no setor antigo continuam com o gestor de lá. | Só as conversas novas da pessoa. |
+| Administrador muda um gestor para colaborador | Ela fica no setor, com o limite e as conversas, e perde a leitura da equipe e a distribuição de limite. O setor fica sem gestor até outro ser nomeado, e os limites já dados continuam valendo. | A pessoa como colaborador. |
+| Administrador muda um colaborador para gestor | Só acontece se o setor não tiver gestor. Há um gestor por setor. | A pessoa como gestor, ou a recusa com o nome de quem já é gestor do setor. |
+| Administrador muda alguém para administrador | A pessoa perde o chat e o setor. O limite dela volta para a reserva. Os turnos continuam no registro e no custo do mês. As conversas dela continuam com o gestor do setor em que nasceram. | A pessoa como administrador, sem setor. |
+| Administrador muda um administrador para gestor ou colaborador | A pessoa recebe um setor e chega sem limite definido. O último administrador ativo não muda de perfil. | A pessoa no setor, sem limite definido, ou a recusa quando ela é o último administrador. |
 | Administrador abre o painel de indicadores | Cada indicador mostra baseline, meta e valor medido. | Um cartão por indicador, e quantos turnos com CPF ou CNPJ formatado ficaram na máquina. |
 | Indicador ainda sem valor medido | Não mostra número inventado. | "Ainda não medido." |
 | Administrador abre o simulador de retorno | Informa pessoas, preço da licença e perguntas por pessoa por dia. O custo por turno é o medido no conjunto. | O custo pago por uso contra o das licenças, o ponto de empate e o aviso de que é simulação, sem custo de máquina e sem PDF longo na medição. |
-| Administrador abre a tela de modelos | Só leitura. | Os três modelos, a rota de cada um e o preço. |
+| Administrador abre a tela de modelos | Só leitura. "Trocar modelo" e "Modelo por pessoa" não fazem nada. | Os três modelos, a rota de cada um e o preço, e os dois controles marcados "Em breve". |
 | Pessoa pesquisa um texto | Procura só nas próprias conversas. | As conversas em que o texto aparece, ou "nada encontrado". |
 | Qualquer pessoa abre "Como funciona" | Mostra a jornada de uma mensagem. | O diagrama e a frase de segurança. |
 | Pessoa abre "Skills corporativas" ou "MCP corporativo" | Nada funciona ali. | Uma tela estática marcada "Em breve". |
@@ -154,6 +174,12 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 | Administrador abre a página de uso | Vê a empresa toda. | Por setor e no total da empresa: os mesmos números, com o total sem teto. O registro de todos os turnos. |
 | Uma cotação do dólar foi informada | Todo custo mostrado em dólar aparece também em real, calculado por essa cotação. | O valor em real com a palavra "estimado" e a cotação usada. |
 | Nenhuma cotação foi informada | O custo aparece só em dólar. Nenhum valor em real é inventado. | Só o dólar. |
+| Pessoa escolhe o período em "Uso" | Mostra os tokens e o custo por dia, semana, mês ou ano, por rota, só no alcance dela. | O gráfico do período escolhido. |
+| Administrador escolhe o período em "Indicadores" | Mostra o custo por pessoa e as pessoas ativas ao longo do tempo. | O gráfico do período escolhido. |
+| Período sem nenhum uso | Não mostra número inventado. | O estado vazio, com "nenhum uso neste período". |
+| Pessoa abre o ranking por rota e motivo | Conta os turnos de cada pessoa por rota e por motivo, a partir do registro, só no alcance de quem abre. Nenhum texto de conversa é lido. | A lista de pessoas ordenada, com os turnos por rota e os motivos. O colaborador vê só a própria linha. |
+| Pessoa abre o registro | Acima da tabela, a contagem de eventos por dia no mês escolhido, por tipo, com os mesmos filtros e o mesmo alcance da tabela. | O gráfico e a tabela, sem texto de conversa. |
+| Alguém abre o produto com dados de exemplo | Tudo o que aparece é fictício e está separado do produto medido. | A marca "dados de exemplo" em toda tela. |
 | Setor sem uso no mês | A página mostra o estado vazio, sem número inventado. | Zero e "nenhum uso neste mês". |
 | Um turno é registrado | Ficam quando foi, quem perguntou, o setor, a rota, o motivo numa frase, o modelo que respondeu, os tokens e o custo. O texto não entra. | Motivos como "havia CPF na mensagem", "pedido curto e direto" ou "nenhum dos dois". |
 | A página mostra a economia estimada | Na rota de número, mostra quanto os tokens respondidos na máquina custariam no modelo forte. Na rota simples, mostra a diferença entre o preço do modelo forte e o do barato. Desconta o custo mensal da máquina quando ele vier informado. | O valor com a palavra "estimado", o custo da máquina e o saldo. Sem valor da máquina, "custo da máquina não incluído". |
