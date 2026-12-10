@@ -413,3 +413,42 @@ def test_compose_has_the_example_service_without_data_and_without_the_gateway_ke
 
 def test_the_example_folder_is_ignored_by_git():
     assert "data-exemplo/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+
+# ---------------------------------------------------------------- passe de correção da revisão
+
+
+def _eventos(path) -> int:
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        return con.execute("SELECT COUNT(*) FROM usage_events").fetchone()[0]
+    finally:
+        con.close()
+
+
+def test_reading_a_screen_the_profile_cannot_see_records_no_event(ctx):
+    # Critério 19: no exemplo nada grava no registro, nem a recusa de uma leitura fora do perfil.
+    client, app, _ = ctx
+    antes = _eventos(app.state.store.path)
+    como(client, ADMIN)
+    for url in ("/api/conversas", "/api/inicio", "/api/equipe", "/api/equipe/conversas/1", "/api/conta"):
+        assert client.get(url).status_code in (403, 404), url
+    client.cookies.clear()
+    assert client.post("/api/entrar", json={"email": ADMIN, "senha": "errada"}).status_code == 401
+    assert _eventos(app.state.store.path) == antes
+
+
+def test_the_measured_product_still_records_the_refused_read(tmp_path, monkeypatch):
+    monkeypatch.delenv("SWITCH_EXEMPLO", raising=False)
+    app = _app(tmp_path / "medido.db")
+    client = TestClient(app)
+    antes = _eventos(app.state.store.path)
+    como(client, "admin@empresa.ficticia")
+    client.get("/api/conversas")
+    assert _eventos(app.state.store.path) == antes + 1
+
+
+def test_the_example_service_reads_no_env_file():
+    # Critério 26: a chave do gateway também não pode chegar por um arquivo de ambiente.
+    bloco = "\n".join(_servico("switch-exemplo"))
+    assert "env_file" not in bloco

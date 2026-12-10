@@ -147,6 +147,9 @@ def create_app(
     store.seed_passwords(demo_password())
     app.state.demo = demo_on()
     app.state.exemplo = exemplo
+    if exemplo:
+        # No exemplo o registro não ganha evento (critério 19): nem a recusa de uma leitura fora do perfil.
+        store.add_event = lambda **_: None
     app.state.store = store
     app.state.gateway = gateway
     app.state.api_key = api_key

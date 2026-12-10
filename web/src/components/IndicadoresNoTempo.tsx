@@ -14,6 +14,13 @@ const SEM_USO_PERIODO = "Nenhum uso neste período.";
 const MEDIA = "média de quem usou";
 const MAIS_CARA = "a mais cara";
 const ATIVAS = "pessoas ativas";
+// Os períodos de sempre (porta 9): o seletor fica na tela mesmo quando a primeira série falha.
+const PERIODOS_PADRAO: PeriodoOpcao[] = [
+  { valor: "dia", label: "Dia" },
+  { valor: "semana", label: "Semana" },
+  { valor: "mes", label: "Mês" },
+  { valor: "ano", label: "Ano" },
+];
 
 /** A linha tracejada da meta, com o rótulo "meta" (critério 30). */
 function meta(valor: number, cor: string) {
@@ -34,7 +41,7 @@ function meta(valor: number, cor: string) {
 export function IndicadoresNoTempo({ index }: { index: number }) {
   const c = useChartTheme();
   const [periodo, setPeriodo] = useState<Periodo>("mes");
-  const [periodos, setPeriodos] = useState<PeriodoOpcao[]>([]);
+  const [periodos, setPeriodos] = useState<PeriodoOpcao[]>(PERIODOS_PADRAO);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const pedido = useRef(0);
   const buscar = useCallback(() => {
@@ -85,7 +92,7 @@ export function IndicadoresNoTempo({ index }: { index: number }) {
           {load.kind === "ready" && (
             <BlockBoundary onRetry={buscar}>
               {load.data.vazio ? (
-                <Empty image={<LineChartOutlined style={{ fontSize: 32 }} />} description={SEM_USO_PERIODO} />
+                <Empty image={<LineChartOutlined style={{ fontSize: 32 }} />} styles={{ image: { height: "auto" } }} description={SEM_USO_PERIODO} />
               ) : (
                 <Row gutter={[24, 24]}>
                   <Col xs={24} lg={14}>

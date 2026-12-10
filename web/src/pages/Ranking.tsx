@@ -1,5 +1,5 @@
 import { MessageOutlined, ReloadOutlined, TrophyOutlined } from "@ant-design/icons";
-import { Avatar, Badge, Button, Card, Empty, Flex, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
+import { Avatar, Badge, Button, Card, Empty, Flex, Grid, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, ranking, type LinhaRanking, type Ranking as RankingData, type Rota, type Sessao } from "@/api";
 import { Ajuda } from "@/components/Ajuda";
@@ -82,6 +82,8 @@ function Motivos({ linha }: { linha: LinhaRanking }) {
 
 function Lista({ data }: { data: RankingData }) {
   const { token } = theme.useToken();
+  // No celular a página já rola: a lista não abre uma segunda rolagem dentro dela.
+  const largo = Grid.useBreakpoint().md;
   const columns: TableColumnsType<LinhaRanking> = [
     {
       key: "posicao",
@@ -104,7 +106,7 @@ function Lista({ data }: { data: RankingData }) {
         <Flex align="center" gap={10} style={{ minWidth: 0 }}>
           <Avatar style={{ flexShrink: 0, background: token.colorFillSecondary, color: token.colorText, fontWeight: 600 }}>{iniciais(l.pessoa.nome)}</Avatar>
           <Flex vertical style={{ minWidth: 0 }}>
-            <Typography.Text strong ellipsis>
+            <Typography.Text strong ellipsis={largo ? true : undefined}>
               {l.pessoa.nome}
             </Typography.Text>
             <Typography.Text type="secondary" style={{ fontSize: 12 }} ellipsis>
@@ -135,7 +137,7 @@ function Lista({ data }: { data: RankingData }) {
       dataSource={data.linhas}
       pagination={false}
       size="middle"
-      scroll={data.linhas.length > LINHAS_VISIVEIS ? { y: LINHAS_VISIVEIS * ALTURA_LINHA } : undefined}
+      scroll={largo && data.linhas.length > LINHAS_VISIVEIS ? { y: LINHAS_VISIVEIS * ALTURA_LINHA } : undefined}
       expandable={{
         expandedRowRender: (l) => (
           <Flex vertical gap={12}>

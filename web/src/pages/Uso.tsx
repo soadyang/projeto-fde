@@ -563,6 +563,13 @@ type SerieLoad = { kind: "loading" } | { kind: "error"; message: string } | { ki
 type Medida = "tokens" | "custo";
 const ALTURA_SERIE = 280;
 const SEM_USO_PERIODO = "Nenhum uso neste período.";
+// Os períodos de sempre (porta 9): o seletor fica na tela mesmo quando a primeira série falha.
+const PERIODOS_PADRAO: PeriodoOpcao[] = [
+  { valor: "dia", label: "Dia" },
+  { valor: "semana", label: "Semana" },
+  { valor: "mes", label: "Mês" },
+  { valor: "ano", label: "Ano" },
+];
 
 /** "Uso no tempo" (critérios 6 a 11): pede a própria série e falha só no próprio bloco. A janela e a soma vêm do `switch`. */
 function UsoNoTempo({ mes, index }: { mes: string; index: number }) {
@@ -570,7 +577,7 @@ function UsoNoTempo({ mes, index }: { mes: string; index: number }) {
   const [periodo, setPeriodo] = useState<Periodo>("dia");
   const [medida, setMedida] = useState<Medida>("tokens");
   const [load, setLoad] = useState<SerieLoad>({ kind: "loading" });
-  const [periodos, setPeriodos] = useState<PeriodoOpcao[]>([]);
+  const [periodos, setPeriodos] = useState<PeriodoOpcao[]>(PERIODOS_PADRAO);
   const pedido = useRef(0);
   const buscar = useCallback(() => {
     const meu = ++pedido.current;
@@ -612,7 +619,7 @@ function UsoNoTempo({ mes, index }: { mes: string; index: number }) {
           {load.kind === "ready" && (
             <BlockBoundary onRetry={buscar}>
               {load.data.vazio ? (
-                <Empty image={<BarChartOutlined style={{ fontSize: 32 }} />} description={SEM_USO_PERIODO} />
+                <Empty image={<BarChartOutlined style={{ fontSize: 32 }} />} styles={{ image: { height: "auto" } }} description={SEM_USO_PERIODO} />
               ) : (
                 <Grafico
                   tipo="coluna"
@@ -624,6 +631,7 @@ function UsoNoTempo({ mes, index }: { mes: string; index: number }) {
                   series={(["numero", "simples", "forte"] as const).map((rota) => ({ valor: load.data.pontos.find((p) => p.rota === rota)?.rota_nome ?? rota, cor: c.rotas[rota] }))}
                   altura={ALTURA_SERIE}
                   resumo={medida === "tokens" ? load.data.resumo_tokens : load.data.resumo_custo}
+                  yNome={medida === "custo" ? (load.data.medida_custo === "brl" ? "R$" : "US$") : undefined}
                   focaveis={load.data.pontos.filter((p) => p.turnos > 0)}
                   dica={{
                     titulo: (d) => String(d.rotulo),

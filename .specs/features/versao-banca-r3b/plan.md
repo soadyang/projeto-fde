@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
 **Settled mid-build:** none
-**Review:**
-**Fix pass:**
+**Review:** sent at cd034be
+**Fix pass:** done - (1) no exemplo, `add_event` não grava: a leitura fora do perfil e a entrada recusada deixam de virar evento no banco de exemplo, com teste que reproduzia o achado e um que confirma o medido intacto; (5) teste de que o serviço `switch-exemplo` não lê `env_file`; (6) vazio de "Uso no tempo" e de "No tempo" sem o vão; (7) o seletor de período fica na tela quando a primeira série falha; (9) no celular o ranking não abre rolagem própria e o nome quebra linha; (12) eixo do custo em "Uso no tempo" com R$ ou US$. Ficaram, com o motivo no `review.md`, "Para o STATE": 2 e 4 (decisão do autor), 3 (espera o rebase), 8, 10, 11, 13 e 14
 
 Plano de 10/12/2026, sessão do Fable 5.2 (AD-004). É a segunda das três rodadas da R3 (a tabela "Ordem" e as respostas do autor estão em `.specs/features/versao-banca-r3/plan.md`). Constrói-se depois da R3a. O build, a revisão por subagente novo e o passe de correção rodam no Opus 5.5.
 
