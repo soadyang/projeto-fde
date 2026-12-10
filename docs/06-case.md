@@ -4,7 +4,7 @@ Autor: Yang Oliveira. Versão de 10/12/2026, fechada com a tag de 12/12/2026. A 
 
 ## 1. Business case
 
-Uma empresa de 200 colaboradores paga licença individual de chat de IA a R$ 113 a 170 (US$ 20 a 30) por pessoa no mês, de R$ 22.678,40 a R$ 34.017,60 (US$ 4.000 a 6.000) por mês, sem saber quanto cada setor usa. O valor por pessoa aparece em real inteiro, como na tela do app; o total é 200 vezes o preço em dólar na cotação, sem arredondar (200 × R$ 113,392 = R$ 22.678,40). O produto troca essas licenças por um chat interno pago por uso, instalado na infraestrutura da empresa, cobrado em implantação de R$ 34.017,60 (US$ 6.000) uma vez e sustentação de R$ 2.267,84 (US$ 400) por mês. No cenário base, com 60% de adoção, a troca devolve R$ 39.449,53 (US$ 6.958,08) líquidos em 12 meses, ROI de 50,5%, e a implantação se paga no 6º mês ([relatório de impacto](05-relatorio-de-impacto.md)).
+Uma empresa de 200 colaboradores paga licença individual de chat de IA a R$ 113 a 170 (US$ 20 a 30) por pessoa no mês, de R$ 22.678,40 a R$ 34.017,60 (US$ 4.000 a 6.000) por mês, sem saber quanto cada setor usa. O valor por pessoa aparece em real inteiro, como na tela do app; o total é 200 vezes o preço em dólar convertido pela cotação, sem arredondar (200 × R$ 113,392 = R$ 22.678,40 e 200 × R$ 170,088 = R$ 34.017,60). O produto troca essas licenças por um chat interno pago por uso, instalado na infraestrutura da empresa, cobrado em implantação de R$ 34.017,60 (US$ 6.000) uma vez e sustentação de R$ 2.267,84 (US$ 400) por mês. No cenário base, com 60% de adoção, a troca devolve R$ 39.449,53 (US$ 6.958,08) líquidos em 12 meses, ROI de 50,5%, e a implantação se paga no 6º mês ([relatório de impacto](05-relatorio-de-impacto.md)).
 
 ## 2. Desafio
 

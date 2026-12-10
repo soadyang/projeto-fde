@@ -10,7 +10,7 @@ A empresa, as pessoas e os dados são fictícios. Os valores em real usam a cota
 
 ## Dor e problema
 
-A empresa fictícia tem 200 colaboradores e paga licença individual de chat de IA a R$ 113 a 170 (US$ 20 a 30) por pessoa no mês: de R$ 22.678,40 a R$ 34.017,60 (US$ 4.000 a 6.000) por mês, use a pessoa muito ou nada. O valor por pessoa aparece em real inteiro, como na tela do app; o total é 200 vezes o preço em dólar na cotação, sem arredondar (200 × R$ 113,392 = R$ 22.678,40). Quem paga não sabe quanto cada setor usa, não tem como pôr teto, e uma pergunta com CPF ou CNPJ de cliente sai para o fornecedor como qualquer outra. O dono do problema é o Administrador da empresa, o papel que responde pelo custo de TI e pelo dado de cliente.
+A empresa fictícia tem 200 colaboradores e paga licença individual de chat de IA a R$ 113 a 170 (US$ 20 a 30) por pessoa no mês: de R$ 22.678,40 a R$ 34.017,60 (US$ 4.000 a 6.000) por mês, use a pessoa muito ou nada. O valor por pessoa aparece em real inteiro, como na tela do app; o total é 200 vezes o preço em dólar convertido pela cotação, sem arredondar (200 × R$ 113,392 = R$ 22.678,40 e 200 × R$ 170,088 = R$ 34.017,60). Quem paga não sabe quanto cada setor usa, não tem como pôr teto, e uma pergunta com CPF ou CNPJ de cliente sai para o fornecedor como qualquer outra. O dono do problema é o Administrador da empresa, o papel que responde pelo custo de TI e pelo dado de cliente.
 
 ## O que resolve e o que não resolve
 
