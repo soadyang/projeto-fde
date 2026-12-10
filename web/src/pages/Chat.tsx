@@ -449,7 +449,7 @@ export function Chat() {
 
   const titulo = ativa !== null && lista.kind === "ready" ? (lista.data.find((item) => item.id === ativa)?.titulo ?? "Nova conversa") : "Nova conversa";
   const semConversas = lista.kind === "ready" && lista.data.length === 0;
-  const altura = mobile ? "calc(100dvh - 64px - 52px - var(--faixa-exemplo, 0px))" : "calc(100dvh - 64px - 64px - var(--faixa-exemplo, 0px))";
+  const altura = mobile ? "calc(100dvh - 64px - 52px - var(--faixa-exemplo, 0px) - var(--faixa-troca, 0px))" : "calc(100dvh - 64px - 64px - var(--faixa-exemplo, 0px) - var(--faixa-troca, 0px))";
   const buscaView: Busca = {
     texto: busca,
     pesquisa,

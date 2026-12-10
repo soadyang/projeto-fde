@@ -69,9 +69,22 @@ const larguraGuardada = () => {
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 
 // Critérios 41 e 42: enquanto o administrador vê outra pessoa, a faixa diz quem entrou e devolve a sessão a ele.
+// A altura dela vai para `--faixa-troca`, que o chat desconta da altura dele, como faz com a do exemplo.
 function FaixaQuemEntrou({ entrou, vendo, onSwap }: { entrou: { nome: string; email: string }; vendo: string; onSwap: (sessao: Sessao) => void }) {
   const [voltando, setVoltando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty("--faixa-troca", `${ref.current?.offsetHeight ?? 0}px`);
+    medir();
+    const observador = new ResizeObserver(medir);
+    if (ref.current) observador.observe(ref.current);
+    return () => {
+      observador.disconnect();
+      raiz.style.removeProperty("--faixa-troca");
+    };
+  }, []);
   const voltar = async () => {
     setVoltando(true);
     setErro(null);
@@ -83,6 +96,7 @@ function FaixaQuemEntrou({ entrou, vendo, onSwap }: { entrou: { nome: string; em
     }
   };
   return (
+    <div ref={ref}>
     <Alert
       banner
       type="info"
@@ -96,6 +110,7 @@ function FaixaQuemEntrou({ entrou, vendo, onSwap }: { entrou: { nome: string; em
         </Button>
       }
     />
+    </div>
   );
 }
 
