@@ -656,7 +656,14 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     """
-                    SELECT id, title, updated_at FROM conversations
+                    SELECT id, title, updated_at,
+                           (SELECT COALESCE(SUM(e.total_tokens), 0)
+                              FROM turns t JOIN usage_events e ON e.id = t.usage_event_id
+                             WHERE t.conversation_id = conversations.id) AS tokens_total,
+                           (SELECT t.question FROM turns t
+                             WHERE t.conversation_id = conversations.id
+                             ORDER BY t.id LIMIT 1) AS first_question
+                    FROM conversations
                     WHERE user_id = ?
                       AND EXISTS (SELECT 1 FROM turns WHERE turns.conversation_id = conversations.id)
                     ORDER BY updated_at DESC, id DESC

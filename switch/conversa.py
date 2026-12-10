@@ -8,7 +8,7 @@ from switch.gateway import GatewayError
 from switch.jornada import NOTA_LIMITE, dica_do_motivo
 from switch.limits import WARNING, faixa, forte_block, percent
 from switch.pricing import cost_usd
-from switch.usage import format_usd, own_month, rate_info, tokens_label, with_brl
+from switch.usage import _mil, format_usd, own_month, rate_info, tokens_label, with_brl
 
 ADMIN_DENIED = "O administrador não pergunta no chat."
 NOT_YOURS = "Esta conversa não é sua."
@@ -78,6 +78,28 @@ def present_conversation(row: dict) -> dict:
     return {"id": row["id"], "titulo": row["title"], "atualizada_em": row["updated_at"]}
 
 
+PREVIA_MAX = 140
+
+
+def present_historico(row: dict) -> dict:
+    """Uma conversa do histórico do chat (critérios 68 e 70): o total de tokens dos turnos e a prévia,
+    os primeiros 140 caracteres da primeira pergunta. A data e a hora ficam com a tela, no fuso de quem lê."""
+    total = int(row.get("tokens_total") or 0)
+    return {
+        **present_conversation(row),
+        "tokens_total": total,
+        "tokens_total_label": f"{_mil(total)} tokens",
+        "previa": (row.get("first_question") or "")[:PREVIA_MAX],
+    }
+
+
+def esta_conversa(turns: list[dict]) -> str:
+    """A linha abaixo do campo de pergunta (critério 69): entrada e saída somadas dos turnos da conversa."""
+    entrada = sum(int(turn.get("prompt_tokens") or 0) for turn in turns)
+    saida = sum(int(turn.get("completion_tokens") or 0) for turn in turns)
+    return f"Esta conversa: entrada {_mil(entrada)} · saída {_mil(saida)} tokens"
+
+
 def account_view(store, user: dict, rate) -> dict:
     """A conta da pessoa no mês: total na rota forte contra o limite, e o total em todas as rotas.
 
@@ -135,11 +157,20 @@ def turn_lines(*, store, gateway, user, conversation_id, question, attachment, d
     except (GatewayError, sqlite3.Error):
         yield _line({"tipo": "erro", "detalhe": GATEWAY_FAILURE})
         return
+    turns = store.turns(conversation_id)
     yield _line(
         {
             "tipo": "resposta",
             "turno": present_turn(row, rate),
-            "conversa": present_conversation(store.conversation(conversation_id)),
+            # O item do histórico sobe com o total e a prévia já somados (critérios 68 e 70).
+            "conversa": present_historico(
+                {
+                    **store.conversation(conversation_id),
+                    "tokens_total": sum(int(turn.get("total_tokens") or 0) for turn in turns),
+                    "first_question": turns[0]["question"] if turns else "",
+                }
+            ),
+            "esta_conversa": esta_conversa(turns),
             "conta": account_view(store, user, rate),
             "cotacao": rate_info(rate),
         }

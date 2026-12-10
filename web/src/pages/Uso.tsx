@@ -1,7 +1,7 @@
 import { BarChartOutlined, FundOutlined, ReloadOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Table, Tag, Typography, theme } from "antd";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type MesOpcao, type ModeloUso, type Perfil, type PessoaUso, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
+import { api, ApiError, isProprio, type Cotacao, type Economia, type Custo, type Faixa, type MesOpcao, type ModeloUso, type Perfil, type PessoaUso, type Rota, type SetorUso, type Turnos, type Uso as UsoData, type UsoEquipe, type UsoProprio } from "@/api";
 import { moeda } from "@/components/Moeda";
 import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { MarcaDesativada } from "@/components/Desativada";
@@ -10,6 +10,7 @@ import { useThemeState } from "@/theme/theme-context";
 import { tint } from "@/theme/accents";
 import { Ajuda } from "@/components/Ajuda";
 import { MesSelect } from "@/components/Mes";
+import { ROTA } from "@/components/Turno";
 
 const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
@@ -110,15 +111,25 @@ export function Dinheiro({ custo, cotacao, onAccent }: { custo: Custo; cotacao: 
   );
 }
 
+const NOME_ROTA: Record<Rota, string> = { numero: "número", simples: "simples", forte: "forte" };
+
+// Os turnos por rota com o ícone e a cor de cada rota, os mesmos do chat (critério 72): a forte em amarelo.
 function Rotas({ turns, onAccent }: { turns: Turnos; onAccent?: boolean }) {
   const { token } = theme.useToken();
-  // No cartão amarelo a pílula é tinta de on-accent com texto on-accent (DESIGN.md, KPI).
-  const style = { margin: 0, borderRadius: 999, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) };
+  const base = { margin: 0, borderRadius: 999, fontWeight: 600 };
+  // No cartão amarelo a pílula é tinta de on-accent com texto on-accent (DESIGN.md, KPI); a forte inverte,
+  // amarelo sobre preto, porque amarelo sobre amarelo some.
+  const estilo = (rota: Rota) =>
+    rota === "forte"
+      ? { ...base, ...(onAccent ? { background: token.colorTextLightSolid, color: token.colorPrimary } : { background: token.colorPrimary, color: token.colorTextLightSolid }) }
+      : { ...base, ...(onAccent ? { background: tint(token.colorTextLightSolid, 0.12), color: token.colorTextLightSolid } : null) };
   return (
     <Flex gap={8} wrap>
-      <Tag variant="filled" className="tabular" style={style}>número {turns.numero}</Tag>
-      <Tag variant="filled" className="tabular" style={style}>simples {turns.simples}</Tag>
-      <Tag variant="filled" className="tabular" style={style}>forte {turns.forte}</Tag>
+      {(["numero", "simples", "forte"] as const).map((rota) => (
+        <Tag key={rota} variant="filled" className="tabular" icon={ROTA[rota].icon} style={estilo(rota)}>
+          {NOME_ROTA[rota]} {turns[rota]}
+        </Tag>
+      ))}
     </Flex>
   );
 }

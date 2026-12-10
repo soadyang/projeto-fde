@@ -32,7 +32,7 @@ const SEARCH_PAUSE_MS = 300;
 const ONDE: Record<OndePesquisa, string> = { pergunta: "Sua pergunta", anexo: "Anexo", resposta: "Resposta", titulo: "Título" };
 
 type Load<T> = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: T };
-type Aberta = { turnos: Turno[]; cotacao: Cotacao };
+type Aberta = { turnos: Turno[]; cotacao: Cotacao; esta_conversa?: string };
 type Anexo = { anexo_id: number; nome: string };
 type Pendente = { pergunta: string; anexo: string | null; rota: LinhaRota | null };
 type Falha = { pergunta: string; anexo: Anexo | null; detalhe: string };
@@ -96,25 +96,29 @@ function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load
                 <AnimatePresence initial={false}>
                   {load.data.map((item) => (
                     <motion.div key={item.id} layout="position" role="listitem" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <Button
-                        block
-                        type="text"
-                        variant={item.id === ativa ? "filled" : "text"}
-                        color="default"
-                        aria-current={item.id === ativa ? "true" : undefined}
-                        disabled={ocupado}
-                        onClick={() => onAbrir(item.id)}
-                        style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
-                      >
-                        <Flex vertical style={{ minWidth: 0, width: "100%" }}>
-                          <Typography.Text strong={item.id === ativa} ellipsis>
-                            {item.titulo}
-                          </Typography.Text>
-                          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                            {when(item.atualizada_em)}
-                          </Typography.Text>
-                        </Flex>
-                      </Button>
+                      {/* A prévia vem pronta da API (critérios 68 e 71); a dica abre no mouse e no foco. */}
+                      <Tooltip title={item.previa || undefined} trigger={["hover", "focus"]} placement="bottomLeft" mouseEnterDelay={0.4}>
+                        <Button
+                          block
+                          type="text"
+                          variant={item.id === ativa ? "filled" : "text"}
+                          color="default"
+                          aria-current={item.id === ativa ? "true" : undefined}
+                          disabled={ocupado}
+                          onClick={() => onAbrir(item.id)}
+                          style={{ height: "auto", padding: "8px 12px", justifyContent: "flex-start", textAlign: "left" }}
+                        >
+                          <Flex vertical style={{ minWidth: 0, width: "100%" }}>
+                            <Typography.Text strong={item.id === ativa} ellipsis>
+                              {item.titulo}
+                            </Typography.Text>
+                            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                              {diaHora(item.atualizada_em)}
+                              {item.tokens_total_label && ` · ${item.tokens_total_label}`}
+                            </Typography.Text>
+                          </Flex>
+                        </Button>
+                      </Tooltip>
                     </motion.div>
                   ))}
                 </AnimatePresence>
@@ -125,6 +129,13 @@ function Lista({ load, ativa, ocupado, busca, onAbrir, onNova, onRetry }: { load
       </div>
     </Flex>
   );
+}
+
+/** Dia da semana abreviado, data e hora no fuso de quem lê (critério 70): "qua, 09/12, 10:44". */
+function diaHora(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}, ${when(iso)}`;
 }
 
 // ---------------------------------------------------------------- resultados da pesquisa
@@ -301,7 +312,7 @@ export function Chat() {
     setAberta({ kind: "loading" });
     api
       .conversa(id)
-      .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao } }))
+      .then((data) => meu === pedido.current && setAberta({ kind: "ready", data: { turnos: data.turnos, cotacao: data.cotacao, esta_conversa: data.esta_conversa } }))
       .catch((failure: unknown) => meu === pedido.current && setAberta({ kind: "error", message: errorText(failure) }));
   }, [ativa, aberta.kind]);
 
@@ -371,7 +382,7 @@ export function Chat() {
     try {
       const id = await garantir();
       const feito = await api.perguntar(id, texto, comAnexo?.anexo_id ?? null, (rota) => setPendente((atual) => (atual ? { ...atual, rota } : atual)));
-      setAberta((atual) => (atual.kind === "ready" ? { kind: "ready", data: { turnos: [...atual.data.turnos, feito.turno], cotacao: feito.cotacao } } : atual));
+      setAberta((atual) => (atual.kind === "ready" ? { kind: "ready", data: { turnos: [...atual.data.turnos, feito.turno], cotacao: feito.cotacao, esta_conversa: feito.esta_conversa } } : atual));
       subir(feito.conversa);
       // A barra muda com a conta que veio na linha 2, sem outro pedido (critérios 48 e 49).
       setConta({ kind: "ready", conta: feito.conta, cotacao: feito.cotacao });
@@ -582,6 +593,11 @@ export function Chat() {
                 {!mobile && "Enviar"}
               </Button>
             </Flex>
+            {aberta.kind === "ready" && aberta.data.esta_conversa && (
+              <Typography.Text type="secondary" style={{ fontSize: 12 }} aria-live="polite">
+                {aberta.data.esta_conversa}
+              </Typography.Text>
+            )}
           </Flex>
         </div>
       </Card>

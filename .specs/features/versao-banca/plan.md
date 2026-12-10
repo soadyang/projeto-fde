@@ -186,8 +186,8 @@ New: nothing - read only. Nenhuma tabela, coluna ou índice novo; as consultas n
 | `GET /api/inicio` | nada novo | acrescenta `faixa` em cada pessoa com limite e no bloco do próprio limite | `200`, `401` | quem tem sessão |
 | `GET /api/uso` | nada novo | acrescenta `faixa` em `person` e em cada linha de pessoa; `meses` (os 12 meses até o corrente, `{valor, label}`) e `mes_titulo` ("Dezembro de 2026, mês corrente" ou "Novembro de 2026"), acrescentados no build da S11 para o critério 66 não montar data no front | `200`, `401`, `422` | quem tem sessão, no próprio alcance |
 | `GET /api/registros` | acrescenta `pessoa` e `modelo`, opcionais | acrescenta `motivo_dica` em cada evento de turno; `pessoa` e `modelo` em uso, `meses` e `mes_titulo` como em `GET /api/uso` (build da S11); `empty` continua sendo do mês no alcance, antes da busca | `200`, `401`, `422` | quem tem sessão, no próprio alcance; o colaborador que manda `pessoa` de outra pessoa recebe a lista vazia |
-| `GET /api/conversas` | nada novo | acrescenta `tokens_total` e `previa` em cada conversa | `200`, `401`, `403` | colaborador e gestor, só as próprias; o administrador recebe 403 como hoje |
-| `GET /api/conversas/{id}` | nada novo | acrescenta `motivo_dica` e `tokens_label` ("entrada 1.160 · saída 2.416 · total 3.576", acrescentado no build da S6) em cada turno, também na linha 2 do envio | `200`, `401`, `404` | a dona da conversa; outra pessoa recebe a recusa de hoje |
+| `GET /api/conversas` | nada novo | acrescenta `tokens_total` e `previa` em cada conversa; `tokens_total_label` ("3.576 tokens") e, na linha 2 do envio, a `conversa` com os mesmos campos (build da S12) | `200`, `401`, `403` | colaborador e gestor, só as próprias; o administrador recebe 403 como hoje |
+| `GET /api/conversas/{id}` | nada novo | acrescenta `motivo_dica` e `tokens_label` ("entrada 1.160 · saída 2.416 · total 3.576", acrescentado no build da S6) em cada turno, também na linha 2 do envio; `esta_conversa` na conversa e na linha 2 (build da S12) | `200`, `401`, `404` | a dona da conversa; outra pessoa recebe a recusa de hoje |
 | `GET /api/como-funciona` | nada novo | acrescenta `ajuda` | `200`, `401` | quem tem sessão |
 | `GET /api/equipe` | acrescenta `pessoa`, opcional: trecho do nome ou do e-mail, sem diferenciar maiúsculas (acrescentado no build da S10, para a busca do critério 59 rodar no `switch`, como a do registro) | acrescenta `conversas_label` em cada pessoa ("nenhuma conversa", "1 conversa", "3 conversas"), para a tela não contar; `vazio` continua sendo da equipe inteira | `200`, `401`, `403` | o gestor, só o próprio setor |
 
@@ -466,6 +466,7 @@ Componentes e props, conferidos em 09/12/2026 nos tipos instalados de `web/node_
 | `Tabs`: `items`, `activeKey`, `onChange` | `tabs/index.d.ts:68`; `@rc-component/tabs/es/Tabs.d.ts:12-23` |
 | `Tooltip`: `title`, `placement` | `tooltip/index.d.ts:60,85`; já em uso em `web/src/components/Turno.tsx:39` |
 | `Tooltip`: `open`, `onOpenChange` (S9) e `trigger` | `tooltip/index.d.ts:37,39`; `trigger` vem de `@rc-component/tooltip/lib/Tooltip.d.ts:10` por `tooltip/index.d.ts:33`; conferidos em 10/12/2026 |
+| `Tooltip`: `mouseEnterDelay` (S12, prévia do histórico) | `@rc-component/tooltip/lib/Tooltip.d.ts:4` (`Pick<TriggerProps, … 'mouseEnterDelay' …>`) por `tooltip/index.d.ts:33`; conferido em 10/12/2026 |
 | `Popover`: `title`, `content` | `popover/index.d.ts:18-19` |
 | `Drawer`: `title`, `size`, `onClose` | `drawer/DrawerPanel.d.ts:46,49,61`; `open` já em uso em `web/src/components/CastDrawer.tsx` |
 | `Tag`: `color`, `variant`, `icon` | `tag/index.d.ts:29-30`; já em uso em `web/src/pages/Inicio.tsx:203-207` |

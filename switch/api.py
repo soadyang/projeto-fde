@@ -19,7 +19,9 @@ from switch.conversa import (
     NOT_FOUND,
     NOT_YOURS,
     account_view,
+    esta_conversa,
     present_conversation,
+    present_historico,
     present_turn,
     turn_lines,
 )
@@ -260,7 +262,7 @@ def create_app(
     def listar_conversas(request: Request):
         viewer = _chatter(request)
         rows = request.app.state.store.conversations(viewer["id"])
-        return {"conversas": [present_conversation(row) for row in rows], "aviso": notice(viewer["role"])}
+        return {"conversas": [present_historico(row) for row in rows], "aviso": notice(viewer["role"])}
 
     @app.post("/api/conversas", status_code=201)
     def criar_conversa(request: Request):
@@ -277,6 +279,7 @@ def create_app(
         return {
             **present_conversation(row),
             "turnos": [present_turn(turn, rate) for turn in turns],
+            "esta_conversa": esta_conversa(turns),
             "cotacao": rate_info(rate),
         }
 

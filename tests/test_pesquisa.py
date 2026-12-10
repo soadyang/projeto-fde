@@ -361,7 +361,9 @@ def test_result_fields_match_the_conversation_list(world):
     conv, _ = _conversa(client, db, ANA, [("Qual o prazo da rescisão?", "Dez dias.")])
     item = _pesquisa(client, ANA, "rescisao")["resultados"][0]
     listed = como(client, ANA).get("/api/conversas").json()["conversas"][0]
-    assert {k: item[k] for k in ("id", "titulo", "atualizada_em")} == listed
+    # A lista ganhou `tokens_total`, `tokens_total_label` e `previa` com o critério 68 do plano `versao-banca`;
+    # os três campos em comum continuam iguais.
+    assert {k: item[k] for k in ("id", "titulo", "atualizada_em")} == {k: listed[k] for k in ("id", "titulo", "atualizada_em")}
     assert set(item) == {"id", "titulo", "atualizada_em", "turnos_com_texto", "trecho"}
     assert set(item["trecho"]) == {"turno_id", "onde", "antes", "achado", "depois"}
 

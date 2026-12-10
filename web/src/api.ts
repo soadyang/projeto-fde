@@ -403,7 +403,7 @@ export type Indicadores = {
   cotacao: Cotacao;
 };
 
-export type Conversa = { id: number; titulo: string; atualizada_em: string };
+export type Conversa = { id: number; titulo: string; atualizada_em: string; tokens_total?: number; tokens_total_label?: string; previa?: string };
 
 /** De onde saiu o trecho de um resultado da pesquisa (porta 1 do plano `pesquisa`). */
 export type OndePesquisa = "pergunta" | "anexo" | "resposta" | "titulo";
@@ -428,7 +428,7 @@ export type Turno = Custo & {
   tokens_label: string;
 };
 
-export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao };
+export type ConversaAberta = Conversa & { turnos: Turno[]; cotacao: Cotacao; esta_conversa?: string };
 
 /** Um colaborador do setor do gestor e as conversas dele com turno (porta 1 da leitura). */
 /** A desativada só vem se tem conversa (P4 do cadastro). */
@@ -498,7 +498,7 @@ export type SetorInicio = {
 
 export type LinhaRota = { tipo: "rota"; rota: Rota; motivo: string; modelo: string };
 
-export type Respondido = { turno: Turno; conversa: Conversa; conta: Conta; cotacao: Cotacao };
+export type Respondido = { turno: Turno; conversa: Conversa; conta: Conta; cotacao: Cotacao; esta_conversa: string };
 
 /** O modelo falhou depois da linha da rota (critério 41): nada foi gravado. */
 export class ModelError extends Error {}
