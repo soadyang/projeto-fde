@@ -8,5 +8,5 @@ Caminho curto do spec-lean: um arquivo, sem porta sem volta, sem `plan.md`. Sem 
 
 Correção: a linha da pessoa passa a quebrar (`wrap` do `Flex`, confirmado em `web/node_modules/antd/es/flex/interface.d.ts:10`, antd 6.7.0). Quando o nome e o valor não cabem juntos, o valor desce para a linha de baixo, alinhado à direita (`marginLeft: "auto"`, `textAlign: "right"`). Quando cabem, a linha fica como antes.
 
-**Review:** sent at the commit "Indicadores: nomes inteiros na lista do custo por pessoa em 390 px"
-**Fix pass:** pending
+**Review:** sent at 61863d0; aprovado, um achado baixo e opcional, em `review.md`
+**Fix pass:** done - nada a corrigir. O achado opcional (em 768 px só a linha com a tag "mais cara" quebra, e a coluna de valores fica irregular) fica para o autor.
