@@ -20,6 +20,11 @@ NOTA = (
     "Fica fixo desde a instalação: o switch não consulta o fornecedor. "
     "Esta tela é só de leitura."
 )
+# Porta 8 da R3a: os dois controles que a tela mostra desligados, na ordem em que aparecem.
+CONTROLES = (
+    {"rotulo": "Trocar modelo", "marca": "Em breve"},
+    {"rotulo": "Modelo por pessoa", "marca": "Em breve"},
+)
 RESPONDE = {
     "maquina": "Responde na máquina, e o texto não sai da empresa.",
     "fora": "Responde de fora da empresa.",
@@ -68,7 +73,13 @@ def build(rate: Decimal | None) -> dict:
                 "vigencia": vigencia,
             }
         )
-    corpo = {"modelos": modelos, "unidade": UNIDADE, "nota": NOTA, "aviso_maquina": MACHINE_NOTICE}
+    corpo = {
+        "modelos": modelos,
+        "unidade": UNIDADE,
+        "nota": NOTA,
+        "aviso_maquina": MACHINE_NOTICE,
+        "controles": [dict(controle) for controle in CONTROLES],
+    }
     shown = with_brl(corpo, rate)
     shown["cotacao"] = rate_info(rate)
     return shown

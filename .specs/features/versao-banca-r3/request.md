@@ -45,3 +45,44 @@ Recebido em 2026-12-10, numa sessão do Fable 5.2 (AD-004). Texto do autor, sem 
 ---
 
 O pedido anterior do perfil está em `.specs/features/perfil-completo/request.md` e continua valendo como origem dos itens de pessoa.
+
+---
+
+## Pedido do build da R3a
+
+Recebido em 2026-12-10, numa sessão do Opus 5.5 (AD-004). Texto do autor, sem alteração.
+
+> /tlc-spec-lean Build da R3a da versão da banca, no Opus 5.5 (AD-004). O plano está aprovado: construa, não replaneje.
+>
+> Antes de tocar no código, leia:
+> - .specs/STATE.md: as AD-061 a AD-072 e os itens 97 e 98;
+> - .specs/features/versao-banca-r3/request.md e plan.md, inteiros (a tabela "Decisões do autor em 10/12/2026" vale para as três rodadas);
+> - CLAUDE.md, DESIGN.md e, se existirem na máquina, showcase/INDEX.md e showcase/README.md.
+>
+> Contexto:
+> - O main está em 32faa08. O app de pé na porta 8000 é o de 8091229.
+> - Outra sessão constrói a R3b ao mesmo tempo, numa worktree com o branch r3b (AD-072). Não toque nos arquivos novos dela: switch/series.py, switch/exemplo.py, switch/ranking.py, web/src/components/Grafico.tsx, web/src/pages/Ranking.tsx, web/src/theme/chart-theme.ts, nem no serviço switch-exemplo do docker-compose.yml.
+> - A banca é em 15/12/2026 e os ensaios em 13 e 14/12.
+>
+> Como construir:
+> - Fatia por fatia, na ordem do plano: S1 vitrines da entrada e de modelos, S2 cargo e primeiro acesso pendente, S3 avatar, cor e nome, S4 atalho só para o administrador com o evento de troca, S5 documentos. Cada fatia vai de ponta a ponta (rota, regra, teste, tela) e tem o próprio commit, com a fatia e os critérios que fecha na mensagem.
+> - Cada critério do plano tem um teste que falha se a regra estiver errada. Os três testes que mudam estão na seção "Testes" do plano; nenhum outro teste muda para a suíte passar. Se um quebrar sem estar lá, pare e pergunte.
+> - Antes de usar uma prop do antd, confira nos tipos instalados em web/node_modules/antd/es. A seção Sources do plano diz onde cada uma foi conferida.
+> - Cada tela é usada no browser, no claro e no escuro, em 1440 px e 390 px: clicar, digitar, enviar e navegar no app rodando. Captura do primeiro paint não conta. Saída do Playwright não entra no git.
+> - Depois de cada fatia rodam python -m pytest na raiz e o build e o lint do front. Diga o que rodou e o que só foi lido.
+> - O que o autor decidir no meio do caminho vai para a linha "Settled mid-build" do plano, com as palavras dele. Escolha sua que a R3b ou a R3c tenham de seguir vai para o STATE na hora.
+>
+> Regras:
+> - As três rotas, o limite, o que o registro guarda e a frase de segurança não se reabrem. O registro já gravado não é reescrito: a troca de pessoa vai para a tabela person_swaps, sem reconstruir usage_events.
+> - O data/switch.db não é aberto, nem em modo leitura. Os testes usam o banco temporário de tests/conftest.py.
+> - Não reconstrua a imagem do Compose nem reinicie o container da porta 8000 sem um sim do autor para aquele ato: é isso que leva o esquema novo ao banco medido.
+> - SSO, Google e recuperação de senha são só visual, sem ação e sem chamada externa.
+> - Dado de pessoa em exemplo e teste é sintético. Segredo não entra no repositório nem no chat; não leia o .env.
+> - Nada versionado cita empresa, cliente ou projeto de terceiros, nem a origem do material de referência (CLAUDE.local.md). Antes de cada commit, git status e a busca desses termos no stage.
+> - Commit em pt-BR, passado pela humanizer, com push no main (AD-040). PR, merge, deploy e tag pedem um sim para aquele ato.
+>
+> Ao fechar:
+> - a revisão por um subagente novo do Opus 5.5, que recebe request.md, plan.md e o prompt fixo da skill; grave review.md e a linha Review do plano;
+> - um passe de correção, com a linha Fix pass antes do commit;
+> - um item novo no STATE com o que foi rodado, o que ficou sem verificar e o que ficou aberto;
+> - diga ao autor que a R3a fechou, para o branch r3b poder entrar.

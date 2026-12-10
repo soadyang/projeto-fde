@@ -98,7 +98,7 @@ def _gateway_models() -> dict:
 
 def test_admin_gets_three_models_in_route_order(world):
     body = _body(world)
-    assert set(body) == {"modelos", "unidade", "nota", "aviso_maquina", "cotacao"}
+    assert set(body) == {"modelos", "unidade", "nota", "aviso_maquina", "cotacao", "controles"}
     assert [modelo["rota"] for modelo in body["modelos"]] == ROTAS
     campos = {
         "id", "papel", "modelo", "rota", "rota_nome", "onde", "responde",

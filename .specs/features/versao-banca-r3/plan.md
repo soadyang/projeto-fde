@@ -1,7 +1,7 @@
 # Versão da banca, R3a: vitrines, atalho e a pessoa sem regra nova
 
 **Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-10 - user: "Mudar só essas linhas (Recomendado)": `tests/test_modelos.py:101` ganha a chave `controles` (critério 7) e `tests/test_equipe.py:187` ganha `cargo` e `avatar` na pessoa (critérios 12 e 20); o resto dos dois testes fica igual
 **Review:**
 **Fix pass:**
 

@@ -1,5 +1,5 @@
-import { InfoCircleOutlined } from "@ant-design/icons";
-import { Alert, Card, Col, Flex, Row, Skeleton, Tag, Typography, theme } from "antd";
+import { IdcardOutlined, InfoCircleOutlined, SwapOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Col, Flex, Row, Skeleton, Tag, Typography, theme } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Cotacao, type Modelos as ModelosData } from "@/api";
 import { moeda } from "@/components/Moeda";
@@ -56,8 +56,32 @@ function ModelosView({ data }: { data: ModelosData }) {
         ))}
       </Row>
       <Reveal index={data.modelos.length} style={{ height: "auto" }}>
+        <Controles controles={data.controles} />
+      </Reveal>
+      <Reveal index={data.modelos.length + 1} style={{ height: "auto" }}>
         <Alert type="info" showIcon role="note" icon={<InfoCircleOutlined />} description={data.nota} />
       </Reveal>
+    </Flex>
+  );
+}
+
+const CONTROLE_ICONE = [<SwapOutlined key="trocar" />, <IdcardOutlined key="pessoa" />];
+
+// Os controles "Em breve" (critério 8): os rótulos vêm do `switch` (porta 8), desligados e sem ação, abaixo dos cartões.
+function Controles({ controles }: { controles: ModelosData["controles"] }) {
+  const { token } = theme.useToken();
+  return (
+    <Flex wrap gap={12} align="center">
+      {controles.map((controle, i) => (
+        <Flex key={controle.rotulo} align="center" gap={8}>
+          <Button disabled icon={CONTROLE_ICONE[i]}>
+            {controle.rotulo}
+          </Button>
+          <Tag variant="filled" style={{ margin: 0, borderRadius: 999, fontWeight: 600, background: token.colorPrimary, color: token.colorTextLightSolid }}>
+            {controle.marca}
+          </Tag>
+        </Flex>
+      ))}
     </Flex>
   );
 }

@@ -332,6 +332,8 @@ export type Modelos = {
   nota: string;
   aviso_maquina: string;
   cotacao: Cotacao;
+  /** Porta 8 da R3a: os controles que a tela mostra desligados, com a marca "Em breve". */
+  controles: { rotulo: string; marca: string }[];
 };
 
 export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected";
