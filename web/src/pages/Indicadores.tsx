@@ -127,7 +127,7 @@ function useEmpilhar(deps: unknown[]) {
           const [nome, valor] = [linha.children[0], linha.children[1]];
           const larguraValor = Math.max(0, ...[...valor.children].map((c) => c.getBoundingClientRect().width));
           const estilo = getComputedStyle(linha);
-          return nome.getBoundingClientRect().width + parseFloat(estilo.columnGap || "0") + larguraValor + parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+          return nome.getBoundingClientRect().width + (parseFloat(estilo.columnGap) || 0) + larguraValor + parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
         }),
       );
       setEmpilhar(precisa > el.clientWidth);
