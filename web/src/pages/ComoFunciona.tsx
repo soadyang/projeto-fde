@@ -15,7 +15,7 @@ type RotaInfo = Jornada["rotas"][number];
  * A jornada de uma mensagem, igual para os três perfis. Os passos, as rotas e a frase vêm prontos do
  * `switch` (porta 1): a tela não escreve frase de regra, não ordena e não escolhe o que mostrar.
  */
-export function ComoFunciona() {
+export function ComoFunciona({ embutido = false }: { embutido?: boolean }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const fetchJornada = useCallback(() => {
     setLoad({ kind: "loading" });
@@ -28,9 +28,11 @@ export function ComoFunciona() {
 
   return (
     <>
-      <Typography.Title level={2} style={{ margin: "4px 0 20px", fontWeight: 700 }}>
-        Como funciona
-      </Typography.Title>
+      {!embutido && (
+        <Typography.Title level={2} style={{ margin: "4px 0 20px", fontWeight: 700 }}>
+          Como funciona
+        </Typography.Title>
+      )}
       {load.kind === "loading" && <JornadaSkeleton />}
       {load.kind === "error" && <BlockError message={load.message} onRetry={fetchJornada} />}
       {load.kind === "ready" && <JornadaView data={load.data} />}

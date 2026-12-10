@@ -1,9 +1,10 @@
-import { BarChartOutlined, CheckCircleOutlined, MessageOutlined, QuestionCircleOutlined, RocketOutlined, SlidersOutlined, StopOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Empty, Flex, Progress, Row, Skeleton, Tag, Typography, theme } from "antd";
+import { BarChartOutlined, CheckCircleOutlined, MessageOutlined, NodeIndexOutlined, QuestionCircleOutlined, RocketOutlined, SlidersOutlined, StopOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Collapse, Empty, Flex, Progress, Row, Skeleton, Tag, Typography, theme } from "antd";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, type Conta, type Inicio as InicioData, type Perfil, type PessoaInicio, type SetorInicio } from "@/api";
 import { FaixaTag, useFaixaCor } from "@/components/Faixa";
 import { CountUp, Reveal } from "@/components/motion";
+import { ComoFunciona } from "@/pages/ComoFunciona";
 import { BlockBoundary, BlockError, monthLabel } from "@/pages/Uso";
 import { go } from "@/routes";
 import { tint } from "@/theme/accents";
@@ -143,6 +144,11 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
           </Col>
         </Row>
       )}
+      {/* "Como funciona" sai do menu do gestor e do colaborador e fica aqui, recolhido, com o mesmo conteúdo da página (critério 49). */}
+      <Collapse
+        style={{ marginTop: 24 }}
+        items={[{ key: "como-funciona", label: <Flex gap={8} align="center"><NodeIndexOutlined /> Como funciona</Flex>, children: <ComoFunciona embutido /> }]}
+      />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { ApiOutlined, BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SlidersOutlined, TeamOutlined, ToolOutlined } from "@ant-design/icons";
+import { ApiOutlined, AppstoreOutlined, BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SettingOutlined, SlidersOutlined, TeamOutlined, ToolOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil, Pessoa } from "@/api";
 
@@ -23,19 +23,42 @@ export const routes: Record<RouteKey, Route> = {
   mcp: { label: "MCP corporativo", icon: <ApiOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
-const ORDER: RouteKey[] = ["indicadores", "simulador", "pessoas", "modelos", "inicio", "chat", "equipe", "limites", "uso", "registros", "como-funciona", "skills", "mcp"];
+export type Aba = { key: RouteKey; label: string };
+export type Grupo = { key: string; label: string; icon: ReactNode; abas: Aba[] };
 
-export function menuFor(perfil: Perfil): RouteKey[] {
-  return ORDER.filter((key) => routes[key].perfis.includes(perfil) && routes[key].pronta);
+const so = (key: RouteKey): Grupo => ({ key, label: routes[key].label, icon: routes[key].icon, abas: [{ key, label: routes[key].label }] });
+const USO: Grupo = { key: "uso", label: "Uso", icon: <BarChartOutlined />, abas: [{ key: "uso", label: "Resumo" }, { key: "registros", label: "Registros" }] };
+const CATALOGO: Grupo = { key: "catalogo", label: "Catálogo", icon: <AppstoreOutlined />, abas: [{ key: "skills", label: "Skills" }, { key: "mcp", label: "MCP" }] };
+
+// Menu em grupos com abas (critérios 47 e 48, porta 5). As chaves de rota continuam as de antes: cada uma abre o grupo na aba dela.
+const MENU: Record<Perfil, Grupo[]> = {
+  admin: [
+    { key: "indicadores", label: "Indicadores", icon: <DashboardOutlined />, abas: [{ key: "indicadores", label: "Painel" }, { key: "simulador", label: "Simulador" }] },
+    USO,
+    { key: "configuracoes", label: "Configurações", icon: <SettingOutlined />, abas: [{ key: "pessoas", label: "Usuários" }, { key: "limites", label: "Limites" }, { key: "modelos", label: "Modelos" }] },
+    so("como-funciona"),
+    CATALOGO,
+  ],
+  gestor: [so("inicio"), so("chat"), { key: "equipe", label: "Equipe", icon: <TeamOutlined />, abas: [{ key: "equipe", label: "Conversas" }, { key: "limites", label: "Limites" }] }, USO, CATALOGO],
+  colaborador: [so("inicio"), so("chat"), USO, CATALOGO],
+};
+
+export function menuFor(perfil: Perfil): Grupo[] {
+  return MENU[perfil];
+}
+
+/** O grupo do menu que mostra esta rota para o perfil; `undefined` quando a rota não está no menu dele (o "Como funciona" do gestor e do colaborador). */
+export function grupoDe(perfil: Perfil, key: RouteKey): Grupo | undefined {
+  return MENU[perfil].find((grupo) => grupo.abas.some((aba) => aba.key === key));
 }
 
 export function firstFor(perfil: Perfil): RouteKey {
-  return menuFor(perfil)[0];
+  return MENU[perfil][0].abas[0].key;
 }
 
 /** A tela de abertura vem do `switch` em `pessoa.inicio`; valor que não é tela do menu da pessoa cai no primeiro item dele. */
 export function homeFor(pessoa: Pessoa): RouteKey {
-  return (menuFor(pessoa.perfil) as string[]).includes(pessoa.inicio) ? (pessoa.inicio as RouteKey) : firstFor(pessoa.perfil);
+  return grupoDe(pessoa.perfil, pessoa.inicio as RouteKey) ? (pessoa.inicio as RouteKey) : firstFor(pessoa.perfil);
 }
 
 /** A rota que o endereço pede; `null` quando não é nenhuma conhecida. */

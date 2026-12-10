@@ -1,7 +1,7 @@
-import { LogoutOutlined, MenuOutlined, MoonOutlined, SunOutlined, SwapOutlined } from "@ant-design/icons";
-import { Button, ConfigProvider, Flex, Grid, Layout, Menu, Result, Tag, Tooltip, Typography, theme, type MenuProps } from "antd";
+import { LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, MoonOutlined, SunOutlined, SwapOutlined } from "@ant-design/icons";
+import { Button, ConfigProvider, Flex, Grid, Layout, Menu, Result, Tabs, Tag, Tooltip, Typography, theme, type MenuProps } from "antd";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, PERFIL_LABEL, type Sessao } from "@/api";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
@@ -19,7 +19,7 @@ import { Inicio } from "@/pages/Inicio";
 import { Registros } from "@/pages/Registros";
 import { Simulador } from "@/pages/Simulador";
 import { Skills } from "@/pages/Skills";
-import { go, homeFor, menuFor, readHash, routes, type RouteKey } from "@/routes";
+import { go, grupoDe, homeFor, menuFor, readHash, routes, type RouteKey } from "@/routes";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
@@ -46,6 +46,19 @@ const menuTheme = {
 
 const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona />, skills: () => <Skills />, mcp: () => <Mcp /> };
 
+// A lateral lembrada no navegador (porta 6): recolhida ou não, e a largura entre 220 e 360 px.
+const RECOLHIDO = "switch.menu.recolhido";
+const LARGURA = "switch.menu.largura";
+const LARGURA_PADRAO = 264;
+const LARGURA_MIN = 220;
+const LARGURA_MAX = 360;
+const PASSO = 16;
+const limitar = (px: number) => Math.min(LARGURA_MAX, Math.max(LARGURA_MIN, Math.round(px)));
+const larguraGuardada = () => {
+  const salva = Number(localStorage.getItem(LARGURA));
+  return Number.isFinite(salva) && salva > 0 ? limitar(salva) : LARGURA_PADRAO;
+};
+
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
 
 export function Shell({ sessao, onSwap, onLeft }: Props) {
@@ -60,7 +73,20 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
   const first = homeFor(pessoa);
-  const items = menuFor(pessoa.perfil);
+  const grupos = menuFor(pessoa.perfil);
+  const [recolhido, setRecolhido] = useState(() => localStorage.getItem(RECOLHIDO) === "1");
+  const [largura, setLargura] = useState(larguraGuardada);
+  const [arrastando, setArrastando] = useState(false);
+  const arrasto = useRef<{ x: number; w: number } | null>(null);
+  const collapsed = !mobile && recolhido;
+
+  useEffect(() => {
+    if (recolhido) localStorage.setItem(RECOLHIDO, "1");
+    else localStorage.removeItem(RECOLHIDO);
+  }, [recolhido]);
+  useEffect(() => {
+    localStorage.setItem(LARGURA, String(largura));
+  }, [largura]);
 
   useEffect(() => {
     const onHash = () => {
@@ -88,21 +114,28 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
     }
   };
 
-  const menuItems: MenuProps["items"] = items.map((key) => ({
-    key,
+  const grupo = forbidden ? undefined : grupoDe(pessoa.perfil, page);
+
+  const menuItems: MenuProps["items"] = grupos.map((item) => ({
+    key: item.key,
     icon: (
       <span className="nav-icon">
-        {key === page && !forbidden && <motion.span layoutId="nav-indicator" className="nav-indicator" transition={{ type: "spring", bounce: 0, visualDuration: 0.35 }} />}
+        {item === grupo && <motion.span layoutId="nav-indicator" className="nav-indicator" transition={{ type: "spring", bounce: 0, visualDuration: 0.35 }} />}
         <span
           className="nav-chip"
-          style={key === page && !forbidden ? { background: sidebarSurface.onAccent, color: sidebarSurface.indicator } : { background: tint(palette.accent, 0.16), color: palette.accent }}
+          style={item === grupo ? { background: sidebarSurface.onAccent, color: sidebarSurface.indicator } : { background: tint(palette.accent, 0.16), color: palette.accent }}
         >
-          {routes[key].icon}
+          {item.icon}
         </span>
       </span>
     ),
-    label: routes[key].label,
+    // Texto simples: com a lateral recolhida, o antd mostra o nome em dica (critério 52).
+    label: item.label,
   }));
+  const abrirGrupo = (key: string) => {
+    const escolhido = grupos.find((item) => item.key === key);
+    if (escolhido) go(escolhido.abas[0].key);
+  };
 
   const showSider = !mobile || menuOpen;
 
@@ -110,9 +143,14 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
     <Layout style={{ minHeight: "100vh" }}>
       {showSider && (
         <Sider
-          width={264}
+          width={mobile ? LARGURA_PADRAO : largura}
+          collapsible
+          collapsed={collapsed}
+          collapsedWidth={80}
           trigger={null}
+          className="app-sider"
           style={{
+            ...(arrastando ? { transition: "none" } : null),
             background: sidebarSurface.background,
             position: mobile ? "fixed" : "sticky",
             top: 0,
@@ -122,29 +160,85 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
             "--nav-accent": sidebarSurface.indicator,
           } as React.CSSProperties}
         >
+          {!mobile && !collapsed && (
+            // Alça de largura (critério 53): arrastar, ou setas com a alça em foco. Some no celular e com a lateral recolhida.
+            <div
+              className="nav-resize"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Largura do menu"
+              aria-valuemin={LARGURA_MIN}
+              aria-valuemax={LARGURA_MAX}
+              aria-valuenow={largura}
+              tabIndex={0}
+              title="Arraste ou use as setas para ajustar a largura"
+              data-dragging={arrastando}
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                arrasto.current = { x: event.clientX, w: largura };
+                setArrastando(true);
+              }}
+              onPointerMove={(event) => arrasto.current && setLargura(limitar(arrasto.current.w + event.clientX - arrasto.current.x))}
+              onPointerUp={() => {
+                arrasto.current = null;
+                setArrastando(false);
+              }}
+              onPointerCancel={() => {
+                arrasto.current = null;
+                setArrastando(false);
+              }}
+              onKeyDown={(event) => {
+                const passo: Record<string, (atual: number) => number> = { ArrowRight: (atual) => atual + PASSO, ArrowLeft: (atual) => atual - PASSO, Home: () => LARGURA_MIN, End: () => LARGURA_MAX };
+                const next = passo[event.key];
+                if (!next) return;
+                event.preventDefault();
+                setLargura((atual) => limitar(next(atual)));
+              }}
+            />
+          )}
           <ConfigProvider theme={menuTheme}>
             <Flex vertical style={{ height: "100%" }}>
-              <Flex align="center" gap={12} style={{ height: 68, padding: "0 22px", flexShrink: 0 }}>
+              <Flex align="center" gap={12} style={{ height: 68, padding: collapsed ? "0 24px" : "0 22px", flexShrink: 0 }}>
                 <BrandMark size={32} />
-                <Typography.Text strong style={{ fontSize: 15, color: sidebarSurface.textStrong, lineHeight: 1.2 }}>
-                  Chat corporativo
-                  <br />
-                  <span style={{ fontWeight: 400, fontSize: 12, color: sidebarSurface.muted }}>com switch</span>
-                </Typography.Text>
+                {!collapsed && (
+                  <Typography.Text strong style={{ fontSize: 15, color: sidebarSurface.textStrong, lineHeight: 1.2 }}>
+                    Chat corporativo
+                    <br />
+                    <span style={{ fontWeight: 400, fontSize: 12, color: sidebarSurface.muted }}>com switch</span>
+                  </Typography.Text>
+                )}
               </Flex>
               <div aria-hidden style={{ height: 3, background: signatureGradient, flexShrink: 0 }} />
-              <nav className="side-nav" aria-label="Menu" style={{ flex: 1, overflowY: "auto", padding: "10px 0" }}>
-                <Menu theme="dark" mode="inline" selectedKeys={forbidden ? [] : [page]} onClick={({ key }) => go(key as RouteKey)} style={{ borderInlineEnd: 0 }} items={menuItems} />
+              <nav className="side-nav" aria-label="Menu" style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "10px 0" }}>
+                <Menu theme="dark" mode="inline" selectedKeys={grupo ? [grupo.key] : []} onClick={({ key }) => abrirGrupo(key)} style={{ borderInlineEnd: 0 }} items={menuItems} />
               </nav>
-              <div style={{ padding: "12px 22px 20px", color: sidebarSurface.text, fontSize: 12 }}>
-                <Typography.Text style={{ color: sidebarSurface.textStrong, display: "block" }} strong ellipsis>
-                  {pessoa.nome}
-                </Typography.Text>
-                <Typography.Text style={{ color: sidebarSurface.muted, fontSize: 12 }}>
-                  {PERFIL_LABEL[pessoa.perfil]}
-                  {pessoa.setor ? ` · ${pessoa.setor}` : ""}
-                </Typography.Text>
-              </div>
+              {!mobile && (
+                <div style={{ padding: collapsed ? "4px 16px 0" : "4px 14px 0", flexShrink: 0 }}>
+                  <Tooltip title={collapsed ? "Expandir menu" : undefined} placement="right">
+                    <Button
+                      type="text"
+                      block
+                      onClick={() => setRecolhido(!recolhido)}
+                      aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+                      icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                      style={{ color: sidebarSurface.text, justifyContent: collapsed ? "center" : "flex-start", height: 38 }}
+                    >
+                      {!collapsed && "Recolher menu"}
+                    </Button>
+                  </Tooltip>
+                </div>
+              )}
+              {!collapsed && (
+                <div style={{ padding: "12px 22px 20px", color: sidebarSurface.text, fontSize: 12 }}>
+                  <Typography.Text style={{ color: sidebarSurface.textStrong, display: "block" }} strong ellipsis>
+                    {pessoa.nome}
+                  </Typography.Text>
+                  <Typography.Text style={{ color: sidebarSurface.muted, fontSize: 12 }}>
+                    {PERFIL_LABEL[pessoa.perfil]}
+                    {pessoa.setor ? ` · ${pessoa.setor}` : ""}
+                  </Typography.Text>
+                </div>
+              )}
             </Flex>
           </ConfigProvider>
         </Sider>
@@ -213,6 +307,10 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
         </Header>
 
         <Content style={{ padding: mobile ? "12px 16px 40px" : "16px 24px 48px", maxWidth: 1440, width: "100%", margin: "0 auto" }}>
+          {grupo && grupo.abas.length > 1 && (
+            // Abas do grupo (critério 51): cada uma é um endereço, então "voltar" do navegador volta à aba anterior.
+            <Tabs activeKey={page} onChange={(key) => go(key as RouteKey)} items={grupo.abas.map((aba) => ({ key: aba.key, label: aba.label }))} style={{ marginBottom: 4 }} />
+          )}
           <AnimatePresence mode="wait">
             <motion.div key={forbidden ? `403-${asked}` : page} variants={pageVariants} initial="initial" animate="enter" exit="exit">
               {forbidden && asked ? (

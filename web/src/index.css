@@ -31,6 +31,15 @@ input:-webkit-autofill:focus {
 .side-nav .ant-menu-title-content { position: relative; z-index: 1; margin-inline-start: 14px; }
 .side-nav .ant-menu-item-selected { font-weight: 600; }
 
+/* Alça de largura da lateral (Shell): arrastar ou setas do teclado. */
+.nav-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; z-index: 31; cursor: col-resize; touch-action: none; outline: none; }
+.nav-resize::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--nav-accent); opacity: 0; transition: opacity 0.2s; }
+.nav-resize:hover::after, .nav-resize:focus-visible::after, .nav-resize[data-dragging="true"]::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-resize::after { transition: none; }
+  .app-sider, .app-sider * { transition: none !important; }
+}
+
 /* No claro o amarelo não é texto (DESIGN.md): variantes não sólidas do primário usam o texto do modo. */
 html[data-mode="light"] .ant-btn-color-primary:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed, .ant-btn-variant-filled, .ant-btn-variant-text, .ant-btn-variant-link):not(.ant-btn-background-ghost) {
   --ant-btn-text-color: var(--app-text);
