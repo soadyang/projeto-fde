@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useRef } from "react";
 
 /** A frase que o `switch` devolve a toda escrita no exemplo (porta 4); a tela a mostra onde a pessoa agiu. */
 export const SO_LEITURA = "Dados de exemplo: só leitura.";
+/** O e-mail que a entrada do exemplo traz preenchido: a administradora que o gerador grava (teste em `tests/test_exemplo.py`). */
+export const EMAIL_ENTRADA_EXEMPLO = "renata.campos@empresa.ficticia";
 const FRASE = "Tudo o que aparece aqui é fictício. O que foi medido está no produto da demonstração.";
 const TITULO = "Chat corporativo com switch";
 

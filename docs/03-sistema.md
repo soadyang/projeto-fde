@@ -34,7 +34,7 @@ A demonstração começa pela entrada do administrador. Só ele vê o atalho "Tr
 
 Na entrada, "Entrar com SSO", "Entrar com Google" e "Esqueci minha senha" são vitrine: aparecem e não conectam a nada, e nenhum e-mail sai.
 
-No produto de exemplo, uma faixa "Dados de exemplo" fica no topo de toda tela, o chat fica desligado e o Simulador sai do menu, porque ele lê a medição e não o banco de exemplo. "Indicadores" mostra só o que sai do banco de exemplo, sem linha de base nem meta.
+No produto de exemplo, uma faixa "Dados de exemplo" fica no topo de toda tela, a pergunta no chat fica desligada (a busca nas conversas responde), a troca de pessoa não entra no registro e o Simulador sai do menu, porque ele lê a medição e não o banco de exemplo. "Indicadores" mostra só o que sai do banco de exemplo, sem linha de base nem meta.
 
 ## Como se sabe que funciona
 

@@ -1,6 +1,7 @@
 import { Alert, Descriptions, Drawer, Flex, Grid, Radio, Typography, theme } from "antd";
 import { useEffect, useState } from "react";
 import { api, ApiError, PERFIL_LABEL, type Pessoa } from "@/api";
+import { SO_LEITURA, useAmbiente } from "@/components/Exemplo";
 import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { signatureGradient, sidebarSurface } from "@/theme/accents";
 import { avatarFundo, avatarRotulo, CORES_AVATAR, type CorAvatar } from "@/theme/avatar";
@@ -14,6 +15,8 @@ export function MeuPerfil({ open, pessoa, onClose, onPessoa }: { open: boolean; 
   const mobile = !Grid.useBreakpoint().sm;
   const [cor, setCor] = useState<CorAvatar>(pessoa.avatar.cor);
   const [salvando, setSalvando] = useState(false);
+  // No exemplo a cor não grava (decisão do autor de 10/12/2026): o seletor vem desativado, com a frase, sem pedido.
+  const { exemplo } = useAmbiente();
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,11 +67,16 @@ export function MeuPerfil({ open, pessoa, onClose, onPessoa }: { open: boolean; 
           <Typography.Text strong id="cor-do-avatar">
             Cor do avatar
           </Typography.Text>
+          {exemplo && (
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {SO_LEITURA}
+            </Typography.Text>
+          )}
           {erro && <Alert type="error" showIcon title={erro} />}
           <Radio.Group
             name="cor-do-avatar"
             value={cor}
-            disabled={salvando}
+            disabled={exemplo || salvando}
             onChange={(e) => void escolher(e.target.value as CorAvatar)}
             options={CORES_AVATAR.map((valor) => ({
               value: valor,

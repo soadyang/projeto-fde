@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
+from switch.avatar import avatar
 from tests.sessao import como
 
 ADMIN = "admin@empresa.ficticia"
@@ -193,3 +194,18 @@ def test_admin_gets_the_company(ctx):
     for email in (ANA, BRUNO, CARLA, HELENA):
         _turnos(store, email, 1)
     assert sorted(_emails(_ranking(client))) == sorted([ANA, BRUNO, CARLA, HELENA])
+
+
+# ---------------------------------------------------------------- critério 42, depois do rebase sobre a R3a
+
+
+def test_each_line_carries_the_avatar_of_the_person(ctx):
+    client, store = ctx
+    _turnos(store, ANA, 1)
+    ana = store.user_by_email(ANA)
+    store.set_avatar_color(ana["id"], "ardosia")
+    _turnos(store, BRUNO, 1)
+    linhas = {l["pessoa"]["email"]: l["pessoa"]["avatar"] for l in _ranking(client)["linhas"]}
+    assert linhas[ANA] == avatar(ANA, "ardosia")
+    assert linhas[BRUNO] == avatar(BRUNO, None)
+    assert set(linhas[ANA]) == {"semente", "cor", "imagem"}

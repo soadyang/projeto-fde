@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { api, ApiError, type Sessao } from "@/api";
 import { BrandMark } from "@/components/BrandMark";
+import { EMAIL_ENTRADA_EXEMPLO, useAmbiente } from "@/components/Exemplo";
 import { usePageVariants } from "@/components/motion";
 import { palette } from "@/theme/antd-theme";
 
@@ -19,6 +20,7 @@ export function Entrada({ notice, onOpened }: Props) {
   const [error, setError] = useState<string | null>(null);
   const { token } = theme.useToken();
   const pageVariants = usePageVariants();
+  const { exemplo } = useAmbiente();
 
   const submit = async ({ email, senha }: { email: string; senha: string }) => {
     setLoading(true);
@@ -46,7 +48,7 @@ export function Entrada({ notice, onOpened }: Props) {
   };
 
   return (
-    <Flex align="center" justify="center" style={{ minHeight: "100vh", padding: 16, boxSizing: "border-box", background: palette.sidebar }}>
+    <Flex align="center" justify="center" style={{ minHeight: "calc(100vh - var(--faixa-exemplo, 0px))", padding: 16, boxSizing: "border-box", background: palette.sidebar }}>
       <motion.div variants={pageVariants} initial="initial" animate="enter" style={{ width: "100%", maxWidth: 420 }}>
         <Card styles={{ body: { padding: 32 } }} style={{ boxShadow: token.boxShadowSecondary, border: "none" }}>
           <Flex align="center" gap={12} style={{ marginBottom: 24 }}>
@@ -68,7 +70,8 @@ export function Entrada({ notice, onOpened }: Props) {
             />
           )}
           <div hidden={passo !== "entrar"}>
-            <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} disabled={loading}>
+            {/* No exemplo, o e-mail da administradora do exemplo já vem no campo; a faixa entra no desconto da altura acima. */}
+            <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} disabled={loading} initialValues={exemplo ? { email: EMAIL_ENTRADA_EXEMPLO } : undefined}>
               <Form.Item name="email" label="E-mail" rules={[{ required: true, message: "Informe seu e-mail." }]}>
                 <Input size="large" prefix={<MailOutlined />} autoComplete="username" inputMode="email" autoFocus />
               </Form.Item>

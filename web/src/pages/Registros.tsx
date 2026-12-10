@@ -557,9 +557,12 @@ function PorDiaBloco({ load, filtrando, erroLista }: { load: Load; filtrando: bo
   if (load.kind !== "ready" || load.data.empty || erroLista !== null) return null;
   const pontos = (load.data as RegistrosComDia).por_dia ?? [];
   if (!filtrando && !pontos.some((p) => p.total > 0)) return null;
-  const cor: Record<TipoRegistro, string> = { turn: c.rotas.numero, blocked_by_limit: amber!.color, access_denied: orange!.color, attachment_rejected: slate!.color };
-  const nomes = ORDEM.map((tipo) => ({ tipo, nome: pontos.find((p) => p.tipo === tipo)?.tipo_nome ?? tipo }));
-  const totais = ORDEM.map((tipo) => `${nomes.find((n) => n.tipo === tipo)!.nome}, ${pontos.filter((p) => p.tipo === tipo).reduce((soma, p) => soma + p.total, 0)}`);
+  // A troca de pessoa (critério 34) leva o neutro da lateral, o único tom que não repete as outras quatro cores nos dois modos.
+  const cor: Record<TipoRegistro, string> = { turn: c.rotas.numero, blocked_by_limit: amber!.color, access_denied: orange!.color, attachment_rejected: slate!.color, person_swap: c.palette[4] };
+  // O quinto tipo vem só para o administrador; a legenda segue os tipos que o `switch` mandou.
+  const ordem = pontos.some((p) => p.tipo === "person_swap") ? ORDEM_ADMIN : ORDEM;
+  const nomes = ordem.map((tipo) => ({ tipo, nome: pontos.find((p) => p.tipo === tipo)?.tipo_nome ?? tipo }));
+  const totais = ordem.map((tipo) => `${nomes.find((n) => n.tipo === tipo)!.nome}, ${pontos.filter((p) => p.tipo === tipo).reduce((soma, p) => soma + p.total, 0)}`);
   return (
     <Reveal index={3}>
       <Card

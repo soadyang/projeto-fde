@@ -4,6 +4,7 @@ Conta só os turnos do mês que já chegam no alcance de quem pede (`usage.scope
 frase gravada em `route_reason`; o texto da conversa não é lido aqui.
 """
 
+from switch.avatar import avatar
 from switch.usage import ROUTE_LABEL, ROUTES
 
 
@@ -19,7 +20,7 @@ def build(events, *, colaborador: bool) -> dict:
             continue
         linha = por_pessoa.setdefault(
             e.get("user_id"),
-            {"nome": e.get("user_name") or "", "email": e.get("user_email") or "", "setor": None, "ultimo": "", "rotas": {r: 0 for r in ROUTES}, "motivos": {}},
+            {"nome": e.get("user_name") or "", "email": e.get("user_email") or "", "cor": e.get("user_avatar_color"), "setor": None, "ultimo": "", "rotas": {r: 0 for r in ROUTES}, "motivos": {}},
         )
         linha["rotas"][e["route"]] += 1
         chave = (e.get("route_reason") or "", e["route"])
@@ -35,7 +36,7 @@ def build(events, *, colaborador: bool) -> dict:
         linhas.append(
             {
                 "posicao": None,
-                "pessoa": {"nome": linha["nome"], "email": linha["email"], "avatar": None},
+                "pessoa": {"nome": linha["nome"], "email": linha["email"], "avatar": avatar(linha["email"], linha["cor"])},
                 "setor": linha["setor"],
                 "total": sum(linha["rotas"].values()),
                 "rotas": linha["rotas"],

@@ -684,7 +684,7 @@ export type RegistrosComDia = Registros & { por_dia?: PorDia[] };
 /** O ranking por rota e motivo (porta 8). O colaborador recebe só a linha dele, com `posicao` nula. */
 export type LinhaRanking = {
   posicao: number | null;
-  pessoa: { nome: string; email: string; avatar: string | null };
+  pessoa: { nome: string; email: string; avatar: AvatarPessoa };
   setor: string | null;
   total: number;
   rotas: Record<Rota, number>;

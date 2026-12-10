@@ -304,7 +304,8 @@ def _escritas(app):
 
 def test_every_write_route_is_refused_except_enter_leave_and_swap(ctx):
     client, app, gateway = ctx
-    livres = {"/api/entrar", "/api/sair", "/api/trocar"}
+    # A busca do chat só lê e responde no exemplo (decisão do autor de 10/12/2026).
+    livres = {"/api/entrar", "/api/sair", "/api/trocar", "/api/pesquisa"}
     antes = _dump(app.state.store.path)
     escritas = list(_escritas(app))
     assert len(escritas) >= 10
@@ -452,3 +453,90 @@ def test_the_example_service_reads_no_env_file():
     # Critério 26: a chave do gateway também não pode chegar por um arquivo de ambiente.
     bloco = "\n".join(_servico("switch-exemplo"))
     assert "env_file" not in bloco
+
+
+# ---------------------------------------------------------------- decisões do autor de 10/12/2026, depois da R3a
+
+
+def _trocas(path) -> int:
+    con = sqlite3.connect(path)
+    try:
+        return con.execute("SELECT COUNT(*) FROM person_swaps").fetchone()[0]
+    finally:
+        con.close()
+
+
+def test_the_swap_works_in_the_example_and_records_no_swap(ctx):
+    client, app, _ = ctx
+    client.cookies.clear()
+    assert client.post("/api/entrar", json={"email": ADMIN, "senha": SENHA}).status_code == 200
+    r = client.post("/api/trocar", json={"email": _email(exemplo.BLOQUEADA)})
+    assert r.status_code == 200 and r.json()["pessoa"]["email"] == _email(exemplo.BLOQUEADA)
+    assert client.post("/api/trocar", json={"email": ADMIN}).status_code == 200
+    assert _trocas(app.state.store.path) == 0
+    body = client.get("/api/registros", params={"month": "2026-11"}).json()
+    assert body["summary"]["person_swap"] == 0
+    assert sum(i["total"] for i in body["por_dia"] if i["tipo"] == "person_swap") == 0
+
+
+def test_the_swap_in_the_measured_product_still_records(tmp_path, monkeypatch):
+    monkeypatch.delenv("SWITCH_EXEMPLO", raising=False)
+    monkeypatch.setenv("SWITCH_DEMO", "1")
+    monkeypatch.setenv("SWITCH_DEMO_PASSWORD", SENHA)
+    app = _app(tmp_path / "medido.db")
+    client = TestClient(app)
+    assert client.post("/api/entrar", json={"email": "admin@empresa.ficticia", "senha": SENHA}).status_code == 200
+    assert client.post("/api/trocar", json={"email": "ana@empresa.ficticia"}).status_code == 200
+    assert _trocas(app.state.store.path) == 1
+
+
+def test_the_avatar_color_is_refused_in_the_example(ctx):
+    client, app, _ = ctx
+    antes = _dump(app.state.store.path)
+    como(client, _email(exemplo.BLOQUEADA))
+    r = client.put("/api/perfil/cor", json={"cor": "ardosia"})
+    assert r.status_code == 403
+    assert r.json() == {"detail": "Dados de exemplo: só leitura."}
+    depois = [line for line in _dump(app.state.store.path) if not line.startswith('INSERT INTO "sessions"')]
+    assert depois == [line for line in antes if not line.startswith('INSERT INTO "sessions"')]
+
+
+def test_the_chat_search_answers_in_the_example_and_writes_nothing(ctx):
+    client, app, gateway = ctx
+    pessoa = _email(exemplo.BLOQUEADA)
+    con = sqlite3.connect(app.state.store.path)
+    try:
+        conversa, pergunta = con.execute(
+            """
+            SELECT c.id, t.question FROM turns t JOIN conversations c ON c.id = t.conversation_id
+            JOIN users u ON u.id = c.user_id WHERE u.email = ? ORDER BY t.id LIMIT 1
+            """,
+            (pessoa,),
+        ).fetchone()
+    finally:
+        con.close()
+    palavra = max(pergunta.split(), key=len).strip("?.,;:")
+    antes = _dump(app.state.store.path)
+    como(client, pessoa)
+    r = client.post("/api/pesquisa", json={"texto": palavra})
+    assert r.status_code == 200, r.text
+    assert conversa in {item["id"] for item in r.json()["resultados"]}
+    assert gateway.calls == 0
+    depois = [line for line in _dump(app.state.store.path) if not line.startswith('INSERT INTO "sessions"')]
+    assert depois == [line for line in antes if not line.startswith('INSERT INTO "sessions"')]
+
+
+def test_a_person_with_first_access_pending(ctx):
+    # Critério 16, depois do rebase sobre a R3a: a marca de "primeiro acesso pendente" vem pela API.
+    client, _, _ = ctx
+    pessoas = {p["email"]: p for p in como(client, ADMIN).get("/api/pessoas").json()["pessoas"]}
+    assert pessoas[_email(exemplo.PENDENTE)]["primeiro_acesso_pendente"] is True
+    assert pessoas[_email(exemplo.BLOQUEADA)]["primeiro_acesso_pendente"] is False
+
+
+def test_the_example_entry_brings_the_example_admin_email():
+    # A entrada do exemplo traz o e-mail da administradora do exemplo, o mesmo que o gerador grava.
+    fonte = (ROOT / "web" / "src" / "components" / "Exemplo.tsx").read_text(encoding="utf-8")
+    achado = re.search(r'export const EMAIL_ENTRADA_EXEMPLO = "([^"]+)";', fonte)
+    assert achado is not None
+    assert achado.group(1) == _email(exemplo.ADMIN[1]) == ADMIN

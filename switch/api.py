@@ -87,7 +87,8 @@ from switch.usage import today_local
 MEDICAO = "medicoes/20261130T081633329158.json"
 # Exemplo (R3b, porta 4): o que grava e o que fica livre; as páginas HTML da V1 não são servidas.
 ESCRITA = ("POST", "PUT", "DELETE", "PATCH")
-ESCRITA_LIVRE = ("/api/entrar", "/api/sair", "/api/trocar")
+# A busca do chat só lê (decisão do autor de 10/12/2026): responde também no exemplo.
+ESCRITA_LIVRE = ("/api/entrar", "/api/sair", "/api/trocar", "/api/pesquisa")
 PAGINAS_V1 = ("/uso", "/registros")
 ONLY_ADMIN_PANEL = "Só o administrador vê os indicadores."
 ONLY_ADMIN_SWAP = "Só quem entrou como administrador troca de pessoa."
@@ -150,6 +151,8 @@ def create_app(
     if exemplo:
         # No exemplo o registro não ganha evento (critério 19): nem a recusa de uma leitura fora do perfil.
         store.add_event = lambda **_: None
+        # A troca de pessoa funciona e também não grava em `person_swaps` (decisão do autor de 10/12/2026).
+        store.record_swap = lambda *_args, **_kwargs: None
     app.state.store = store
     app.state.gateway = gateway
     app.state.api_key = api_key
@@ -990,7 +993,9 @@ def _registros(request, month, event_type, route, pessoa=None, modelo=None, troc
     shown["cotacao"] = rate_info(rate)
     _com_meses(shown, month_key)
     # O gráfico do registro (R3b, S4): do mesmo recorte da tabela, no mesmo pedido (critérios 33 e 36).
-    shown["por_dia"] = registros_por_dia(shown["events"], month_key, SUMMARY_TYPES)
+    # A troca de pessoa entra como quinto tipo só onde a lista a traz: para o administrador (critério 34).
+    tipos = SUMMARY_TYPES if swaps is None else (*SUMMARY_TYPES, "person_swap")
+    shown["por_dia"] = registros_por_dia(shown["events"], month_key, tipos)
     return shown
 
 

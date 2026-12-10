@@ -18,6 +18,7 @@ BRUNO = "bruno@empresa.ficticia"
 CARLA = "carla@empresa.ficticia"
 HELENA = "gestor.financeiro@empresa.ficticia"
 TIPOS = ["turn", "blocked_by_limit", "access_denied", "attachment_rejected"]
+TIPOS_ADMIN = [*TIPOS, "person_swap"]
 
 
 class _Gateway:
@@ -78,10 +79,12 @@ def _linhas(body):
 
 def test_one_item_per_day_of_the_month_and_per_type(ctx):
     client, _ = ctx
+    # O administrador enxerga também a troca de pessoa (critério 34); quem não é administrador, os quatro tipos.
     body = _registros(client, month="2026-11")
-    assert len(body["por_dia"]) == 30 * len(TIPOS)
+    assert len(body["por_dia"]) == 30 * len(TIPOS_ADMIN)
     assert body["por_dia"][0] == {"dia": "2026-11-01", "rotulo": "01/11", "tipo": "turn", "tipo_nome": "turno", "total": 0}
-    assert {i["tipo"] for i in body["por_dia"]} == set(TIPOS)
+    assert {i["tipo"] for i in body["por_dia"]} == set(TIPOS_ADMIN)
+    assert len(_registros(client, ANA, month="2026-11")["por_dia"]) == 30 * len(TIPOS)
 
 
 def test_the_day_is_the_day_the_event_happened(ctx):
@@ -137,7 +140,7 @@ def test_model_filter_keeps_only_that_models_turns(ctx):
 def test_month_without_events_has_every_day_at_zero(ctx):
     client, _ = ctx
     body = _registros(client, month="2026-09")
-    assert len(body["por_dia"]) == 30 * len(TIPOS)
+    assert len(body["por_dia"]) == 30 * len(TIPOS_ADMIN)
     assert all(i["total"] == 0 for i in body["por_dia"])
 
 
@@ -168,11 +171,27 @@ def test_manager_sees_only_his_sector(ctx, request):
     assert +_somas(body) == +esperado
 
 
-def test_without_the_person_swap_table_only_the_four_types_come(ctx):
-    # A troca de pessoa é da R3a; até ela entrar, ninguém recebe um quinto tipo.
-    client, _ = ctx
-    for email in (ADMIN, HELENA, ANA):
+def test_the_person_swap_comes_only_for_the_admin(ctx):
+    # Critério 34, depois do rebase sobre a R3a: a troca é um quinto tipo, só para o administrador.
+    client, store = ctx
+    admin, ana = store.user_by_email(ADMIN), store.user_by_email(ANA)
+    store.record_swap(admin["id"], ana["id"])
+    store.record_swap(admin["id"], admin["id"])
+    body = _registros(client, ADMIN, month="2026-11")
+    assert {i["tipo"] for i in body["por_dia"]} == {*TIPOS, "person_swap"}
+    trocas = [i for i in body["por_dia"] if i["tipo"] == "person_swap" and i["total"]]
+    assert [(i["dia"], i["tipo_nome"], i["total"]) for i in trocas] == [("2026-11-30", "troca de pessoa", 2)]
+    assert _somas(body)["person_swap"] == _linhas(body)["person_swap"] == 2
+    for email in (HELENA, ANA):
         assert {i["tipo"] for i in _registros(client, email, month="2026-11")["por_dia"]} == set(TIPOS)
+
+
+def test_the_swap_filter_leaves_only_swaps_in_the_chart(ctx):
+    client, store = ctx
+    admin, ana = store.user_by_email(ADMIN), store.user_by_email(ANA)
+    store.record_swap(admin["id"], ana["id"])
+    body = _registros(client, ADMIN, month="2026-11", event_type="person_swap")
+    assert +_somas(body) == Counter({"person_swap": 1})
 
 
 # ---------------------------------------------------------------- critério 37

@@ -1,5 +1,6 @@
 import { MessageOutlined, ReloadOutlined, TrophyOutlined } from "@ant-design/icons";
-import { Avatar, Badge, Button, Card, Empty, Flex, Grid, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
+import { Badge, Button, Card, Empty, Flex, Grid, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
+import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, ranking, type LinhaRanking, type Ranking as RankingData, type Rota, type Sessao } from "@/api";
 import { Ajuda } from "@/components/Ajuda";
@@ -18,11 +19,6 @@ const ALTURA_LINHA = 64;
 
 type Pessoa = Sessao["pessoa"];
 type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: RankingData };
-
-function iniciais(nome: string) {
-  const partes = nome.trim().split(/\s+/);
-  return ((partes[0]?.[0] ?? "") + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
-}
 
 function alcance(pessoa: Pessoa) {
   if (pessoa.perfil === "admin") return "Turnos da empresa";
@@ -104,7 +100,8 @@ function Lista({ data }: { data: RankingData }) {
       title: "Pessoa",
       render: (_, l) => (
         <Flex align="center" gap={10} style={{ minWidth: 0 }}>
-          <Avatar style={{ flexShrink: 0, background: token.colorFillSecondary, color: token.colorText, fontWeight: 600 }}>{iniciais(l.pessoa.nome)}</Avatar>
+          {/* O avatar desenhado da R3a (critério 42), com a cor que a pessoa escolheu. */}
+          <PessoaAvatar avatar={l.pessoa.avatar} />
           <Flex vertical style={{ minWidth: 0 }}>
             <Typography.Text strong ellipsis={largo ? true : undefined}>
               {l.pessoa.nome}
