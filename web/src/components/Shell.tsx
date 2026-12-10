@@ -1,8 +1,8 @@
-import { LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, MoonOutlined, SunOutlined, SwapOutlined } from "@ant-design/icons";
-import { Button, ConfigProvider, Flex, Grid, Layout, Menu, Result, Tabs, Tag, Tooltip, Typography, theme, type MenuProps } from "antd";
+import { LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, MoonOutlined, RollbackOutlined, SunOutlined, SwapOutlined, UserSwitchOutlined } from "@ant-design/icons";
+import { Alert, Button, ConfigProvider, Flex, Grid, Layout, Menu, Result, Tabs, Tag, Tooltip, Typography, theme, type MenuProps } from "antd";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { api, PERFIL_LABEL, type Sessao } from "@/api";
+import { api, ApiError, PERFIL_LABEL, type Sessao } from "@/api";
 import { AjudaProvider } from "@/components/Ajuda";
 import { BrandMark } from "@/components/BrandMark";
 import { CastDrawer } from "@/components/CastDrawer";
@@ -64,6 +64,37 @@ const larguraGuardada = () => {
 };
 
 type Props = { sessao: Sessao; onSwap: (sessao: Sessao) => void; onLeft: () => void };
+
+// Critérios 41 e 42: enquanto o administrador vê outra pessoa, a faixa diz quem entrou e devolve a sessão a ele.
+function FaixaQuemEntrou({ entrou, vendo, onSwap }: { entrou: { nome: string; email: string }; vendo: string; onSwap: (sessao: Sessao) => void }) {
+  const [voltando, setVoltando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const voltar = async () => {
+    setVoltando(true);
+    setErro(null);
+    try {
+      onSwap(await api.trocar(entrou.email));
+    } catch (failure) {
+      setErro(failure instanceof ApiError ? failure.message : "Não foi possível voltar agora.");
+      setVoltando(false);
+    }
+  };
+  return (
+    <Alert
+      banner
+      type="info"
+      showIcon
+      icon={<UserSwitchOutlined />}
+      title={`Você entrou como ${entrou.nome} e está vendo como ${vendo}.`}
+      description={erro ?? undefined}
+      action={
+        <Button size="small" icon={<RollbackOutlined />} onClick={voltar} loading={voltando}>
+          Voltar para {entrou.nome}
+        </Button>
+      }
+    />
+  );
+}
 
 export function Shell({ sessao, onSwap, onLeft }: Props) {
   const { pessoa, demo } = sessao;
@@ -329,6 +360,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
             </Tooltip>
           </Flex>
         </Header>
+        {sessao.entrou_como && <FaixaQuemEntrou entrou={sessao.entrou_como} vendo={pessoa.nome} onSwap={onSwap} />}
 
         <Content style={{ padding: mobile ? "12px 16px 40px" : "16px 24px 48px", maxWidth: 1440, width: "100%", margin: "0 auto" }}>
           {grupo && grupo.abas.length > 1 && (

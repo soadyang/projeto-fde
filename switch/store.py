@@ -209,7 +209,46 @@ class Store:
         if person is None or person["deactivated_at"] is not None:
             return None
         person["origin_user_id"] = row["origin_user_id"]
+        person["origin"] = None
+        if row["origin_user_id"] is not None:
+            # Quem entrou pelo atalho precisa continuar ativo: desativado, a sessão que ele abriu não vale (critério 39).
+            origin = self._person(row["origin_user_id"])
+            if origin is None or origin["deactivated_at"] is not None:
+                return None
+            person["origin"] = origin
         return person
+
+    def record_swap(self, actor_user_id: int, target_user_id: int) -> None:
+        """Uma troca pelo atalho (porta 3): quem entrou, quem passou a ser visto e quando; nada em `usage_events`."""
+        moment = datetime.now().astimezone()
+        with self._session() as con:
+            con.execute(
+                """
+                INSERT INTO person_swaps (created_at, month_key, actor_user_id, target_user_id)
+                VALUES (?, ?, ?, ?)
+                """,
+                (moment.isoformat(timespec="seconds"), moment.strftime("%Y-%m"), actor_user_id, target_user_id),
+            )
+
+    def person_swaps(self, month_key: str) -> list[dict]:
+        """As trocas do mês, com o nome, o e-mail e a cor de quem entrou e de quem foi visto."""
+        with self._session() as con:
+            return [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT p.id, p.created_at,
+                           a.name AS actor_name, a.email AS actor_email, a.avatar_color AS actor_avatar_color,
+                           t.name AS target_name, t.email AS target_email, t.avatar_color AS target_avatar_color
+                    FROM person_swaps p
+                    JOIN users a ON a.id = p.actor_user_id
+                    JOIN users t ON t.id = p.target_user_id
+                    WHERE p.month_key = ?
+                    ORDER BY p.created_at DESC, p.id DESC
+                    """,
+                    (month_key,),
+                )
+            ]
 
     def close_session(self, token: str) -> None:
         if not token:
@@ -316,7 +355,7 @@ class Store:
                     """,
                     (datetime.now().astimezone().isoformat(timespec="seconds"), row["id"]),
                 )
-                con.execute("DELETE FROM sessions WHERE user_id = ?", (row["id"],))
+                con.execute("DELETE FROM sessions WHERE user_id = ? OR origin_user_id = ?", (row["id"], row["id"]))
         return self._person(row["id"]), returned
 
     def _person(self, user_id: int) -> dict | None:
@@ -1071,6 +1110,13 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id INTEGER NOT NULL REFERENCES users(id),
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS person_swaps (
+    id INTEGER PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    month_key TEXT NOT NULL,
+    actor_user_id INTEGER NOT NULL,
+    target_user_id INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS conversations (
     id INTEGER PRIMARY KEY,

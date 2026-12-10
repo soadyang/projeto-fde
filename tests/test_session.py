@@ -74,7 +74,8 @@ def test_right_password_opens_a_session_with_a_safe_cookie(tmp_path, demo_env):
         "cargo": None,
         "avatar": avatar(ANA, None),
     }
-    assert body["demo"] is True
+    # Critério 32 da R3a: a colaboradora que entrou com senha não tem o atalho.
+    assert body["demo"] is False
     cookie = response.headers["set-cookie"]
     assert cookie.startswith("switch_sessao=")
     assert "HttpOnly" in cookie
@@ -84,7 +85,7 @@ def test_right_password_opens_a_session_with_a_safe_cookie(tmp_path, demo_env):
     sessao = client.get("/api/sessao")
     assert sessao.status_code == 200
     assert sessao.json()["pessoa"]["email"] == ANA
-    assert sessao.json()["demo"] is True
+    assert sessao.json()["demo"] is False
     assert sessao.json()["frase_seguranca"] == SAFETY
 
 
@@ -244,7 +245,12 @@ def test_leaving_ends_the_session(tmp_path, demo_env):
 
 def test_demo_lists_the_cast_and_swaps_without_a_password(tmp_path, demo_env):
     client = _client(tmp_path)
+    # Critério 33: só quem entrou como administrador lista e troca; a colaboradora recebe 403.
     assert _entrar(client, ANA).status_code == 200
+    assert client.get("/api/elenco").status_code == 403
+    assert client.post("/api/trocar", json={"email": HELENA}).status_code == 403
+    assert client.post("/api/sair").status_code == 204
+    assert _entrar(client, ADMIN).status_code == 200
     old = client.cookies.get("switch_sessao")
     cast = client.get("/api/elenco")
     assert cast.status_code == 200

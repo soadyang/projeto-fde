@@ -106,7 +106,7 @@ def test_entering_brings_the_home_screen_of_the_profile(client, email):
 
 @pytest.mark.parametrize("email", list(ABERTURA))
 def test_swapping_brings_the_home_screen_of_the_chosen_person(client, email):
-    como(client, ANA)
+    como(client, ADMIN)
     response = client.post("/api/trocar", json={"email": email})
     assert response.status_code == 200, response.text
     assert response.json()["pessoa"]["inicio"] == ABERTURA[email]
@@ -115,7 +115,12 @@ def test_swapping_brings_the_home_screen_of_the_chosen_person(client, email):
 
 @pytest.mark.parametrize("quem", [ADMIN, ANA, HELENA])
 def test_cast_brings_each_person_home_from_their_profile_not_the_viewer(client, quem):
-    elenco = como(client, quem).get("/api/elenco").json()["elenco"]
+    resposta = como(client, quem).get("/api/elenco")
+    # Critério 33: só o administrador chama o elenco; a colaboradora e a gestora recebem 403.
+    if quem != ADMIN:
+        assert resposta.status_code == 403
+        return
+    elenco = resposta.json()["elenco"]
     assert {pessoa["email"]: pessoa["inicio"] for pessoa in elenco} == ABERTURA
     # O caso forte: o administrador abre em "indicadores", e a linha da Ana continua "inicio".
     ana = next(pessoa for pessoa in elenco if pessoa["email"] == ANA)

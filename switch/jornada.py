@@ -127,6 +127,12 @@ def _rotas() -> list[dict]:
 
 # A ajuda de cada tela, pelo (i) ao lado do título (porta 4 do plano `versao-banca`). Uma entrada por chave de
 # `web/src/routes.tsx`; o teste falha se faltar uma.
+# Critério 45 da R3a: a troca pelo atalho fica no registro, e só o administrador a vê.
+TROCA_NO_REGISTRO = (
+    "A troca de pessoa pelo atalho da demonstração também fica no registro, com quem entrou, "
+    "quem passou a ser visto e quando, e só o administrador a vê."
+)
+
 AJUDA = {
     "inicio": {
         "titulo": "Início",
@@ -180,7 +186,8 @@ AJUDA = {
         "titulo": "Registros",
         "texto": (
             "Um evento por pergunta respondida, recusa ou bloqueio, com a rota, o motivo, os tokens e o custo. "
-            "O texto da pergunta, do anexo e da resposta não entra no registro."
+            "O texto da pergunta, do anexo e da resposta não entra no registro. "
+            f"{TROCA_NO_REGISTRO}"
         ),
     },
     "como-funciona": {
@@ -250,6 +257,7 @@ def build() -> dict:
                 f"O evento guarda {_lista(_dados_do_registro())}.",
                 "O texto da pergunta, do anexo e da resposta não entra no registro. Ele fica só na conversa.",
                 f"O registro guarda também o que não virou resposta: {recusas}.",
+                TROCA_NO_REGISTRO,
             ],
         },
         {

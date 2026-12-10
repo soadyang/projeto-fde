@@ -1,4 +1,4 @@
-import { ClearOutlined, DownOutlined, SearchOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, RightOutlined, StopOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, ClearOutlined, DownOutlined, SearchOutlined, FileSearchOutlined, FilterOutlined, LockOutlined, MessageOutlined, PaperClipOutlined, ProfileOutlined, ReloadOutlined, RightOutlined, StopOutlined, UserSwitchOutlined } from "@ant-design/icons";
 import { Button, Card, Col, Drawer, Empty, Flex, Grid, Input, Row, Select, Skeleton, Table, Tag, Typography, theme, type TableColumnsType } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Cotacao, type FiltroRegistros, type Registro, type Registros as RegistrosData, type Rota, type Sessao, type TipoRegistro } from "@/api";
@@ -33,6 +33,8 @@ const OPCOES_TIPO = [
   { value: "access_denied", label: "entrada recusada" },
   { value: "attachment_rejected", label: "anexo recusado" },
 ];
+// Critério 44: a opção da troca de pessoa é só do administrador.
+const OPCAO_TROCA = { value: "person_swap", label: "troca de pessoa" };
 // Os três apelidos que o registro grava (porta 4); o `switch` recusa outro com 422.
 const OPCOES_MODELO = [
   { value: TODOS, label: "Todos os modelos" },
@@ -60,8 +62,11 @@ const TIPO: Record<TipoRegistro, { contagem: string; icon: ReactNode; tom: Tom |
   blocked_by_limit: { contagem: "Bloqueados por limite", icon: <LockOutlined />, tom: "amber" },
   access_denied: { contagem: "Entradas recusadas", icon: <StopOutlined />, tom: "orange" },
   attachment_rejected: { contagem: "Anexos recusados", icon: <PaperClipOutlined />, tom: "slate" },
+  person_swap: { contagem: "Trocas de pessoa", icon: <UserSwitchOutlined />, tom: null },
 };
 const ORDEM: TipoRegistro[] = ["turn", "blocked_by_limit", "access_denied", "attachment_rejected"];
+// A contagem da troca vem só para o administrador (critério 44); o `switch` decide pela chave em `summary`.
+const ORDEM_ADMIN: TipoRegistro[] = [...ORDEM, "person_swap"];
 
 function useTom(tom: Tom | null) {
   const { mode } = useThemeState();
@@ -115,7 +120,7 @@ function Contagem({ tipo, value, focal, index }: { tipo: TipoRegistro; value: nu
   );
 }
 
-function Contagens({ load, onRetry }: { load: Load; onRetry: () => void }) {
+function Contagens({ load, admin, onRetry }: { load: Load; admin: boolean; onRetry: () => void }) {
   if (load.kind === "error") {
     return (
       <Card styles={{ body: { padding: 20 } }}>
@@ -123,16 +128,18 @@ function Contagens({ load, onRetry }: { load: Load; onRetry: () => void }) {
       </Card>
     );
   }
+  const tipos = load.kind === "ready" ? (load.data.summary.person_swap === undefined ? ORDEM : ORDEM_ADMIN) : admin ? ORDEM_ADMIN : ORDEM;
   return (
     <Row gutter={[16, 16]}>
-      {ORDEM.map((tipo, index) => (
-        <Col xs={12} lg={6} key={tipo}>
+      {tipos.map((tipo, index) => (
+        // Cinco cartões dividem a linha em partes iguais em tela larga; em 390 px ficam dois por linha.
+        <Col xs={12} lg={tipos.length === 5 ? { flex: "1 1 0" } : 6} key={tipo}>
           {load.kind === "loading" ? (
             <Card style={{ height: "100%" }} styles={{ body: { padding: 20 } }}>
               <Skeleton active title={{ width: "70%" }} paragraph={{ rows: 1, width: "35%" }} />
             </Card>
           ) : (
-            <Contagem tipo={tipo} value={load.data.summary[tipo]} focal={tipo === "turn"} index={index} />
+            <Contagem tipo={tipo} value={load.data.summary[tipo] ?? 0} focal={tipo === "turn"} index={index} />
           )}
         </Col>
       ))}
@@ -151,6 +158,21 @@ function TipoTag({ registro }: { registro: Registro }) {
 }
 
 const turno = (r: Registro) => r.event_type === "turn";
+const troca = (r: Registro) => r.event_type === "person_swap";
+
+function QuemEhPessoa({ avatar, nome, email }: { avatar: Registro["avatar"]; nome: string; email: string }) {
+  return (
+    <Flex align="center" gap={10} style={{ minWidth: 0 }}>
+      <PessoaAvatar avatar={avatar} size={32} />
+      <Flex vertical style={{ minWidth: 0 }}>
+        <span>{nome}</span>
+        <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+          {email}
+        </Typography.Text>
+      </Flex>
+    </Flex>
+  );
+}
 
 // O mesmo desenho do Dinheiro de "Uso", com o valor em destaque sem partir no meio (A1, M1);
 // a linha do real quebra entre palavras.
@@ -173,19 +195,19 @@ function Custo({ registro, cotacao }: { registro: Registro; cotacao: Cotacao }) 
 const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotacao) => ReactNode }> = {
   quem: {
     titulo: "Quem",
-    draw: (r) => (
-      <Flex align="center" gap={10} style={{ minWidth: 0 }}>
-        <PessoaAvatar avatar={r.avatar} size={32} />
-        <Flex vertical style={{ minWidth: 0 }}>
-          <span>{r.name}</span>
-          <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
-            {r.email}
-          </Typography.Text>
+    // Na troca de pessoa (critério 44), quem entrou e, depois da seta, quem passou a ser visto.
+    draw: (r) =>
+      r.visto ? (
+        <Flex align="center" gap={8} wrap style={{ minWidth: 0 }}>
+          <QuemEhPessoa avatar={r.avatar} nome={r.name} email={r.email} />
+          <ArrowRightOutlined aria-label="passou a ver" />
+          <QuemEhPessoa avatar={r.visto.avatar} nome={r.visto.nome} email={r.visto.email} />
         </Flex>
-      </Flex>
-    ),
+      ) : (
+        <QuemEhPessoa avatar={r.avatar} nome={r.name} email={r.email} />
+      ),
   },
-  setor: { titulo: "Setor", draw: (r) => <span style={{ whiteSpace: "nowrap" }}>{r.sector}</span> },
+  setor: { titulo: "Setor", draw: (r) => (r.sector ? <span style={{ whiteSpace: "nowrap" }}>{r.sector}</span> : NADA) },
   rota: { titulo: "Rota", draw: (r) => (r.route ? <RotaTag rota={r.route} motivo="" leitura /> : NADA) },
   motivo: { titulo: "Motivo", draw: (r) => (r.route_reason ? <Motivo texto={r.route_reason} dica={r.motivo_dica} fontSize={14} /> : NADA) },
   modelo: { titulo: "Modelo", draw: (r) => (r.model_id ? <Typography.Text code style={{ whiteSpace: "nowrap" }}>{r.model_id}</Typography.Text> : NADA) },
@@ -195,7 +217,15 @@ const CAMPO: Record<string, { titulo: string; draw: (r: Registro, cotacao: Cotac
 // O painel da linha escolhida (critério 67): os campos do evento, nenhum texto de conversa, que o registro não guarda.
 function Detalhe({ registro, cotacao, onClose }: { registro: Registro | null; cotacao: Cotacao; onClose: () => void }) {
   const { token } = theme.useToken();
-  const linhas: [string, ReactNode][] = registro
+  const linhas: [string, ReactNode][] = registro && troca(registro)
+    ? [
+        // Critério 44: quando, quem entrou e quem passou a ser visto; nada de rota, tokens ou custo.
+        ["Quando", <span className="tabular">{when(registro.created_at)}</span>],
+        ["Tipo", <TipoTag registro={registro} />],
+        ["Quem entrou", <QuemEhPessoa avatar={registro.avatar} nome={registro.name} email={registro.email} />],
+        ["Quem passou a ser visto", registro.visto ? <QuemEhPessoa avatar={registro.visto.avatar} nome={registro.visto.nome} email={registro.visto.email} /> : NADA],
+      ]
+    : registro
     ? [
         ["Quando", <span className="tabular">{when(registro.created_at)}</span>],
         ["Quem", CAMPO.quem.draw(registro, cotacao)],
@@ -327,7 +357,7 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
               ),
               expandedRowRender: (r) => (
                 <Flex vertical gap={8}>
-                  {campos.map((key) => (
+                  {campos.filter((key) => !troca(r) || key === "quem").map((key) => (
                     <Flex key={key} justify="space-between" align="flex-start" gap={12}>
                       <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>
                         {CAMPO[key].titulo}:
@@ -413,7 +443,7 @@ function Filtros({ filtro, onChange, busca, onBusca, perfil }: { filtro: FiltroR
         <Select
           id="registros-tipo"
           style={{ width: "100%" }}
-          options={OPCOES_TIPO}
+          options={perfil === "admin" ? [...OPCOES_TIPO, OPCAO_TROCA] : OPCOES_TIPO}
           value={filtro.event_type ?? TODOS}
           onChange={(value: string) => onChange({ ...filtro, event_type: value === TODOS ? null : (value as TipoRegistro) })}
         />
@@ -605,7 +635,7 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
 
       <Flex vertical gap={16}>
         <BlockBoundary onRetry={fetchRegistros}>
-          <Contagens load={load} onRetry={fetchRegistros} />
+          <Contagens load={load} admin={pessoa.perfil === "admin"} onRetry={fetchRegistros} />
         </BlockBoundary>
         <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} busca={busca} onBusca={setBusca} onFiltro={filtrar} onLimpar={limpar} onRetry={fetchRegistros} />
       </Flex>

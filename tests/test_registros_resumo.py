@@ -70,6 +70,7 @@ def test_summary_counts_each_kind_in_the_viewer_scope(tmp_path):
         "blocked_by_limit": 1,
         "access_denied": 1,
         "attachment_rejected": 1,
+        "person_swap": 0,
     }
     helena = _get(client, HELENA)["summary"]
     assert helena["total"] == 4
@@ -137,7 +138,7 @@ def test_empty_month_for_everyone(tmp_path):
     for email in (ADMIN, HELENA, ANA):
         body = _get(client, email)
         assert body["empty"] is True
-        assert body["summary"] == ZERO
+        assert body["summary"] == ({**ZERO, "person_swap": 0} if email == ADMIN else ZERO)
 
 
 def test_the_fields_of_today_stay(tmp_path):

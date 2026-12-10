@@ -70,11 +70,13 @@ from switch.usage import (
     rate_info,
     report,
     scope_snapshot,
+    swap_rows,
     with_brl,
 )
 
 MEDICAO = "medicoes/20261130T081633329158.json"
 ONLY_ADMIN_PANEL = "Só o administrador vê os indicadores."
+ONLY_ADMIN_SWAP = "Só quem entrou como administrador troca de pessoa."
 
 MODEL_SECTOR = {
     "setor-financeiro": "financeiro",
@@ -234,7 +236,12 @@ def create_app(
     @app.get("/api/sessao")
     def sessao(request: Request):
         person = _viewer(request)
-        return {"pessoa": _pessoa(person), "demo": request.app.state.demo, "frase_seguranca": SAFETY}
+        return {
+            "pessoa": _pessoa(person),
+            "entrou_como": _entrou_como(person),
+            "demo": _demo(request, _quem_entrou(person)),
+            "frase_seguranca": SAFETY,
+        }
 
     @app.put("/api/perfil/cor")
     async def perfil_cor(request: Request):
@@ -254,12 +261,12 @@ def create_app(
 
     @app.get("/api/elenco")
     def elenco(request: Request):
-        _demo_only(request)
+        _swapper(request)
         return {"elenco": [_pessoa(person) for person in request.app.state.store.cast()]}
 
     @app.post("/api/trocar")
     async def trocar(request: Request):
-        _demo_only(request)
+        viewer = _swapper(request)
         body = await _maybe_json(request)
         email = body.get("email")
         target, _stored = (
@@ -268,10 +275,12 @@ def create_app(
         if target is None or target["deactivated_at"] is not None:
             raise HTTPException(status_code=404, detail="Esta pessoa não existe.")
         # Porta 2: a sessão nova guarda quem entrou; uma troca de dentro de outra copia a origem.
-        viewer = _viewer(request)
-        origin = viewer["origin_user_id"] or viewer["id"]
+        actor = _quem_entrou(viewer)
         request.app.state.store.close_session(request.cookies.get(COOKIE) or "")
-        return _opened(request, target, origin=None if target["id"] == origin else origin)
+        response = _opened(request, target, origin=None if target["id"] == actor["id"] else actor)
+        # Porta 3: a troca que deu certo, inclusive a volta, fica no registro do administrador.
+        request.app.state.store.record_swap(actor["id"], target["id"])
+        return response
 
     @app.get("/api/conversas")
     def listar_conversas(request: Request):
@@ -614,7 +623,8 @@ def create_app(
         event_type: str | None = None,
         route: str | None = None,
     ):
-        payload = _registros(request, month, event_type, route)
+        # A página da V1 continua com os quatro tipos de hoje: a troca é da tela nova.
+        payload = _registros(request, month, event_type, route, trocas=False)
         return HTMLResponse(render_registros(payload, user_email=""))
 
     @app.get("/uso")
@@ -746,10 +756,30 @@ def _admin_pessoas(request: Request) -> dict:
     return viewer
 
 
-def _demo_only(request: Request) -> None:
-    _viewer(request)
+def _swapper(request: Request) -> dict:
+    """Sessão, depois `SWITCH_DEMO`, depois quem entrou: só o administrador troca, mesmo vendo outra pessoa (critério 33)."""
+    viewer = _viewer(request)
     if not request.app.state.demo:
         raise HTTPException(status_code=404, detail="Not Found")
+    if _quem_entrou(viewer)["role"] != "admin":
+        raise HTTPException(status_code=403, detail=ONLY_ADMIN_SWAP)
+    return viewer
+
+
+def _quem_entrou(person: dict) -> dict:
+    """Quem entrou com a senha: a origem da sessão, ou a própria pessoa vista."""
+    return person.get("origin") or person
+
+
+def _entrou_como(person: dict) -> dict | None:
+    """Porta 7: quem entrou, só quando a pessoa vista é outra."""
+    origin = person.get("origin")
+    return None if origin is None else {"nome": origin["name"], "email": origin["email"]}
+
+
+def _demo(request: Request, entrou: dict) -> bool:
+    """O atalho existe com `SWITCH_DEMO` e só para quem entrou como administrador (critério 32)."""
+    return bool(request.app.state.demo) and entrou["role"] == "admin"
 
 
 def _pessoa(person: dict) -> dict:
@@ -765,9 +795,15 @@ def _pessoa(person: dict) -> dict:
     }
 
 
-def _opened(request: Request, person: dict, origin: int | None = None) -> JSONResponse:
-    token = request.app.state.store.open_session(person["id"], origin)
-    response = JSONResponse({"pessoa": _pessoa(person), "demo": request.app.state.demo})
+def _opened(request: Request, person: dict, origin: dict | None = None) -> JSONResponse:
+    token = request.app.state.store.open_session(person["id"], None if origin is None else origin["id"])
+    response = JSONResponse(
+        {
+            "pessoa": _pessoa(person),
+            "entrou_como": None if origin is None else {"nome": origin["name"], "email": origin["email"]},
+            "demo": _demo(request, origin or person),
+        }
+    )
     response.set_cookie(
         COOKIE,
         token,
@@ -830,7 +866,7 @@ def _com_meses(shown: dict, month_key: str) -> None:
     shown["mes_titulo"] = mes_titulo(month_key, atual)
 
 
-def _registros(request, month, event_type, route, pessoa=None, modelo=None):
+def _registros(request, month, event_type, route, pessoa=None, modelo=None, trocas=True):
     viewer = _viewer(request)
     try:
         month_key = parse_month(month)
@@ -847,8 +883,10 @@ def _registros(request, month, event_type, route, pessoa=None, modelo=None):
         month=month_key,
         machine_monthly_usd=None,
     )
+    # As trocas de pessoa vão só para o administrador; o alcance é o da pessoa vista (critérios 35 e 36).
+    swaps = swap_rows(request.app.state.store.person_swaps(month_key)) if trocas and viewer["role"] == "admin" else None
     rate = _rate()
-    shown = with_brl(present_registros(payload, viewer, kind, chosen, pessoa, model), rate)
+    shown = with_brl(present_registros(payload, viewer, kind, chosen, pessoa, model, swaps), rate)
     for event in shown.get("events", []):
         event["motivo_dica"] = dica_do_motivo(event.get("route_reason")) if event.get("event_type") == "turn" else None
     shown["cotacao"] = rate_info(rate)

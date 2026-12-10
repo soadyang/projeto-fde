@@ -78,7 +78,7 @@ def test_search_by_person_keeps_who_has_the_text_ignoring_case(world):
 
 def test_the_counts_count_the_same_cut_as_the_list(world):
     body = _get(world, ADMIN, pessoa="ana")
-    assert body["summary"] == {"total": 3, "turn": 2, "blocked_by_limit": 1, "access_denied": 0, "attachment_rejected": 0}
+    assert body["summary"] == {"total": 3, "turn": 2, "blocked_by_limit": 1, "access_denied": 0, "attachment_rejected": 0, "person_swap": 0}
     assert _get(world, ADMIN)["summary"]["total"] == 5
 
 

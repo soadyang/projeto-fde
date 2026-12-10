@@ -42,6 +42,7 @@ EVENT_LABEL = {
     "access_denied": "entrada recusada",
     "attachment_rejected": "anexo recusado",
     "blocked_by_limit": "bloqueado por limite",
+    "person_swap": "troca de pessoa",
 }
 _QUANT = Decimal("0.000001")
 
@@ -463,13 +464,55 @@ def pessoa_contem(event: dict, pessoa: str | None) -> bool:
     return not trecho or trecho in (event.get("name") or "").casefold() or trecho in (event.get("email") or "").casefold()
 
 
-def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None, pessoa: str | None = None, modelo: str | None = None) -> dict:
+def swap_rows(swaps: list[dict]) -> list[dict]:
+    """As trocas de pessoa como linhas do registro (porta 3): quem entrou e `visto`, sem setor, rota, modelo, tokens ou custo."""
+    return [
+        {
+            "id": f"troca-{swap['id']}",
+            "created_at": swap["created_at"],
+            "when": _when(swap["created_at"]),
+            "name": swap["actor_name"],
+            "email": swap["actor_email"],
+            "avatar": avatar(swap["actor_email"], swap["actor_avatar_color"]),
+            "event_type": "person_swap",
+            "event_label": EVENT_LABEL["person_swap"],
+            "visto": {
+                "nome": swap["target_name"],
+                "email": swap["target_email"],
+                "avatar": avatar(swap["target_email"], swap["target_avatar_color"]),
+            },
+            "sector": None,
+            "route": None,
+            "route_reason": None,
+            "model_id": None,
+            "tokens_label": None,
+            "cost_usd": None,
+            "cost_label": None,
+        }
+        for swap in swaps
+    ]
+
+
+def _casa_troca(event: dict, pessoa: str | None) -> bool:
+    """A busca por pessoa casa a troca por quem entrou ou por quem foi visto (critério 35)."""
+    visto = event.get("visto")
+    return pessoa_contem(event, pessoa) or (visto is not None and pessoa_contem({"name": visto["nome"], "email": visto["email"]}, pessoa))
+
+
+def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None, pessoa: str | None = None, modelo: str | None = None, trocas: list[dict] | None = None) -> dict:
+    """`trocas` vem só para o administrador (critérios 35 e 36); `None` deixa a lista e a contagem sem troca."""
+    kinds = SUMMARY_TYPES if trocas is None else (*SUMMARY_TYPES, "person_swap")
+    everything = payload["events"] if trocas is None else sorted(
+        [*payload["events"], *trocas],
+        key=lambda event: event.get("created_at") or "",
+        reverse=True,
+    )
     # `empty` é do mês no alcance, antes de qualquer recorte: a busca sem resultado não vira o vazio do mês.
-    empty = not any(event.get("event_type") in SUMMARY_TYPES for event in payload["events"])
+    empty = not any(event.get("event_type") in kinds for event in everything)
     # A busca por pessoa recorta também as contagens (critério 63); tipo, rota e modelo recortam só a lista.
-    events = [event for event in payload["events"] if pessoa_contem(event, pessoa)]
+    events = [event for event in everything if _casa_troca(event, pessoa)]
     # Porta 1: a contagem é do alcance no mês, antes dos filtros de tipo e rota, com os quatro tipos sempre.
-    summary = {kind: 0 for kind in SUMMARY_TYPES}
+    summary = {kind: 0 for kind in kinds}
     for event in events:
         if event.get("event_type") in summary:
             summary[event["event_type"]] += 1

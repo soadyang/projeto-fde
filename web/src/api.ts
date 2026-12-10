@@ -18,7 +18,8 @@ export type Pessoa = {
   avatar: AvatarPessoa;
 };
 
-export type Sessao = { pessoa: Pessoa; demo: boolean; frase_seguranca?: string };
+/** `entrou_como` (porta 7 da R3a): quem entrou com a senha, quando a pessoa vista é outra; `null` quando é a mesma. */
+export type Sessao = { pessoa: Pessoa; entrou_como: { nome: string; email: string } | null; demo: boolean; frase_seguranca?: string };
 
 export type Turnos = { numero: number; simples: number; forte: number };
 
@@ -351,11 +352,12 @@ export type Modelos = {
   controles: { rotulo: string; marca: string }[];
 };
 
-export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected";
+export type TipoRegistro = "turn" | "blocked_by_limit" | "access_denied" | "attachment_rejected" | "person_swap";
 
 /** Um evento do registro, sem texto. Quem não é turno vem com tokens e custo zerados, e rota, motivo ou modelo vazios. */
 export type Registro = Custo & {
-  id: number;
+  /** A troca de pessoa vem com o id `troca-<n>`, de outra tabela (porta 3 da R3a). */
+  id: number | string;
   created_at: string;
   when: string;
   name: string;
@@ -374,10 +376,12 @@ export type Registro = Custo & {
   completion_tokens: number;
   total_tokens: number;
   tokens_label: string;
+  /** Só na troca de pessoa: quem passou a ser visto. Na troca, setor, rota, motivo, modelo, tokens e custo vêm nulos. */
+  visto?: { nome: string; email: string; avatar: AvatarPessoa };
 };
 
-/** A contagem do alcance no mês, antes dos filtros, com os quatro tipos sempre (porta 1 do registro). */
-export type ResumoRegistros = { total: number } & Record<TipoRegistro, number>;
+/** A contagem do alcance no mês, antes dos filtros, com os quatro tipos sempre (porta 1 do registro); `person_swap` só para o administrador. */
+export type ResumoRegistros = { total: number } & Record<Exclude<TipoRegistro, "person_swap">, number> & { person_swap?: number };
 
 /** `empty`: o alcance não tem evento no mês; a tela mostra o vazio por ele, sem contar. */
 export type Registros = ComMeses & {
