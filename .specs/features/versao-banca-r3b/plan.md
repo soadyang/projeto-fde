@@ -116,7 +116,7 @@ New: `example_marker`, uma linha, só no banco de exemplo. No banco medido, noth
 | 2. O segundo endereço | No `docker-compose.yml`, o serviço `switch-exemplo`, da mesma imagem, com `ports: "8001:8000"`, `SWITCH_EXEMPLO=1`, `SWITCH_DB_PATH=/app/exemplo/exemplo.db`, o volume `./data-exemplo:/app/exemplo`, `SWITCH_DEMO=1`, `SWITCH_DEMO_PASSWORD` e `SWITCH_USD_BRL`; sem `./data` montado e sem `LITELLM_API_KEY`; `data-exemplo/` no `.gitignore` | Um alternador "exemplo" dentro do produto medido: um clique poria número fictício na tela do medido, e os dois bancos estariam abertos no mesmo processo |
 | 3. A marca do banco de exemplo | Tabela `example_marker(seed INTEGER NOT NULL, generated_on TEXT NOT NULL)`, com uma linha, criada só por `switch/exemplo.py`. Com `SWITCH_EXEMPLO=1`: arquivo ausente ou vazio é gerado; arquivo com a marca abre; arquivo com pessoas e sem a marca faz o `switch` parar na subida com "Este banco não é de exemplo.". Sem `SWITCH_EXEMPLO`: arquivo com a marca faz o `switch` parar com "Este banco é de exemplo." | Confiar só no caminho do arquivo: um `SWITCH_DB_PATH` errado geraria 40 pessoas fictícias dentro do banco medido, e nada avisaria |
 | 4. O exemplo só de leitura | No exemplo, todo `POST`, `PUT` e `DELETE` responde 403 `{"detail": "Dados de exemplo: só leitura."}`, menos `POST /api/entrar`, `POST /api/sair` e `POST /api/trocar`; a recusa é decidida num ponto só, antes da rota | Recusar rota por rota: uma rota nova de escrita nasceria aberta no exemplo |
-| 5. A série de "Uso" | `{"periodo", "periodos": [{"valor", "label"}], "janela": "<título da janela>", "vazio": bool, "medida_custo": "brl" \| "usd", "pontos": [{"chave": "2026-12-09", "rotulo": "09/12", "rota": "numero" \| "simples" \| "forte", "rota_nome", "tokens": int, "turnos": int, "custo": número, "custo_label": texto}]}`; há um ponto por período da janela e por rota, com zero onde não houve uso | Devolver os eventos e somar no front: a janela e a soma virariam regra fora do `pytest` |
+| 5. A série de "Uso" | `{"periodo", "periodos": [{"valor", "label"}], "janela": "<título da janela>", "vazio": bool, "medida_custo": "brl" \| "usd", "pontos": [{"chave": "2026-12-09", "rotulo": "09/12", "rota": "numero" \| "simples" \| "forte", "rota_nome", "tokens": int, "turnos": int, "custo": número, "custo_label": texto}]}`; há um ponto por período da janela e por rota, com zero onde não houve uso. Acrescentado na S1 (build): `tokens_label` em cada ponto ("1.234 tokens") e `resumo_tokens` e `resumo_custo` no corpo (a frase do leitor de tela com o total da janela por rota), para a dica e a frase saírem prontas do `switch` (critério 11) | Devolver os eventos e somar no front: a janela e a soma virariam regra fora do `pytest` |
 | 6. A série de "Indicadores" | `{"periodo", "periodos", "janela", "vazio", "custo": [{"chave", "rotulo", "serie": "média de quem usou" \| "a mais cara", "valor": número \| null, "valor_label"}], "ativas": [{"chave", "rotulo", "ativas": int, "total": int}], "meta_custo": {"valor", "label"} \| null, "meta_ativas": int \| null}`; as duas metas só vêm em `periodo=mes` e no produto medido | Uma linha por pessoa: com 40 pessoas o gráfico não se lê (resposta 15) |
 | 7. Os eventos por dia | Em `GET /api/registros`: `por_dia: [{"dia": "2026-12-09", "rotulo": "09/12", "tipo": "turn", "tipo_nome": "turno", "total": int}]`, um item por dia do mês e por tipo que o perfil enxerga, com zero onde não houve evento, sobre o mesmo recorte da tabela (mês, pessoa, tipo, rota e modelo) | Uma rota à parte para o gráfico: o gráfico e a tabela poderiam divergir de filtro |
 | 8. O ranking | `{"mes_titulo", "meses", "vazio", "linhas": [{"posicao": int \| null, "pessoa": {"nome", "email", "avatar"}, "setor", "total": int, "rotas": {"numero": int, "simples": int, "forte": int}, "motivos": [{"motivo", "rota", "rota_nome", "total": int}]}]}`; a chave de rota do front é `ranking`, aberta como aba de "Uso" (`#/ranking`), no padrão da porta 5 do plano `versao-banca` | O ranking dentro de `GET /api/uso`: o resumo carregaria a contagem por motivo de todo mundo a cada abertura |
@@ -241,6 +241,8 @@ Vale para S1 a S5. O Gate do `DESIGN.md` decide se cada tela está pronta; a tel
 | Gráfico do registro | As colunas do dia com mais eventos | `showcase/src/pages/Logs.tsx:250-296` | o mesmo de "Uso no tempo" | mês sem evento: sem gráfico, vazio de hoje |
 | Ranking | A primeira linha, com a posição 1 | `showcase/src/pages/Summaries.tsx:248-262` (posição em `Badge`, destaque nos três primeiros), `showcase/src/pages/DataDetails.tsx` (linha que se abre) | `Reveal` de hoje | carregando, vazio do mês, erro por bloco, colaborador com uma linha só |
 
+Cores das rotas no gráfico, fixadas na S1 em `web/src/theme/chart-theme.ts`: a forte em `accent` (o amarelo que o chat dá a ela); a de número e a simples, que no chat são pílulas neutras, em dois neutros do modo (claro: `light.text` e `sidebarTextMuted`; escuro: `dark.text` e `tone.dark.slate`), com a legenda nomeando cada uma. A dica do gráfico é por período, com as três rotas juntas, e abre também pelo teclado: Tab foca o gráfico, as setas andam entre os períodos com uso, Esc fecha.
+
 Cores: as três rotas usam, no gráfico, as cores que `web/src/components/Turno.tsx` já dá a cada rota, tiradas do tema; os tipos de evento usam os tons de `web/src/pages/Registros.tsx:65-70`. Verde e vermelho não são série (`DESIGN.md`). No escuro, o cartão focal amarelo de "Uso" e de "Indicadores" continua sendo o de hoje; o gráfico fica em cartão de superfície. Armadilhas do showcase que valem aqui: não sobrescrever `axis` nem `legend` no objeto `theme` do G2; passar objetos com `xField` e `yField`, nunca lista de números. Nada do showcase é importado; `showcase/src/data.ts` e `showcase/src/mocks/` não são copiados.
 
 ## Out of scope
@@ -280,6 +282,8 @@ Cores: as três rotas usam, no gráfico, as cores que `web/src/components/Turno.
 | Revisão | Uma, por subagente novo do Opus 5.5, ao fim da S6 | AD-004 | y |
 
 **Open questions:** none - all resolved or logged above.
+
+**Fuso de `created_at` (conferido na S1, lendo o código e os testes, sem abrir o banco medido):** `switch/store.py` grava `created_at` e `month_key` do mesmo instante, `datetime.now().astimezone()`, isto é, a hora local do processo com o deslocamento escrito (`2026-11-30T23:59:00-03:00`); `add_event` com `at` também passa por `.astimezone()`. O dia de um evento é, então, `created_at[:10]`, do mesmo relógio que decide o mês, e a soma de "Dia" num mês fecha com `GET /api/uso` do mesmo mês (teste `test_day_series_of_a_month_sums_to_what_uso_shows`). A imagem do Compose (`python:3.12-slim`) não define `TZ`, então o `switch` no contêiner grava em UTC; o relógio da suíte está em -03:00 (`tests/conftest.py`). Nada é convertido: um turno gravado às 22:30 de Brasília num contêiner em UTC fica no dia seguinte, como já fica no mês. `series.py` lê o dia como está escrito.
 
 ## Testes
 
@@ -333,5 +337,20 @@ Componentes e props, conferidos em 10/12/2026 nos tipos instalados de `web/node_
 | Ícones `BarChartOutlined`, `LineChartOutlined`, `TrophyOutlined`, `ExperimentOutlined` | os `.d.ts` existem em `web/node_modules/@ant-design/icons/lib/icons/` |
 
 Gráficos: `@ant-design/charts` não está instalado em `web/`, então nenhuma prop dele está confirmada nos tipos do front. O que há é o uso no showcase, na versão 2.6.7 (`showcase/node_modules/@ant-design/charts/package.json:4`): `Column` com `data`, `xField`, `yField`, `colorField`, `stack`, `height`, `theme`, `scale` e `legend` (`showcase/src/pages/Logs.tsx:258-269`); `Line` com `data`, `xField`, `yField`, `height`, `theme` e `shapeField` (`showcase/src/pages/Summaries.tsx:63`); `colorField` com duas séries (`showcase/src/pages/Indicators.tsx:201-216`); `annotations` com `type: "lineY"` (`showcase/src/pages/Indicators.tsx:135`). A primeira tarefa da S1 é instalar a 2.6.7 em `web/` e conferir cada uma dessas props nos `.d.ts` de `web/node_modules/@ant-design/charts` e `@ant-design/plots`, escrevendo aqui o arquivo e a linha; prop que não estiver lá não é usada.
+
+Conferido na S1, em 10/12/2026, nos tipos instalados de `web/node_modules` (`@ant-design/charts` 2.6.7, que resolve `@ant-design/plots` 2.6.8 e `@antv/g2` 5.4.9):
+
+| Prop | Onde foi confirmado |
+| --- | --- |
+| `Column`, `Line` exportados | `@ant-design/charts/es/index.d.ts:2` (reexporta `@ant-design/plots`); `@ant-design/plots/es/components/index.d.ts:60` |
+| `data`, `onReady` | `@ant-design/plots/es/interface.d.ts:49,28` |
+| `xField`, `yField`, `colorField`, `shapeField`, `stack` | `@ant-design/plots/es/core/types/common.d.ts:15,19,31,35,43` |
+| `height`, `autoFit` | `@ant-design/plots/es/core/types/common.d.ts:7,9` |
+| `annotations` | `@ant-design/plots/es/core/types/common.d.ts:84` |
+| `scale`, `animate`, `tooltip`, `axis`, `legend`, `theme` | `@antv/g2/lib/spec/mark.d.ts:49,54,56,57,58,63` |
+| `tooltip.title` e `tooltip.items` com função | `@antv/g2/lib/spec/component.d.ts:49-72` |
+| `Skeleton.Node`, `Skeleton.Input` | `antd/es/skeleton/Skeleton.d.ts:52,54` |
+
+Nenhuma prop do material de referência faltou. `onReady` entrega o invólucro do `@ant-design/plots`; o gráfico G2 que abre a dica por código é o `chart` dele (`@ant-design/plots/es/core/base/index.js:69`).
 
 `motion` 13.4.4: `useInView` para montar o gráfico perto da janela (padrão de `showcase/src/components/LazyMount.tsx:8-16`), e o `Reveal` já em uso.

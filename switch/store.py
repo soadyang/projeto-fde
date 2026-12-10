@@ -959,6 +959,40 @@ class Store:
             ).fetchone()
             return dict(row)
 
+    # ------------------------------------------------------------ séries no tempo (R3b, porta 9)
+
+    def snapshot_between(self, first_month: str | None, last_month: str) -> dict:
+        """Setores, pessoas e os eventos de `first_month` a `last_month` (`None`: desde o primeiro), sem texto.
+
+        O mesmo formato de `snapshot`, para o recorte de `usage.scope_snapshot` valer igual.
+        """
+        with self._session() as con:
+            sectors = [dict(row) for row in con.execute("SELECT id, slug, name, monthly_cap_tokens FROM sectors")]
+            users = [
+                dict(row)
+                for row in con.execute(
+                    "SELECT id, email, name, role, sector_id, monthly_limit_tokens, deactivated_at FROM users"
+                )
+            ]
+            events = [
+                dict(row)
+                for row in con.execute(
+                    """
+                    SELECT e.id, e.created_at, e.month_key, e.user_id, e.sector_id, e.event_type,
+                           e.route, e.route_reason, e.model_id, e.prompt_tokens,
+                           e.completion_tokens, e.total_tokens, e.cost_usd,
+                           u.name AS user_name, u.email AS user_email,
+                           s.name AS sector_name
+                    FROM usage_events e
+                    JOIN users u ON u.id = e.user_id
+                    LEFT JOIN sectors s ON s.id = e.sector_id
+                    WHERE (? IS NULL OR e.month_key >= ?) AND e.month_key <= ?
+                    """,
+                    (first_month, first_month, last_month),
+                )
+            ]
+        return {"sectors": sectors, "users": users, "events": events}
+
 
 # Critério 14: pendente é quem está ativo e não tem rastro nenhum: nunca entrou com senha, não tem evento
 # no registro e não tem sessão aberta por senha. A sessão do atalho (`origin_user_id` não nulo) não conta.

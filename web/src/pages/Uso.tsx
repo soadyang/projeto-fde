@@ -12,6 +12,10 @@ import { tint } from "@/theme/accents";
 import { Ajuda } from "@/components/Ajuda";
 import { MesSelect } from "@/components/Mes";
 import { ROTA } from "@/components/Turno";
+import { Segmented } from "antd";
+import { series, type Periodo, type PeriodoOpcao, type SerieUso } from "@/api";
+import { Grafico, GraficoSkeleton } from "@/components/Grafico";
+import { useChartTheme } from "@/theme/chart-theme";
 
 const FAILED = "Não foi possível carregar.";
 const EMPTY_MONTH = "nenhum uso neste mês";
@@ -459,6 +463,9 @@ function Equipe({ load, data, onRetry }: { load: Load; data: UsoEquipe; onRetry:
         </Block>
       </Col>
       <Col xs={24}>
+        <UsoNoTempo mes={data.month} index={2} />
+      </Col>
+      <Col xs={24}>
         <Block title="Custo por modelo" icon={<BarChartOutlined />} load={load} onRetry={onRetry} skeleton={<TableSkeleton />} index={2}>
           {() => <ModelsTable models={data.models} cotacao={data.cotacao} />}
         </Block>
@@ -544,7 +551,91 @@ function Proprio({ load, data, onRetry }: { load: Load; data: UsoProprio; onRetr
           )}
         </Block>
       </Col>
+      <Col xs={24}>
+        <UsoNoTempo mes={data.month} index={2} />
+      </Col>
     </Row>
+  );
+}
+
+// ---------------------------------------------------------------- uso no tempo (R3b, S1)
+type SerieLoad = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: SerieUso };
+type Medida = "tokens" | "custo";
+const ALTURA_SERIE = 280;
+const SEM_USO_PERIODO = "Nenhum uso neste período.";
+
+/** "Uso no tempo" (critérios 6 a 11): pede a própria série e falha só no próprio bloco. A janela e a soma vêm do `switch`. */
+function UsoNoTempo({ mes, index }: { mes: string; index: number }) {
+  const c = useChartTheme();
+  const [periodo, setPeriodo] = useState<Periodo>("dia");
+  const [medida, setMedida] = useState<Medida>("tokens");
+  const [load, setLoad] = useState<SerieLoad>({ kind: "loading" });
+  const [periodos, setPeriodos] = useState<PeriodoOpcao[]>([]);
+  const pedido = useRef(0);
+  const buscar = useCallback(() => {
+    const meu = ++pedido.current;
+    setLoad({ kind: "loading" });
+    series
+      .uso(periodo, mes)
+      .then((data) => {
+        if (meu !== pedido.current) return;
+        setLoad({ kind: "ready", data });
+        setPeriodos(data.periodos);
+      })
+      .catch((failure: unknown) => meu === pedido.current && setLoad({ kind: "error", message: failure instanceof ApiError ? failure.message : "" }));
+  }, [periodo, mes]);
+  useEffect(buscar, [buscar]);
+
+  return (
+    <Reveal index={index}>
+      <Card
+        title={
+          <Flex align="center" gap={8}>
+            <BarChartOutlined />
+            <span>Uso no tempo</span>
+          </Flex>
+        }
+        styles={{ body: { padding: 20 } }}
+      >
+        <Flex vertical gap={16}>
+          <Flex justify="space-between" align="center" wrap gap={12}>
+            <Typography.Text type="secondary">{load.kind === "ready" ? load.data.janela : " "}</Typography.Text>
+            <Flex gap={8} wrap>
+              {periodos.length > 0 && (
+                <Segmented<Periodo> aria-label="Período" value={periodo} onChange={setPeriodo} options={periodos.map((p) => ({ value: p.valor, label: p.label }))} />
+              )}
+              <Segmented<Medida> aria-label="Medida" value={medida} onChange={setMedida} options={[{ value: "tokens", label: "Tokens" }, { value: "custo", label: "Custo" }]} />
+            </Flex>
+          </Flex>
+          {load.kind === "loading" && <GraficoSkeleton altura={ALTURA_SERIE} />}
+          {load.kind === "error" && <BlockError message={load.message} onRetry={buscar} />}
+          {load.kind === "ready" && (
+            <BlockBoundary onRetry={buscar}>
+              {load.data.vazio ? (
+                <Empty image={<BarChartOutlined style={{ fontSize: 32 }} />} description={SEM_USO_PERIODO} />
+              ) : (
+                <Grafico
+                  tipo="coluna"
+                  stack
+                  data={load.data.pontos}
+                  xField="rotulo"
+                  yField={medida}
+                  colorField="rota_nome"
+                  series={(["numero", "simples", "forte"] as const).map((rota) => ({ valor: load.data.pontos.find((p) => p.rota === rota)?.rota_nome ?? rota, cor: c.rotas[rota] }))}
+                  altura={ALTURA_SERIE}
+                  resumo={medida === "tokens" ? load.data.resumo_tokens : load.data.resumo_custo}
+                  focaveis={load.data.pontos.filter((p) => p.turnos > 0)}
+                  dica={{
+                    titulo: (d) => String(d.rotulo),
+                    item: (d) => ({ name: `Rota ${String(d.rota_nome)}`, value: String(medida === "tokens" ? d.tokens_label : d.custo_label), color: c.rotas[d.rota as Rota] }),
+                  }}
+                />
+              )}
+            </BlockBoundary>
+          )}
+        </Flex>
+      </Card>
+    </Reveal>
   );
 }
 

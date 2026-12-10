@@ -63,6 +63,11 @@ def parse_month(value: str | None, *, now: datetime | None = None) -> str:
     return text
 
 
+def today_local():
+    """O dia de hoje no relógio que grava `created_at` e `month_key` (séries no tempo, R3b)."""
+    return datetime.now().astimezone().date()
+
+
 def parse_machine(value: str | None) -> Decimal | None:
     if value is None or not str(value).strip():
         return None

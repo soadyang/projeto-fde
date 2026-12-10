@@ -43,6 +43,8 @@ from switch.pessoas import DEACTIVATED, NOT_FOUND as PESSOA_NOT_FOUND, SELF as S
 from switch.pessoas import build as build_pessoas
 from switch.pricing import cost_usd
 from switch.router import decide
+from switch.series import SeriesInputError, meses_para_ler, parse_periodo
+from switch.series import uso_serie as build_uso_serie
 from switch.session import (
     COOKIE,
     DENIED,
@@ -73,6 +75,7 @@ from switch.usage import (
     swap_rows,
     with_brl,
 )
+from switch.usage import today_local
 
 MEDICAO = "medicoes/20261130T081633329158.json"
 ONLY_ADMIN_PANEL = "Só o administrador vê os indicadores."
@@ -641,6 +644,22 @@ def create_app(
                 machine_query=payload.get("machine_monthly_usd") or "",
             )
         )
+
+    # ------------------------------------------------------------ séries no tempo (R3b)
+
+    @app.get("/api/uso/serie")
+    def uso_serie(request: Request, periodo: str | None = None, month: str | None = None):
+        # O mesmo alcance de GET /api/uso (critério 3); a janela e a soma são do `series` (porta 5).
+        viewer = _viewer(request)
+        try:
+            chosen = parse_periodo(periodo)
+            month_key = parse_month(month)
+        except (SeriesInputError, UsageInputError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        hoje = today_local()
+        first, last = meses_para_ler(chosen, month_key, hoje)
+        snap = scope_snapshot(request.app.state.store.snapshot_between(first, last), viewer)
+        return build_uso_serie(snap["events"], chosen, month_key, hoje, _rate())
 
     # O front construído fica na raiz; as rotas acima, registradas antes, têm precedência.
     web = Path(web_dir if web_dir is not None else os.environ.get("SWITCH_WEB_DIR", "web/dist"))

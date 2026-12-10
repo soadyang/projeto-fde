@@ -623,3 +623,42 @@ export const PERFIL_LABEL: Record<Perfil, string> = {
   gestor: "Gestor",
   colaborador: "Colaborador",
 };
+
+// ---------------------------------------------------------------- séries no tempo (R3b)
+
+export type Periodo = "dia" | "semana" | "mes" | "ano";
+export type PeriodoOpcao = { valor: Periodo; label: string };
+
+/** Um ponto da série de "Uso" (porta 5): um por período da janela e por rota, com os rótulos prontos do `switch`. */
+export type PontoUso = {
+  chave: string;
+  rotulo: string;
+  rota: Rota;
+  rota_nome: string;
+  tokens: number;
+  tokens_label: string;
+  turnos: number;
+  custo: number;
+  custo_label: string;
+};
+
+export type SerieUso = {
+  periodo: Periodo;
+  periodos: PeriodoOpcao[];
+  janela: string;
+  vazio: boolean;
+  medida_custo: "brl" | "usd";
+  pontos: PontoUso[];
+  resumo_tokens: string;
+  resumo_custo: string;
+};
+
+function serieQuery(periodo: Periodo, month?: string | null) {
+  const query = new URLSearchParams({ periodo });
+  if (month && periodo === "dia") query.set("month", month);
+  return query.toString();
+}
+
+export const series = {
+  uso: (periodo: Periodo, month?: string | null) => call<SerieUso>("GET", `/api/uso/serie?${serieQuery(periodo, month)}`),
+};
