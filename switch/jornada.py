@@ -190,6 +190,13 @@ AJUDA = {
             f"{TROCA_NO_REGISTRO}"
         ),
     },
+    "ranking": {
+        "titulo": "Ranking",
+        "texto": (
+            "Quem fez mais turnos no mês, quantos em cada rota e por qual motivo o switch escolheu cada uma. "
+            "O motivo é a frase gravada no registro; o texto da conversa não entra."
+        ),
+    },
     "como-funciona": {
         "titulo": "Como funciona",
         "texto": "O caminho de uma pergunta: a escolha da rota, o limite, o modelo que responde e o que fica no registro.",

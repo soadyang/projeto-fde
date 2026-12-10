@@ -25,7 +25,7 @@ def faltando(ajuda: dict, chaves: list[str]) -> list[str]:
 
 def test_reads_the_route_keys_from_the_front():
     chaves = chaves_de_rota(ROUTES.read_text(encoding="utf-8"))
-    assert "inicio" in chaves and "como-funciona" in chaves and len(chaves) == 13
+    assert "inicio" in chaves and "como-funciona" in chaves and "ranking" in chaves and len(chaves) == 14
 
 
 def test_a_route_key_without_help_is_caught():

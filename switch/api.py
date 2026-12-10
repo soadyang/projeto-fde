@@ -50,6 +50,7 @@ from switch.series import uso_serie as build_uso_serie
 from switch.indicators import META_ATIVAS, META_FRACAO_CUSTO
 from switch.series import indicadores_serie as build_indicadores_serie
 from switch.series import registros_por_dia
+from switch.ranking import build as build_ranking
 from switch.usage import SUMMARY_TYPES
 from switch.session import (
     COOKIE,
@@ -721,6 +722,19 @@ def create_app(
             meta_custo = None if medicao is None else medicao["licenca_min"] * META_FRACAO_CUSTO
             meta_ativas = META_ATIVAS
         return build_indicadores_serie(snap["users"], snap["events"], chosen, month_key, hoje, _rate(), meta_custo, meta_ativas)
+
+    @app.get("/api/uso/ranking")
+    def uso_ranking(request: Request, month: str | None = None):
+        # O alcance de GET /api/uso (critério 41); a contagem e a ordem são do `ranking` (porta 8).
+        viewer = _viewer(request)
+        try:
+            month_key = parse_month(month)
+        except UsageInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
+        shown = build_ranking(snap["events"], colaborador=viewer["role"] == "colaborador")
+        _com_meses(shown, month_key)
+        return shown
 
     # O front construído fica na raiz; as rotas acima, registradas antes, têm precedência.
     web = Path(web_dir if web_dir is not None else os.environ.get("SWITCH_WEB_DIR", "web/dist"))

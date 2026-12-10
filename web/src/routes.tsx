@@ -1,8 +1,8 @@
-import { ApiOutlined, AppstoreOutlined, BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SettingOutlined, SlidersOutlined, TeamOutlined, ToolOutlined } from "@ant-design/icons";
+import { ApiOutlined, AppstoreOutlined, BarChartOutlined, CalculatorOutlined, ClusterOutlined, DashboardOutlined, HomeOutlined, IdcardOutlined, MessageOutlined, NodeIndexOutlined, ProfileOutlined, SettingOutlined, SlidersOutlined, TeamOutlined, ToolOutlined, TrophyOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { Perfil, Pessoa } from "@/api";
 
-export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "modelos" | "uso" | "registros" | "como-funciona" | "skills" | "mcp";
+export type RouteKey = "inicio" | "chat" | "equipe" | "limites" | "indicadores" | "simulador" | "pessoas" | "modelos" | "uso" | "registros" | "como-funciona" | "skills" | "mcp" | "ranking";
 
 type Route = { label: string; icon: ReactNode; perfis: Perfil[]; pronta: boolean };
 
@@ -21,6 +21,7 @@ export const routes: Record<RouteKey, Route> = {
   "como-funciona": { label: "Como funciona", icon: <NodeIndexOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
   skills: { label: "Skills corporativas", icon: <ToolOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
   mcp: { label: "MCP corporativo", icon: <ApiOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
+  ranking: { label: "Ranking", icon: <TrophyOutlined />, perfis: ["admin", "gestor", "colaborador"], pronta: true },
 };
 
 export type Aba = { key: RouteKey; label: string };
@@ -80,3 +81,8 @@ export function semSimulador() {
     for (const grupo of grupos) grupo.abas = grupo.abas.filter((aba) => aba.key !== "simulador");
   }
 }
+
+// ---------------------------------------------------------------- ranking (R3b, S5)
+
+// "Ranking" é a terceira aba de "Uso" nos três perfis (critério 44); `#/ranking` abre "Uso" nela.
+USO.abas.push({ key: "ranking", label: "Ranking" });

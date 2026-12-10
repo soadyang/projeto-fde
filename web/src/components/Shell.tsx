@@ -21,6 +21,7 @@ import { Pessoas } from "@/pages/Pessoas";
 import { Indicadores } from "@/pages/Indicadores";
 import { Inicio } from "@/pages/Inicio";
 import { Registros } from "@/pages/Registros";
+import { Ranking } from "@/pages/Ranking";
 import { Simulador } from "@/pages/Simulador";
 import { Skills } from "@/pages/Skills";
 import { go, grupoDe, homeFor, menuFor, readHash, routes, type RouteKey } from "@/routes";
@@ -49,6 +50,8 @@ const menuTheme = {
 };
 
 const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona />, skills: () => <Skills />, mcp: () => <Mcp /> };
+// A aba "Ranking" de "Uso" (R3b, S5).
+PAGES.ranking = (pessoa) => <Ranking pessoa={pessoa} />;
 
 // A lateral lembrada no navegador (porta 6): recolhida ou não, e a largura entre 220 e 360 px.
 const RECOLHIDO = "switch.menu.recolhido";

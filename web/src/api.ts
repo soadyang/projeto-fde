@@ -681,6 +681,19 @@ export type SerieIndicadores = {
 export type PorDia = { dia: string; rotulo: string; tipo: TipoRegistro; tipo_nome: string; total: number };
 export type RegistrosComDia = Registros & { por_dia?: PorDia[] };
 
+/** O ranking por rota e motivo (porta 8). O colaborador recebe só a linha dele, com `posicao` nula. */
+export type LinhaRanking = {
+  posicao: number | null;
+  pessoa: { nome: string; email: string; avatar: string | null };
+  setor: string | null;
+  total: number;
+  rotas: Record<Rota, number>;
+  motivos: { motivo: string; rota: Rota; rota_nome: string; total: number }[];
+};
+export type Ranking = ComMeses & { vazio: boolean; linhas: LinhaRanking[] };
+
+export const ranking = (month?: string | null) => call<Ranking>("GET", `/api/uso/ranking${month ? `?month=${encodeURIComponent(month)}` : ""}`);
+
 export const series = {
   uso: (periodo: Periodo, month?: string | null) => call<SerieUso>("GET", `/api/uso/serie?${serieQuery(periodo, month)}`),
   indicadores: (periodo: Periodo, month?: string | null) =>

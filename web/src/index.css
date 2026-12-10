@@ -56,3 +56,7 @@ html.exemplo body { padding-top: var(--faixa-exemplo, 0px); }
 html.exemplo .app-sider { top: var(--faixa-exemplo, 0px) !important; height: calc(100vh - var(--faixa-exemplo, 0px)) !important; }
 html.exemplo .ant-layout-header { top: var(--faixa-exemplo, 0px) !important; }
 html.exemplo .ant-app > .ant-layout { min-height: calc(100vh - var(--faixa-exemplo, 0px)) !important; }
+
+/* Ranking (R3b, S5): no celular a coluna "Por rota" sai e os turnos por rota aparecem na linha aberta. */
+.so-celular { display: flex; }
+@media (min-width: 768px) { .so-celular { display: none; } }
