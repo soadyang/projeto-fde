@@ -12,7 +12,7 @@ Se 60% dos 200 colaboradores trocarem a licença pelo chat, a troca devolve R$ 3
 | --- | --- | --- | --- |
 | Custo do conjunto de 20 perguntas | R$ 2,7950 (US$ 0,492972), tudo no modelo forte | até R$ 1,3975 (US$ 0,246486) | R$ 1,0666 (US$ 0,188126), 30/11/2026 |
 | Custo por turno | R$ 0,1395 (US$ 0,0246) | até R$ 0,0697 (US$ 0,0123) | R$ 0,0533 (US$ 0,0094) no conjunto; R$ 0,0777 (US$ 0,0137) no uso de preparação (R$ 1,32, US$ 0,233138, em 17 turnos) |
-| Custo por pessoa no mês | R$ 113,39 a R$ 170,09 (US$ 20 a 30), licença a preço de tabela | até R$ 56,70 (US$ 10) | R$ 0,5088 (US$ 0,089742), a pessoa mais cara no uso de preparação |
+| Custo por pessoa no mês | R$ 113 a 170 (US$ 20 a 30), licença a preço de tabela | até R$ 57 (US$ 10) | R$ 0,5088 (US$ 0,089742), a pessoa mais cara no uso de preparação |
 | Pessoas ativas no mês | 0 | 6 de 7 | 6 de 7, 09/12/2026 |
 | Turnos com CPF ou CNPJ formatado respondidos fora | sem medida antes do switch | 0 | 0 de 4 no uso de preparação; 0 de 6 na medição |
 
