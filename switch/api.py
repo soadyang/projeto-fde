@@ -548,14 +548,18 @@ def create_app(
         except PessoaInputError as exc:
             return JSONResponse(status_code=422, content={"detail": str(exc), "campo": exc.campo})
         password = demo_password()
-        created = store.create_person(
-            name=entrada["nome"],
-            email=entrada["email"],
-            role=entrada["perfil"],
-            sector_slug=entrada["setor"],
-            password_hash=hash_password(password) if password else None,
-            job_title=entrada["cargo"],
-        )
+        try:
+            created = store.create_person(
+                name=entrada["nome"],
+                email=entrada["email"],
+                role=entrada["perfil"],
+                sector_slug=entrada["setor"],
+                password_hash=hash_password(password) if password else None,
+                job_title=entrada["cargo"],
+            )
+        except MudancaRecusada as exc:
+            # Um gestor por setor (R3c, porta 4): a mesma recusa de promover e mover.
+            return JSONResponse(status_code=422, content=exc.recusa)
         if created is None:
             return JSONResponse(status_code=409, content={"detail": DUPLICATE, "campo": "email"})
         return present_pessoa(created, viewer["email"])

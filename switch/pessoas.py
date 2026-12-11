@@ -137,6 +137,7 @@ def build(rows: list[dict], sectors: list[dict], viewer_email: str) -> dict:
     pessoas = [present_pessoa(row, viewer_email) for row in rows]
     pessoas.sort(key=lambda p: (p["desativada"], p["nome"].casefold(), p["email"]))
     podem = [p for p in pessoas if not p["desativada"]]
+    com_gestor = {p["setor_slug"] for p in podem if p["perfil"] == "gestor"}
     return {
         "pessoas": pessoas,
         "setores": [
@@ -148,4 +149,10 @@ def build(rows: list[dict], sectors: list[dict], viewer_email: str) -> dict:
             "desativadas": len(pessoas) - len(podem),
             "sem_limite": sum(1 for p in podem if p["perfil"] != "admin" and p["limite"] is None),
         },
+        # R3c, critério 25: o setor sem gestor ativo, para o aviso de "Usuários".
+        "setores_sem_gestor": [
+            {"slug": s["slug"], "nome": s["name"]}
+            for s in sorted(sectors, key=lambda s: (s["name"].casefold(), s["slug"]))
+            if s["slug"] not in com_gestor
+        ],
     }

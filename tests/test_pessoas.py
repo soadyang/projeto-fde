@@ -309,6 +309,8 @@ def test_gestor_de_outro_setor_nao_ve_nem_define(client):
 
 # ---------------------------------------------------------------- critério 8: gestor criado vê o setor
 def test_gestor_criado_recebe_o_setor_em_inicio(client):
+    # R3c, critério 26: um gestor ativo por setor; o RH fica sem gestor antes de o Marcos ser criado.
+    assert _desativar(client, "gestor.rh@empresa.ficticia").status_code == 200
     assert _criar(client, nome="Marcos Teles", email=MARCOS, perfil="gestor", setor="rh").status_code == 201
     response = como(client, MARCOS).get("/api/inicio")
     assert response.status_code == 200

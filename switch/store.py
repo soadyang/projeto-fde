@@ -12,7 +12,7 @@ from switch.limits import (
     effective,
     month_distributed,
 )
-from switch.mudanca import Decisao, MudancaRecusada, decidir
+from switch.mudanca import Decisao, MudancaRecusada, decidir, ja_tem_gestor
 from switch.session import HOURS, hash_password, new_token, token_hash
 
 SECTORS = (
@@ -305,14 +305,30 @@ class Store:
         password_hash: str | None,
         job_title: str | None = None,
     ) -> dict | None:
-        """Grava a pessoa com limite `NULL` (AD-009); `None` se o e-mail já é de alguém, sem diferenciar maiúsculas."""
+        """Grava a pessoa com limite `NULL` (AD-009); `None` se o e-mail já é de alguém, sem diferenciar maiúsculas.
+
+        Um gestor ativo por setor (porta 4 da R3c): a checagem e a escrita na mesma transação travada;
+        o setor que já tem gestor ativo levanta `MudancaRecusada` com a frase da porta 4.
+        """
         with self.immediate() as con:
             taken = con.execute("SELECT 1 FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
             if taken is not None:
                 return None
             sector_id = None
             if sector_slug is not None:
-                sector_id = con.execute("SELECT id FROM sectors WHERE slug = ?", (sector_slug,)).fetchone()["id"]
+                sector = con.execute("SELECT id, name FROM sectors WHERE slug = ?", (sector_slug,)).fetchone()
+                sector_id = sector["id"]
+                if role == "gestor":
+                    gestor = con.execute(
+                        """
+                        SELECT name FROM users
+                        WHERE role = 'gestor' AND deactivated_at IS NULL AND sector_id = ?
+                        ORDER BY id LIMIT 1
+                        """,
+                        (sector_id,),
+                    ).fetchone()
+                    if gestor is not None:
+                        raise MudancaRecusada(ja_tem_gestor(sector["name"], gestor["name"]), "perfil")
             user_id = con.execute(
                 "INSERT INTO users (email, name, role, sector_id, password_hash, job_title) VALUES (?, ?, ?, ?, ?, ?)",
                 (email, name, role, sector_id, password_hash, job_title),

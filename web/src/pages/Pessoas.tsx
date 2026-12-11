@@ -334,9 +334,6 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
       if (failure instanceof ApiError && campo && (CAMPOS as readonly string[]).includes(campo)) {
         form.setFields([{ name: campo as (typeof CAMPOS)[number], errors: [failure.message] }]);
         setFoco(campo as (typeof CAMPOS)[number]);
-      } else if (failure instanceof ApiError && campo === "perfil") {
-        form.setFields([{ name: "setor", errors: [failure.message] }]);
-        form.focusField("setor");
       } else {
         setAviso(errorText(failure));
       }
@@ -394,8 +391,8 @@ function NovaPessoaDrawer({ open, setores, onClose, onCreated }: { open: boolean
 }
 
 // ---------------------------------------------------------------- editar pessoa
-type Edicao = { nome?: string; cargo?: string; setor?: string };
-const CAMPOS_EDICAO = ["nome", "cargo", "setor"] as const;
+type Edicao = { nome?: string; cargo?: string; perfil?: Perfil; setor?: string };
+const CAMPOS_EDICAO = ["nome", "cargo", "perfil", "setor"] as const;
 const DESATIVADA_NAO_MUDA = "Pessoa desativada não muda de setor nem de perfil.";
 
 type Previa = { kind: "idle" } | { kind: "loading" } | { kind: "ready"; data: PreviaMudanca } | { kind: "error"; message: string };
@@ -445,8 +442,8 @@ function Consequencias({ previa, onRetry }: { previa: Previa; onRetry: () => voi
 }
 
 /**
- * "Editar pessoa": o administrador troca o nome, o cargo e o setor (R3a, critérios 17 e 28; R3c, critérios 10 e 11).
- * Ao escolher outro setor, o painel pede a prévia ao `switch` e mostra as consequências antes de "Salvar";
+ * "Editar pessoa": o administrador troca o nome, o cargo, o perfil e o setor (R3a, critérios 17 e 28; R3c, critérios 10, 11 e 32).
+ * Ao escolher outro setor ou perfil, o painel pede a prévia ao `switch` e mostra as consequências antes de "Salvar";
  * a recusa fica no campo que ela aponta e desliga "Salvar". Falha de rede, aviso no topo.
  */
 function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pessoa: PessoaCadastro | null; setores: Cadastro["setores"]; onClose: () => void; onSaved: (pessoa: Salva, antes: PessoaCadastro) => void }) {
@@ -462,9 +459,12 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
   const [previa, setPrevia] = useState<Previa>({ kind: "idle" });
   const pedido = useRef(0);
   const setor = Form.useWatch("setor", form);
-  const semSetor = pessoa?.perfil === "admin";
-  const travado = exemplo || Boolean(pessoa?.desativada) || semSetor;
-  const mudaSetor = Boolean(pessoa && setor && setor !== pessoa.setor_slug);
+  const perfil = Form.useWatch("perfil", form) ?? pessoa?.perfil;
+  const semSetor = perfil === "admin";
+  const travado = exemplo || Boolean(pessoa?.desativada);
+  const mudaPerfil = Boolean(pessoa && perfil && perfil !== pessoa.perfil);
+  const mudaSetor = Boolean(pessoa && !semSetor && setor && setor !== pessoa.setor_slug);
+  const muda = mudaPerfil || mudaSetor;
   const recusada = previa.kind === "ready" && !previa.data.permitida;
 
   // O formulário é o mesmo entre aberturas: cada abertura começa do que a pessoa tem agora, sem erro antigo.
@@ -476,21 +476,29 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
     form.setFields([
       { name: "nome", value: aberta.nome, errors: [] },
       { name: "cargo", value: aberta.cargo ?? "", errors: [] },
+      { name: "perfil", value: aberta.perfil, errors: [] },
       { name: "setor", value: aberta.setor_slug ?? undefined, errors: [] },
     ]);
   }, [aberta, form]);
 
   // A prévia sai do `switch` a cada escolha; uma resposta antiga não troca a de uma escolha mais nova.
   const pedirPrevia = useCallback(
-    (slug: string | undefined) => {
+    (novoPerfil: Perfil | undefined, slug: string | undefined) => {
       const vez = ++pedido.current;
-      form.setFields([{ name: "setor", errors: [] }]);
-      if (!pessoa || !slug || slug === pessoa.setor_slug) {
+      form.setFields([
+        { name: "perfil", errors: [] },
+        { name: "setor", errors: [] },
+      ]);
+      if (!pessoa) return;
+      const pedidoMudanca: { perfil?: Perfil; setor?: string } = {};
+      if (novoPerfil && novoPerfil !== pessoa.perfil) pedidoMudanca.perfil = novoPerfil;
+      if (novoPerfil !== "admin" && slug && slug !== pessoa.setor_slug) pedidoMudanca.setor = slug;
+      if (!pedidoMudanca.perfil && !pedidoMudanca.setor) {
         setPrevia({ kind: "idle" });
         return;
       }
       setPrevia({ kind: "loading" });
-      api.previaMudanca(pessoa.email, { setor: slug }).then(
+      api.previaMudanca(pessoa.email, pedidoMudanca).then(
         (data) => {
           if (vez !== pedido.current) return;
           setPrevia({ kind: "ready", data });
@@ -512,7 +520,8 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
     setAviso(null);
     form.setFields(CAMPOS_EDICAO.map((name) => ({ name, errors: [] })));
     const campos: EdicaoPessoa = { nome: valores.nome ?? "", cargo: valores.cargo ?? "" };
-    if (valores.setor && valores.setor !== pessoa.setor_slug) campos.setor = valores.setor;
+    if (valores.perfil && valores.perfil !== pessoa.perfil) campos.perfil = valores.perfil;
+    if (valores.perfil !== "admin" && valores.setor && valores.setor !== pessoa.setor_slug) campos.setor = valores.setor;
     try {
       onSaved(await api.editarPessoa(pessoa.email, campos), pessoa);
     } catch (failure) {
@@ -531,10 +540,13 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
   // Sem `rules`, o Form não tira sozinho a recusa do servidor: ela sai quando o campo muda.
   const limpar = (mudou: Edicao) => {
     form.setFields(Object.keys(mudou).map((name) => ({ name: name as keyof Edicao, errors: [] })));
-    if ("setor" in mudou) pedirPrevia(mudou.setor);
+    // Quem passa a administrador fica sem setor (porta 8); quem deixa de ser escolhe um (critério 32).
+    if (mudou.perfil === "admin") form.setFieldValue("setor", undefined);
+    if ("perfil" in mudou || "setor" in mudou) pedirPrevia(form.getFieldValue("perfil"), form.getFieldValue("setor"));
   };
 
-  const ajudaSetor = exemplo ? SO_LEITURA : pessoa?.desativada ? DESATIVADA_NAO_MUDA : semSetor ? "O administrador não tem setor." : mudaSetor ? undefined : "Ao trocar, a pessoa chega ao setor novo sem limite definido.";
+  const bloqueio = exemplo ? SO_LEITURA : pessoa?.desativada ? DESATIVADA_NAO_MUDA : undefined;
+  const ajudaSetor = bloqueio ?? (semSetor ? "O administrador não tem setor." : pessoa?.perfil === "admin" && mudaPerfil ? "Escolha o setor em que a pessoa vai entrar." : mudaSetor ? undefined : "Ao trocar, a pessoa chega ao setor novo sem limite definido.");
 
   return (
     <Drawer
@@ -548,7 +560,7 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
           <Button onClick={onClose} disabled={sending}>
             Cancelar
           </Button>
-          <Button type="primary" htmlType="submit" form="editar-pessoa" icon={<SaveOutlined />} loading={sending} disabled={recusada || (mudaSetor && previa.kind !== "ready")}>
+          <Button type="primary" htmlType="submit" form="editar-pessoa" icon={<SaveOutlined />} loading={sending} disabled={recusada || (muda && previa.kind !== "ready")}>
             Salvar
           </Button>
         </Flex>
@@ -557,26 +569,22 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
       {pessoa && (
         <Flex vertical gap={16}>
           {aviso && <Alert type="error" showIcon title={aviso} />}
-          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ nome: pessoa.nome, cargo: pessoa.cargo ?? "", setor: pessoa.setor_slug ?? undefined }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
+          <Form<Edicao> form={form} name="editar-pessoa" layout="vertical" requiredMark={false} initialValues={{ nome: pessoa.nome, cargo: pessoa.cargo ?? "", perfil: pessoa.perfil, setor: pessoa.setor_slug ?? undefined }} onFinish={(valores) => void salvar(valores)} onValuesChange={limpar} disabled={sending}>
             <Form.Item name="nome" label="Nome">
               <Input maxLength={80} autoComplete="off" placeholder="Nome e sobrenome" />
             </Form.Item>
             <Form.Item name="cargo" label="Cargo (opcional)">
               <Input maxLength={CARGO_MAX} showCount autoComplete="off" placeholder="Ex.: Analista fiscal" />
             </Form.Item>
+            <Form.Item name="perfil" label="Perfil" extra={bloqueio}>
+              <Select options={PERFIS} disabled={travado} />
+            </Form.Item>
             <Form.Item name="setor" label="Setor" extra={ajudaSetor}>
-              <Select options={setores.map((s) => ({ value: s.slug, label: s.nome }))} placeholder="Sem setor" disabled={travado} />
+              <Select options={setores.map((s) => ({ value: s.slug, label: s.nome }))} placeholder={semSetor ? "Sem setor" : "Escolha o setor"} disabled={travado || semSetor} />
             </Form.Item>
           </Form>
-          <Consequencias previa={previa} onRetry={() => pedirPrevia(setor)} />
-          <Descriptions
-            column={1}
-            size="small"
-            items={[
-              { key: "email", label: "E-mail", children: pessoa.email },
-              { key: "perfil", label: "Perfil", children: PERFIL_LABEL[pessoa.perfil] },
-            ]}
-          />
+          <Consequencias previa={previa} onRetry={() => pedirPrevia(perfil, setor)} />
+          <Descriptions column={1} size="small" items={[{ key: "email", label: "E-mail", children: pessoa.email }]} />
         </Flex>
       )}
     </Drawer>
@@ -590,10 +598,30 @@ function criada(pessoa: PessoaCadastro): ReactNode {
 
 /** A mensagem de "Salvar" (critério 11): com mudança de setor, o que voltou à reserva do setor antigo. */
 function salva(pessoa: Salva, antes: PessoaCadastro): string {
-  if (pessoa.limite_devolvido === undefined || pessoa.setor_slug === antes.setor_slug) return "Pessoa atualizada.";
-  const chegou = `${pessoa.nome} agora está no ${pessoa.setor}, sem limite definido.`;
+  if (pessoa.limite_devolvido === undefined) return "Pessoa atualizada.";
+  const perfil = pessoa.perfil !== antes.perfil ? ` agora tem o perfil de ${PERFIL_LABEL[pessoa.perfil].toLowerCase()}` : "";
+  if (pessoa.setor_slug === antes.setor_slug) return `${pessoa.nome}${perfil}.`;
+  const chegou = pessoa.setor ? `${pessoa.nome}${perfil ? `${perfil} e` : " agora"} está no ${pessoa.setor}, sem limite definido.` : `${pessoa.nome}${perfil}, sem setor.`;
+  if (!antes.setor) return chegou;
   if (pessoa.limite_devolvido > 0) return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.`;
   return `${chegou} Não havia limite, então a reserva do ${antes.setor} não mudou.`;
+}
+
+/** O setor sem gestor ativo (critério 33): o nome de cada um e o próximo passo, no topo da tela. */
+function SemGestor({ setores }: { setores: Cadastro["setores_sem_gestor"] }) {
+  if (setores.length === 0) return null;
+  const nomes = setores.map((s) => s.nome);
+  const lista = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+  return (
+    <Alert
+      type="warning"
+      showIcon
+      icon={<TeamOutlined />}
+      role="status"
+      title={`${nomes.length === 1 ? "Setor sem gestor" : "Setores sem gestor"}: ${lista}.`}
+      description="Escolha uma pessoa do setor e mude o perfil para gestor. Até lá, ninguém muda limite nem dá bônus nele; os limites já dados continuam valendo."
+    />
+  );
 }
 
 function desativada(pessoa: PessoaCadastro & { limite_devolvido: number }): string {
@@ -675,6 +703,11 @@ export function Pessoas() {
       )}
       {load.kind === "ready" && (
         <Row gutter={[16, 16]}>
+          {load.data.setores_sem_gestor.length > 0 && (
+            <Col xs={24}>
+              <SemGestor setores={load.data.setores_sem_gestor} />
+            </Col>
+          )}
           <Col xs={24}>
             <Resumo resumo={load.data.resumo} />
           </Col>
