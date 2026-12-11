@@ -616,7 +616,7 @@ export function Chat() {
                 disabled={travado || ocupado || aberta.kind !== "ready"}
                 aria-label="Pergunta"
               />
-              <Button type="primary" icon={<SendOutlined />} onClick={() => enviar(rascunho, anexo)} disabled={travado || vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
+              <Button type="primary" icon={<SendOutlined />} aria-label={mobile ? "Enviar" : undefined} onClick={() => enviar(rascunho, anexo)} disabled={travado || vazio || ocupado || aberta.kind !== "ready"} loading={pendente !== null}>
                 {!mobile && "Enviar"}
               </Button>
             </Flex>

@@ -184,8 +184,10 @@ export function Equipe() {
       .catch((failure: unknown) => meu === pedido.current && setAberta({ kind: "error", message: errorText(failure) }));
   }, []);
 
-  // Cabeçalho, margens e as abas do grupo "Equipe" (S8) saem da altura da janela.
-  const altura = mobile ? "calc(100dvh - 64px - 52px - 66px)" : "calc(100dvh - 64px - 64px - 66px)";
+  // Cabeçalho, margens, as abas do grupo "Equipe" (S8) e as faixas do exemplo e da troca de pessoa (AD-074) saem da altura da janela.
+  const altura = mobile
+    ? "calc(100dvh - 64px - 52px - 66px - var(--faixa-exemplo, 0px) - var(--faixa-troca, 0px))"
+    : "calc(100dvh - 64px - 64px - 66px - var(--faixa-exemplo, 0px) - var(--faixa-troca, 0px))";
 
   // A equipe sem conversa nenhuma: o vazio, sem a lista (critério 17).
   if (lista.kind === "ready" && lista.data.vazio) {
