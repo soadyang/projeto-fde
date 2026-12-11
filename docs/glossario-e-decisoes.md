@@ -21,7 +21,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | Entrada | A pessoa entra com e-mail e senha. A demonstração começa pela entrada do administrador, e só ele tem o atalho que troca de pessoa entre as do elenco. SSO, Google e a recuperação de senha aparecem só como vitrine |
 | Primeiro acesso pendente | Marca, em Usuários, de quem ainda não entrou com e-mail e senha nem tem evento no registro. Ser escolhida pelo atalho não conta |
 | Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
-| Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas; o gestor do setor lê, e o administrador não |
+| Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas, e só no setor e no perfil em que a conversa nasceu; depois de uma mudança, ela lê as antigas sem perguntar nelas. O gestor do setor em que a conversa nasceu lê as escritas por colaborador, e o administrador não lê nenhuma |
 | Registro | Um por evento: quando, quem, setor, rota, motivo, modelo, tokens e custo. Sem texto. Guarda também entrada recusada, bloqueio por limite e anexo recusado. A troca de pessoa pelo atalho fica no registro, e só o administrador a vê |
 | Conjunto | Perguntas fictícias para medir custo e qualidade. Fora da página de uso e dos limites |
 | Passagem | Uma execução inteira do conjunto: a 1 toda no modelo forte, a 2 pelo switch |
@@ -69,6 +69,8 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | 09/12/2026 | Os casos de avaliação ganham categoria, gravidade, origem e critério, e os novos vêm só de falha observada | Yang Oliveira | Fechada |
 | 10/12/2026 | A cotação desta versão é R$ 5,6696, fechamento de 09/12/2026, Investing.com | Yang Oliveira | Fechada |
 | 10/12/2026 | Entram o uso no tempo (dia, semana, mês e ano), os indicadores no tempo, os eventos por dia no registro e o ranking por rota e motivo | Yang Oliveira | Fechada |
+| 10/12/2026 | Cada conversa fica no setor em que nasceu. O gestor lê as que nasceram no setor dele escritas por colaborador. O administrador muda o setor e o perfil das pessoas; há um gestor ativo por setor, e o último administrador não muda de perfil | Yang Oliveira | Fechada |
+| 10/12/2026 | A pessoa pode pôr uma imagem PNG, JPEG ou WebP de até 1 MB no lugar do avatar desenhado. O arquivo fica fora do banco e só quem tem sessão o vê | Yang Oliveira | Fechada |
 | 10/12/2026 | As telas cheias ficam num segundo endereço, só com dados fictícios e só leitura. O produto da demonstração continua só com o que foi medido, e nenhum número de exemplo entra no relatório, no contrato nem no case | Yang Oliveira | Fechada |
 
 ## Escopo antigo, que não vale

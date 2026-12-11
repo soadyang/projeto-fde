@@ -167,7 +167,7 @@ AJUDA = {
     },
     "equipe": {
         "titulo": "Conversas da equipe",
-        "texto": "As conversas das pessoas do seu setor, para ler. O gestor não escreve nelas.",
+        "texto": "As conversas que nasceram no seu setor, escritas por colaborador, para ler. O gestor não escreve nelas, e quem saiu do setor aparece com a situação ao lado do nome.",
     },
     "limites": {
         "titulo": "Limites",
@@ -189,7 +189,7 @@ AJUDA = {
     },
     "pessoas": {
         "titulo": "Usuários",
-        "texto": "Quem pode entrar no chat, com perfil e setor. O administrador cadastra e desativa; o gestor de cada setor define o limite.",
+        "texto": "Quem pode entrar no chat, com perfil e setor. O administrador cadastra, muda o setor e o perfil e desativa; cada setor tem um gestor, que define o limite.",
     },
     "modelos": {
         "titulo": "Modelos",

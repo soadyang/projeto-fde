@@ -12,11 +12,16 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Uso, registro, indicadores, simulador de retorno, cadastro de pessoas, pesquisa, tela de modelos, "Como funciona" e as telas de vitrine de skills e MCP.
 - Custo em real primeiro, com o dólar ao lado, quando a cotação está informada.
 - Menu em grupos e abas, que recolhe e muda de largura, e um (i) em cada tela que diz para que ela serve.
+- O administrador muda o setor e o perfil das pessoas, com um gestor ativo por setor; cada conversa fica no setor em que nasceu; a imagem própria no avatar.
 - Busca por pessoa na equipe do gestor e no registro, escolha do mês em "Uso" e no registro, e o total de tokens de cada conversa no histórico.
 - Documentos da banca em `docs/01` a `docs/06`, com o relatório de impacto e o ROI em três cenários.
 
 ## 10/12/2026
 
+- Mudar de setor e de perfil em "Editar pessoa", com a prévia do que acontece antes de salvar. O limite e o bônus do mês voltam para a reserva do setor de origem, a pessoa chega sem limite e os turnos do mês ficam no custo de onde foram feitos. Um gestor ativo por setor, o último administrador fica, e um aviso em Usuários mostra o setor sem gestor.
+- Cada conversa guarda o setor e o perfil de quem a escreveu. O gestor lê as que nasceram no setor dele escritas por colaborador; depois de uma mudança, a pessoa lê as antigas sem perguntar nelas, e "Equipe" mostra a situação de quem saiu.
+- Imagem própria no avatar: PNG, JPEG ou WebP de até 1 MB, enviada em "Meu perfil", em `data/avatares/`, vista só por quem tem sessão. O administrador pode remover.
+- A faixa "Você entrou como…" deixa de empurrar o chat para fora da janela durante a troca de pessoa.
 - Na entrada, "Entrar com SSO", "Entrar com Google" e o passo de recuperação de senha, só como vitrine: aparecem e não conectam a nada. Na tela de modelos, "Trocar modelo" e "Modelo por pessoa" como "Em breve".
 - Cargo da pessoa, a marca "primeiro acesso pendente" em Usuários e a edição de nome e cargo pelo administrador.
 - Um avatar desenhado para cada pessoa, em toda lista, com a cor escolhida em "Meu perfil".

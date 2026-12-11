@@ -8,9 +8,9 @@ O negócio do chat é uma pergunta que passa por uma rota e deixa um custo, dent
 
 | Objeto | Identidade | O que carrega | Dono |
 | --- | --- | --- | --- |
-| Pessoa | id da pessoa (8 no elenco) | Perfil, setor, cargo, avatar e se está ativa; o administrador não tem setor. Leva a marca "primeiro acesso pendente" até entrar com e-mail e senha. O administrador edita nome e cargo; a própria pessoa escolhe a cor do avatar | Administrador |
-| Setor | id do setor (3; o RH fica sem uso) | Teto do mês e reserva | Gestor do setor |
-| Conversa | id da conversa | Os turnos de uma pessoa. Só ela continua; o gestor do setor lê | Pessoa |
+| Pessoa | id da pessoa (8 no elenco) | Perfil, setor, cargo, avatar e se está ativa; o administrador não tem setor. Leva a marca "primeiro acesso pendente" até entrar com e-mail e senha. O administrador edita nome e cargo e muda o setor e o perfil; a própria pessoa escolhe a cor do avatar e pode pôr uma imagem no lugar do desenho | Administrador |
+| Setor | id do setor (3; o RH fica sem uso) | Teto do mês e reserva. Tem um gestor ativo por vez | Gestor do setor |
+| Conversa | id da conversa | Os turnos de uma pessoa, com o setor e o perfil que ela tinha quando a conversa nasceu. Só ela continua, e só enquanto estiver nesse setor e nesse perfil. O gestor do setor em que a conversa nasceu lê as que foram escritas por colaborador | Pessoa |
 | Turno | id do turno | Pergunta, resposta, rota, modelo e tokens; o texto fica só na conversa | Pessoa |
 | Rota | número, simples ou forte | Regra de escolha e se gasta limite | Switch |
 | Modelo | local, barato ou forte | Preço por token; o local não tem custo por uso | Administrador |
@@ -54,11 +54,13 @@ A regra da rota simples ("pedido curto e direto") é padrão do autor: até 200 
 
 O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 80%, entre 80% e 100% (com aviso) e bloqueada na rota forte. O registro guarda turno respondido, entrada recusada, bloqueio por limite e anexo recusado, nenhum deles com o texto da conversa.
 
+Quando o administrador muda uma pessoa de setor, o limite e o bônus do mês dela voltam para a reserva do setor de origem, e ela chega ao setor novo sem limite definido. Os turnos do mês ficam no uso e no custo do setor em que foram feitos. A mudança de perfil segue a mesma conta: quem passa a administrador fica sem setor e sem limite. Cada setor tem um gestor ativo por vez, e o último administrador ativo não muda de perfil. Depois de mudar de setor ou de perfil, a pessoa lê as conversas antigas sem perguntar nelas, e o gestor do setor de origem continua lendo as que ela escreveu lá como colaboradora.
+
 | Perfil | Faz | Vê |
 | --- | --- | --- |
 | Colaborador | Pergunta no próprio chat e pesquisa nas próprias conversas | As suas conversas, o próprio consumo, limite e turnos, e o próprio custo em dólar e em real |
-| Gestor de setor | Pergunta no próprio chat; distribui o limite de cada pessoa e o próprio até o teto; dá bônus da reserva; lê as conversas do setor sem perguntar nelas | Só o próprio setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo, economia estimada, registro e as conversas da equipe |
-| Administrador | Define o teto de cada setor e sobe o teto do mês; cria e desativa pessoas; não pergunta | A empresa toda, com o total sem teto, o registro de todos os turnos e o painel de indicadores. Não lê conversa nenhuma |
+| Gestor de setor | Pergunta no próprio chat; distribui o limite de cada pessoa e o próprio até o teto; dá bônus da reserva; lê, sem perguntar nelas, as conversas que nasceram no setor dele escritas por colaborador | Só o próprio setor: tokens, custo, percentual do limite, turnos por rota, custo por modelo, economia estimada, registro e as conversas da equipe |
+| Administrador | Define o teto de cada setor e sobe o teto do mês; cria e desativa pessoas e muda o setor e o perfil delas; não pergunta | A empresa toda, com o total sem teto, o registro de todos os turnos e o painel de indicadores. Não lê conversa nenhuma |
 
 ## Decisões
 
@@ -68,5 +70,6 @@ O limite de uma pessoa passa por quatro estados: sem limite definido, abaixo de 
 | Teto do setor | Administrador | Tela "Limites" | Sim, subindo; baixar só até o distribuído |
 | Limite de cada pessoa | Gestor | Tela "Limites" | Sim |
 | Bônus | Gestor | Reserva e limite do mês | Vale só no mês |
+| Setor e perfil de uma pessoa | Administrador | Tela "Usuários" | Sim, mudando de novo; a pessoa volta sem limite e as conversas do meio ficam só para leitura |
 | A rota simples responde no modelo barato | Yang Oliveira, em 29/11/2026, mantida em 30/11/2026 | Medição de 30/11 | Não. Não gasta o limite |
 | Corte da fila | Yang Oliveira, em 08/12 e 12/12/2026 | [Glossário e registro de decisão](glossario-e-decisoes.md) | Não depois de 12/12 |

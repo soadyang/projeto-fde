@@ -16,7 +16,7 @@ O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas 
 | `ollama-pull` | Baixa e carrega o modelo local na primeira subida e sai | nenhuma |
 | `switch-exemplo` | A mesma imagem do `switch` com `SWITCH_EXEMPLO=1`, sobre o banco de exemplo em `data-exemplo/`. Não monta `./data`, não recebe a chave do gateway e recusa toda gravação | 8001 |
 
-O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sessões, conversas e turnos, tetos, limites, bônus e o registro de eventos. O registro não tem coluna de texto. As trocas de pessoa pelo atalho ficam numa tabela à parte, também sem texto. O banco de exemplo leva uma marca própria: o switch medido recusa subir sobre ele, e o de exemplo recusa subir sobre um banco que não a tem.
+O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sessões, conversas e turnos, tetos, limites, bônus e o registro de eventos. A imagem que uma pessoa envia para o avatar fica fora do banco, em `data/avatares/`, também fora do git. O registro não tem coluna de texto. As trocas de pessoa pelo atalho ficam numa tabela à parte, também sem texto. O banco de exemplo leva uma marca própria: o switch medido recusa subir sobre ele, e o de exemplo recusa subir sobre um banco que não a tem.
 
 ## O que cada perfil faz na tela
 
@@ -25,10 +25,14 @@ O menu fica à esquerda, em grupos. Um grupo com mais de uma tela abre em abas. 
 | Perfil | Menu |
 | --- | --- |
 | Colaborador | Início, com o próprio limite, os turnos por rota e o "Como funciona"; Chat, com conversas separadas, anexo em PDF de texto, rota, motivo, tokens e custo em cada turno, e a barra do limite; Uso, com as abas Resumo (com o uso no tempo por dia, semana, mês ou ano), Registros (com os eventos por dia) e Ranking, só dele; Catálogo, com Skills e MCP corporativos, marcados "Em breve" |
-| Gestor de setor | O mesmo do colaborador, mais o grupo Equipe, com as abas Conversas (a lista da equipe com busca e as conversas de cada pessoa, só leitura) e Limites (limite por pessoa e bônus da reserva). Uso, Registros e Ranking mostram o setor |
-| Administrador | Indicadores, com as abas Painel (com o custo por pessoa e as pessoas ativas no tempo) e Simulador; Uso, com Resumo, Registros e Ranking da empresa; Configurações, com Usuários (criar, editar nome e cargo, desativar), Limites (teto de cada setor) e Modelos (só leitura, com "Trocar modelo" e "Modelo por pessoa" marcados "Em breve"); Como funciona; Catálogo. Não pergunta e não lê conversa |
+| Gestor de setor | O mesmo do colaborador, mais o grupo Equipe, com as abas Conversas (a lista da equipe com busca e as conversas que nasceram no setor, escritas por colaborador, só leitura; quem saiu do setor ou mudou de perfil aparece com a situação ao lado do nome) e Limites (limite por pessoa e bônus da reserva). Uso, Registros e Ranking mostram o setor |
+| Administrador | Indicadores, com as abas Painel (com o custo por pessoa e as pessoas ativas no tempo) e Simulador; Uso, com Resumo, Registros e Ranking da empresa; Configurações, com Usuários (criar, editar nome, cargo, setor e perfil, remover a imagem do avatar, desativar), Limites (teto de cada setor) e Modelos (só leitura, com "Trocar modelo" e "Modelo por pessoa" marcados "Em breve"); Como funciona; Catálogo. Não pergunta e não lê conversa |
 
 Cada pessoa aparece com um avatar desenhado e, quando tem, com o cargo. Todo perfil abre "Meu perfil" pelo cartão do menu ou pelo avatar do cabeçalho e escolhe a cor do próprio avatar: amarelo, laranja, âmbar, ardósia ou preto. Em Usuários, quem ainda não entrou com e-mail e senha leva a marca "primeiro acesso pendente".
+
+No lugar do desenho, a pessoa pode enviar em "Meu perfil" uma imagem PNG, JPEG ou WebP de até 1 MB. O switch confere o tipo pelo conteúdo do arquivo e grava em `data/avatares/`, com o nome feito só do número da pessoa. Só quem tem sessão no produto vê a imagem. O administrador remove a imagem de alguém, mas não envia por ninguém, e quem entrou pelo atalho "Trocar de pessoa" não mexe na imagem de quem está vendo.
+
+Em "Editar pessoa", o administrador muda o setor e o perfil, e o painel mostra antes de salvar o que acontece: o limite e o bônus do mês voltam para a reserva do setor de origem, a pessoa chega sem limite, os turnos do mês ficam no custo de onde foram feitos, e quem lê as conversas dela. Cada setor tem um gestor ativo por vez, e o último administrador ativo não muda de perfil. Um setor sem gestor aparece num aviso no topo de Usuários. Depois da mudança, a pessoa lê as conversas antigas sem perguntar nelas, e o gestor do setor de origem continua lendo as que ela escreveu lá como colaboradora.
 
 A demonstração começa pela entrada do administrador. Só ele vê o atalho "Trocar de pessoa" (`SWITCH_DEMO=1`), que passa a outra pessoa do elenco sem digitar a senha de novo. Enquanto ele vê outra pessoa, uma faixa diz quem entrou e oferece "Voltar para" ele. Cada troca fica no registro como "troca de pessoa", com quem entrou, quem passou a ser visto e quando, e só o administrador a vê. A troca não conta como uso.
 

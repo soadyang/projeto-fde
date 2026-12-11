@@ -8,7 +8,7 @@ from switch.usage import _mil
 ONLY_MANAGER = "Só o gestor lê as conversas da equipe."
 ADMIN_NO_READ = "O administrador não lê conversas."
 NOT_TEAM = "Esta conversa não é da sua equipe."
-NOTICE = "O gestor do seu setor pode ler estas conversas."
+NOTICE = "O gestor do setor pode ler as conversas que você escreve como colaborador."
 
 
 def notice(role: str) -> str | None:

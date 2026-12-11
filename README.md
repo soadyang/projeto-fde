@@ -20,6 +20,8 @@ Resolve:
 
 - Cada pergunta vai para uma de três rotas, e só a mais cara gasta o limite da pessoa.
 - O gestor distribui o teto do setor em limites por pessoa; o administrador define os tetos.
+- O administrador muda uma pessoa de setor ou de perfil, e o limite e o bônus do mês dela voltam para a reserva do setor de origem. Cada setor tem um gestor ativo, e o último administrador não muda de perfil.
+- Cada conversa fica no setor em que nasceu: o gestor lê as do setor dele escritas por colaborador, e quem mudou lê as antigas sem perguntar nelas.
 - Pergunta, anexo ou conversa com CPF ou CNPJ formatado é respondida na máquina, sem sair da empresa.
 - Cada turno fica registrado com quem, setor, rota, motivo, modelo, tokens e custo, sem o texto.
 
@@ -95,6 +97,8 @@ Com tudo no ar, abra `http://localhost:8000` e entre com um e-mail do elenco e a
 
 A demonstração começa pela entrada do administrador. Só ele vê o atalho "Trocar de pessoa", que abre o produto como outra pessoa do elenco sem pedir a senha. Enquanto ele vê outra pessoa, uma faixa diz quem entrou e oferece o botão para voltar. Cada troca fica no registro, e só o administrador a vê.
 
+Em "Meu perfil", cada pessoa pode trocar o avatar desenhado por uma imagem PNG, JPEG ou WebP de até 1 MB. O arquivo fica em `data/avatares/`, ao lado do banco e fora do git, e só quem entrou no produto o vê. O administrador pode remover a imagem de alguém, mas não envia por ninguém.
+
 Na tela de entrada, "Entrar com SSO", "Entrar com Google" e "Esqueci minha senha" são vitrine: aparecem e não conectam a nada, e nenhum e-mail sai. Na tela de modelos, "Trocar modelo" e "Modelo por pessoa" aparecem como "Em breve".
 
 O mesmo `docker compose up --build` sobe também o produto de exemplo, em `http://localhost:8001`. É o mesmo switch sobre outro banco: 40 pessoas fictícias em 5 setores e 12 meses de uso, que o switch gera na primeira subida, de semente fixa, na pasta `data-exemplo/`, fora do git. Entre com renata.campos@empresa.ficticia, a administradora do exemplo, e a mesma senha de `SWITCH_DEMO_PASSWORD`; o "Trocar de pessoa" passa às outras pessoas do exemplo. Ele é só de leitura. No chat, a pergunta fica desligada e a busca nas conversas responde. A troca de pessoa funciona e não entra no registro, e toda outra gravação, a cor do avatar inclusive, volta com "Dados de exemplo: só leitura.". Uma faixa "Dados de exemplo" fica no topo de toda tela. Todo número do exemplo é fictício. O produto da demonstração, em `http://localhost:8000`, mostra só o que foi medido, e nenhum número do exemplo entra no relatório de impacto, no contrato de sucesso nem no case.
@@ -122,7 +126,7 @@ Não verificado: Firefox, WebKit e leitor de tela. As telas foram usadas no Chro
 
 ## Handover
 
-Quem opera depois da implantação é o Administrador da empresa, como papel: define os tetos dos setores, cadastra e desativa pessoas e acompanha "Uso", "Registros" e "Indicadores". Os gestores distribuem o teto do setor em limites por pessoa.
+Quem opera depois da implantação é o Administrador da empresa, como papel: define os tetos dos setores, cadastra pessoas, muda o setor e o perfil delas, desativa quem sai e acompanha "Uso", "Registros" e "Indicadores". Os gestores distribuem o teto do setor em limites por pessoa.
 
 Rito mensal, no primeiro dia útil: o Administrador abre "Uso" do mês que fechou, compara o custo de cada setor com o teto, lê os bloqueios e os anexos recusados em "Registros", confere "Indicadores" e ajusta os tetos do mês novo com os gestores.
 

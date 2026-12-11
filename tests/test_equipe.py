@@ -442,7 +442,8 @@ def test_reading_writes_nothing(world):
 
 # ---------------------------------------------------------------- S2: o aviso no chat (critério 23)
 
-NOTICE = "O gestor do seu setor pode ler estas conversas."
+# O texto acompanha a regra da R3c (critério 49; decisão do autor de 10/12/2026 no plano `versao-banca-r3c`).
+NOTICE = "O gestor do setor pode ler as conversas que você escreve como colaborador."
 
 
 def test_the_collaborator_list_carries_the_notice_even_without_conversations(world):
