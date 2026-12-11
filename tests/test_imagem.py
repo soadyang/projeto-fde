@@ -4,6 +4,7 @@ Imagens sintéticas, feitas aqui: um quadrado de uma cor em PNG, e cabeçalhos m
 Banco temporário; a pasta `avatares/` nasce ao lado dele.
 """
 
+import asyncio
 import sqlite3
 import struct
 import zlib
@@ -12,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from switch.api import create_app
-from switch.imagem import LIMITE
+from switch.imagem import LIMITE, ImagemRecusada, ler_corpo
 from tests.sessao import como
 
 ADMIN = "admin@empresa.ficticia"
@@ -115,6 +116,21 @@ def test_a_second_upload_replaces_the_first_file(client, db):
     assert _arquivos(db) == [f"{_id(client, ANA)}.jpg"]
     assert _enviar(client, ANA, webp(), "image/webp").status_code == 200
     assert _arquivos(db) == [f"{_id(client, ANA)}.webp"]
+
+
+def test_the_body_is_read_up_to_the_cap_and_not_beyond():
+    # Revisão da R3c, P2: passou de 1 MB, a leitura para; o resto do corpo não é pedido.
+    lidas = []
+
+    async def corpo():
+        for numero in range(8):
+            lidas.append(numero)
+            yield bytes(LIMITE // 2)
+
+    with pytest.raises(ImagemRecusada) as recusa:
+        asyncio.run(ler_corpo(corpo()))
+    assert recusa.value.status == 413
+    assert lidas == [0, 1, 2]
 
 
 # ---------------------------------------------------------------- critério 37

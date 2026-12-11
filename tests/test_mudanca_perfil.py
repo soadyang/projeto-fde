@@ -302,6 +302,8 @@ def test_the_profile_preview_says_each_consequence_and_writes_nothing(client, db
     texto = " ".join(previa["consequencias"])
     assert "Equipe" in texto and "Limites" in texto
     assert "O Financeiro fica sem gestor até outro ser nomeado." in previa["consequencias"]
+    # Revisão da R3c, P4: o setor fica sem gestor, então as conversas novas vão para o próximo.
+    assert "As conversas novas vão para o próximo gestor do Financeiro." in previa["consequencias"]
     assert _rows(db, "SELECT * FROM users ORDER BY id") == antes
 
     admin = _ok(como(client, ADMIN).get(f"/api/pessoas/{BRUNO}/mudanca", params={"perfil": "admin"}))

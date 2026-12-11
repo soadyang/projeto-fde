@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
 **Settled mid-build:** 10/12/2026, S2 - `tests/test_cargo.py:316` quebrou com a coluna `conversations.author_role` (compara `SELECT *` das conversas antes e depois da subida). Pergunta: comparar as colunas antigas, usar tabela à parte ou parar. Autor: "Comparar as colunas antigas (Recomendado)". A comparação de `conversations` passa a usar as colunas que o teste conhecia; `turns` e `usage_events` seguem inteiras. 10/12/2026, S5 - o aviso fixo da lista de conversas ("O gestor do seu setor pode ler estas conversas.", fixado em `tests/test_equipe.py:445`) deixa de valer para as conversas antigas depois de uma mudança. Pergunta: trocar o aviso ou manter. Autor: "Trocar o aviso (Recomendado)". O texto passa a "O gestor do setor pode ler as conversas que você escreve como colaborador.", e o teste afirma o texto novo.
-**Review:**
-**Fix pass:**
+**Review:** sent at 016fad4
+**Fix pass:** done - P1: o "Uso" e o Início do colaborador que mudou de setor somam as linhas dos dois setores (`scope_snapshot`, `_colaborador` e `inicio._turnos`) e batem com Registros e Ranking, com teste novo em `tests/test_mudanca_setor.py`; P2: teste de que `ler_corpo` para no teto (`tests/test_imagem.py`); P3: voltar de Administrador ao perfil de antes devolve o setor ao campo em "Editar pessoa"; P4: com o setor sem gestor, a prévia diz "As conversas novas vão para o próximo gestor do …", com teste em `tests/test_mudanca_perfil.py`. Ficou como está: o Ranking do administrador põe todos os turnos de quem mudou no setor do turno mais recente (regra de antes da R3c, em `switch/ranking.py`); a "Equipe" mais alta que a janela no exemplo, anterior à R3c, vai para o STATE.
 
 Plano de 10/12/2026, sessão do Fable 5.2 (AD-004). É a terceira das três rodadas da R3 (a tabela "Ordem" e as respostas do autor estão em `.specs/features/versao-banca-r3/plan.md`). Constrói-se depois da R3a e da R3b; pela fila de corte do PRD, é a primeira a sair. O build, a revisão por subagente novo e o passe de correção rodam no Opus 5.5.
 

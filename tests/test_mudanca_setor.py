@@ -238,6 +238,30 @@ def test_uso_lists_who_moved_in_both_sectors_and_the_people_add_up(client):
                 assert sum(p["turns"][route] for p in sector["people"]) == sector["turns"][route]
 
 
+def test_the_person_who_moved_sees_the_whole_month_in_uso_registros_ranking_and_home(client):
+    # Revisão da R3c, P1: o próprio "Uso" da pessoa que mudou bate com Registros, Ranking e Início.
+    _cap(client, "juridico", 50_000)
+    for _ in range(2):
+        _turn(client, ANA, "financeiro", tokens=52)
+    assert _mudar(client, ANA, setor="juridico").status_code == 200
+    _limit(client, ANA, 4_000, IGOR)
+    for _ in range(2):
+        _turn(client, ANA, "juridico", tokens=52)
+
+    uso = como(client, ANA).get("/api/uso", params={"month": "2026-11"}).json()
+    pessoa = uso["person"]
+    assert sum(pessoa["turns"].values()) == 4
+    assert pessoa["tokens"] == 208
+    assert float(pessoa["cost_usd"]) == pytest.approx(208 / 1_000_000)
+    assert pessoa["effective_limit_tokens"] == 4_000
+    assert len([e for e in uso["events"] if e["event_type"] == "turn"]) == 4
+
+    registros = como(client, ANA).get("/api/registros", params={"month": "2026-11"}).json()
+    assert len([e for e in registros["events"] if e["event_type"] == "turn"]) == 4
+    ranking = como(client, ANA).get("/api/uso/ranking", params={"month": "2026-11"}).json()
+    assert [linha["total"] for linha in ranking["linhas"]] == [4]
+
+
 def test_next_month_the_person_is_only_in_the_new_sector(client):
     _turn(client, ANA, "financeiro", tokens=300)
     assert _mudar(client, ANA, setor="juridico").status_code == 200

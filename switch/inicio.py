@@ -16,8 +16,9 @@ def _turnos(payload: dict, email: str) -> dict:
     found = {route: 0 for route in ROUTES}
     for sector in payload["sectors"]:
         for person in sector["people"]:
+            # Quem mudou de setor no mês tem uma linha em cada setor: os turnos somam (revisão da R3c, P1).
             if person["email"].casefold() == email.casefold():
-                found = dict(person["turns"])
+                found = {route: found[route] + int(person["turns"].get(route, 0)) for route in ROUTES}
     turnos = {route: int(found.get(route, 0)) for route in ROUTES}
     turnos["total"] = sum(turnos.values())
     return turnos

@@ -559,7 +559,8 @@ def scope_snapshot(snap: dict, viewer: dict) -> dict:
     if role == "admin":
         return snap
     sector_id = viewer.get("sector_id")
-    snap["sectors"] = [sector for sector in snap["sectors"] if sector["id"] == sector_id]
+    todos = snap["sectors"]
+    snap["sectors"] = [sector for sector in todos if sector["id"] == sector_id]
     if role == "gestor":
         # A barra do limite conta a rota forte do mês em todos os setores (critério 3 da R3c): o gasto
         # sai antes do recorte, que deixa só os eventos do setor.
@@ -573,6 +574,10 @@ def scope_snapshot(snap: dict, viewer: dict) -> dict:
         return snap
     snap["users"] = [user for user in snap["users"] if user["id"] == viewer["id"]]
     snap["events"] = [event for event in snap["events"] if event.get("user_id") == viewer["id"]]
+    # A pessoa vê o próprio mês inteiro, também o que fez no setor de antes (revisão da R3c, P1): o setor
+    # dela vem primeiro, e os outros entram só onde ela tem evento no mês.
+    onde = {event.get("sector_id") for event in snap["events"]}
+    snap["sectors"] = snap["sectors"] + [sector for sector in todos if sector["id"] != sector_id and sector["id"] in onde]
     return snap
 
 
@@ -593,12 +598,25 @@ def present(payload: dict, viewer: dict) -> dict:
 
 
 def _colaborador(payload: dict, view: dict) -> dict:
+    # A linha do setor de hoje dá o limite; as do setor de antes (`mudou_de_setor`) somam tokens, custo e
+    # turnos, para "Uso" bater com Registros e Ranking (revisão da R3c, P1).
+    linhas = [
+        person
+        for sector in payload["sectors"]
+        for person in sector["people"]
+        if person["email"].casefold() == view["email"].casefold()
+    ]
     found = None
-    for sector in payload["sectors"]:
-        for person in sector["people"]:
-            if person["email"].casefold() == view["email"].casefold():
-                found = person
-                break
+    if linhas:
+        base = next((row for row in linhas if not row.get("mudou_de_setor")), linhas[0])
+        custo = sum((Decimal(row["cost_usd"]) for row in linhas), Decimal("0"))
+        found = {
+            **base,
+            "tokens": sum(row["tokens"] for row in linhas),
+            "cost_usd": f"{custo:.6f}",
+            "cost_label": format_usd(custo),
+            "turns": {route: sum(row["turns"][route] for row in linhas) for route in ROUTES},
+        }
     if found is None:
         found = {
             "name": view["name"],

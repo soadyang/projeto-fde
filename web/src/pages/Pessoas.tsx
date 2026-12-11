@@ -542,6 +542,8 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
     form.setFields(Object.keys(mudou).map((name) => ({ name: name as keyof Edicao, errors: [] })));
     // Quem passa a administrador fica sem setor (porta 8); quem deixa de ser escolhe um (critério 32).
     if (mudou.perfil === "admin") form.setFieldValue("setor", undefined);
+    // Voltando de administrador, o setor de antes volta ao campo (revisão da R3c, P3).
+    else if (mudou.perfil && pessoa?.setor_slug && !form.getFieldValue("setor")) form.setFieldValue("setor", pessoa.setor_slug);
     if ("perfil" in mudou || "setor" in mudou) pedirPrevia(form.getFieldValue("perfil"), form.getFieldValue("setor"));
   };
 

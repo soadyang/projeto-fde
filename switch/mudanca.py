@@ -129,14 +129,17 @@ def decidir(
         zera_limite=muda_setor,
         devolve=devolve,
     )
-    decisao.consequencias = _frases(pessoa, perfil, sector_id, por_id, limite, int(bonus_mes), muda_setor, muda_perfil)
+    # O destino fica sem gestor quando não tem um ativo ou quando é a própria pessoa que deixa de ser (revisão, P4).
+    gestor_destino = gestor_de.get(sector_id) if sector_id is not None else None
+    sem_gestor = gestor_destino is None or (gestor_destino["id"] == pessoa["id"] and perfil != "gestor")
+    decisao.consequencias = _frases(pessoa, perfil, sector_id, por_id, limite, int(bonus_mes), muda_setor, muda_perfil, sem_gestor)
     return decisao
 
 
 PERFIL_NOME = {"admin": "administrador", "gestor": "gestor", "colaborador": "colaborador"}
 
 
-def _frases(pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_perfil) -> list[str]:
+def _frases(pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_perfil, sem_gestor=False) -> list[str]:
     """Uma frase por consequência (critérios 9 e 31): reserva, limite, turnos, telas, gestor e conversas."""
     nome = pessoa["name"]
     atual = pessoa["role"]
@@ -186,7 +189,8 @@ def _frases(pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_p
                 f"e ficam só para leitura para {nome}."
             )
     if perfil == "colaborador" and destino is not None:
-        frases.append(f"As conversas novas vão para o gestor {_do(destino)}.")
+        quem = "o próximo gestor" if sem_gestor else "o gestor"
+        frases.append(f"As conversas novas vão para {quem} {_do(destino)}.")
     elif perfil == "gestor" and destino is not None:
         frases.append(f"As conversas que {nome} criar como gestor ficam só com {nome}.")
     return frases
