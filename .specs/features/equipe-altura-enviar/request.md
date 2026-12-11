@@ -22,3 +22,6 @@ As duas pendências, como estão no item 101:
 1. Quando o produto de exemplo estiver aberto em "Equipe", com ou sem a troca de pessoa, a página não passa da janela em 1440×900 e 390×844, claro e escuro.
 2. Quando o chat estiver aberto em 390 px, o botão de enviar tem o nome acessível "Enviar".
 3. O produto medido (sem faixas) mantém a altura de antes em "Equipe".
+
+**Review:** sent at 1e132a6
+**Fix pass:** done - o item 102 do `.specs/STATE.md` registra a rodada (achado 1); os comentários de `web/src/components/Shell.tsx` e `web/src/components/Exemplo.tsx` passam a dizer que a "Equipe" também desconta as faixas. Fica sem mudar o achado 2 (nenhum teste automático guarda as duas regras): o front não tem script de teste, e criar um passa do tamanho deste pedido; está aberto no item 102.

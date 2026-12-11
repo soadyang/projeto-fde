@@ -15,7 +15,7 @@ export const useAmbiente = () => useContext(AmbienteContext);
 
 /**
  * A faixa fixa do produto com dados de exemplo (critério 23), acima da entrada e de toda tela.
- * A altura dela vai para `--faixa-exemplo`, que a casca e o chat descontam do topo e da altura.
+ * A altura dela vai para `--faixa-exemplo`, que a casca, o chat e a "Equipe" descontam do topo e da altura.
  */
 export function FaixaExemplo() {
   const ref = useRef<HTMLDivElement>(null);
