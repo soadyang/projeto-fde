@@ -1,7 +1,7 @@
 # Versão da banca, R3c: a pessoa muda de setor e de perfil, e envia a própria imagem
 
 **Approved**: 2026-12-10 - user: "aprovo os três planos como estão, recomendado."
-**Settled mid-build:** 10/12/2026, S2 - `tests/test_cargo.py:316` quebrou com a coluna `conversations.author_role` (compara `SELECT *` das conversas antes e depois da subida). Pergunta: comparar as colunas antigas, usar tabela à parte ou parar. Autor: "Comparar as colunas antigas (Recomendado)". A comparação de `conversations` passa a usar as colunas que o teste conhecia; `turns` e `usage_events` seguem inteiras.
+**Settled mid-build:** 10/12/2026, S2 - `tests/test_cargo.py:316` quebrou com a coluna `conversations.author_role` (compara `SELECT *` das conversas antes e depois da subida). Pergunta: comparar as colunas antigas, usar tabela à parte ou parar. Autor: "Comparar as colunas antigas (Recomendado)". A comparação de `conversations` passa a usar as colunas que o teste conhecia; `turns` e `usage_events` seguem inteiras. 10/12/2026, S5 - o aviso fixo da lista de conversas ("O gestor do seu setor pode ler estas conversas.", fixado em `tests/test_equipe.py:445`) deixa de valer para as conversas antigas depois de uma mudança. Pergunta: trocar o aviso ou manter. Autor: "Trocar o aviso (Recomendado)". O texto passa a "O gestor do setor pode ler as conversas que você escreve como colaborador.", e o teste afirma o texto novo.
 **Review:**
 **Fix pass:**
 

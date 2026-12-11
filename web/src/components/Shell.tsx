@@ -411,7 +411,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
         </Content>
       </Layout>
 
-      <MeuPerfil open={perfilOpen} pessoa={pessoa} onClose={() => setPerfilOpen(false)} onPessoa={atualizarPessoa} />
+      <MeuPerfil open={perfilOpen} pessoa={pessoa} trocada={sessao.entrou_como !== null} onClose={() => setPerfilOpen(false)} onPessoa={atualizarPessoa} />
       {demo && <CastDrawer open={castOpen} current={pessoa.email} onClose={() => setCastOpen(false)} onSwap={onSwap} />}
     </Layout>
     </AjudaProvider>

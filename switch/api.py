@@ -13,6 +13,9 @@ from fastapi.staticfiles import StaticFiles
 
 from switch.auth import allowed
 from switch.avatar import DESCONHECIDA, avatar, parse_cor
+from switch.imagem import SEM_IMAGEM, SO_A_PROPRIA, TIPOS, ImagemRecusada, apagar as apagar_imagem, caminho as caminho_imagem
+from switch.imagem import conferir as conferir_imagem, gravar as gravar_imagem, ler_corpo
+from switch.imagem import url as imagem_url
 from switch.conversa import (
     ADMIN_DENIED,
     EMPTY,
@@ -280,6 +283,62 @@ def create_app(
         except ValueError:
             return JSONResponse(status_code=422, content={"detail": DESCONHECIDA, "campo": "cor"})
         return {"pessoa": _pessoa(request.app.state.store.set_avatar_color(viewer["id"], cor))}
+
+    # ------------------------------------------------------------ a imagem do avatar (R3c, porta 7)
+
+    @app.put("/api/perfil/imagem")
+    async def perfil_imagem(request: Request):
+        # Só a própria pessoa, com a sessão aberta pela senha (critério 39); o tipo sai dos bytes (37, 38).
+        viewer = _dona_da_imagem(request)
+        try:
+            dados = await ler_corpo(request.stream())
+            extensao = conferir_imagem(dados)
+        except ImagemRecusada as exc:
+            return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
+        store = request.app.state.store
+        gravar_imagem(store.path, viewer["id"], extensao, dados)
+        person = store.set_avatar_image(viewer["id"], extensao)
+        # A anterior sai depois que a nova está gravada (critério 36).
+        apagar_imagem(store.path, viewer["id"], menos=extensao)
+        return {"pessoa": _pessoa(person)}
+
+    @app.delete("/api/perfil/imagem")
+    def perfil_imagem_remover(request: Request):
+        viewer = _dona_da_imagem(request)
+        store = request.app.state.store
+        person = store.set_avatar_image(viewer["id"], None)
+        apagar_imagem(store.path, viewer["id"])
+        return {"pessoa": _pessoa(person)}
+
+    @app.delete("/api/pessoas/{email}/imagem")
+    def pessoa_imagem_remover(request: Request, email: str):
+        # Critério 40: o administrador remove; não envia por outra pessoa.
+        viewer = _admin_pessoas(request)
+        store = request.app.state.store
+        target = store.user_by_email(email)
+        if target is None:
+            raise HTTPException(status_code=404, detail=PESSOA_NOT_FOUND)
+        person = store.set_avatar_image(target["id"], None)
+        apagar_imagem(store.path, target["id"])
+        return present_pessoa(person, viewer["email"])
+
+    @app.get("/api/avatares/{user_id}")
+    def avatar_imagem(request: Request, user_id: int):
+        # Critério 41: quem tem sessão vê; o tipo é o gravado, e o navegador não adivinha outro.
+        _viewer(request)
+        store = request.app.state.store
+        person = store._person(user_id)
+        extensao = person.get("avatar_image") if person else None
+        if extensao not in TIPOS:
+            raise HTTPException(status_code=404, detail=SEM_IMAGEM)
+        arquivo = caminho_imagem(store.path, user_id, extensao)
+        if not arquivo.is_file():
+            raise HTTPException(status_code=404, detail=SEM_IMAGEM)
+        return Response(
+            content=arquivo.read_bytes(),
+            media_type=TIPOS[extensao],
+            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private"},
+        )
 
     @app.get("/api/como-funciona")
     def como_funciona(request: Request):
@@ -907,6 +966,14 @@ def _swapper(request: Request) -> dict:
     return viewer
 
 
+def _dona_da_imagem(request: Request) -> dict:
+    """Sessão, depois a origem: a sessão nascida do atalho de troca não mexe na imagem (critério 39)."""
+    viewer = _viewer(request)
+    if viewer.get("origin") is not None:
+        raise HTTPException(status_code=403, detail=SO_A_PROPRIA)
+    return viewer
+
+
 def _quem_entrou(person: dict) -> dict:
     """Quem entrou com a senha: a origem da sessão, ou a própria pessoa vista."""
     return person.get("origin") or person
@@ -932,7 +999,7 @@ def _pessoa(person: dict) -> dict:
         "setor_slug": person.get("sector_slug"),
         "inicio": home(person["role"]),
         "cargo": person.get("job_title"),
-        "avatar": avatar(person["email"], person.get("avatar_color")),
+        "avatar": avatar(person["email"], person.get("avatar_color"), imagem_url(person.get("id"), person.get("avatar_image"), person.get("avatar_image_at"))),
     }
 
 

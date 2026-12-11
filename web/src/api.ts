@@ -2,7 +2,7 @@ import type { CorAvatar } from "@/theme/avatar";
 
 export type Perfil = "admin" | "gestor" | "colaborador";
 
-/** Porta 4 da R3a: o front desenha o rosto pela semente, com o fundo na cor; `imagem` fica `null` até a R3c. */
+/** Porta 4 da R3a: o front desenha o rosto pela semente, com o fundo na cor. `imagem` é o endereço da imagem enviada (R3c, porta 7), ou `null`. */
 export type AvatarPessoa = { semente: string; cor: CorAvatar; imagem: string | null };
 
 export type Pessoa = {
@@ -168,8 +168,9 @@ async function call<T>(method: string, path: string, body?: unknown, quiet401 = 
     response = await fetch(path, {
       method,
       credentials: "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // Um arquivo vai cru, com o tipo dele (a imagem do avatar, R3c porta 7); o resto vai em JSON.
+      headers: body === undefined ? undefined : { "Content-Type": body instanceof Blob ? body.type || "application/octet-stream" : "application/json" },
+      body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "Não foi possível falar com o servidor. Confira a conexão e tente de novo.");
@@ -227,6 +228,10 @@ export const api = {
   /** Corpo parcial (porta 6 da R3a): só os campos enviados mudam; a recusa vem com `campo`. */
   /** A cor do avatar da pessoa que a sessão vê (critério 22). */
   mudarCor: (cor: CorAvatar) => call<{ pessoa: Pessoa }>("PUT", "/api/perfil/cor", { cor }),
+  /** O `switch` confere o tipo pelos bytes; o nome do arquivo não vai (R3c, critérios 36 a 38). */
+  enviarImagem: (arquivo: Blob) => call<{ pessoa: Pessoa }>("PUT", "/api/perfil/imagem", arquivo),
+  removerImagem: () => call<{ pessoa: Pessoa }>("DELETE", "/api/perfil/imagem"),
+  removerImagemDe: (email: string) => call<PessoaCadastro>("DELETE", `/api/pessoas/${encodeURIComponent(email)}/imagem`),
   /** `limite_devolvido` vem quando o setor ou o perfil mudou (R3c, porta 8). */
   editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro & { limite_devolvido?: number }>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
   /** Não grava nada (R3c, porta 2). */

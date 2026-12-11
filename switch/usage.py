@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from switch.avatar import avatar
+from switch.imagem import url
 from switch.pricing import cost_usd
 from switch.limits import (
     AT_LIMIT_COLAB,
@@ -275,7 +276,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
             row["name"] = user["name"]
             row["email"] = user["email"]
             row["cargo"] = user.get("job_title")
-            row["avatar"] = avatar(user["email"], user.get("avatar_color"))
+            row["avatar"] = avatar(user["email"], user.get("avatar_color"), url(user.get("id"), user.get("avatar_image"), user.get("avatar_image_at")))
             row["role"] = user.get("role")
             row["desativada"] = deactivated
             row["monthly_limit_tokens"] = base_limit
@@ -348,7 +349,7 @@ def report(sectors, users, events, *, month: str, machine_monthly_usd: Decimal |
                 "when": _when(event.get("created_at") or ""),
                 "name": event.get("user_name") or "",
                 "email": event.get("user_email") or "",
-                "avatar": avatar(event.get("user_email") or "", event.get("user_avatar_color")),
+                "avatar": avatar(event.get("user_email") or "", event.get("user_avatar_color"), url(event.get("user_id"), event.get("user_avatar_image"), event.get("user_avatar_image_at"))),
                 "sector": event.get("sector_name") or "sem setor",
                 "event_type": event.get("event_type"),
                 "event_label": EVENT_LABEL.get(event.get("event_type"), ""),
@@ -490,13 +491,13 @@ def swap_rows(swaps: list[dict]) -> list[dict]:
             "when": _when(swap["created_at"]),
             "name": swap["actor_name"],
             "email": swap["actor_email"],
-            "avatar": avatar(swap["actor_email"], swap["actor_avatar_color"]),
+            "avatar": avatar(swap["actor_email"], swap["actor_avatar_color"], url(swap.get("actor_id"), swap.get("actor_avatar_image"), swap.get("actor_avatar_image_at"))),
             "event_type": "person_swap",
             "event_label": EVENT_LABEL["person_swap"],
             "visto": {
                 "nome": swap["target_name"],
                 "email": swap["target_email"],
-                "avatar": avatar(swap["target_email"], swap["target_avatar_color"]),
+                "avatar": avatar(swap["target_email"], swap["target_avatar_color"], url(swap.get("target_id"), swap.get("target_avatar_image"), swap.get("target_avatar_image_at"))),
             },
             "sector": None,
             "route": None,

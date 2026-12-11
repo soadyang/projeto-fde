@@ -1,6 +1,7 @@
 """Cadastro de pessoas: a entrada de "Nova pessoa", a lista e o resumo do administrador (porta 3)."""
 
 from switch.avatar import avatar
+from switch.imagem import url
 
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
 DUPLICATE = "Já existe uma pessoa com este e-mail."
@@ -128,7 +129,7 @@ def present_pessoa(row: dict, viewer_email: str) -> dict:
         "voce": row["email"].casefold() == viewer_email.casefold(),
         "cargo": row.get("job_title"),
         "primeiro_acesso_pendente": bool(row.get("pending")),
-        "avatar": avatar(row["email"], row.get("avatar_color")),
+        "avatar": avatar(row["email"], row.get("avatar_color"), url(row.get("id"), row.get("avatar_image"), row.get("avatar_image_at"))),
     }
 
 

@@ -77,6 +77,9 @@ class Store:
             # Porta 1 da R3a: nascem nulas e nenhuma linha antiga é preenchida.
             _ensure_column(con, "users", "job_title", "job_title TEXT")
             _ensure_column(con, "users", "avatar_color", "avatar_color TEXT")
+            # Porta 7 da R3c: a extensão da imagem enviada e a hora da gravação; nulas para quem não enviou.
+            _ensure_column(con, "users", "avatar_image", "avatar_image TEXT")
+            _ensure_column(con, "users", "avatar_image_at", "avatar_image_at TEXT")
             _ensure_column(con, "users", "first_login_at", "first_login_at TEXT")
             # Porta 2 da R3a: NULL quando a sessão nasceu da senha; o id de quem entrou quando nasceu do atalho.
             _ensure_column(con, "sessions", "origin_user_id", "origin_user_id INTEGER REFERENCES users(id)")
@@ -255,7 +258,9 @@ class Store:
                     """
                     SELECT p.id, p.created_at,
                            a.name AS actor_name, a.email AS actor_email, a.avatar_color AS actor_avatar_color,
-                           t.name AS target_name, t.email AS target_email, t.avatar_color AS target_avatar_color
+                           a.id AS actor_id, a.avatar_image AS actor_avatar_image, a.avatar_image_at AS actor_avatar_image_at,
+                           t.name AS target_name, t.email AS target_email, t.avatar_color AS target_avatar_color,
+                           t.id AS target_id, t.avatar_image AS target_avatar_image, t.avatar_image_at AS target_avatar_image_at
                     FROM person_swaps p
                     JOIN users a ON a.id = p.actor_user_id
                     JOIN users t ON t.id = p.target_user_id
@@ -285,7 +290,7 @@ class Store:
                 for row in con.execute(
                     f"""
                     SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens, u.deactivated_at,
-                           u.job_title, u.avatar_color, s.slug AS sector_slug, s.name AS sector_name,
+                           u.job_title, u.avatar_color, u.avatar_image, u.avatar_image_at, s.slug AS sector_slug, s.name AS sector_name,
                            {_PENDING}
                     FROM users u
                     LEFT JOIN sectors s ON s.id = u.sector_id
@@ -333,6 +338,13 @@ class Store:
                 "INSERT INTO users (email, name, role, sector_id, password_hash, job_title) VALUES (?, ?, ?, ?, ?, ?)",
                 (email, name, role, sector_id, password_hash, job_title),
             ).lastrowid
+        return self._person(user_id)
+
+    def set_avatar_image(self, user_id: int, extensao: str | None) -> dict:
+        """A imagem do avatar (porta 7): a extensão conferida e a hora, ou nulas para voltar ao desenho."""
+        gravada_em = None if extensao is None else datetime.now().astimezone().isoformat(timespec="microseconds")
+        with self._session() as con:
+            con.execute("UPDATE users SET avatar_image = ?, avatar_image_at = ? WHERE id = ?", (extensao, gravada_em, user_id))
         return self._person(user_id)
 
     def set_avatar_color(self, user_id: int, cor: str) -> dict:
@@ -429,7 +441,7 @@ class Store:
             row = con.execute(
                 f"""
                 SELECT u.id, u.email, u.name, u.role, u.sector_id,
-                       u.monthly_limit_tokens, u.deactivated_at, u.job_title, u.avatar_color,
+                       u.monthly_limit_tokens, u.deactivated_at, u.job_title, u.avatar_color, u.avatar_image, u.avatar_image_at,
                        s.slug AS sector_slug, s.name AS sector_name, {_PENDING}
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
@@ -740,7 +752,7 @@ class Store:
                 for row in con.execute(
                     """
                     SELECT id, email, name, role, sector_id, monthly_limit_tokens, deactivated_at,
-                           job_title, avatar_color
+                           job_title, avatar_color, avatar_image, avatar_image_at
                     FROM users
                     """
                 )
@@ -753,7 +765,8 @@ class Store:
                            e.route, e.route_reason, e.model_id, e.prompt_tokens,
                            e.completion_tokens, e.total_tokens, e.cost_usd,
                            u.name AS user_name, u.email AS user_email,
-                           u.avatar_color AS user_avatar_color, s.name AS sector_name
+                           u.avatar_color AS user_avatar_color, u.avatar_image AS user_avatar_image,
+                           u.avatar_image_at AS user_avatar_image_at, s.name AS sector_name
                     FROM usage_events e
                     JOIN users u ON u.id = e.user_id
                     LEFT JOIN sectors s ON s.id = e.sector_id
@@ -883,7 +896,8 @@ class Store:
                 dict(row)
                 for row in con.execute(
                     f"""
-                    SELECT id, email, name, role, sector_id, deactivated_at, job_title, avatar_color FROM users
+                    SELECT id, email, name, role, sector_id, deactivated_at, job_title, avatar_color,
+                           avatar_image, avatar_image_at FROM users
                     WHERE (role = 'colaborador' AND sector_id = ?) OR id IN ({marks})
                     ORDER BY name, email
                     """,

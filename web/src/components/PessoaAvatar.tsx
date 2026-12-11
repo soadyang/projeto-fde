@@ -1,10 +1,11 @@
 import { Avatar, type AvatarProps } from "antd";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AvatarPessoa } from "@/api";
 import { avatarCabelos, avatarFundo, avatarPeles, avatarRoupas, avatarTraco } from "@/theme/avatar";
 
 // O avatar desenhado a partir da semente que o `switch` devolve (porta 4 da R3a), com o fundo na cor da
-// pessoa. Mesma semente, mesmo rosto, em toda tela. Sem foto e sem serviço de fora.
+// pessoa. Mesma semente, mesmo rosto, em toda tela. Sem serviço de fora. Quando a pessoa enviou uma imagem
+// (R3c, porta 7), ela entra no lugar do desenho, recortada no círculo; se não carrega, volta o desenho (critério 45).
 function hash(texto: string) {
   let h = 2166136261;
   for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619);
@@ -33,6 +34,20 @@ function svg(semente: string, fundo: string) {
 
 /** O desenho é decorativo: o nome da pessoa está sempre ao lado, então o `alt` fica vazio por padrão. */
 export function PessoaAvatar({ avatar, alt = "", style, ...rest }: { avatar: AvatarPessoa } & Omit<AvatarProps, "src" | "icon">) {
-  const src = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(svg(avatar.semente, avatarFundo[avatar.cor] ?? avatarFundo.preto))}`, [avatar.semente, avatar.cor]);
-  return <Avatar src={src} alt={alt} style={{ flexShrink: 0, ...style }} {...rest} />;
+  const desenho = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(svg(avatar.semente, avatarFundo[avatar.cor] ?? avatarFundo.preto))}`, [avatar.semente, avatar.cor]);
+  const [falhou, setFalhou] = useState<string | null>(null);
+  useEffect(() => setFalhou(null), [avatar.imagem]);
+  const imagem = avatar.imagem && falhou !== avatar.imagem ? avatar.imagem : null;
+  return (
+    <Avatar
+      src={imagem ?? desenho}
+      alt={alt}
+      style={{ flexShrink: 0, ...style }}
+      onError={() => {
+        if (imagem) setFalhou(imagem);
+        return false;
+      }}
+      {...rest}
+    />
+  );
 }

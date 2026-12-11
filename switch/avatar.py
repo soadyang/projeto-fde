@@ -17,10 +17,13 @@ def cor_padrao(email: str) -> str:
     return CORES[int.from_bytes(digest[:4], "big") % len(CORES)]
 
 
-def avatar(email: str, escolhida: str | None) -> dict:
-    """`{semente, cor, imagem}` de uma pessoa; uma cor gravada fora da lista volta para a padrão."""
+def avatar(email: str, escolhida: str | None, imagem: str | None = None) -> dict:
+    """`{semente, cor, imagem}` de uma pessoa; uma cor gravada fora da lista volta para a padrão.
+
+    `imagem` é o endereço da imagem enviada (R3c, porta 7), feito por `switch.imagem.url`, ou `None`.
+    """
     cor = escolhida if escolhida in CORES else cor_padrao(email)
-    return {"semente": email.strip().lower(), "cor": cor, "imagem": None}
+    return {"semente": email.strip().lower(), "cor": cor, "imagem": imagem}
 
 
 def parse_cor(body) -> str:

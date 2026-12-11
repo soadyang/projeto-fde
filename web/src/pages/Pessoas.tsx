@@ -1,4 +1,4 @@
-import { ClockCircleOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, SaveOutlined, StopOutlined, SwapOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
+import { ClockCircleOutlined, DeleteOutlined, EditOutlined, IdcardOutlined, InfoCircleOutlined, SaveOutlined, StopOutlined, SwapOutlined, TeamOutlined, UserAddOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Col, Descriptions, Drawer, Flex, Form, Grid, Input, Popconfirm, Row, Select, Skeleton, Table, Tag, Tooltip, Typography, theme } from "antd";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, PERFIL_LABEL, type Cadastro, type EdicaoPessoa, type NovaPessoa, type PessoaCadastro, type Perfil, type PreviaMudanca } from "@/api";
@@ -585,9 +585,63 @@ function EditarPessoaDrawer({ pessoa: aberta, setores, onClose, onSaved }: { pes
           </Form>
           <Consequencias previa={previa} onRetry={() => pedirPrevia(perfil, setor)} />
           <Descriptions column={1} size="small" items={[{ key: "email", label: "E-mail", children: pessoa.email }]} />
+          <RemoverImagem key={pessoa.email} pessoa={pessoa} onRemovida={(salva) => onSaved(salva, pessoa)} />
         </Flex>
       )}
     </Drawer>
+  );
+}
+
+/**
+ * "Remover imagem" (R3c, critério 46): só quando a pessoa tem imagem, com a confirmação dentro do painel.
+ * O administrador não envia imagem por outra pessoa.
+ */
+function RemoverImagem({ pessoa, onRemovida }: { pessoa: PessoaCadastro; onRemovida: (pessoa: Salva) => void }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [removendo, setRemovendo] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  if (!pessoa.avatar.imagem) return null;
+  const remover = async () => {
+    setRemovendo(true);
+    setErro(null);
+    try {
+      onRemovida(await api.removerImagemDe(pessoa.email));
+    } catch (failure) {
+      setErro(failure instanceof ApiError ? failure.message : "Não foi possível remover a imagem agora.");
+    } finally {
+      setRemovendo(false);
+    }
+  };
+  return (
+    <Flex vertical gap={8}>
+      <Flex align="center" gap={12}>
+        <PessoaAvatar avatar={pessoa.avatar} size={40} />
+        <Typography.Text>{`${pessoa.nome} usa uma imagem no avatar.`}</Typography.Text>
+      </Flex>
+      {erro && <Alert type="error" showIcon title={erro} role="alert" />}
+      {confirmando ? (
+        <Alert
+          type="warning"
+          showIcon
+          title={`Remover a imagem de ${pessoa.nome}?`}
+          description="O avatar volta a ser o desenho, com a cor escolhida."
+          action={
+            <Flex vertical gap={6}>
+              <Button size="small" danger icon={<DeleteOutlined />} loading={removendo} onClick={() => void remover()}>
+                Remover
+              </Button>
+              <Button size="small" onClick={() => setConfirmando(false)} disabled={removendo}>
+                Cancelar
+              </Button>
+            </Flex>
+          }
+        />
+      ) : (
+        <Button icon={<DeleteOutlined />} onClick={() => setConfirmando(true)} style={{ alignSelf: "flex-start" }}>
+          Remover imagem
+        </Button>
+      )}
+    </Flex>
   );
 }
 
@@ -598,6 +652,7 @@ function criada(pessoa: PessoaCadastro): ReactNode {
 
 /** A mensagem de "Salvar" (critério 11): com mudança de setor, o que voltou à reserva do setor antigo. */
 function salva(pessoa: Salva, antes: PessoaCadastro): string {
+  if (pessoa.limite_devolvido === undefined && antes.avatar.imagem && !pessoa.avatar.imagem) return `A imagem de ${pessoa.nome} saiu; volta o desenho.`;
   if (pessoa.limite_devolvido === undefined) return "Pessoa atualizada.";
   const perfil = pessoa.perfil !== antes.perfil ? ` agora tem o perfil de ${PERFIL_LABEL[pessoa.perfil].toLowerCase()}` : "";
   if (pessoa.setor_slug === antes.setor_slug) return `${pessoa.nome}${perfil}.`;
