@@ -12,7 +12,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 from switch.router import LOCAL_MODEL, decide
-from switch.usage import format_usd
+from switch.usage import format_usd, with_brl
 
 NOTA_METAS = "As metas foram fixadas em 02/12/2026, depois da medição de 30/11/2026."
 NAO_MEDIDO = "Ainda não medido."
@@ -152,6 +152,16 @@ def build(
         ],
         "protecao": _protecao(number_models),
     }
+
+
+def com_real(panel: dict, rate: Decimal | None) -> dict:
+    """O real ao lado de cada dólar do painel; o do custo por turno com quatro casas, como o dólar dele (AD-081)."""
+    shown = with_brl(panel, rate)
+    for card in shown["indicadores"]:
+        if card["id"] == "custo_turno" and card.get("medido_brl") is not None:
+            real = Decimal(card["medido_brl"]).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            card["medido_brl_label"] = "R$ " + f"{real:.4f}".replace(".", ",")
+    return shown
 
 
 def _uma_vez(report: dict) -> list[dict]:

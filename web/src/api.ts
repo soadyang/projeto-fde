@@ -279,7 +279,7 @@ export type CenarioEmpate = {
 };
 
 export type Simulador = {
-  entrada: { pessoas: number; licenca_usd: string; licenca_label: string; licenca_brl_label?: string; perguntas_dia: number };
+  entrada: { pessoas: number; licenca_usd: string; licenca_label: string; licenca_brl_label?: string; licenca_real?: string; perguntas_dia: number };
   premissas: {
     dias_mes: number;
     custo_turno_usd: string;
@@ -307,6 +307,9 @@ export type Simulador = {
     cenario: string;
     situacao: SituacaoSimulador;
     frase: string;
+    /** Só com a cotação: os mesmos textos com o real na frente e o dólar ao lado (AD-058). */
+    cenario_real?: string;
+    frase_real?: string;
   } | null;
   /** Nulo sem medição. Depende só da licença informada. */
   empate: { ponto: CenarioEmpate; faixa: [CenarioEmpate, CenarioEmpate] } | null;

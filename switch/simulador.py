@@ -150,11 +150,12 @@ def _resultado(entrada: dict, custo_turno: Decimal) -> dict:
     out["percentual_label"] = f"{_milhar(percentual)}%"
     out["cenario"] = _cenario(entrada, custo_turno)
     out["situacao"] = _situacao(uso_pessoa, entrada["licenca"])
-    out["frase"] = (
-        f"Neste cenário o pago por uso custa {money_label(uso_pessoa)} por pessoa no mês, "
-        f"{SITUACAO_TEXTO[out['situacao']]} licença de {money_label(entrada['licenca'])}."
-    )
+    out["frase"] = _frase(money_label(uso_pessoa), out["situacao"], money_label(entrada["licenca"]))
     return out
+
+
+def _frase(uso: str, situacao: str, licenca: str) -> str:
+    return f"Neste cenário o pago por uso custa {uso} por pessoa no mês, {SITUACAO_TEXTO[situacao]} licença de {licenca}."
 
 
 def _situacao(uso_pessoa: Decimal, licenca: Decimal) -> str:
@@ -228,13 +229,17 @@ def _milhar(number: int) -> str:
 
 def _cenario(entrada: dict, custo_turno: Decimal) -> str:
     """A linha do cenário calculado (critério 13): "200 pessoas, licença de US$ 20,00, ..."."""
+    return _cenario_texto(entrada, money_label(entrada["licenca"]), _q4_label(custo_turno, "US$"))
+
+
+def _cenario_texto(entrada: dict, licenca: str, turno: str) -> str:
     pessoas = entrada["pessoas"]
     perguntas = entrada["perguntas_dia"]
     return (
         f"{_milhar(pessoas)} {'pessoa' if pessoas == 1 else 'pessoas'}, "
-        f"licença de {money_label(entrada['licenca'])}, "
+        f"licença de {licenca}, "
         f"{_milhar(perguntas)} {'pergunta' if perguntas == 1 else 'perguntas'} por dia, "
-        f"{DIAS_MES} dias no mês, {_q4_label(custo_turno, 'US$')} por turno"
+        f"{DIAS_MES} dias no mês, {turno} por turno"
     )
 
 
@@ -285,4 +290,14 @@ def _brl(payload: dict, rate: Decimal | None) -> dict:
     premissas = shown.get("premissas")
     if premissas is not None:
         premissas["custo_turno_brl_label"] = _q4_label(Decimal(premissas["custo_turno_brl"]), "R$")
+    # Os três textos com o real na frente e o dólar ao lado (AD-058). O nome termina em `_real`, não em
+    # `_brl`, porque o laço acima passa toda chave `_brl` por `Decimal`.
+    entrada = shown["entrada"]
+    entrada["licenca_real"] = f"{entrada['licenca_brl_label']} ({entrada['licenca_label']})"
+    resultado = shown.get("resultado")
+    if resultado is not None:
+        uso = f"{resultado['uso_pessoa_brl_label']} ({resultado['uso_pessoa_label']})"
+        resultado["frase_real"] = _frase(uso, resultado["situacao"], entrada["licenca_real"])
+        turno = f"{premissas['custo_turno_brl_label']} ({premissas['custo_turno_label']})"
+        resultado["cenario_real"] = _cenario_texto(entrada, entrada["licenca_real"], turno)
     return shown

@@ -32,7 +32,7 @@ from switch.conversa import (
 from switch.conversa import history as conversation_history
 from switch.equipe import ADMIN_NO_READ, NOT_TEAM, ONLY_MANAGER, notice, present_team
 from switch.gateway import GatewayError, LiteLLMGateway
-from switch.indicators import build as build_indicators, load_casos, load_medicao
+from switch.indicators import build as build_indicators, com_real, load_casos, load_medicao
 from switch.inicio import ADMIN_HOME, build as build_inicio, home
 from switch.jornada import build as build_jornada, dica_do_motivo
 from switch.limits import LimitRejected, forte_block, parse_token_amount, usage_counter
@@ -540,7 +540,7 @@ def create_app(
             store.number_route_models(),
             rate,
         )
-        shown = with_brl(panel, rate)
+        shown = com_real(panel, rate)
         shown["cotacao"] = rate_info(rate)
         return shown
 

@@ -121,7 +121,7 @@ function Resultado({ data, onAccent }: { data: Resposta; onAccent: boolean }) {
         styles={{ label: { color: onAccent ? tint(token.colorTextLightSolid, 0.7) : undefined, width: 170 }, content: { color: fg } }}
       />
       <Typography.Text style={{ color: muted }} data-testid="cenario">
-        Calculado para: {r.cenario}
+        Calculado para: {r.cenario_real ?? r.cenario}
       </Typography.Text>
     </Flex>
   );
@@ -240,7 +240,7 @@ function PontoDeEmpate({ data }: { data: Resposta }) {
           <Col xs={24} lg={9}>
             <Flex vertical gap={6} data-testid="empate-mix">
               <Typography.Text style={{ fontSize: 13, color: token.colorTextSecondary }} data-testid="empate-licenca">
-                Na licença de <span className="tabular">{data.entrada.licenca_label}</span>, o pago por uso empata em
+                Na licença de <span className="tabular">{data.entrada.licenca_real ?? data.entrada.licenca_label}</span>, o pago por uso empata em
               </Typography.Text>
               {ponto.perguntas_dia_label === null ? (
                 <SemCustoToken aviso={ponto.aviso ?? ""} />
@@ -273,7 +273,7 @@ function PontoDeEmpate({ data }: { data: Resposta }) {
           <Tag color={situacao.color} variant="filled" icon={situacao.icon} style={{ margin: 0, borderRadius: 999 }} data-testid="situacao-tag">
             {situacao.texto}
           </Tag>
-          <Typography.Text data-testid="situacao-frase">{r.frase}</Typography.Text>
+          <Typography.Text data-testid="situacao-frase">{r.frase_real ?? r.frase}</Typography.Text>
         </Flex>
       </Flex>
     </Card>
