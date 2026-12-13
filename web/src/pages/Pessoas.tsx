@@ -165,6 +165,8 @@ const SELF = "Você não pode desativar a própria conta.";
 
 function frase(row: PessoaCadastro): string {
   if (row.perfil === "admin") return `${row.nome} não entra mais no chat. Não há como reativar.`;
+  // Sem limite, nada volta para a reserva: o `switch` devolve 0 (`Store.deactivate_person`; desativar-sem-limite).
+  if (row.limite === null) return `${row.nome} não entra mais no chat. Não há limite definido, então a reserva ${row.setor_do} não muda. Os turnos continuam no registro e no custo do mês. Não há como reativar.`;
   return `${row.nome} não entra mais no chat, e o limite volta para a reserva ${row.setor_do}. Os turnos continuam no registro e no custo do mês. Não há como reativar.`;
 }
 

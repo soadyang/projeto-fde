@@ -498,6 +498,20 @@ def test_pessoa_sem_limite_nao_muda_a_reserva(client):
     assert _setor_uso(client)["reserve_tokens"] == antes
 
 
+def test_sem_limite_e_com_bonus_no_mes_desativar_devolve_zero_e_a_reserva_nao_muda(client):
+    # desativar-sem-limite: a confirmação diz que a reserva não muda quando `limite` é nulo, mesmo com bônus no mês.
+    _financeiro_com_limites(client)
+    assert _criar(client).status_code == 201
+    assert _limit(client, ELISA, 1_000).status_code == 200
+    assert _bonus(client, ELISA, 400).status_code == 200
+    assert _limit(client, ELISA, None).status_code == 200
+    antes = _setor_uso(client)["reserve_tokens"]
+    response = _desativar(client, ELISA)
+    assert response.status_code == 200
+    assert response.json()["limite_devolvido"] == 0
+    assert _setor_uso(client)["reserve_tokens"] == antes
+
+
 def test_setor_sem_teto_segue_sem_reserva(client):
     assert _desativar(client, ANA).status_code == 200
     assert _setor_uso(client)["reserve_tokens"] is None
