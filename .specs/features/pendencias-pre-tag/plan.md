@@ -3,7 +3,7 @@
 **Approved**: 2026-12-13 - user: "aprovado, pode commitar e dar push"
 **Settled mid-build:** none
 **Review:** sent at c3c07e2
-**Fix pass:**
+**Fix pass:** done - R1 corrigido (o título da S2 dizia "P1", é P4). O1 (a prévia de quem não tem limite diz "nada volta" e depois "o bônus ... também volta") e O2 (a Tag "No ponto de empate" ao lado da diferença de -R$ 0,93 nos totais) vêm de rodadas anteriores e são decisão de texto e de regra do autor: ficam, registrados no STATE. Nenhum código mudou
 
 Pedido em `request.md` (o primeiro pedido, as respostas do autor e o pedido deste plano). Achados de origem: P1 e P4 de `.specs/features/validacao-externa/review.md`. O `main` está em `f147372`.
 
@@ -113,7 +113,7 @@ O administrador, com a cotação informada, vê "abaixo", "igual" ou "acima" coe
 6. The system SHALL trocar a afirmação de `test_at_the_break_even_the_real_sentence_says_equal` (`tests/test_simulador_real.py:52`) junto com a regra que ela prova: o caso US$ 0,21 e 1 passa a afirmar `situacao` "abaixo" e a `frase_real` do critério 2; o caso US$ 0,62 e 3 passa a ser o "no ponto" com cotação. É o único teste existente que muda, e muda porque a regra do critério 24 de `simulador-retorno` muda com a cotação (AD do critério 1); o nome do teste muda com ele
 7. WHEN o administrador, com a cotação informada, digita licença 0,21 e 1 pergunta por dia no Simulador e calcula THEN a tela SHALL mostrar a Tag "Abaixo da licença" e a frase do critério 2; com 0,62 e 3, a Tag "No ponto de empate" e "igual à licença de R$ 3,52 (US$ 0,62)."; em 1440 e 390 px, claro e escuro
 
-### S2: O aviso de sucesso da mudança de setor cita o bônus futuro que voltou (P1)
+### S2: O aviso de sucesso da mudança de setor cita o bônus futuro que voltou (P4)
 
 O administrador que muda alguém de setor lê no aviso de "Salvar" o mesmo bônus de meses seguintes que a prévia citou.
 
