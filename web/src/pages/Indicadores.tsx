@@ -10,7 +10,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { Alert, Card, Col, Descriptions, Flex, Progress, Row, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { api, ApiError, type Cotacao, type Indicador, type Indicadores as Painel } from "@/api";
 import { PessoaAvatar } from "@/components/PessoaAvatar";
 import { moeda } from "@/components/Moeda";
@@ -147,12 +147,40 @@ function useEmpilhar(deps: unknown[]) {
   return { lista, empilhar };
 }
 
+// Com mais de dez pessoas, o cartão mostra dez linhas e rola as outras por dentro (critério 26 da validação externa).
+const LINHAS_VISIVEIS = 10;
+
+function useAlturaDeDez(lista: RefObject<HTMLElement | null>, deps: unknown[]) {
+  const [altura, setAltura] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const el = lista.current;
+    const linhas = el ? [...el.querySelectorAll<HTMLElement>("[role=listitem]")] : [];
+    if (!el || linhas.length <= LINHAS_VISIVEIS) {
+      setAltura(undefined);
+      return;
+    }
+    const decima = linhas[LINHAS_VISIVEIS - 1].getBoundingClientRect();
+    setAltura(Math.ceil(decima.bottom - el.getBoundingClientRect().top + el.scrollTop));
+  }, deps);
+  return altura;
+}
+
 function Pessoas({ card, cotacao }: { card: Indicador; cotacao: Cotacao }) {
   const { token } = theme.useToken();
   const { lista, empilhar } = useEmpilhar([card.pessoas, cotacao]);
+  const altura = useAlturaDeDez(lista, [card.pessoas, cotacao, empilhar]);
   if (!card.pessoas || card.pessoas.length === 0) return null;
   return (
-    <Flex ref={lista} vertical gap={2} role="list" aria-label="Custo de cada pessoa no mês">
+    <Flex
+      ref={lista}
+      vertical
+      gap={2}
+      role="list"
+      aria-label="Custo de cada pessoa no mês"
+      tabIndex={altura === undefined ? undefined : 0}
+      className={altura === undefined ? undefined : "dica-foco"}
+      style={altura === undefined ? undefined : { maxHeight: altura, overflowY: "auto", borderRadius: 8 }}
+    >
       {card.pessoas.map((p) => (
         <Flex
           key={p.email}

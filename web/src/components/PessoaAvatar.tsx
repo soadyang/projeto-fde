@@ -42,7 +42,8 @@ export function PessoaAvatar({ avatar, alt = "", style, ...rest }: { avatar: Ava
     <Avatar
       src={imagem ?? desenho}
       alt={alt}
-      style={{ flexShrink: 0, ...style }}
+      // A imagem enviada pode ter transparência: o fundo é a cor de avatar da pessoa, como no desenho (critério 25).
+      style={{ flexShrink: 0, ...(imagem ? { background: avatarFundo[avatar.cor] ?? avatarFundo.preto } : null), ...style }}
       onError={() => {
         if (imagem) setFalhou(imagem);
         return false;

@@ -11,7 +11,7 @@ export const routes: Record<RouteKey, Route> = {
   inicio: { label: "Início", icon: <HomeOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   indicadores: { label: "Indicadores", icon: <DashboardOutlined />, perfis: ["admin"], pronta: true },
   simulador: { label: "Simulador de retorno", icon: <CalculatorOutlined />, perfis: ["admin"], pronta: true },
-  pessoas: { label: "Pessoas", icon: <IdcardOutlined />, perfis: ["admin"], pronta: true },
+  pessoas: { label: "Usuários", icon: <IdcardOutlined />, perfis: ["admin"], pronta: true },
   modelos: { label: "Modelos", icon: <ClusterOutlined />, perfis: ["admin"], pronta: true },
   chat: { label: "Chat", icon: <MessageOutlined />, perfis: ["colaborador", "gestor"], pronta: true },
   equipe: { label: "Conversas da equipe", icon: <TeamOutlined />, perfis: ["gestor"], pronta: true },
