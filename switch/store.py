@@ -390,10 +390,11 @@ class Store:
                     (decisao.perfil, decisao.sector_id, row["id"]),
                 )
                 if decisao.zera_limite:
-                    # Porta 3: limite a nulo e o bônus do mês apagado; eventos, turnos e conversas não mudam.
+                    # Porta 3: limite a nulo e o bônus do mês e dos meses seguintes apagado (AD-079); o de mês
+                    # passado fica. Eventos, turnos e conversas não mudam.
                     con.execute("UPDATE users SET monthly_limit_tokens = NULL WHERE id = ?", (row["id"],))
                     con.execute(
-                        "DELETE FROM user_month_bonuses WHERE user_id = ? AND month_key = ?",
+                        "DELETE FROM user_month_bonuses WHERE user_id = ? AND month_key >= ?",
                         (row["id"], month),
                     )
         return self._person(row["id"]), decisao
@@ -628,9 +629,9 @@ class Store:
                 """
                 SELECT COALESCE(SUM(tokens), 0) AS tokens
                 FROM user_month_bonuses
-                WHERE user_id = ? AND month_key = ?
+                WHERE user_id = ? AND month_key = ? AND sector_id = ?
                 """,
-                (user_id, month_key),
+                (user_id, month_key, sector_id),
             ).fetchone()["tokens"]
             return {
                 "email": target["email"],
@@ -682,13 +683,14 @@ class Store:
                 """,
                 (user_id,),
             ).fetchone()
+            # Só o bônus dado pelo setor em que a pessoa está (AD-079).
             user_bonus = con.execute(
                 """
                 SELECT COALESCE(SUM(tokens), 0) AS tokens
                 FROM user_month_bonuses
-                WHERE user_id = ? AND month_key = ?
+                WHERE user_id = ? AND month_key = ? AND sector_id IS ?
                 """,
-                (user_id, month),
+                (user_id, month, row["sector_id"]),
             ).fetchone()["tokens"]
             sector_bonus = 0
             if row["sector_id"] is not None:
@@ -782,14 +784,16 @@ class Store:
                     (month_key,),
                 )
             ]
+            # Só o bônus dado pelo setor em que a pessoa está, como `_distribution` conta (AD-079).
             user_bonus = {
                 row["user_id"]: int(row["tokens"])
                 for row in con.execute(
                     """
-                    SELECT user_id, SUM(tokens) AS tokens
-                    FROM user_month_bonuses
-                    WHERE month_key = ?
-                    GROUP BY user_id
+                    SELECT b.user_id, SUM(b.tokens) AS tokens
+                    FROM user_month_bonuses b
+                    JOIN users u ON u.id = b.user_id AND u.sector_id = b.sector_id
+                    WHERE b.month_key = ?
+                    GROUP BY b.user_id
                     """,
                     (month_key,),
                 )
@@ -1149,12 +1153,25 @@ def _decidir(con, user_id: int, mudanca: dict, month: str) -> Decisao:
             """
         )
     }
-    bonus = con.execute(
-        "SELECT COALESCE(SUM(tokens), 0) AS tokens FROM user_month_bonuses WHERE user_id = ? AND month_key = ?",
-        (user_id, month),
-    ).fetchone()["tokens"]
+    # O bônus do mês e o dos meses seguintes, dados pelo setor em que a pessoa está (AD-079).
+    bonus, futuro = con.execute(
+        """
+        SELECT COALESCE(SUM(CASE WHEN month_key = ? THEN tokens END), 0),
+               COALESCE(SUM(CASE WHEN month_key > ? THEN tokens END), 0)
+        FROM user_month_bonuses WHERE user_id = ? AND sector_id IS ?
+        """,
+        (month, month, user_id, pessoa["sector_id"]),
+    ).fetchone()
     admins = con.execute("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND deactivated_at IS NULL").fetchone()["n"]
-    return decidir(pessoa, mudanca, setores=setores, gestor_de=gestor_de, bonus_mes=int(bonus), admins_ativos=int(admins))
+    return decidir(
+        pessoa,
+        mudanca,
+        setores=setores,
+        gestor_de=gestor_de,
+        bonus_mes=int(bonus),
+        admins_ativos=int(admins),
+        bonus_futuro=int(futuro),
+    )
 
 
 def _stamp() -> str:

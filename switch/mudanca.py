@@ -77,6 +77,7 @@ def decidir(
     gestor_de: dict[int, dict],
     bonus_mes: int,
     admins_ativos: int,
+    bonus_futuro: int = 0,
 ) -> Decisao:
     """Decide a mudança pedida para `pessoa`.
 
@@ -84,6 +85,7 @@ def decidir(
     `monthly_limit_tokens` e `deactivated_at`. `pedido`: `perfil` e `setor` (o slug), os dois opcionais.
     `setores`: slug para `{id, name}`. `gestor_de`: id do setor para o gestor ativo dele (`{id, name}`).
     `bonus_mes`: o bônus da pessoa no mês corrente. `admins_ativos`: quantos administradores ativos há.
+    `bonus_futuro`: a soma do bônus dela nos meses seguintes, que a mudança de setor também apaga (AD-079).
     """
     atual = pessoa["role"]
     perfil = pedido.get("perfil", atual)
@@ -132,14 +134,18 @@ def decidir(
     # O destino fica sem gestor quando não tem um ativo ou quando é a própria pessoa que deixa de ser (revisão, P4).
     gestor_destino = gestor_de.get(sector_id) if sector_id is not None else None
     sem_gestor = gestor_destino is None or (gestor_destino["id"] == pessoa["id"] and perfil != "gestor")
-    decisao.consequencias = _frases(pessoa, perfil, sector_id, por_id, limite, int(bonus_mes), muda_setor, muda_perfil, sem_gestor)
+    decisao.consequencias = _frases(
+        pessoa, perfil, sector_id, por_id, limite, int(bonus_mes), muda_setor, muda_perfil, sem_gestor, int(bonus_futuro)
+    )
     return decisao
 
 
 PERFIL_NOME = {"admin": "administrador", "gestor": "gestor", "colaborador": "colaborador"}
 
 
-def _frases(pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_perfil, sem_gestor=False) -> list[str]:
+def _frases(
+    pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_perfil, sem_gestor=False, bonus_futuro=0
+) -> list[str]:
     """Uma frase por consequência (critérios 9 e 31): reserva, limite, turnos, telas, gestor e conversas."""
     nome = pessoa["name"]
     atual = pessoa["role"]
@@ -167,6 +173,10 @@ def _frases(pessoa, perfil, sector_id, por_id, limite, bonus, muda_setor, muda_p
             )
         else:
             frases.append(f"O limite de {_mil(limite)} tokens volta para a reserva {_do(origem)}.")
+        if bonus_futuro > 0:
+            frases.append(
+                f"O bônus de {_mil(bonus_futuro)} tokens de meses seguintes também volta para a reserva {_do(origem)}."
+            )
     if destino is not None and muda_setor:
         frases.append(f"{nome} chega {_ao(destino)} sem limite definido, até o gestor de lá definir um.")
     if origem is not None and (muda_setor or perfil == "admin"):
