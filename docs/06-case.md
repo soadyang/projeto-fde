@@ -1,6 +1,6 @@
 # 06 · Case: chat corporativo com switch
 
-Autor: Yang Oliveira. Versão de 10/12/2026, fechada com a tag de 12/12/2026. A empresa, as pessoas e os dados são fictícios. Valores em real usam a cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com).
+Autor: Yang Oliveira. Versão de 13/12/2026, para a tag `v1.0`, que o autor cria antes da banca de 15/12/2026. A empresa, as pessoas e os dados são fictícios. Valores em real usam a cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com).
 
 ## 1. Business case
 
@@ -69,7 +69,7 @@ Ficam fora da conta, com o motivo no relatório: o custo da máquina, as horas e
 
 - A rota simples na máquina não serviu. Em 29/11/2026, o modelo local inverteu quem emite a nota de débito. A rota simples foi para um modelo barato de fora e deixou de gastar o limite, e o julgamento foi refeito em 30/11.
 - A chave do provedor respondeu 429 até o projeto ter crédito no nível pago, e a medição esperou por isso.
-- A primeira versão dependia de um chat de terceiros, que saiu em 02/12/2026. A interface foi refeita do zero a dez dias da tag, com entrada por senha própria.
+- A primeira versão dependia de um chat de terceiros, que saiu em 02/12/2026. A interface foi refeita do zero a treze dias da banca, com entrada por senha própria.
 - O banco de 04/12 tinha eventos sem conversa e uma mudança sem registro. Foi arquivado, e o uso de preparação foi refeito pela tela num banco novo.
 - Nos testes de 09/12, o autor leu errado quatro pontos da tela: a cor do limite diferente entre telas, a etiqueta de perfil ao lado da de estado, a soma de tokens sem rótulo e o motivo "nenhum dos dois" sem explicação. Viraram critérios da versão da banca.
 

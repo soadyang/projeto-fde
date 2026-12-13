@@ -1,6 +1,6 @@
 # Glossário e registro de decisão
 
-Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito, vale o [PRD](../.prd/chat-corporativo-com-switch.md). O registro completo, com o motivo de cada decisão, está em [.specs/STATE.md](../.specs/STATE.md).
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito, vale o [PRD](../.prd/chat-corporativo-com-switch.md). O registro completo, com o motivo de cada decisão, está em [.specs/STATE.md](../.specs/STATE.md).
 
 ## Glossário
 
@@ -31,7 +31,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | Economia estimada | Na rota de número, o que os tokens da máquina custariam no forte. Na rota simples, a diferença entre o preço do forte e o do barato. Sempre com a palavra "estimado" |
 | Frase de segurança | A única garantia: CPF ou CNPJ formatado fica na máquina. Não cita lei |
 | Núcleo e fila | O núcleo não sai; a fila sai na ordem do corte |
-| Tag | Versão de 12/12/2026 que a banca avalia |
+| Tag | Versão que a banca avalia, a `v1.0`. Não tem data marcada: o autor a cria quando avisar, antes de 15/12/2026 |
 | Produto de exemplo | O segundo endereço (`http://localhost:8001`): o mesmo switch sobre um banco com 40 pessoas fictícias e 12 meses de uso, gerado por programa. Só leitura. Todo número dele é fictício e nenhum entra no relatório de impacto, no contrato nem no case |
 | Produto medido | O endereço da demonstração (`http://localhost:8000`), com o banco preenchido só pela tela e pela medição. Mostra só o que foi medido |
 | Série no tempo | O uso, o custo por pessoa e as pessoas ativas por dia, semana, mês ou ano, sempre no alcance de quem olha |
@@ -51,7 +51,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | 29/11/2026 | Não há máquina da empresa a precificar. A página mostra "custo da máquina não incluído" e o ponto de empate não divide um preço por 200 | Yang Oliveira | Fechada |
 | 29/11/2026 | Anexo que não é PDF de texto é recusado no envio. A pessoa vê "Só aceito PDF de texto. Este arquivo não pôde ser lido." O registro guarda "anexo recusado", sem conteúdo | Yang Oliveira | Fechada |
 | 02/12/2026 | A interface é refeita por inteiro neste projeto. O chat é individual e privado; o gestor lê as conversas do próprio setor e o administrador não lê nenhuma | Yang Oliveira | Fechada |
-| 02/12/2026 | Revisão em 08/12, corte da fila e tag em 12/12, teste e ensaio em 13 e 14/12, banca em 15/12 | Yang Oliveira | Fechada |
+| 02/12/2026 | Revisão em 08/12, corte da fila e tag em 12/12, teste e ensaio em 13 e 14/12, banca em 15/12 | Yang Oliveira | Substituída em 10/12 |
 | 02/12/2026 | Entram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a tela de modelos, a página "Como funciona" e as telas de vitrine | Yang Oliveira | Fechada |
 | 02/12/2026 | As metas dos indicadores foram fixadas depois da medição de 30/11 | Yang Oliveira | Fechada |
 | 02/12/2026 | O repositório é privado, com leitura para a banca até 18/12/2026 | Yang Oliveira | Fechada |
@@ -72,6 +72,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026, no rec
 | 10/12/2026 | Cada conversa fica no setor em que nasceu. O gestor lê as que nasceram no setor dele escritas por colaborador. O administrador muda o setor e o perfil das pessoas; há um gestor ativo por setor, e o último administrador não muda de perfil | Yang Oliveira | Fechada |
 | 10/12/2026 | A pessoa pode pôr uma imagem PNG, JPEG ou WebP de até 1 MB no lugar do avatar desenhado. O arquivo fica fora do banco e só quem tem sessão o vê | Yang Oliveira | Fechada |
 | 10/12/2026 | As telas cheias ficam num segundo endereço, só com dados fictícios e só leitura. O produto da demonstração continua só com o que foi medido, e nenhum número de exemplo entra no relatório, no contrato nem no case | Yang Oliveira | Fechada |
+| 10/12/2026 | A tag `v1.0` não tem data marcada: o autor a cria quando avisar, antes da banca de 15/12. O corte da fila é no dia da tag | Yang Oliveira | Fechada |
 
 ## Escopo antigo, que não vale
 

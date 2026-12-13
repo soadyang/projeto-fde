@@ -1,10 +1,10 @@
 # Changelog
 
-O que mudou no chat corporativo com switch, por data, de 25/11 a 12/12/2026. O motivo de cada decisão está em [.specs/STATE.md](.specs/STATE.md).
+O que mudou no chat corporativo com switch, por data, de 25/11/2026 até a tag `v1.0`. O motivo de cada decisão está em [.specs/STATE.md](.specs/STATE.md).
 
-## v1.0 · 12/12/2026
+## v1.0
 
-A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
+A versão que a banca de 15/12/2026 avalia. Nada entra depois dela, e a data entra no commit da tag.
 
 - Chat individual com conversas separadas, entrada com e-mail e senha e três perfis fixos: colaborador, gestor de setor e administrador.
 - Três rotas por pergunta: número (CPF ou CNPJ formatado, respondida na máquina), simples (pedido curto e direto, modelo barato de fora) e forte (o resto, o único que gasta o limite).
@@ -15,6 +15,8 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - O administrador muda o setor e o perfil das pessoas, com um gestor ativo por setor; cada conversa fica no setor em que nasceu; a imagem própria no avatar.
 - Busca por pessoa na equipe do gestor e no registro, escolha do mês em "Uso" e no registro, e o total de tokens de cada conversa no histórico.
 - Documentos da banca em `docs/01` a `docs/06`, com o relatório de impacto e o ROI em três cenários.
+- Correções da validação externa de 13/12/2026: quem deixa de ser administrador para de ver a outra pessoa na sessão do atalho; entrar no produto de exemplo não grava nada nem tira a marca de "primeiro acesso pendente"; o Início de quem mudou de setor conta as perguntas do mês inteiro; o bônus fica no setor que o concedeu; com a cotação, o Simulador mostra o real em todo texto e o custo por turno em real tem quatro casas.
+- O ícone da página, o avatar com imagem transparente sobre a cor da pessoa, a lista de "Custo por pessoa" com dez linhas e rolagem, e a tela do cadastro chamada "Usuários" em todo lugar.
 
 ## 10/12/2026
 
@@ -85,7 +87,7 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 
 ## 02/12/2026
 
-- PRD atualizado: chat individual e privado, interface feita neste projeto, tag em 12/12.
+- PRD atualizado: chat individual e privado, interface feita neste projeto, a tag então marcada para 12/12 (data retirada em 10/12).
 - O chat de terceiros da primeira versão sai, e a interface recomeça em React com Ant Design.
 - Repositório independente no GitHub, com README, `.env.example` e testes a cada envio.
 

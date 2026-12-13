@@ -1,13 +1,13 @@
 # Checklist de finalização · Chat corporativo com switch
 
-Autor: Yang Oliveira. Versão de 10/12/2026, alinhada ao PRD de 02/12/2026. A tag de 12/12/2026 é o que a banca avalia em 15/12/2026; os dias 13 e 14 são só de teste e ensaio.
+Autor: Yang Oliveira. Versão de 13/12/2026, alinhada ao PRD de 02/12/2026. A tag `v1.0` é o que a banca avalia em 15/12/2026; o autor a cria quando avisar, e os dias 13 e 14 são só de teste e ensaio.
 
 ## Marcos
 
 | Data | Marco | O que precisa estar pronto | Quem decide |
 | --- | --- | --- | --- |
 | 08/12/2026 | Revisão | O chat novo responde nas três rotas. Feito: responde desde 03/12, e a fila inteira ficou | Yang Oliveira |
-| 12/12/2026 | Corte da fila, tag e case | Cada item da fila que não funcione sai, na ordem, para Fora de escopo com o motivo. A tag é criada nesse dia e nada entra depois. O case assinado está em `docs/06-case.pdf` | Yang Oliveira |
+| No dia da tag | Corte da fila, tag e case | Cada item da fila que não funcione sai, na ordem, para Fora de escopo com o motivo. Nada entra depois da tag. O case assinado está em `docs/06-case.pdf` | Yang Oliveira |
 | 13 e 14/12/2026 | Teste e ensaio | Nada novo entra | Yang Oliveira |
 | 15/12/2026 | Banca | Apresentação de 10 minutos e 10 de perguntas | Banca |
 
@@ -30,7 +30,7 @@ Autor: Yang Oliveira. Versão de 10/12/2026, alinhada ao PRD de 02/12/2026. A ta
 | A cor do limite igual em toda tela e os rótulos lidos errado nos testes de 09/12 | 11/12/2026 | Yang Oliveira |
 | O visual da versão da banca: real em destaque, menu em grupos, ajuda por tela, busca na equipe e no registro | 11/12/2026, sai pela regra de corte se não fechar | Yang Oliveira |
 | Assinar `docs/06-case.pdf` | Antes da tag | Yang Oliveira |
-| Criar a tag `v1.0` | 12/12/2026 | Yang Oliveira |
+| Criar a tag `v1.0` | Quando o autor avisar, antes de 15/12/2026 | Yang Oliveira |
 | Ensaiar os 20 minutos e o plano B sem internet | 13 e 14/12/2026 | Yang Oliveira |
 
 ## Decisões fechadas
@@ -63,7 +63,7 @@ O projeto é desenvolvido só por Yang Oliveira, que faz e revisa as seis entreg
 
 | Risco | O que fazer se acontecer |
 | --- | --- |
-| A versão da banca não fecha toda até 12/12 | Sai pela regra de corte, do último item para trás; o relatório, o README, as entregas, os casos, o câmbio e a cor do limite não saem |
+| A versão da banca não fecha toda até a tag | Sai pela regra de corte, do último item para trás; o relatório, o README, as entregas, os casos, o câmbio e a cor do limite não saem |
 | A rota de número demora na primeira pergunta | Perguntar depois de o `ollama-pull` sair com `Exited (0)` |
 | A internet cai na demonstração | A rota de número continua na máquina. A simples e a forte precisam da rede; usar o plano B (capturas ou vídeo) para as duas |
 | A banca pergunta por CPF sem pontuação ou outro dado sensível | Mostrar as falhas esperadas por desenho no painel de evals: a garantia cobre só CPF e CNPJ formatados |

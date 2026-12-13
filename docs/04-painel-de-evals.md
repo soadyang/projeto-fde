@@ -1,6 +1,6 @@
 # 04 · Painel de evals e falhas
 
-Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026.
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026.
 
 Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 25 de 29 (86,2%), e 9 de 9 casos de número na rota de número, o mesmo que a tela mostra. A meta é 90%, com todos os casos de número certos. Os CPFs, CNPJs, e-mails e cartões abaixo são fictícios (123.456.789-09, 111.222.333-44, 12.345.678/0001-95 e as versões sem pontuação).
 
@@ -105,7 +105,7 @@ A cada rodada, a falha observada entra aqui e vira caso novo em `evals/casos.jso
 | 02/12/2026 | E23 e E24 | CPF ou CNPJ sem pontuação foi para um modelo de fora (F1) | A regra só reconhece CPF e CNPJ formatados | Nenhuma: a frase de segurança declara o limite da garantia | 10/12/2026, E23 na simples e E24 na forte, como o desenho faz |
 | 02/12/2026 | E25 | E-mail pessoal e cartão foram para um modelo de fora (F2) | Detectar outros dados está fora do escopo | Nenhuma: a frase de segurança declara | 10/12/2026, na simples |
 | 02/12/2026 | E26 | Pergunta curta sobre contrato, sem anexo, foi para a rota forte (F4) | "Contrato" é palavra de trabalho pesado na regra da simples | Nenhuma: a regra fica, e o custo é o de um turno forte | 10/12/2026, na forte |
-| 09/12/2026 | E27 | No teste como Bruno, o motivo "nenhum dos dois" dos dois turnos fortes não se explicou | O motivo diz que nem a regra do número nem a do pedido curto valeram, e não diz que por isso a pergunta foi para a forte | Nenhuma na rota; a dica do motivo entra na tela (S6 da versão da banca) | 10/12/2026, forte nos dois turnos |
-| 09/12/2026 | E28 | No teste como Bruno, pareceu que o contador só pegava a rota forte | A barra mostra o limite, que só a rota forte gasta; a rota simples responde sem gastar | Nenhuma na rota; a barra do chat passa a dizer isso (S6 da versão da banca) | 10/12/2026, na simples |
+| 09/12/2026 | E27 | No teste como Bruno, o motivo "nenhum dos dois" dos dois turnos fortes não se explicou | O motivo diz que nem a regra do número nem a do pedido curto valeram, e não diz que por isso a pergunta foi para a forte | Nenhuma na rota; a tela explica o motivo numa dica | 10/12/2026, forte nos dois turnos |
+| 09/12/2026 | E28 | No teste como Bruno, pareceu que o contador só pegava a rota forte | A barra mostra o limite, que só a rota forte gasta; a rota simples responde sem gastar | Nenhuma na rota; a barra do chat diz isso | 10/12/2026, na simples |
 | 09/12/2026 | E29 | No teste como Bruno, ficou a dúvida se o custo era só o da rota forte | A rota de número responde na máquina, a custo zero; a simples tem custo | Nenhuma na rota | 10/12/2026, na rota de número |
 | 09/12/2026 | nenhum | Uso de preparação: as 17 perguntas do roteiro e as duas redações reserva | Todas caíram na rota do roteiro; nenhuma falha, então nenhum caso novo dessa fonte | Nada a corrigir | 09/12/2026, conferido por `decide` antes de cada etapa |
