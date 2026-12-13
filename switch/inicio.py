@@ -11,14 +11,9 @@ def home(role: str) -> str:
     return HOME[role]
 
 
-def _turnos(payload: dict, email: str) -> dict:
-    """Os turnos da pessoa no mês, lidos da mesma linha que "Uso" mostra (critério 7)."""
-    found = {route: 0 for route in ROUTES}
-    for sector in payload["sectors"]:
-        for person in sector["people"]:
-            # Quem mudou de setor no mês tem uma linha em cada setor: os turnos somam (revisão da R3c, P1).
-            if person["email"].casefold() == email.casefold():
-                found = {route: found[route] + int(person["turns"].get(route, 0)) for route in ROUTES}
+def _turnos(conta: dict) -> dict:
+    """Os turnos da pessoa no mês, em todos os setores: a mesma conta de `conta.mes` (critérios 10 e 11; AD-081)."""
+    found = conta["mes"]["turns"]
     turnos = {route: int(found.get(route, 0)) for route in ROUTES}
     turnos["total"] = sum(turnos.values())
     return turnos
@@ -90,7 +85,7 @@ def _setor(sector: dict, viewer_email: str) -> dict:
 
 def build(*, viewer: dict, conta: dict, payload: dict) -> dict:
     """Junta a conta (AD-035), os turnos por rota da pessoa e, para o gestor, o setor (AD-049)."""
-    turnos = _turnos(payload, viewer["email"])
+    turnos = _turnos(conta)
     setor = None
     if viewer["role"] == "gestor" and payload["sectors"]:
         setor = _setor(payload["sectors"][0], viewer["email"])
