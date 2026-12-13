@@ -49,11 +49,62 @@ def test_with_the_rate_the_dollar_texts_stay_as_they_were(tmp_path, monkeypatch)
     assert com["entrada"]["licenca_label"] == sem["entrada"]["licenca_label"] == "US$ 20,00"
 
 
-def test_at_the_break_even_the_real_sentence_says_equal(tmp_path, monkeypatch):
+def test_with_the_rate_equal_dollars_but_lower_reais_says_below(tmp_path, monkeypatch):
+    # Pendências antes da tag, critério 6: com a cotação, o "igual" é decidido nos centavos de real.
     monkeypatch.setenv("SWITCH_USD_BRL", COTACAO)
     body = _sim(_client(tmp_path), licenca_usd="0.21", perguntas_dia="1")
+    assert body["resultado"]["situacao"] == "abaixo"
+    assert body["resultado"]["frase_real"] == (
+        "Neste cenário o pago por uso custa R$ 1,17 (US$ 0,21) por pessoa no mês, "
+        "abaixo da licença de R$ 1,19 (US$ 0,21)."
+    )
+
+
+def test_with_the_rate_equal_reais_says_equal(tmp_path, monkeypatch):
+    # Critérios 1 e 2: o caso forte, R$ 3,52 dos dois lados.
+    monkeypatch.setenv("SWITCH_USD_BRL", COTACAO)
+    body = _sim(_client(tmp_path), licenca_usd="0.62", perguntas_dia="3")
     assert body["resultado"]["situacao"] == "no ponto"
-    assert body["resultado"]["frase_real"].endswith("igual à licença de R$ 1,19 (US$ 0,21).")
+    assert body["resultado"]["frase_real"] == (
+        "Neste cenário o pago por uso custa R$ 3,52 (US$ 0,62) por pessoa no mês, "
+        "igual à licença de R$ 3,52 (US$ 0,62)."
+    )
+
+
+def test_with_the_rate_higher_reais_says_above(tmp_path, monkeypatch):
+    # Critério 1: R$ 1,17 contra R$ 1,13.
+    monkeypatch.setenv("SWITCH_USD_BRL", COTACAO)
+    body = _sim(_client(tmp_path), licenca_usd="0.20", perguntas_dia="1")
+    assert body["resultado"]["situacao"] == "acima"
+    assert body["resultado"]["frase_real"].endswith(
+        "por pessoa no mês, acima da licença de R$ 1,13 (US$ 0,20)."
+    )
+
+
+def test_with_the_rate_the_initial_scenario_stays_below(tmp_path, monkeypatch):
+    # Critérios 1 e 4.
+    monkeypatch.setenv("SWITCH_USD_BRL", COTACAO)
+    body = _sim(_client(tmp_path))
+    assert body["resultado"]["situacao"] == "abaixo"
+    assert body["resultado"]["frase_real"] == FRASE_REAL
+
+
+def test_with_the_rate_the_dollar_sentence_keeps_the_dollar_decision(tmp_path, monkeypatch):
+    # Critério 3: a `frase` em dólar é a mesma da resposta sem cotação, mesmo com `situacao` em real.
+    sem = _sim(_client(tmp_path / "a"), licenca_usd="0.21", perguntas_dia="1")
+    monkeypatch.setenv("SWITCH_USD_BRL", COTACAO)
+    com = _sim(_client(tmp_path / "b"), licenca_usd="0.21", perguntas_dia="1")
+    assert com["resultado"]["frase"] == sem["resultado"]["frase"] == (
+        "Neste cenário o pago por uso custa US$ 0,21 por pessoa no mês, igual à licença de US$ 0,21."
+    )
+    assert com["resultado"]["situacao"] == "abaixo"
+
+
+def test_without_the_rate_the_dollar_cents_decide(tmp_path):
+    # Critério 5: sem cotação, os centavos de dólar como hoje.
+    body = _sim(_client(tmp_path), licenca_usd="0.21", perguntas_dia="1")
+    assert body["resultado"]["situacao"] == "no ponto"
+    assert "frase_real" not in body["resultado"]
 
 
 def test_without_the_rate_the_three_keys_do_not_come(tmp_path):

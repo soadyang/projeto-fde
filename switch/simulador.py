@@ -296,6 +296,12 @@ def _brl(payload: dict, rate: Decimal | None) -> dict:
     entrada["licenca_real"] = f"{entrada['licenca_brl_label']} ({entrada['licenca_label']})"
     resultado = shown.get("resultado")
     if resultado is not None:
+        # Com a cotação, a Tag e a frase em real comparam os centavos de real que o rótulo mostra; a
+        # `frase` em dólar continua com a decisão em dólar (plano `pendencias-pre-tag`, porta 2).
+        resultado["situacao"] = _situacao(
+            Decimal(resultado["uso_pessoa_brl"]),
+            Decimal(entrada["licenca_brl"]).quantize(_Q2, rounding=ROUND_HALF_UP),
+        )
         uso = f"{resultado['uso_pessoa_brl_label']} ({resultado['uso_pessoa_label']})"
         resultado["frase_real"] = _frase(uso, resultado["situacao"], entrada["licenca_real"])
         turno = f"{premissas['custo_turno_brl_label']} ({premissas['custo_turno_label']})"

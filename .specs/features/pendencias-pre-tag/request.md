@@ -53,3 +53,39 @@ Rodar validate_plan.py, mostrar o plano e esperar minha aprovação por escrito.
 Com a aprovação, commitar e dar push do plan.md e de um item novo no STATE (AD-040).
 Não abrir o data/switch.db nem o .env.
 ```
+
+## Pedido do build (13/12/2026)
+
+Pedido do autor para a sessão do build, como veio:
+
+```
+Ler o CLAUDE.md, o .specs/STATE.md (itens 106 a 108 e as AD ativas) e os arquivos da rodada em .specs/features/pendencias-pre-tag/: request.md e plan.md, que está aprovado.
+
+Fazer o build do plano pelo tlc-spec-lean, fase Build, depois Review.
+
+Ordem:
+1. S1 (critérios 1 a 7): com a cotação, situacao e frase_real do Simulador comparam os centavos de real. A frase em dólar segue a decisão em dólar.
+   Primeiro escrever os testes novos e ver que falham. O test_at_the_break_even_the_real_sentence_says_equal (tests/test_simulador_real.py) muda de afirmação e de nome junto com a regra (critério 6). É o único teste existente que pode mudar. Se outro teste quebrar, parar e me perguntar.
+2. S2 (critérios 8 a 15): Decisao.devolve_futuro e bonus_futuro_devolvido no PUT /api/pessoas/{email}, com o mesmo número da prévia. Depois a frase nova no salva() de web/src/pages/Pessoas.tsx e os tipos em web/src/api.ts. limite_devolvido e a desativação não mudam.
+   Os testes novos também vêm antes do código e falham sem ele.
+3. As duas portas do Landing viram AD no STATE na fatia que as constrói: o campo novo e a situacao em real com a cotação.
+
+Cada fatia só fecha com tudo isto passando:
+- python -m pytest com SWITCH_DB_PATH apontando para um arquivo temporário
+- npm run typecheck e npm run build em web/
+- a tela usada no browser pelo Playwright MCP, numa porta de teste (8050 ou outra livre), com banco temporário e dado sintético. Na S1, com SWITCH_USD_BRL=5.6696. Em 1440 e 390 px, claro e escuro: clicar, digitar e salvar, não basta a captura do primeiro paint.
+Depois, commit da fatia com push no main (AD-040). A mensagem vai em pt-BR, passada pela humanizer, e cita a fatia e os critérios. Antes do commit: git status e procurar os nomes da origem no stage.
+
+Depois das duas fatias:
+- Escrever "**Review:** sent at <hash>" no plan.md e mandar a revisão a um subagente novo do Opus 5.5, com o request.md, o plan.md e o prompt fixo de references/review.md. O veredito vai em review.md.
+- Fazer um passe de correção. Escrever "**Fix pass:**" no plan.md, commitar e dar push.
+- Conferir se o docs/06-case.md cita algum texto que mudou. Se citar, me avisar antes de reimprimir o PDF.
+- Registrar um item novo no STATE com o que foi rodado, o que não foi e os próximos passos. Commit e push.
+
+Não fazer:
+- abrir o data/switch.db ou o .env
+- tocar nas portas 8000/8001 ou nos contêineres
+- criar a tag v1.0
+- abrir pull request
+Esses atos são meus. Se surgir uma decisão de produto que o plano não resolve, me perguntar com a recomendação antes de seguir.
+```

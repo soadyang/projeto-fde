@@ -62,7 +62,7 @@ sequenceDiagram
 
 | Front | What changes |
 | --- | --- |
-| domain | `resultado.situacao` do Simulador era sempre a decisão em dólar; com a cotação passa a ser a decisão em real. Quem ramifica nela: a Tag de `web/src/pages/Simulador.tsx:226`. Sem cotação nada muda. `resultado.frase` continua a decisão em dólar nos dois casos |
+| domain | `resultado.situacao` do Simulador era sempre a decisão em dólar; com a cotação passa a ser a decisão em real (AD-082). Quem ramifica nela: a Tag de `web/src/pages/Simulador.tsx:226`. Sem cotação nada muda. `resultado.frase` continua a decisão em dólar nos dois casos |
 | domain | `limite_devolvido` não muda de sentido (limite mais bônus do mês corrente). Entra `bonus_futuro_devolvido` (bônus dos meses seguintes apagados na mudança) |
 | stored data | Nada a migrar: as duas regras leem o que já existe e não gravam nada novo |
 | readers | A Tag e a frase do Simulador (S1); o aviso de sucesso de "Salvar" em "Usuários" (S2). O modal de desativar não lê o campo novo |
