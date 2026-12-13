@@ -168,7 +168,9 @@ def _frases(
 
     if origem is not None and muda_setor:
         if limite is None:
-            frases.append(f"{nome} não tinha limite definido {_no(origem)}: nada volta para a reserva.")
+            # Com bônus futuro, "nada volta" contradiria a frase do bônus logo abaixo (O1 da `pendencias-pre-tag`).
+            volta = "o limite não volta" if bonus_futuro > 0 else "nada volta"
+            frases.append(f"{nome} não tinha limite definido {_no(origem)}: {volta} para a reserva.")
         elif bonus > 0:
             frases.append(
                 f"O limite de {_mil(limite)} tokens e o bônus de {_mil(bonus)} tokens deste mês "
