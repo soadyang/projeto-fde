@@ -1,14 +1,14 @@
 # Chat corporativo com switch
 
 > Leia este PRD e tome a aposta como fechada. Não a refaça.
-> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine. Em 03/12/2026 o autor decidiu que colaborador e gestor veem o próprio custo, em dólar e em real, no chat e na página de uso. Em 10/12/2026 o autor adiou a tag v1.0: ela deixa de ter a data de 12/12 e é criada quando ele avisar. No mesmo dia entraram o perfil da pessoa com avatar, cor e edição pelo administrador, o cargo, a marca de primeiro acesso pendente, as séries no tempo, o produto com dados de exemplo aberto à parte, o gráfico do registro, o ranking por rota e motivo e os botões de vitrine da entrada e da tela de modelos; o atalho de troca de pessoa passou a ser só de quem entrou como administrador. Ainda em 10/12/2026, no plano da R3, o autor decidiu que a troca de pessoa pelo atalho fica no registro e que "Esqueci minha senha" abre o passo de recuperação só com o visual, sem ação.
+> Status: confirmed by Yang Oliveira, 29/11/2026. Atualizado por Yang Oliveira em 02/12/2026: a interface é refeita por inteiro neste projeto, o chat passa a ser individual e privado, e as datas de 04/12 e 09/12 deixam de valer. No mesmo dia entraram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a página "Como funciona" e as telas de vitrine. Em 03/12/2026 o autor decidiu que colaborador e gestor veem o próprio custo, em dólar e em real, no chat e na página de uso. Em 10/12/2026 o autor adiou a tag v1.0: ela deixa de ter a data de 12/12 e é criada quando ele avisar. No mesmo dia entraram o perfil da pessoa com avatar, cor e edição pelo administrador, o cargo, a marca de primeiro acesso pendente, as séries no tempo, o produto com dados de exemplo aberto à parte, o gráfico do registro, o ranking por rota e motivo e os botões de vitrine da entrada e da tela de modelos; o atalho de troca de pessoa passou a ser só de quem entrou como administrador. Ainda em 10/12/2026, no plano da R3, o autor decidiu que a troca de pessoa pelo atalho fica no registro e que "Esqueci minha senha" abre o passo de recuperação só com o visual, sem ação. Em 13/12/2026, com a tag v1.0 já criada, o autor decidiu que a vitrine cresce antes da banca: cinco telas no lugar das duas estáticas, com um catálogo de skills e de servidores MCP que parece funcionar, iguais no produto medido e no de exemplo. Ela entra inteira ou não entra: se estiver pronta até 14/12/2026 às 18h, a tag v1.0 é movida para o commit que a traz.
 
 ## Situation
 
 - Effort: em construção. As três rotas, o limite, o registro e a medição das duas passagens já existem e foram medidos em 30/11/2026. A interface é refeita do zero neste projeto, a partir de 02/12/2026. É um protótipo de certificação FDE, com empresa, dados e setores fictícios, que o autor, Yang Oliveira, apresenta na banca.
 - Decision: fechada por Yang Oliveira em 25/11/2026, com o recorte emendado no mesmo dia: o projeto é a troca descrita em Problem, e a comparação de custo é a evidência dela. Em 02/12/2026 o autor decidiu refazer a interface inteira aqui, trocar o histórico compartilhado do setor por conversas privadas de cada pessoa e abandonar as datas intermediárias antigas. O projeto é desenvolvido só pelo autor desde 29/11/2026.
 - In flight: o pacote documental, o checklist de finalização e o business case foram alinhados a este documento em 02/12/2026. Eles descrevem o chat individual, a interface feita neste projeto, a revisão em 08/12 e a tag em 12/12. Onde ainda houver conflito, vale este documento. A análise do PRD de 02/12/2026 e a pesquisa do modelo pago são registros datados e não foram atualizadas.
-- At stake: errar o recorte custa a entrega. A banca avalia a tag v1.0 e o que entra depois dela não conta. A tag não tem data marcada: o autor a cria quando avisar (decisão de 10/12/2026, no lugar da data de 12/12). Os ensaios são em 13 e 14/12. A banca é em 15/12/2026. É caminho sem volta.
+- At stake: errar o recorte custa a entrega. A banca avalia a tag v1.0 e o que entra depois dela não conta. A tag não tem data marcada: o autor a cria quando avisar (decisão de 10/12/2026, no lugar da data de 12/12). Os ensaios são em 13 e 14/12. A banca é em 15/12/2026. A tag foi criada em 13/12/2026. Pela decisão do mesmo dia ela é movida uma única vez, para o commit que traz a vitrine, se a vitrine estiver pronta até 14/12/2026 às 18h. A vitrine muda o menu do produto medido na véspera do último ensaio, e por isso é tudo ou nada, com hora marcada. É caminho sem volta.
 
 ## Problem
 
@@ -20,9 +20,9 @@ O que esse número não cobre. A licença é preço de tabela, não retorno medi
 
 ## Success
 
-- Worked if: na banca de 15/12/2026, sobre a tag v1.0, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate e o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido.
-- Going wrong: 08/12/2026 chega e o chat novo ainda não responde nas três rotas.
-- Review: 08/12/2026 - Yang Oliveira.
+- Worked if: na banca de 15/12/2026, sobre a tag v1.0, aparecem lado a lado o custo do conjunto todo no modelo forte e o custo do mesmo conjunto pelo switch, o ponto de empate e o julgamento de qualidade da rota simples. Na demonstração, feita na interface nova, colaborador, gestor e administrador aparecem cada um no seu estado de uso e de limite, uma pergunta de cada rota é respondida de ponta a ponta, e o painel mostra cada indicador com baseline, meta e valor medido. As cinco vitrines aparecem na demonstração só se entraram inteiras até 14/12/2026 às 18h; sem elas, a demonstração é a mesma.
+- Going wrong: 08/12/2026 chega e o chat novo ainda não responde nas três rotas. Para a vitrine de 13/12/2026: 14/12/2026 às 18h chega e alguma das cinco telas não está pronta nos dois produtos.
+- Review: 08/12/2026 - Yang Oliveira. Para a vitrine, 14/12/2026 às 18h - Yang Oliveira.
 
 ## Boundary
 
@@ -45,7 +45,14 @@ In:
 - Pesquisa: a pessoa procura um texto nas próprias conversas e abre a conversa encontrada.
 - Tela de modelos: o administrador vê os três modelos, a rota que cada um atende e o preço de cada um. Só leitura. Os controles "Trocar modelo" e "Modelo por pessoa" aparecem marcados "Em breve" e não fazem nada (decisão de 10/12/2026).
 - Como funciona: uma página, aberta a todos os perfis, com o diagrama da jornada de uma mensagem e a frase de segurança.
-- Vitrine: dois itens de menu, "Skills corporativas" e "MCP corporativo", abrem telas estáticas marcadas "Em breve". Mostram para onde o produto pode crescer e não fazem nada.
+- Vitrine (decisão de 13/12/2026, no lugar dos dois itens estáticos "Skills corporativas" e "MCP corporativo"): cinco telas juntas no menu, sob o título "Para onde o produto cresce": "API do switch", "Assistentes por setor", "Skills e MCP", "Canais" e "Gestão da plataforma". Aparecem iguais no produto medido e no produto com dados de exemplo, para os três perfis. São desenhadas como se funcionassem e nada nelas funciona: nenhuma conversa usa skill, servidor ou assistente, nada é gravado e nada sai da máquina. Cada tela traz a etiqueta "Dados de exemplo" ao lado do título e diz que o chat ainda não usa nada dali. Os itens e os números delas são fictícios e fixos, e citam só os setores Financeiro, Jurídico e RH e "Todos os setores", que existem nos dois produtos.
+  - "API do switch": três sistemas fictícios da empresa que usariam o switch, cada um com setor dono, limite do mês, uso de exemplo e a situação da chave (o dia em que foi emitida, ativa ou revogada). Ao lado, os tipos de dado que a proteção poderia cobrir, com "CPF e CNPJ formatados" marcado como o único que funciona hoje, e o aviso de que cada tipo novo mudaria a frase de segurança, aprovada à parte.
+  - "Assistentes por setor": três assistentes fictícios, do Jurídico, do RH e do Financeiro. Cada um com descrição, resumo das instruções, limite de gasto do mês, nota de avaliação de exemplo, ativo ou inativo, e as skills e os servidores que poderia usar. A tela mostra o caminho em três passos (a regra fixa do switch decide antes, depois o assistente é escolhido, e a resposta mostra quem respondeu) e o assistente de reserva, que é a rota simples ou a forte de hoje.
+  - "Skills e MCP": o catálogo numa tela só, com cinco skills e cinco servidores MCP fictícios. Tem busca por nome ou descrição, filtro por tipo (todos, servidores MCP, skills) e por situação (ativos, inativos), a contagem do que foi encontrado e as seções "Do seu setor", "Da empresa" e "Mais usados". Cada item abre o detalhe. O de uma skill mostra quando e para que usar, os parâmetros e a entrega, em texto ou em arquivo. O de um servidor mostra o nome que vira prefixo das ferramentas, o endereço, o tempo limite, o tipo de autenticação e as ferramentas, cada uma liberada ou não; a ferramenta que grava traz "pede confirmação". O endereço é fictício e não leva a lugar nenhum.
+  - Cadastro no catálogo: só o administrador vê "Adicionar", o formulário de skill, o de servidor MCP, "Ativar" e "Desativar". O formulário traz um guia recolhido, "O que é?". "Testar e descobrir ferramentas" mostra uma lista fixa de ferramentas com o aviso "Resultado de exemplo. Nenhuma conexão foi feita." "Salvar" pede o nome e, com ele, põe o item na lista até a página ser recarregada, com o aviso de que nada foi gravado. Ativar, desativar e liberar ferramenta também valem só até recarregar. Segredo nenhum é digitado nem mostrado: ele é escolhido pelo nome numa lista.
+  - "Canais": o chat dentro da intranet com login único, o chat dentro da ferramenta de mensagens da empresa, o áudio e a imagem convertidos em texto na máquina antes da regra do CPF e do CNPJ, e a origem de cada turno no registro.
+  - "Gestão da plataforma": o orçamento em camadas (pessoa, setor e assistente), a cobrança do custo por setor com alerta antes de estourar, a saúde das respostas por rota, o custo do roteamento à parte, que por regra é zero, e o prazo de guarda e a exportação do registro, todos com valores de exemplo.
+  - Ligações: em "Assistentes por setor", a skill ou o servidor de um assistente abre o item no catálogo. Não há outro link entre as vitrines.
 - Chat individual: cada pessoa tem o próprio chat, com conversas separadas. Só ela vê e continua as próprias conversas. Cada turno mostra a rota, o motivo e os tokens.
 - Leitura pelo gestor: o gestor lê as conversas das pessoas do próprio setor numa área própria, separada do chat dele. Ele não pergunta dentro delas. O administrador não lê conversa nenhuma. Cada conversa fica no setor em que nasceu: quando a pessoa muda de setor, as conversas antigas continuam com o gestor do setor antigo e só as novas vão para o gestor do setor novo. Depois da troca, a pessoa lê as conversas antigas e não pergunta mais nelas; conversa nova nasce no setor novo. As conversas de quem virou administrador continuam com o gestor do setor em que nasceram (decisões de 10/12/2026).
 - Pergunta: a mensagem e, se houver, um PDF de texto.
@@ -71,7 +78,7 @@ In:
 - Conjunto: cerca de 20 perguntas fictícias, com algumas conversas de mais de um turno. Cobre as três rotas e um contrato sem número. Não é uso do chat: fica fora da página de uso e dos limites.
 - Qualidade: o julgamento do autor, em 29/11/2026 e mantido em 30/11/2026, é que a resposta da rota simples dada na máquina não serve. A referência é a passagem toda no modelo forte.
 - Uso de preparação: antes da banca o chat novo é usado de verdade em nome do elenco, no mês da banca, até existirem turnos das três rotas, uso nos dois setores que têm colaboradores, uma pessoa acima de 80% do limite, uma bloqueada, uma sem limite definido e um setor sem uso. Nenhum número da página de uso do produto medido é digitado à mão.
-- Dados de exemplo (decisão de 10/12/2026): existe uma segunda abertura do produto, à parte, só com dados fictícios e com mais pessoas fictícias que o elenco, feita para dar forma às séries no tempo. Tudo nela é exemplo, e toda tela dela traz a marca "dados de exemplo". O produto da demonstração ao vivo continua só com o que foi medido. Nenhum número de exemplo aparece na mesma tela que um medido, e nada de exemplo entra no que os documentos chamam de medido.
+- Dados de exemplo (decisão de 10/12/2026): existe uma segunda abertura do produto, à parte, só com dados fictícios e com mais pessoas fictícias que o elenco, feita para dar forma às séries no tempo. Tudo nela é exemplo, e toda tela dela traz a marca "dados de exemplo". O produto da demonstração ao vivo continua só com o que foi medido, fora das cinco telas de vitrine, que são de exemplo nos dois produtos e levam a etiqueta "Dados de exemplo" (decisão de 13/12/2026). Nenhuma vitrine mostra número medido. Nenhum número de exemplo aparece na mesma tela que um medido, e nada de exemplo entra no que os documentos chamam de medido.
 
 Regra de corte:
 
@@ -79,7 +86,8 @@ Regra de corte:
 - Fila dos itens de 10/12/2026, que saem antes de qualquer item da fila seguinte, do primeiro ao último a sair: o envio de imagem do avatar; a troca de perfil e de setor pelo administrador, com a regra das conversas; o ranking por rota e motivo; o gráfico do registro; as séries no tempo e o produto com dados de exemplo; o atalho "Trocar de pessoa" só para o administrador, voltando a valer para todos; a cor do avatar e a edição do nome; o cargo e a marca "primeiro acesso pendente"; os botões de vitrine da entrada e da tela de modelos.
 - Fila, do primeiro ao último a sair: as telas de vitrine; a tela de modelos; a página "Como funciona", ficando o diagrama na apresentação; a pesquisa; o cadastro de pessoas, ficando o elenco fixo; a entrada com senha, ficando a escolha de uma pessoa do elenco; a tela inicial do colaborador e a do gestor, abrindo cada um no chat; o simulador de retorno, ficando o ponto de empate na apresentação; os bônus; o registro em tela própria, ficando o motivo da rota e os tokens no turno do chat; a leitura das conversas pelo gestor; a economia estimada na página de uso, ficando o custo por modelo.
 - 08/12/2026: se o chat novo ainda não responde nas três rotas, a fila inteira sai de uma vez.
-- No dia da tag, que o autor cria quando avisar: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. Nada entra depois da tag.
+- No dia da tag, que o autor cria quando avisar: cada item da fila que não estiver funcionando para a pessoa a quem serve sai, na ordem, e passa para Out com o motivo. Nada entra depois da tag, a não ser a vitrine de 13/12/2026, pela regra abaixo.
+- Vitrine de 13/12/2026: fica fora das filas e entra inteira ou não entra. Está pronta quando as cinco telas foram usadas no navegador, em claro e escuro, nos dois produtos, com os testes passando e a revisão feita. Se estiver pronta até 14/12/2026 às 18h, a tag v1.0, criada em 13/12/2026, é movida para o commit que a traz, e esse é o produto da banca. Se não estiver, a vitrine inteira sai: ficam as duas telas estáticas "Skills corporativas" e "MCP corporativo", marcadas "Em breve", a tag fica onde está e a vitrine passa para Out com o motivo. A vitrine não tira nada do que a v1.0 já tem.
 - Quem decide: Yang Oliveira.
 
 Out:
@@ -94,8 +102,17 @@ Out:
 - Excel - o único anexo é PDF de texto.
 - Nota fiscal como arquivo próprio - mesmo motivo: só PDF de texto entra como anexo.
 - PDF escaneado - o anexo precisa ser PDF de texto.
-- Skill funcionando no chat - saiu no recorte. Fica só a tela de vitrine, marcada "Em breve".
-- MCP funcionando no chat - saiu no recorte. Fica só a tela de vitrine, marcada "Em breve".
+- Skill funcionando no chat - saiu no recorte. Fica só a vitrine "Skills e MCP", que parece funcionar e que nenhuma conversa usa (decisão de 13/12/2026).
+- MCP funcionando no chat - saiu no recorte. Fica só a vitrine "Skills e MCP", que parece funcionar e que nenhuma conversa usa (decisão de 13/12/2026).
+- Assistente por setor, canal novo, orçamento por assistente e uso do switch por outro sistema, funcionando - são vitrine. Cada um reabre com uma alteração deste documento.
+- Segredo na vitrine - nenhum valor de chave, token ou senha é digitado nem mostrado, nem fictício, nem o final dele. O segredo fica com o time de tecnologia, e um campo de segredo numa tela de demonstração convida a digitar um de verdade.
+- Chave pessoal, da pessoa ou de um fornecedor de modelo - furaria o limite, o orçamento e o registro.
+- Vitrine guardada entre visitas - o que o administrador cadastra some ao recarregar. Guardar seria gravar.
+- Formulário de criação de assistente e regra de roteamento escrita em texto, na vitrine - a regra que muda a rota continua fixa e testada.
+- Código escrito pela pessoa, base de conhecimento, saída estruturada e seleção em massa, na vitrine - ficaram fora do conteúdo aprovado em 13/12/2026. A base de conhecimento, porque o produto não busca em documentos.
+- Chat sem login na vitrine de canais - sem pessoa identificada não há limite, registro nem responsável.
+- Nome, logotipo ou endereço de produto de terceiros na vitrine - os servidores levam o nome do sistema interno da empresa fictícia.
+- Fila de corte para a vitrine - ela entra inteira ou não entra.
 - Memória entre conversas - cada conversa tem só os próprios turnos. A página de uso e o registro saem do que aconteceu em cada turno.
 - Matriz configurável de permissões - os perfis são três e fixos, e ninguém edita permissão.
 - Cinco fornecedores - bastam três modelos: o local, o forte e o barato de reserva.
@@ -106,7 +123,7 @@ Out:
 - Marca de "sigiloso" feita pelo colaborador - a garantia cobre só CPF e CNPJ formatados.
 - Detecção de outros dados sensíveis, inclusive CPF ou CNPJ sem pontuação - ninguém garante reconhecer todo dado sensível, e a frase de segurança deixaria de ser verdadeira.
 - Teto para a empresa toda - o consumo é pago depois do uso e o administrador é a última parada.
-- Números de exemplo no produto medido - nele, todo token mostrado foi realmente gasto. O exemplo vive só na abertura à parte, marcada "dados de exemplo".
+- Números de exemplo no produto medido, fora das vitrines - nele, todo token mostrado fora delas foi realmente gasto. As cinco vitrines são a exceção de 13/12/2026 e levam a etiqueta "Dados de exemplo". O resto do exemplo vive só na abertura à parte, marcada "dados de exemplo".
 - Comparação entre setores - continua fora. A evolução no tempo e o ranking por rota e motivo saíram daqui em 10/12/2026 e estão em In.
 - Ranking de temas por pessoa - o tema só sai do texto da conversa, o registro não guarda texto e o administrador não lê conversa. Reabre se o tema for extraído na máquina e visto só por quem já lê o texto: a própria pessoa e o gestor do setor.
 - Cotação do dólar buscada num serviço de fora - a cotação é informada por quem instala, para o valor em real não mudar entre o ensaio e a banca nem depender de um terceiro.
@@ -115,7 +132,7 @@ Out:
 
 Repositório: privado, por decisão de Yang Oliveira em 02/12/2026. A banca recebe acesso de leitura até a emissão dos certificados, em 18/12/2026.
 
-Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que gasta o limite, o que o registro guarda de cada turno e a frase de segurança continuam como estavam. Em 10/12/2026 o registro ganhou o evento da troca de pessoa; o que já estava gravado não é reescrito. A frase segue verdadeira com conversas separadas, porque "a conversa anterior" passa a ser a conversa em que a pessoa está.
+Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que gasta o limite, o que o registro guarda de cada turno e a frase de segurança continuam como estavam. Em 10/12/2026 o registro ganhou o evento da troca de pessoa; o que já estava gravado não é reescrito. A frase segue verdadeira com conversas separadas, porque "a conversa anterior" passa a ser a conversa em que a pessoa está. A vitrine de 13/12/2026 não muda as rotas, o limite, o registro nem a frase de segurança: nenhum turno, custo ou evento nasce dela, e ela não entra no uso, nos indicadores nem nas pessoas ativas.
 
 ## Journey
 
@@ -144,7 +161,19 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 | Administrador abre a tela de modelos | Só leitura. "Trocar modelo" e "Modelo por pessoa" não fazem nada. | Os três modelos, a rota de cada um e o preço, e os dois controles marcados "Em breve". |
 | Pessoa pesquisa um texto | Procura só nas próprias conversas. | As conversas em que o texto aparece, ou "nada encontrado". |
 | Qualquer pessoa abre "Como funciona" | Mostra a jornada de uma mensagem. | O diagrama e a frase de segurança. |
-| Pessoa abre "Skills corporativas" ou "MCP corporativo" | Nada funciona ali. | Uma tela estática marcada "Em breve". |
+| Pessoa abre uma das cinco vitrines | Nada funciona ali: nenhuma conversa usa o que a tela mostra, nada é gravado e nada sai da máquina. | A tela com a etiqueta "Dados de exemplo" e a frase de que o chat ainda não usa nada dali. Igual no produto medido e no de exemplo, que mantém a faixa dele. |
+| Pessoa procura ou filtra no catálogo de "Skills e MCP" | Filtra por texto, por tipo e por situação. | Os itens encontrados e quantos são. Sem busca nem filtro, as seções "Do seu setor", "Da empresa" e "Mais usados". |
+| A busca no catálogo não encontra nada | Não mostra item inventado. | O vazio com "Limpar a busca". O administrador vê também "Adicionar"; os outros leem que quem cadastra é o administrador. |
+| Pessoa abre um item do catálogo | Mostra o detalhe. | Da skill: quando usar, os parâmetros e a entrega. Do servidor: o prefixo, o endereço fictício, o tempo limite, o tipo de autenticação e as ferramentas, com "pede confirmação" na que grava. Nenhum segredo. |
+| Gestor ou colaborador abre o catálogo | Vê e não cadastra. | A lista, o detalhe e a seção "Do seu setor". Nenhum "Adicionar", "Ativar" ou "Desativar". |
+| Administrador clica em "Adicionar" | Escolhe entre skill e servidor MCP, e o formulário abre. | O formulário, com o guia "O que é?" recolhido. No de servidor, o segredo é escolhido pelo nome numa lista. |
+| Administrador clica em "Testar e descobrir ferramentas" | Nenhuma conexão é feita. | Uma lista fixa de ferramentas e o aviso "Resultado de exemplo. Nenhuma conexão foi feita." |
+| Administrador salva sem nome | Não salva. | O pedido do nome. |
+| Administrador salva com nome | Nada é gravado. O item entra na lista só naquela visita. | O item novo na lista e o aviso de que nada foi gravado e de que ele some ao recarregar. |
+| Administrador ativa, desativa ou libera uma ferramenta | Muda só naquela visita. | A situação nova no item. |
+| A página é recarregada depois de um cadastro na vitrine | A vitrine volta ao catálogo fixo. | As cinco skills e os cinco servidores de sempre, sem o que foi cadastrado. |
+| Pessoa clica numa skill ou num servidor de um assistente | Abre o item no catálogo. | O detalhe do item em "Skills e MCP". |
+| 14/12/2026, 18h, e a vitrine não está pronta | A vitrine inteira não entra. A tag fica onde está. | As duas telas estáticas "Skills corporativas" e "MCP corporativo", marcadas "Em breve", como antes. |
 | Colaborador ou gestor entra | Abre o próprio chat. | As suas conversas, e só as suas, a barra com o total dele contra o limite e o total do mês em tokens de entrada, de saída e custo. |
 | Pessoa entra pela primeira vez, sem conversas | Pode começar uma conversa. | A lista vazia e o campo de pergunta. |
 | Pessoa começa uma conversa nova | A conversa nova não herda nada das anteriores. | Uma conversa vazia. |
@@ -194,3 +223,6 @@ Unchanged: empresa, dados e setores continuam fictícios. As três rotas, o que 
 1. O colaborador é avisado de que o gestor lê as conversas dele? - padrão adotado: sim, com um aviso fixo no chat.
 2. Como a apresentação divide o tempo? - padrão adotado: o do material do curso, com 10 minutos de apresentação (2 de dor e problema, 4 de demonstração, 2 de indicadores, 2 de falhas e passagem de bastão) e 10 de perguntas.
 3. Regra da rota simples, numa frase que a pessoa entenderia - padrão adotado: "pedido curto e direto".
+4. O que "Do seu setor" mostra a quem é de um setor sem item no catálogo, como Comercial e Operações, que só existem no produto de exemplo - padrão adotado: o vazio com o próximo passo, "peça ao administrador".
+5. O administrador não tem setor - padrão adotado: ele não vê "Do seu setor".
+6. A aparência de "API do switch", "Assistentes por setor", "Canais" e "Gestão da plataforma" - não decidida. O autor viu em rascunho só o catálogo; destas quatro aprovou o conteúdo. Fecha no desenho do plano, antes do build.
