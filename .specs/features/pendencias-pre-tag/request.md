@@ -25,3 +25,31 @@ Não abrir o data/switch.db nem o .env.
 
 - Testes sem `SWITCH_DB_PATH`: a proteção já existe desde `5558f14` (08/12/2026). O `tests/conftest.py` troca a variável por um arquivo temporário antes de qualquer import de `switch.api`, e o `tests/test_banco_da_suite.py` confere isso. Rodado em 13/12/2026: `env -u SWITCH_DB_PATH python -m pytest tests/test_banco_da_suite.py` deu 2 passed, e o tamanho e o mtime de `data/switch.db` não mudaram (só metadados, o arquivo não foi aberto). O que o item 106 descreveu foi o lançador ad hoc da porta 8050, fora do pytest, que importou `switch.api` sem a variável. Ali o padrão `data/switch.db` é o comportamento de produção. Não há código a mudar. O STATE corrige o item 106.
 - Texto citado no case: o `docs/06-case.md` não tem a frase do Simulador nem o aviso de sucesso do setor (procurados "igual", "voltaram", "reserva", "bônus" e "11,73"). P1 e P4 não pedem reimprimir o PDF. Isso volta a ser conferido depois do build.
+
+## Pedido do plano (13/12/2026)
+
+Pedido do autor para a sessão do plano, como veio:
+
+```
+Ler o .specs/STATE.md (itens 106 e 107) e o .specs/features/pendencias-pre-tag/request.md.
+Também o review.md de .specs/features/validacao-externa/ (achados P1 e P4).
+
+Escrever o plan.md de pendencias-pre-tag pelo tlc-spec-lean. Só o plano: o build fica para uma sessão do Opus 5.5.
+
+As decisões de produto já foram tomadas e estão no request.md:
+- P1: com a cotação informada, abaixo, igual e acima comparam os valores em real. Sem cotação, segue em dólar. "R$ 11,73" não muda.
+  O caso forte é US$ 0,62 com 3 perguntas por dia, que dá R$ 3,52 dos dois lados ("no ponto").
+  US$ 0,21 com 1 pergunta passa a "abaixo" (R$ 1,17 contra R$ 1,19).
+  O teste test_at_the_break_even_the_real_sentence_says_equal (tests/test_simulador_real.py) muda junto com a afirmação dele. Isso precisa estar escrito no plano.
+  Decidir no plano: com cotação, a frase em dólar (frase) segue a decisão em dólar, e situacao e frase_real seguem a decisão em real. Hoje o Simulador.tsx usa situacao na Tag e mostra frase_real ?? frase.
+- P4: o aviso de sucesso da mudança de setor (salva() em web/src/pages/Pessoas.tsx) cita o bônus dos meses seguintes que voltou, como a prévia (switch/mudanca.py, _frases).
+  limite_devolvido não muda (critério 18 da validacao-externa).
+  O número tem de vir da API, onde o teste alcança: Decisao em switch/mudanca.py e PUT /api/pessoas/{email} em switch/api.py. O front não tem script de teste.
+  O campo novo na resposta é uma porta para o Landing.
+- O conserto da suíte sem SWITCH_DB_PATH fica fora: ele já existe (5558f14).
+
+Se surgir alguma decisão de produto nova, me perguntar com a recomendação antes de mostrar o plano.
+Rodar validate_plan.py, mostrar o plano e esperar minha aprovação por escrito.
+Com a aprovação, commitar e dar push do plan.md e de um item novo no STATE (AD-040).
+Não abrir o data/switch.db nem o .env.
+```
