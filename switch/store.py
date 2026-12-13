@@ -38,6 +38,8 @@ class Store:
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # A regra de "primeiro acesso pendente"; o exemplo troca por uma que não lê sessão (AD-069).
+        self.pending_sql = _PENDING
 
     def connect(self) -> sqlite3.Connection:
         con = sqlite3.connect(self.path)
@@ -296,7 +298,7 @@ class Store:
                     f"""
                     SELECT u.id, u.email, u.name, u.role, u.monthly_limit_tokens, u.deactivated_at,
                            u.job_title, u.avatar_color, u.avatar_image, u.avatar_image_at, s.slug AS sector_slug, s.name AS sector_name,
-                           {_PENDING}
+                           {self.pending_sql}
                     FROM users u
                     LEFT JOIN sectors s ON s.id = u.sector_id
                     """
@@ -447,7 +449,7 @@ class Store:
                 f"""
                 SELECT u.id, u.email, u.name, u.role, u.sector_id,
                        u.monthly_limit_tokens, u.deactivated_at, u.job_title, u.avatar_color, u.avatar_image, u.avatar_image_at,
-                       s.slug AS sector_slug, s.name AS sector_name, {_PENDING}
+                       s.slug AS sector_slug, s.name AS sector_name, {self.pending_sql}
                 FROM users u
                 LEFT JOIN sectors s ON s.id = u.sector_id
                 WHERE u.id = ?
@@ -1102,6 +1104,11 @@ _PENDING = """(u.deactivated_at IS NULL
     AND u.first_login_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM usage_events e WHERE e.user_id = u.id)
     AND NOT EXISTS (SELECT 1 FROM sessions x WHERE x.user_id = u.id AND x.origin_user_id IS NULL)) AS pending"""
+
+# No exemplo, entrar não muda o cadastro: a marca sai só dos dados gerados, sem olhar sessão (AD-069).
+PENDING_SEM_SESSAO = """(u.deactivated_at IS NULL
+    AND u.first_login_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM usage_events e WHERE e.user_id = u.id)) AS pending"""
 
 # Porta 1 da R3c: o gestor lê a conversa que nasceu no setor dele, escrita por quem era colaborador,
 # e que não é dele. Parâmetros: o setor do gestor e o id dele.

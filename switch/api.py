@@ -69,7 +69,7 @@ from switch.session import (
     hash_password,
 )
 from switch.simulador import ONLY_ADMIN as ONLY_ADMIN_SIMULADOR, SimuladorInputError, parse_entrada, simular
-from switch.store import Store
+from switch.store import PENDING_SEM_SESSAO, Store
 from switch.usage import (
     SAFETY,
     UsageInputError,
@@ -159,6 +159,9 @@ def create_app(
         store.add_event = lambda **_: None
         # A troca de pessoa funciona e também não grava em `person_swaps` (decisão do autor de 10/12/2026).
         store.record_swap = lambda *_args, **_kwargs: None
+        # Entrar com senha não grava `first_login_at` nem tira a marca de pendente (critérios 7 e 8).
+        store.record_first_login = lambda *_args, **_kwargs: None
+        store.pending_sql = PENDING_SEM_SESSAO
     app.state.store = store
     app.state.gateway = gateway
     app.state.api_key = api_key
