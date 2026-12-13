@@ -16,5 +16,5 @@ A recomendação, como foi dada ao autor: "Recomendo, quando houver bônus futur
 - Sem bônus futuro e sem limite, a frase de hoje fica ("nada volta para a reserva"), porque nesse caso é verdade.
 - Sem `plan.md`: um arquivo de código e um de teste, sem porta sem volta. O revisor roda com este arquivo como spec.
 
-**Review:**
+**Review:** sent at 5df4535
 **Fix pass:**
