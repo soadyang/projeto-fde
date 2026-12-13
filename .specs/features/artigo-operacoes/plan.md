@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-13 - user: "aprovado, pode seguir com o build"
 **Settled mid-build:** três testes existentes a mais conferem o formato exato (pelas constantes `FORMATO` e `SETOR_KEYS`); autor: "Acrescentar as chaves (Recommended)" (critério 10)
-**Review:** <quando a revisão for enviada>
+**Review:** sent at 2fcde96
 **Fix pass:** <quando o passe de correção for feito>
 
 Pedido em `request.md`, como veio. O `main` está em `abad2f2`.
