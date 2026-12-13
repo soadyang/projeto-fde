@@ -354,7 +354,7 @@ def test_without_valid_rate_no_brl_and_cotacao_null(client, monkeypatch, valor):
 
 
 # ------------------------------------------------------------------ critério 17
-SETOR_KEYS = {"nome", "slug", "teto", "distribuido", "reserva", "aviso_teto", "acima_80", "bloqueados", "sem_limite", "em_dia"}
+SETOR_KEYS = {"nome", "nome_do", "slug", "teto", "distribuido", "reserva", "aviso_teto", "acima_80", "bloqueados", "sem_limite", "em_dia"}
 # "faixa" entrou na versão da banca (critério 36, porta 1).
 PESSOA_KEYS = {"nome", "email", "voce", "gasto", "limite", "percentual", "faixa", "texto"}
 

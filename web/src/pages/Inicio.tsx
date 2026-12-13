@@ -71,7 +71,7 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
         <Row gutter={[16, 16]}>
           {gestor && (
             <Col xs={24} lg={12}>
-              <Bloco title={setor ? `Reserva do ${setor.nome}` : "Reserva do setor"} icon={<WalletOutlined />} focal ready={load.kind === "ready"} id="inicio-reserva">
+              <Bloco title={setor ? `Reserva ${setor.nome_do}` : "Reserva do setor"} icon={<WalletOutlined />} focal ready={load.kind === "ready"} id="inicio-reserva">
                 {load.kind === "loading" || !setor ? (
                   <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 1, width: ["70%"] }} />
                 ) : (

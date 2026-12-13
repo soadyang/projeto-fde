@@ -527,6 +527,8 @@ export type PessoaInicio = {
 
 export type SetorInicio = {
   nome: string;
+  /** "de Operações", "do Jurídico": a preposição com o nome, pela regra do `switch`. */
+  nome_do: string;
   slug: string;
   teto: number | null;
   distribuido: number;
@@ -615,6 +617,9 @@ export type PessoaCadastro = {
   perfil: Perfil;
   setor: string | null;
   setor_slug: string | null;
+  /** A preposição com o nome do setor, pela regra do `switch` ("de Operações", "do Jurídico"); nula sem setor. */
+  setor_do: string | null;
+  setor_no: string | null;
   limite: number | null;
   desativada: boolean;
   desativada_em: string | null;

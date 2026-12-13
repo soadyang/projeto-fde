@@ -24,7 +24,7 @@ MARCOS = "marcos@empresa.ficticia"
 SETORES = {"financeiro", "juridico", "rh"}
 NO_SESSION = "Entre com seu e-mail e senha."
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
-FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "limite", "desativada", "desativada_em", "voce", "cargo", "primeiro_acesso_pendente", "avatar"}
+FORMATO = {"email", "nome", "perfil", "setor", "setor_slug", "setor_do", "setor_no", "limite", "desativada", "desativada_em", "voce", "cargo", "primeiro_acesso_pendente", "avatar"}
 
 
 class Gateway:
@@ -158,6 +158,8 @@ def test_cria_com_nome_e_email_normalizados(client, db):
         "perfil": "colaborador",
         "setor": "Financeiro",
         "setor_slug": "financeiro",
+        "setor_do": "do Financeiro",
+        "setor_no": "no Financeiro",
         "limite": None,
         "desativada": False,
         "desativada_em": None,

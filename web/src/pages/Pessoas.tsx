@@ -165,7 +165,7 @@ const SELF = "Você não pode desativar a própria conta.";
 
 function frase(row: PessoaCadastro): string {
   if (row.perfil === "admin") return `${row.nome} não entra mais no chat. Não há como reativar.`;
-  return `${row.nome} não entra mais no chat, e o limite volta para a reserva do ${row.setor}. Os turnos continuam no registro e no custo do mês. Não há como reativar.`;
+  return `${row.nome} não entra mais no chat, e o limite volta para a reserva ${row.setor_do}. Os turnos continuam no registro e no custo do mês. Não há como reativar.`;
 }
 
 /**
@@ -649,7 +649,7 @@ function RemoverImagem({ pessoa, onRemovida }: { pessoa: PessoaCadastro; onRemov
 
 function criada(pessoa: PessoaCadastro): ReactNode {
   if (pessoa.perfil === "admin") return `${pessoa.nome} entrou no cadastro como administrador.`;
-  return `Cadastro de ${pessoa.nome} criado sem limite definido. O gestor do ${pessoa.setor} define o limite.`;
+  return `Cadastro de ${pessoa.nome} criado sem limite definido. O gestor ${pessoa.setor_do} define o limite.`;
 }
 
 /** A mensagem de "Salvar" (critério 11): com mudança de setor, o que voltou à reserva do setor antigo. */
@@ -658,15 +658,15 @@ function salva(pessoa: Salva, antes: PessoaCadastro): string {
   if (pessoa.limite_devolvido === undefined) return "Pessoa atualizada.";
   const perfil = pessoa.perfil !== antes.perfil ? ` agora tem o perfil de ${PERFIL_LABEL[pessoa.perfil].toLowerCase()}` : "";
   if (pessoa.setor_slug === antes.setor_slug) return `${pessoa.nome}${perfil}.`;
-  const chegou = pessoa.setor ? `${pessoa.nome}${perfil ? `${perfil} e` : " agora"} está no ${pessoa.setor}, sem limite definido.` : `${pessoa.nome}${perfil}, sem setor.`;
+  const chegou = pessoa.setor ? `${pessoa.nome}${perfil ? `${perfil} e` : " agora"} está ${pessoa.setor_no}, sem limite definido.` : `${pessoa.nome}${perfil}, sem setor.`;
   if (!antes.setor) return chegou;
   // O bônus dos meses seguintes que voltou, com o número da prévia (pendências antes da tag, critério 13; AD-084).
   const futuro = pessoa.bonus_futuro_devolvido ?? 0;
   if (pessoa.limite_devolvido > 0) {
-    const tambem = futuro > 0 ? ` O bônus de ${fmt(futuro)} tokens de meses seguintes também voltou para a reserva do ${antes.setor}.` : "";
-    return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.${tambem}`;
+    const tambem = futuro > 0 ? ` O bônus de ${fmt(futuro)} tokens de meses seguintes também voltou para a reserva ${antes.setor_do}.` : "";
+    return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva ${antes.setor_do}.${tambem}`;
   }
-  return `${chegou} Não havia limite, então a reserva do ${antes.setor} não mudou.`;
+  return `${chegou} Não havia limite, então a reserva ${antes.setor_do} não mudou.`;
 }
 
 /** O setor sem gestor ativo (critério 33): o nome de cada um e o próximo passo, no topo da tela. */
@@ -688,8 +688,8 @@ function SemGestor({ setores }: { setores: Cadastro["setores_sem_gestor"] }) {
 
 function desativada(pessoa: PessoaCadastro & { limite_devolvido: number }): string {
   if (pessoa.perfil === "admin") return `${pessoa.nome} não entra mais.`;
-  if (pessoa.limite_devolvido > 0) return `${pessoa.nome} não entra mais. ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${pessoa.setor}.`;
-  return `${pessoa.nome} não entra mais. Não havia limite, então a reserva do ${pessoa.setor} não mudou.`;
+  if (pessoa.limite_devolvido > 0) return `${pessoa.nome} não entra mais. ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva ${pessoa.setor_do}.`;
+  return `${pessoa.nome} não entra mais. Não havia limite, então a reserva ${pessoa.setor_do} não mudou.`;
 }
 
 // ---------------------------------------------------------------- página

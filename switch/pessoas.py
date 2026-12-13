@@ -2,6 +2,7 @@
 
 from switch.avatar import avatar
 from switch.imagem import url
+from switch.mudanca import _do, _no
 
 ONLY_ADMIN = "Só o administrador cadastra pessoas."
 DUPLICATE = "Já existe uma pessoa com este e-mail."
@@ -123,6 +124,9 @@ def present_pessoa(row: dict, viewer_email: str) -> dict:
         "perfil": row["role"],
         "setor": row.get("sector_name"),
         "setor_slug": row.get("sector_slug"),
+        # A preposição com o nome, pela regra da prévia ("de Operações", "do Jurídico"): o front só a põe na frase.
+        "setor_do": _do(row["sector_name"]) if row.get("sector_name") else None,
+        "setor_no": _no(row["sector_name"]) if row.get("sector_name") else None,
         "limite": row.get("monthly_limit_tokens"),
         "desativada": row.get("deactivated_at") is not None,
         "desativada_em": row.get("deactivated_at"),

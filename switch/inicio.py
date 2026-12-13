@@ -1,5 +1,6 @@
 """A tela inicial: em que tela cada perfil abre e o que "Início" mostra (plano `tela-inicial`)."""
 
+from switch.mudanca import _do
 from switch.usage import ROUTES, _mil
 
 HOME = {"admin": "indicadores", "gestor": "inicio", "colaborador": "inicio"}
@@ -71,6 +72,7 @@ def _setor(sector: dict, viewer_email: str) -> dict:
     sem_limite.sort(key=lambda p: p["nome"].casefold())
     return {
         "nome": sector["name"],
+        "nome_do": _do(sector["name"]),
         "slug": sector["slug"],
         "teto": sector["effective_cap_tokens"],
         "distribuido": sector["distributed_tokens"],
