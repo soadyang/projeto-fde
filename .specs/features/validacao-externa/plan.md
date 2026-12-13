@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-13 - user: "aprovado, pode commitar, vamos executar em nova sessao com outro modelo. como esta nas nossas regras"
 **Settled mid-build:** none
-**Review:**
-**Fix pass:**
+**Review:** sent at 6e20080
+**Fix pass:** done - P2: `tests/test_atalho_rebaixado.py` passa a ter um turno de verdade na conversa vista, confere que o texto da pergunta não vaza depois do rebaixamento e cobre `/api/equipe` no caso do gestor (os três casos de rebaixamento falham sem o conserto da S1); P3 fica (o filtro do setor segue guardado pelo caso do mês passado); P1 (a frase "igual à licença" com dois valores em real diferentes) e P4 (a mensagem de sucesso da mudança de setor sem o bônus futuro) são decisões de produto e ficam com o autor; P5 é esta linha e o item 106 do STATE. Suíte: 1072 passando.
 
 Pedido em `request.md`. Relatório fora do git: `C:\Users\Yang Oliveira\WorkSpace\_validacao-externa\relatorio.md`, sobre o commit `e40c976`. O `main` está em `2704f10`, que só acrescenta itens ao STATE.
 

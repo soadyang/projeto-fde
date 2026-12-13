@@ -15,9 +15,12 @@ ANA = "ana@empresa.ficticia"
 OUTRA_ADMIN = "outra.admin@empresa.ficticia"
 
 
+PERGUNTA = "Qual o prazo sintético do fechamento?"
+
+
 class Gateway:
-    def complete(self, model_id, messages):  # pragma: no cover - nada aqui chama modelo
-        raise AssertionError("o atalho não chama modelo")
+    def complete(self, model_id, messages):
+        return "resposta sintética", 4, 6
 
 
 @pytest.fixture
@@ -39,6 +42,10 @@ def _admin_vendo_a_ana(app):
     como(outra, OUTRA_ADMIN)
     _ok(outra.post("/api/trocar", json={"email": ANA}))
     conversa = _ok(outra.post("/api/conversas"), 201)["id"]
+    # Um turno de verdade: a conversa entra na lista e tem texto que não pode vazar.
+    turno = outra.post(f"/api/conversas/{conversa}/turnos", json={"mensagem": PERGUNTA})
+    assert turno.status_code == 200, turno.text
+    assert conversa in [c["id"] for c in _ok(outra.get("/api/conversas"))["conversas"]]
     return admin, outra, conversa
 
 
@@ -73,7 +80,7 @@ def test_a_demoted_origin_no_longer_reads_the_conversation_of_who_it_was_seeing(
 
     response = outra.get(f"/api/conversas/{conversa}")
     assert response.status_code == 403
-    assert "pergunta" not in response.text
+    assert PERGUNTA not in response.text
     assert _ok(outra.get("/api/conversas"))["conversas"] == []
 
 
@@ -87,3 +94,7 @@ def test_demoted_to_manager_of_the_seen_persons_sector_lists_only_its_own_conver
     ids = [c["id"] for c in _ok(outra.get("/api/conversas"))["conversas"]]
     assert conversa not in ids
     assert outra.get(f"/api/conversas/{conversa}").status_code == 403
+    # A conversa da Ana só chega a ela pela regra do gestor, em "Equipe".
+    equipe = outra.get("/api/equipe")
+    assert equipe.status_code == 200, equipe.text
+    assert PERGUNTA in equipe.text
