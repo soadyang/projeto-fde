@@ -234,6 +234,11 @@ class Store:
             origin = self._person(row["origin_user_id"])
             if origin is None or origin["deactivated_at"] is not None:
                 return None
+            # Quem entrou deixou de ser administrador: a sessão volta a ser dele, com o perfil novo (AD-078).
+            if origin["role"] != "admin":
+                origin["origin_user_id"] = None
+                origin["origin"] = None
+                return origin
             person["origin"] = origin
         return person
 
