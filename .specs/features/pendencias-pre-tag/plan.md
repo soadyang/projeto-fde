@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-13 - user: "aprovado, pode commitar e dar push"
 **Settled mid-build:** none
-**Review:**
+**Review:** sent at c3c07e2
 **Fix pass:**
 
 Pedido em `request.md` (o primeiro pedido, as respostas do autor e o pedido deste plano). Achados de origem: P1 e P4 de `.specs/features/validacao-externa/review.md`. O `main` está em `f147372`.
