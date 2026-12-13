@@ -16,5 +16,5 @@ O O1 é a observação da revisão de `artigo-operacoes` (`.specs/features/artig
 - A regra que decide o resultado já mora na API, onde o `pytest` alcança: `Store.deactivate_person` devolve 0 quando `monthly_limit_tokens` é nulo, mesmo com bônus no mês, e a reserva não muda (`test_pessoa_sem_limite_nao_muda_a_reserva`). A confirmação lê o mesmo campo (`limite`, que é `monthly_limit_tokens`) e só escolhe a frase, como o aviso depois de desativar já faz com `limite_devolvido`. Um teste novo prende o caso forte: sem limite e com bônus no mês, desativar devolve 0 e a reserva não muda.
 - Sem `plan.md`: um arquivo de tela e um de teste, sem porta sem volta (nenhum campo novo, nenhuma resposta muda). O revisor roda com este arquivo como spec.
 
-**Review:** <quando a revisão for enviada>
+**Review:** sent at 77e96e9
 **Fix pass:** <quando o passe de correção for feito>
