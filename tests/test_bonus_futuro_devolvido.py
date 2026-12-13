@@ -103,17 +103,18 @@ def test_without_a_sector_or_role_change_neither_key_comes(client):
     assert "bonus_futuro_devolvido" not in pessoa
 
 
-# ---------------------------------------------------------------- critério 11
+# ---------------------------------------------------------------- critério 11, mudado pela AD-084
 
 
-def test_without_a_limit_the_later_bonus_still_returns(client):
+def test_without_a_limit_no_later_bonus_returns(client):
+    # Sem limite, o bônus não ocupa a reserva: nada volta (rodada `previa-sem-limite`, A1).
     _bruno_com_limite(client)
     _bonus(client, BRUNO, 400, SEGUINTE)
     _ok(_limit(client, BRUNO, None, HELENA))
     previa = _futuro_da_previa(_previa(client, BRUNO, "juridico"))
     pessoa = _put(client, BRUNO, {"setor": "juridico"})
     assert pessoa["limite_devolvido"] == 0
-    assert pessoa["bonus_futuro_devolvido"] == 400 == previa
+    assert pessoa["bonus_futuro_devolvido"] == 0 == previa
 
 
 # ---------------------------------------------------------------- critério 12
@@ -162,6 +163,6 @@ def _decide(pedido, pessoa=None, bonus_futuro=700):
 def test_decidir_returns_the_later_bonus_only_when_the_sector_changes():
     assert _decide({"setor": "juridico"}).devolve_futuro == 700
     assert _decide({"setor": "juridico"}).devolve == 1_100
-    assert _decide({"setor": "juridico"}, _pessoa(monthly_limit_tokens=None)).devolve_futuro == 700
+    assert _decide({"setor": "juridico"}, _pessoa(monthly_limit_tokens=None)).devolve_futuro == 0
     assert _decide({"perfil": "gestor"}).devolve_futuro == 0
     assert _decide({"setor": "financeiro"}).devolve_futuro == 0

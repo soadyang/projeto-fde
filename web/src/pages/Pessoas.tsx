@@ -660,13 +660,12 @@ function salva(pessoa: Salva, antes: PessoaCadastro): string {
   if (pessoa.setor_slug === antes.setor_slug) return `${pessoa.nome}${perfil}.`;
   const chegou = pessoa.setor ? `${pessoa.nome}${perfil ? `${perfil} e` : " agora"} está no ${pessoa.setor}, sem limite definido.` : `${pessoa.nome}${perfil}, sem setor.`;
   if (!antes.setor) return chegou;
-  // O bônus dos meses seguintes que voltou, com o número da prévia (pendências antes da tag, critérios 13 e 14).
+  // O bônus dos meses seguintes que voltou, com o número da prévia (pendências antes da tag, critério 13; AD-084).
   const futuro = pessoa.bonus_futuro_devolvido ?? 0;
   if (pessoa.limite_devolvido > 0) {
     const tambem = futuro > 0 ? ` O bônus de ${fmt(futuro)} tokens de meses seguintes também voltou para a reserva do ${antes.setor}.` : "";
     return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.${tambem}`;
   }
-  if (futuro > 0) return `${chegou} Não havia limite. O bônus de ${fmt(futuro)} tokens de meses seguintes voltou para a reserva do ${antes.setor}.`;
   return `${chegou} Não havia limite, então a reserva do ${antes.setor} não mudou.`;
 }
 

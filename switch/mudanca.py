@@ -132,7 +132,9 @@ def decidir(
         mudou=True,
         zera_limite=muda_setor,
         devolve=devolve,
-        devolve_futuro=int(bonus_futuro) if muda_setor and pessoa.get("sector_name") is not None else 0,
+        devolve_futuro=(
+            int(bonus_futuro) if muda_setor and pessoa.get("sector_name") is not None and limite is not None else 0
+        ),
     )
     # O destino fica sem gestor quando não tem um ativo ou quando é a própria pessoa que deixa de ser (revisão, P4).
     gestor_destino = gestor_de.get(sector_id) if sector_id is not None else None
@@ -168,9 +170,7 @@ def _frases(
 
     if origem is not None and muda_setor:
         if limite is None:
-            # Com bônus futuro, "nada volta" contradiria a frase do bônus logo abaixo (O1 da `pendencias-pre-tag`).
-            volta = "o limite não volta" if bonus_futuro > 0 else "nada volta"
-            frases.append(f"{nome} não tinha limite definido {_no(origem)}: {volta} para a reserva.")
+            frases.append(f"{nome} não tinha limite definido {_no(origem)}: nada volta para a reserva.")
         elif bonus > 0:
             frases.append(
                 f"O limite de {_mil(limite)} tokens e o bônus de {_mil(bonus)} tokens deste mês "
@@ -178,7 +178,8 @@ def _frases(
             )
         else:
             frases.append(f"O limite de {_mil(limite)} tokens volta para a reserva {_do(origem)}.")
-        if bonus_futuro > 0:
+        # Sem limite, o bônus não ocupa a reserva (`month_distributed`): nada dele volta (AD-084).
+        if bonus_futuro > 0 and limite is not None:
             frases.append(
                 f"O bônus de {_mil(bonus_futuro)} tokens de meses seguintes também volta para a reserva {_do(origem)}."
             )
