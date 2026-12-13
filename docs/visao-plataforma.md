@@ -29,6 +29,9 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 1.4 | Provedor com chave pessoal do usuário | [visto] | Não entra | Fura o limite, o orçamento e a auditoria |
 | 1.5 | Proteção de dado além do CPF/CNPJ: outros dados pessoais, saúde, segredo de contrato | [nosso] | Cada tipo detectado leva a uma rota protegida, com regra fixa e teste | Cada tipo novo muda a frase de segurança, que é aprovada à parte |
 | 1.6 | Catálogo de modelos com descrição, tamanho de contexto, raciocínio, preço de entrada e saída, selo "novo" e "recomendado" | [visto] | Evolução da tela de modelos, que já mostra modelo, rota e preço | Preço vem da configuração, nunca escrito à mão na tela |
+| 1.7 | Cadastro de provedor por tipo (quatro fornecedores, um deles em nuvem corporativa), com nome e chave guardada criptografada | [visto] | Tela do administrador, ligada ao LiteLLM | Ver 1.4 e a seção de segurança |
+| 1.8 | Perfil da pessoa: nome editável, e-mail fixo, função, situação da conta, troca de senha, datas de criação e de atualização | [visto] | O perfil daqui mostraria também o setor, o limite do mês e o uso | A pessoa não muda a própria função nem o setor |
+| 1.9 | Chave de API pessoal no perfil, com mostrar, copiar e regenerar (a antiga deixa de valer na hora) | [visto] | Chave de cada pessoa para usar a API do switch (1.1) com o próprio limite | Ver a seção de segurança: lá a chave inteira chega ao navegador mesmo escondida |
 
 ## Camada 2: assistentes por setor
 
@@ -45,6 +48,10 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 2.9 | Atalhos na tela inicial do assistente: criar, listar recursos, custos, diagnosticar falhas | [visto] | A tela inicial de cada perfil ganha atalhos para o que ele mais faz | Atalho por perfil, não um menu igual para todos |
 | 2.10 | Ativar e desativar assistente sem apagar | [visto] | Filtro de ativos e inativos nas listas | Desativar não apaga o registro de uso |
 | 2.11 | Avaliação de qualidade por assistente: conjunto de perguntas de teste e nota da pessoa na resposta | [nosso] | Mesmo método do conjunto de medição da V1 | Dado de teste sintético ou anonimizado |
+| 2.12 | Modelos prontos de instruções por papel (assistente geral, atendimento, analista de dados, desenvolvedor) | [visto] | Modelos por setor da empresa: jurídico, RH, financeiro | O modelo pronto é revisado pelo setor dono |
+| 2.13 | Orquestrador com até dez assistentes ligados, ativo ou inativo | [visto] | Limite de assistentes por roteador, para a escolha não ficar confusa | Número a medir, não copiar |
+| 2.14 | Exemplos de instruções de roteamento por cenário, em forma de regras por palavra-chave ("se falar de pagamento, vai para o financeiro") | [visto] | É o mesmo jeito da regra fixa do switch, escrito em texto para o modelo ler | Regra por palavra-chave que muda resultado deveria morar no código, com teste, não no texto do modelo |
+| 2.15 | Cada assistente escolhe quais ferramentas e quais servidores MCP pode usar | [visto] | Permissão de ferramenta por assistente | Assistente do RH não usa ferramenta do financeiro |
 
 ## Camada 3: conexões com a empresa
 
@@ -61,6 +68,14 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 3.9 | Base de conhecimento com documentos, PDF e URL | [visto] | Busca nos documentos, filtrada pela permissão de quem pergunta | Hoje o projeto é "sem RAG": muda por decisão |
 | 3.10 | Conteúdo da base injetado inteiro no contexto a cada execução | [visto] | Não entra assim | Gasta tokens a cada turno, o contrário do switch. Buscar só o trecho |
 | 3.11 | Saída estruturada em JSON | [visto] | Chat preenche formulário, relatório ou chamado | Validar o JSON antes de gravar em outro sistema |
+| 3.12 | Guia da ferramenta em quatro passos: a pessoa pergunta, o modelo decide chamar, o código roda, o modelo usa o resultado | [visto] | Texto do "Como funciona" quando houver ferramentas | — |
+| 3.13 | Parâmetros da ferramenta com atalhos prontos e "detectar do código"; exemplo completo de um parâmetro (nome, tipo, descrição, obrigatório, valor padrão) | [visto] | Formulário de ferramenta do administrador | — |
+| 3.14 | Editor de código com atalhos de teclado e tela cheia, e uma lista fechada de módulos permitidos | [visto] | A lista fechada é um controle de segurança que vale copiar, se 3.6 um dia entrar | Lista fechada não substitui o ambiente isolado |
+| 3.15 | Exemplos prontos de ferramenta: buscar dados, enviar dados, usar segredo, calcular, buscar na web | [visto] | Catálogo inicial de skills corporativas | — |
+| 3.16 | Ferramentas que geram arquivo: planilha, PDF, documento de texto, imagem | [visto] | Skill corporativa "gerar o relatório no modelo da empresa", que já é exemplo da vitrine de Skills | O arquivo gerado conta no registro |
+| 3.17 | Ajudante que escreve o pedido para outro modelo gerar o código da ferramenta | [visto] | Ajuda ao administrador | O código gerado passa pela mesma revisão de qualquer código |
+| 3.18 | Segredos da ferramenta escolhidos numa lista, com "detectar do código" | [visto] | Ligação entre ferramenta e cofre (3.7) | — |
+| 3.19 | Base de conhecimento criada só com nome e descrição; o conteúdo entra depois | [visto] | Criação em duas etapas | — |
 
 ## Camada 4: canais
 
@@ -69,6 +84,7 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 4.1 | Chat público, sem login | [visto] | Não entra assim. Vira chat embutido na intranet ou na ferramenta de mensagens, com login único (SSO) | Sem pessoa identificada não há limite, registro nem responsável |
 | 4.2 | Multimídia: áudio e imagem, com aba própria nos logs | [visto] | Rota e custo próprios para cada tipo | Imagem pode trazer dado pessoal; a regra fixa precisa olhar o anexo |
 | 4.3 | Login único (SSO) funcionando | [nosso] | Hoje é só o botão da vitrine da entrada | Integração feita pela TI |
+| 4.4 | Mídia convertida em texto antes de chegar ao assistente: áudio transcrito, imagem descrita, cada um com modelo e preço próprios; formatos aceitos e limite de tamanho; imagem reduzida antes de enviar | [visto] | Transcrição e descrição feitas na máquina, para a regra do CPF/CNPJ olhar o texto que saiu da mídia | Lá a conversão só aceita um fornecedor de fora: o áudio sai da empresa antes de qualquer regra |
 
 ## Camada 5: gestão
 
@@ -84,6 +100,23 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 5.8 | Cobrança do custo por setor (chargeback) e alerta antes de estourar | [nosso] | Relatório mensal por setor | Custo da máquina incluído quando houver máquina da empresa |
 | 5.9 | Compartilhamento com níveis: leitura (ver e usar), edição, dono (inclui apagar); "compartilhei" e "compartilhados comigo" | [visto] | Permissão por papel sobre assistente e conexão | Dono é quem responde pelo recurso |
 | 5.10 | Retenção e auditoria do registro para a área de privacidade | [nosso] | Prazo de guarda e exportação do registro | Definido com o jurídico e a TI |
+| 5.11 | Tabela de execuções: assistente, situação, tokens, custo, duração, data | [visto] | O registro daqui já tem rota, tokens e custo; somar duração e situação | Sem texto da conversa |
+| 5.12 | Tabela de chamadas de ferramenta: ferramenta, assistente, situação, duração | [visto] | Registro das ferramentas, quando existirem | Sem os parâmetros enviados, que podem ter dado pessoal |
+| 5.13 | Sessões: identificador, assistente, número de mensagens, origem (chat, API, público), última atualização | [visto] | A origem do turno (chat, API, intranet) passa a ser uma coluna do registro | — |
+| 5.14 | Logs do roteador com o **custo do roteamento separado** do custo da resposta, e a **razão** de cada escolha | [visto] | O switch já grava o motivo. Mostrar que o roteamento por regra custa zero é um argumento forte a favor dele | — |
+| 5.15 | Logs de mídia: conversões de áudio e imagem, modelo, duração, custo | [visto] | Junto com 4.4 | — |
+
+## Lições de segurança da leitura
+
+Duas coisas aconteceram durante a leitura, só olhando, e viram regra para quando estas telas forem construídas aqui:
+
+- **Segredo escondido na tela, mas inteiro no navegador.** No perfil, a chave de API aparece mascarada, mas o valor completo vem no código da página, com um botão "mostrar". Aqui, a chave só é mostrada inteira uma vez, na criação. Depois, o servidor manda só o final dela, e quem perdeu a chave gera outra.
+- **O navegador preenche login salvo em campo de segredo.** Na janela de segredos, o navegador encheu os campos "chave" e "valor" com o e-mail e a senha guardados. Se a pessoa clicasse em "adicionar", a senha dela viraria um segredo da ferramenta. Aqui, todo campo de segredo desliga o preenchimento automático e não usa o tipo de campo de senha de login.
+- **Link que leva a erro.** O atalho "documentação da API" leva a uma página inexistente. Na vitrine daqui, o que é "Em breve" não é link.
+
+## O que não foi visto
+
+Ficou de fora, de propósito ou por limite: a tela de chaves de API, que poderia expor segredo, assim como o perfil expôs; a conversa com o assistente da tela inicial, porque mandar mensagem gera uso na conta; a janela de compartilhar conta; e o guia rápido do formulário de MCP. Nada foi preenchido, criado ou salvo.
 
 ## Padrões de tela que valem já
 
