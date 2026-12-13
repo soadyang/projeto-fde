@@ -232,8 +232,8 @@ export const api = {
   enviarImagem: (arquivo: Blob) => call<{ pessoa: Pessoa }>("PUT", "/api/perfil/imagem", arquivo),
   removerImagem: () => call<{ pessoa: Pessoa }>("DELETE", "/api/perfil/imagem"),
   removerImagemDe: (email: string) => call<PessoaCadastro>("DELETE", `/api/pessoas/${encodeURIComponent(email)}/imagem`),
-  /** `limite_devolvido` vem quando o setor ou o perfil mudou (R3c, porta 8). */
-  editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro & { limite_devolvido?: number }>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
+  /** `limite_devolvido` e `bonus_futuro_devolvido` vêm quando o setor ou o perfil mudou (R3c, porta 8; AD-083). */
+  editarPessoa: (email: string, campos: EdicaoPessoa) => call<PessoaCadastro & { limite_devolvido?: number; bonus_futuro_devolvido?: number }>("PUT", `/api/pessoas/${encodeURIComponent(email)}`, campos),
   /** Não grava nada (R3c, porta 2). */
   previaMudanca: (email: string, pedido: { perfil?: Perfil; setor?: string }) => {
     const query = new URLSearchParams();

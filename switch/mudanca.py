@@ -39,6 +39,8 @@ class Decisao:
     # A porta 3: limite a nulo e o bônus do mês apagado.
     zera_limite: bool = False
     devolve: int = 0
+    # O bônus dos meses seguintes que volta com a mudança de setor, o mesmo número da prévia.
+    devolve_futuro: int = 0
 
     def previa(self) -> dict:
         return {"permitida": self.permitida, "recusa": self.recusa, "consequencias": list(self.consequencias)}
@@ -130,6 +132,7 @@ def decidir(
         mudou=True,
         zera_limite=muda_setor,
         devolve=devolve,
+        devolve_futuro=int(bonus_futuro) if muda_setor and pessoa.get("sector_name") is not None else 0,
     )
     # O destino fica sem gestor quando não tem um ativo ou quando é a própria pessoa que deixa de ser (revisão, P4).
     gestor_destino = gestor_de.get(sector_id) if sector_id is not None else None

@@ -646,6 +646,7 @@ def create_app(
         shown = present_pessoa(person, viewer["email"])
         if decisao is not None and decisao.mudou:
             shown["limite_devolvido"] = decisao.devolve
+            shown["bonus_futuro_devolvido"] = decisao.devolve_futuro
         return shown
 
     @app.get("/api/pessoas/{email}/mudanca")

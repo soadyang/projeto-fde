@@ -396,7 +396,7 @@ const CAMPOS_EDICAO = ["nome", "cargo", "perfil", "setor"] as const;
 const DESATIVADA_NAO_MUDA = "Pessoa desativada não muda de setor nem de perfil.";
 
 type Previa = { kind: "idle" } | { kind: "loading" } | { kind: "ready"; data: PreviaMudanca } | { kind: "error"; message: string };
-export type Salva = PessoaCadastro & { limite_devolvido?: number };
+export type Salva = PessoaCadastro & { limite_devolvido?: number; bonus_futuro_devolvido?: number };
 
 /** As consequências que o `switch` escreveu para a mudança escolhida, acima de "Salvar" (critério 10). */
 function Consequencias({ previa, onRetry }: { previa: Previa; onRetry: () => void }) {
@@ -660,7 +660,13 @@ function salva(pessoa: Salva, antes: PessoaCadastro): string {
   if (pessoa.setor_slug === antes.setor_slug) return `${pessoa.nome}${perfil}.`;
   const chegou = pessoa.setor ? `${pessoa.nome}${perfil ? `${perfil} e` : " agora"} está no ${pessoa.setor}, sem limite definido.` : `${pessoa.nome}${perfil}, sem setor.`;
   if (!antes.setor) return chegou;
-  if (pessoa.limite_devolvido > 0) return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.`;
+  // O bônus dos meses seguintes que voltou, com o número da prévia (pendências antes da tag, critérios 13 e 14).
+  const futuro = pessoa.bonus_futuro_devolvido ?? 0;
+  if (pessoa.limite_devolvido > 0) {
+    const tambem = futuro > 0 ? ` O bônus de ${fmt(futuro)} tokens de meses seguintes também voltou para a reserva do ${antes.setor}.` : "";
+    return `${chegou} ${fmt(pessoa.limite_devolvido)} tokens voltaram para a reserva do ${antes.setor}.${tambem}`;
+  }
+  if (futuro > 0) return `${chegou} Não havia limite. O bônus de ${fmt(futuro)} tokens de meses seguintes voltou para a reserva do ${antes.setor}.`;
   return `${chegou} Não havia limite, então a reserva do ${antes.setor} não mudou.`;
 }
 
