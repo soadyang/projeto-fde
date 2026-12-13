@@ -3,7 +3,7 @@
 **Approved**: 2026-12-13 - user: "aprovado, pode seguir com o build"
 **Settled mid-build:** três testes existentes a mais conferem o formato exato (pelas constantes `FORMATO` e `SETOR_KEYS`); autor: "Acrescentar as chaves (Recommended)" (critério 10)
 **Review:** sent at 2fcde96
-**Fix pass:** <quando o passe de correção for feito>
+**Fix pass:** done - no changes needed. A revisão deu pronto, sem achado que peça correção. O1 (o popconfirm de desativar diz "o limite volta para a reserva" também para quem não tem limite, `frase()` em `web/src/pages/Pessoas.tsx`, anterior a esta rodada) e O2 (`_sem_artigo` só reconhece nome terminado em "ões") são decisão de produto: ficam para o autor, registrados no item 115 do STATE
 
 Pedido em `request.md`, como veio. O `main` está em `abad2f2`.
 
