@@ -14,7 +14,7 @@ O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas 
 | `litellm` | Gateway dos três modelos | 4000 |
 | `ollama` | O `qwen2.5:7b` da rota de número, na GPU da máquina | 11434 |
 | `ollama-pull` | Baixa e carrega o modelo local na primeira subida e sai | nenhuma |
-| `switch-exemplo` | A mesma imagem do `switch` com `SWITCH_EXEMPLO=1`, sobre o banco de exemplo em `data-exemplo/`. Não monta `./data`, não recebe a chave do gateway e recusa toda gravação | 8001 |
+| `switch-exemplo` | A mesma imagem do `switch` com `SWITCH_EXEMPLO=1`, sobre o banco de exemplo no volume `exemplo` do Docker. Não monta `./data`, não recebe a chave do gateway e recusa toda gravação | 8001 |
 
 O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sessões, conversas e turnos, tetos, limites, bônus e o registro de eventos. A imagem que uma pessoa envia para o avatar fica fora do banco, em `data/avatares/`, também fora do git. O registro não tem coluna de texto. As trocas de pessoa pelo atalho ficam numa tabela à parte, também sem texto. O banco de exemplo leva uma marca própria: o switch medido recusa subir sobre ele, e o de exemplo recusa subir sobre um banco que não a tem.
 

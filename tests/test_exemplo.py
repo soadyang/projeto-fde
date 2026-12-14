@@ -409,10 +409,31 @@ def test_compose_has_the_example_service_without_data_and_without_the_gateway_ke
     assert '"8001:8000"' in bloco
     assert 'SWITCH_EXEMPLO: "1"' in bloco
     assert "SWITCH_DB_PATH: /app/exemplo/exemplo.db" in bloco
-    assert "./data-exemplo:/app/exemplo" in bloco
+    # O banco do exemplo fica num volume do Docker (AD-109): numa pasta do Windows montada, o SQLite
+    # deixava os gestos do 8001 acima de 2 s (STATE, itens 142 e 143).
+    assert "      - exemplo:/app/exemplo" in bloco
     assert "./data:" not in bloco and "./data/" not in bloco
     assert "LITELLM_API_KEY" not in bloco
     assert "GEMINI" not in bloco
+
+
+def test_the_example_bank_lives_in_a_docker_volume_not_in_a_host_folder():
+    bloco = _servico("switch-exemplo")
+    montagens = [linha.strip()[2:] for linha in bloco if linha.strip().startswith("- ") and ":/app/" in linha]
+    assert montagens == ["exemplo:/app/exemplo"], montagens
+    linhas = (ROOT / "docker-compose.yml").read_text(encoding="utf-8").splitlines()
+    volumes = linhas[linhas.index("volumes:") + 1 :]
+    assert "  exemplo:" in volumes
+
+
+def test_the_readme_and_the_system_doc_say_where_the_example_bank_lives():
+    for arquivo in ("README.md", "docs/03-sistema.md"):
+        texto = (ROOT / arquivo).read_text(encoding="utf-8")
+        assert "data-exemplo" not in texto, arquivo
+        assert "volume" in texto and "`exemplo`" in texto, arquivo
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "docker compose down -v" not in readme
+    assert "docker compose rm -sf switch-exemplo" in readme
 
 
 def test_the_example_folder_is_ignored_by_git():

@@ -1,7 +1,7 @@
 # Pontos abertos de 14/12: Registros paginado, conversas com tema e a conferência no navegador
 
 **Approved**: 2026-12-14 - user: "plano aprovado, me forneça o prompt para nova sessao"
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-14, depois da S4, autor: "(b). Deixe a reconstrução das imagens e os critérios 37 a 43 para quando as duas rodadas estiverem no main." E depois dos tempos do 8001 (STATE 142 e 143): "pode fazer nesta rodada a mudança do 8001 para volume do Docker, com o teste junto. Atualize também o README onde ele diz que o exemplo fica na pasta data-exemplo/, porque a S5 da pendencias-aulao segue só o README num clone limpo. Como a mudança vem depois da revisão desta rodada, passe ela por um revisor novo, só sobre essa mudança, antes de avançar o main." (AD-109)
 **Review:** sent at 67b273b
 **Fix pass:** done - review.md achados 1 e 2 anotados em Differences; 3 e 4 levados ao autor; 5 e 6 sem mudança (pasta captures nunca existiu; .mcp.json e evaluations fora da rodada)
 
