@@ -47,11 +47,11 @@ Numa empresa real, a janela seria o piloto de um setor, com leitura mensal do us
 
 ## 6. Meta de adoção
 
-No elenco da demonstração, a meta é 6 das 7 pessoas que têm chat com ao menos um turno no mês, e o medido em 09/12/2026 foi 6 de 7. Na empresa, o cenário base é 60% dos 200 colaboradores, 120 pessoas trocando a licença pelo chat. Com menos de 73 pessoas (36,5%), a troca não se paga em 12 meses.
+No elenco da demonstração, a meta é 6 das 7 pessoas que têm chat com ao menos um turno no mês, e o medido em 09/12/2026 foi 6 de 7. Na empresa, o cenário base é 60% dos 200 colaboradores, 120 pessoas trocando a licença pelo chat. Com menos de 73 pessoas (36,5%), a troca não se paga em 12 meses. Com o servidor do resultado, são 105 pessoas (52,5%): a T4 reservada da meta de ROI, abaixo.
 
 ## 7. Meta de ROI
 
-ROI de 50,5% em 12 meses no cenário base, com payback no 6º mês; −15,6% com 30% de adoção e 87,2% com 80%. Com um servidor com GPU para a rota de número, uma T4 reservada por 1 ano no Brasil a R$ 2.183,76 (US$ 385,17) por mês, hipótese, o cenário base cai para ROI de 12,7% e payback no 9º mês. O teto da máquina, a faixa de mercado e a medição de capacidade estão no relatório de impacto e em `docs/pesquisa-custo-maquina.md`. A conta: realizado = pessoas que adotam × licença × (1 − baseline) × captura; operar = pessoas que adotam × turnos × custo por turno + sustentação; ROI = (realizado − implantação − operar) ÷ (implantação + operar).
+ROI de 50,5% em 12 meses no cenário base, com payback no 6º mês; −15,6% com 30% de adoção e 87,2% com 80%. Com um servidor com GPU para a rota de número, uma T4 reservada por 1 ano no Brasil a R$ 2.183,76 (US$ 385,17) por mês, hipótese, o cenário base cai para ROI de 12,7% e payback no 9º mês, se uma T4 bastar, o que não foi medido. O teto da máquina, a faixa de mercado e a medição de capacidade estão no relatório de impacto e em `docs/pesquisa-custo-maquina.md`. A conta: realizado = pessoas que adotam × licença × (1 − baseline) × captura; operar = pessoas que adotam × turnos × custo por turno + sustentação; ROI = (realizado − implantação − operar) ÷ (implantação + operar).
 
 | Premissa | Valor | Tipo |
 | --- | --- | --- |

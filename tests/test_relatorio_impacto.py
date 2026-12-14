@@ -117,11 +117,20 @@ def _confere_dinheiro(cell: str, usd: Decimal, cotacao: Decimal, onde: str, erro
         erros.append(f"{onde}: R$ {brl} escrito, a conta dá {_q(usd * cotacao)}")
 
 
-def _servidores_24x7() -> set[Decimal]:
-    """O custo 24x7 em US$ de cada servidor da tabela-resumo da pesquisa (as linhas que não são compra)."""
+def _servidores_24x7(gpu: str = "", regioes: tuple[str, ...] = (), reserva: bool | None = None) -> set[Decimal]:
+    """O custo 24x7 em US$ de cada servidor da tabela-resumo da pesquisa (as linhas que não são compra),
+    filtrado pela GPU, pela região e por ser reserva, quando pedidos."""
     texto = PESQUISA.read_text(encoding="utf-8")
     tabela = texto[texto.index("## Tabela-resumo"):texto.index("## Afirmações")]
-    return {_num(r[1]) for r in _linhas(tabela)[1:] if "compra" not in r[0] and not r[1].startswith(":")}
+    return {
+        _num(r[1])
+        for r in _linhas(tabela)[1:]
+        if "compra" not in r[0]
+        and not r[1].startswith(":")
+        and gpu in r[0]
+        and (not regioes or any(regiao in r[0] for regiao in regioes))
+        and (reserva is None or ("reserva" in r[0]) == reserva)
+    }
 
 
 def _economia_por_pessoa(turnos: int) -> Decimal:
@@ -139,19 +148,10 @@ def _escala(maquina_usd: Decimal, turnos: int) -> int:
     return math.ceil(maquina_usd / _economia_por_pessoa(turnos))
 
 
-def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
-    erros: list[str] = []
-    secoes = _secoes(texto)
-    if list(secoes) != BLOCOS:
-        return [f"blocos fora da ordem: {list(secoes)}"]
-
-    cotacao = _num(re.search(r"R\$ ([\d,]+) por dólar", texto).group(1))
-    medicao = load_medicao(medicao_path)
-    custo_turno = _q(medicao["switch_usd"] / medicao["switch_turnos"], "0.0001")
-
+def _premissas(secoes: dict[str, str]) -> dict:
     investimento = secoes["Investimento e custo de operar"]
     premissas = secoes["ROI e payback em três cenários"]
-    p = {
+    return {
         "implantacao": _usd(_linha(investimento, "Implantação")[2]),
         "sustentacao": _usd(_linha(investimento, "Sustentação")[2]),
         "pessoas": _primeiro_inteiro(_linha(premissas, "Pessoas na empresa")[1]),
@@ -162,6 +162,34 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
         "captura": _fracao(_linha(premissas, "Captura")[1]),
         "janela": _primeiro_inteiro(_linha(premissas, "Janela")[1]),
     }
+
+
+def _custo_turno(medicao_path: Path = MEDICAO) -> Decimal:
+    medicao = load_medicao(medicao_path)
+    return _q(medicao["switch_usd"] / medicao["switch_turnos"], "0.0001")
+
+
+def _minimo(p: dict, custo_turno: Decimal) -> int:
+    """A menor adoção, em pessoas, com ROI de 12 meses maior ou igual a zero."""
+    return next(n for n in range(1, p["pessoas"] + 1) if _conta(n, p, custo_turno)["roi"] >= 0)
+
+
+def _servidor(resultado: str) -> re.Match | None:
+    return re.search(r"a R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\) por mês, hipótese, o ROI cai para ([−\d,]+%) e o payback vai para o (\d+)º mês", resultado)
+
+
+def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
+    erros: list[str] = []
+    secoes = _secoes(texto)
+    if list(secoes) != BLOCOS:
+        return [f"blocos fora da ordem: {list(secoes)}"]
+
+    cotacao = _num(re.search(r"R\$ ([\d,]+) por dólar", texto).group(1))
+    custo_turno = _custo_turno(medicao_path)
+
+    investimento = secoes["Investimento e custo de operar"]
+    premissas = secoes["ROI e payback em três cenários"]
+    p = _premissas(secoes)
     for rotulo, secao in [("Implantação", investimento), ("Sustentação", investimento)] + [
         (r[0], premissas) for r in _linhas(premissas) if r[0] != "Premissa" and "%" not in r[0] and not r[0].startswith("Cenário")
     ]:
@@ -203,7 +231,7 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     for row, usd in zip(cascata, [base["anunciado"], base["anunciado"] * (1 - p["baseline"]), base["realizado"]]):
         _confere_dinheiro(row[1], usd, cotacao, f"cascata '{row[0][:20]}'", erros)
 
-    minimo = next(n for n in range(1, p["pessoas"] + 1) if _conta(n, p, custo_turno)["roi"] >= 0)
+    minimo = _minimo(p, custo_turno)
     if f"menos de {minimo} pessoas ({_pct(Decimal(minimo) / p['pessoas'])})" not in premissas:
         erros.append(f"a adoção mínima não confere: {minimo} pessoas")
 
@@ -220,7 +248,7 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
 
     # O custo da máquina (rodada `custo-maquina`). No resultado, o ROI do cenário de 60% com o servidor de
     # referência somado ao operar; no bloco 6, o teto, a faixa da pesquisa e a escala da rota de número.
-    achado = re.search(r"a R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\) por mês, hipótese, o ROI cai para ([−\d,]+%) e o payback vai para o (\d+)º mês", resultado)
+    achado = _servidor(resultado)
     if not achado:
         erros.append("o resultado não traz o ROI com o servidor de referência")
         return erros
@@ -229,6 +257,17 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     com_servidor = _conta(int(p["pessoas"] * Decimal("0.6")), dict(p, sustentacao=p["sustentacao"] + servidor), custo_turno)
     if achado.group(2) != _pct(com_servidor["roi"]) or int(achado.group(3)) != com_servidor["payback"]:
         erros.append(f"o ROI com o servidor não confere: {_pct(com_servidor['roi'])}, {com_servidor['payback']}º mês")
+
+    # O que o número com o servidor supõe (rodada `correcao-revisao-20261213`, S3).
+    if f"{achado.group(3)}º mês, se uma T4 bastar, o que não foi medido" not in resultado:
+        erros.append("o resultado não diz que o ROI com o servidor supõe que uma T4 basta, sem medição")
+    p_servidor = dict(p, sustentacao=p["sustentacao"] + servidor)
+    minimo_servidor = _minimo(p_servidor, custo_turno)
+    if f"Com o servidor do resultado, são {minimo_servidor} pessoas ({_pct(Decimal(minimo_servidor) / p['pessoas'])})" not in premissas:
+        erros.append(f"a adoção mínima com o servidor não confere: {minimo_servidor} pessoas")
+    caro_servidor = _conta(int(p["pessoas"] * Decimal("0.6")), p_servidor, turno_preparacao)
+    if f"Com esse custo e o servidor do resultado, o ROI cai para {_pct(caro_servidor['roi'])} e o payback vai para o {caro_servidor['payback']}º mês" not in riscos:
+        erros.append(f"o turno mais caro com o servidor não confere: ROI {_pct(caro_servidor['roi'])}, {caro_servidor['payback']}º mês")
 
     fora = secoes["O que não está na conta"]
     maquina = next((linha for linha in fora.splitlines() if "máquina da rota de número" in linha), "")
@@ -246,6 +285,21 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
             erros.append("o servidor do resultado não está na tabela da pesquisa")
     if ("No de 30%, o ROI já é negativo" in maquina) != (contas[Decimal("0.3")]["roi"] < 0):
         erros.append("a frase do cenário de 30% não confere com o ROI dele")
+    sob_demanda = re.search(r"Com a T4 do resultado sob demanda em São Paulo, a (R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\)) por mês, o ROI já é negativo: ([−\d,]+%), com payback no (\d+)º mês", maquina)
+    if not sob_demanda:
+        erros.append("sem o ROI com a T4 sob demanda em São Paulo")
+    else:
+        valor = _num(sob_demanda.group(2))
+        _confere_dinheiro(sob_demanda.group(1), valor, cotacao, "T4 sob demanda em São Paulo", erros)
+        if valor not in _servidores_24x7("T4", ("São Paulo", "Brazil South"), reserva=False):
+            erros.append("a T4 sob demanda em São Paulo não está na tabela da pesquisa")
+        conta = _conta(int(p["pessoas"] * Decimal("0.6")), dict(p, sustentacao=p["sustentacao"] + valor), custo_turno)
+        if (sob_demanda.group(3), int(sob_demanda.group(4))) != (_pct(conta["roi"]), conta["payback"]) or conta["roi"] >= 0:
+            erros.append(f"o ROI com a T4 sob demanda em São Paulo não confere: {_pct(conta['roi'])}, {conta['payback']}º mês")
+    if "O teto e a escala respondem a perguntas diferentes" not in maquina:
+        erros.append("o bloco 6 não separa o teto da escala")
+    if "o equivalente em máquina própria não foi levantado" not in maquina:
+        erros.append("o bloco 6 não diz que o preço de nuvem é só referência e que a máquina própria não foi levantada")
     pessoas = _escala(servidor, p["turnos"])
     if f"a partir de {pessoas} pessoas" not in maquina:
         erros.append(f"a escala da rota de número não confere: {pessoas} pessoas")
@@ -261,6 +315,22 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
 
 def _texto() -> str:
     return RELATORIO.read_text(encoding="utf-8")
+
+
+CASE = ROOT / "docs" / "06-case.md"
+
+
+def test_the_case_says_what_the_server_number_supposes():
+    """S3, critério 16: o case repete a adoção mínima com o servidor e a ressalva da T4."""
+    secoes = _secoes(_texto())
+    p = _premissas(secoes)
+    servidor = _num(_servidor(secoes["Resultado em uma frase"]).group(1))
+    minimo = _minimo(dict(p, sustentacao=p["sustentacao"] + servidor), _custo_turno())
+    case = CASE.read_text(encoding="utf-8")
+    adocao = case[case.index("## 6. Meta de adoção"):case.index("## 7. Meta de ROI")]
+    roi = case[case.index("## 7. Meta de ROI"):]
+    assert f"Com o servidor do resultado, são {minimo} pessoas ({_pct(Decimal(minimo) / p['pessoas'])})" in adocao
+    assert "se uma T4 bastar, o que não foi medido" in roi.split("\n\n")[1]
 
 
 def test_the_report_matches_its_own_arithmetic():
@@ -314,6 +384,13 @@ def test_the_report_names_the_quote_source_and_date():
         ("a partir de 838 pessoas", "a partir de 837 pessoas"),
         ("economiza R$ 521,28 (US$ 91,94)", "economiza R$ 521,28 (US$ 91,93)"),
         ("custa R$ 1.662,48 (US$ 293,23) a mais", "custa R$ 1.662,48 (US$ 293,32) a mais"),
+        ("se uma T4 bastar, o que não foi medido", "com uma T4"),
+        ("são 105 pessoas (52,5%)", "são 73 pessoas (36,5%)"),
+        ("ROI já é negativo: −4,0%, com payback no 15º mês", "ROI já é negativo: −4,0%, com payback no 14º mês"),
+        ("a R$ 3.700,09 (US$ 652,62) por mês, o ROI já é negativo", "a R$ 4.163,64 (US$ 734,38) por mês, o ROI já é negativo"),
+        ("O teto e a escala respondem a perguntas diferentes", "O teto e a escala"),
+        ("o equivalente em máquina própria não foi levantado", "a máquina própria custa o mesmo"),
+        ("o ROI cai para 4,9% e o payback vai para o 11º mês", "o ROI cai para 37,0% e o payback vai para o 7º mês"),
         ("No de 30%, o ROI já é negativo", "No de 80%, o ROI já é negativo"),
         ("a R$ 2.183,76 (US$ 385,17) por mês, hipótese", "a R$ 2.183,76 (US$ 385,17) por mês"),
     ],
