@@ -296,6 +296,25 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
         conta = _conta(int(p["pessoas"] * Decimal("0.6")), dict(p, sustentacao=p["sustentacao"] + valor), custo_turno)
         if (sob_demanda.group(3), int(sob_demanda.group(4))) != (_pct(conta["roi"]), conta["payback"]) or conta["roi"] >= 0:
             erros.append(f"o ROI com a T4 sob demanda em São Paulo não confere: {_pct(conta['roi'])}, {conta['payback']}º mês")
+    # O texto em volta dos números (S5): hipótese, a descrição do servidor, 24x7, o cenário do teto e a data.
+    if "hipótese" not in maquina:
+        erros.append("o custo da máquina no bloco 6 sem a palavra 'hipótese'")
+    descricao = re.search(r"uma (T4|L4|A10G) (reservada por 1 ano|sob demanda) (no Brasil|nos EUA) a R\$", resultado)
+    regioes = {"no Brasil": ("Brazil South", "São Paulo"), "nos EUA": ("East US", "Virgínia", "Iowa")}
+    if not descricao or servidor not in _servidores_24x7(
+        descricao.group(1), regioes[descricao.group(3)], reserva=descricao.group(2) == "reservada por 1 ano"
+    ):
+        erros.append("a descrição do servidor no resultado não é a da linha da pesquisa com esse valor")
+    if "ligado o mês inteiro" not in maquina:
+        erros.append("o bloco 6 não diz que a faixa é do servidor ligado o mês inteiro, a coluna 24x7 da pesquisa")
+    cenario_teto = re.search(r"No cenário de (\d+)%, a troca ainda se paga em 12 meses com a máquina até", maquina)
+    if not cenario_teto or Decimal(cenario_teto.group(1)) / 100 != Decimal("0.6"):
+        erros.append("o teto da máquina não nomeia o cenário de 60%, o da conta")
+    consulta = re.search(r"Consulta feita em (\d+) de (\w+) de (\d{4})", PESQUISA.read_text(encoding="utf-8"))
+    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    data = f"{int(consulta.group(1)):02d}/{meses.index(consulta.group(2)) + 1:02d}/{consulta.group(3)}"
+    if f"pela pesquisa de {data}" not in maquina:
+        erros.append(f"a data da pesquisa no bloco 6 não é a da consulta, {data}")
     if "O teto e a escala respondem a perguntas diferentes" not in maquina:
         erros.append("o bloco 6 não separa o teto da escala")
     if "o equivalente em máquina própria não foi levantado" not in maquina:
@@ -391,6 +410,12 @@ def test_the_report_names_the_quote_source_and_date():
         ("O teto e a escala respondem a perguntas diferentes", "O teto e a escala"),
         ("o equivalente em máquina própria não foi levantado", "a máquina própria custa o mesmo"),
         ("o ROI cai para 4,9% e o payback vai para o 11º mês", "o ROI cai para 37,0% e o payback vai para o 7º mês"),
+        # As cinco mutações da revisão de 14/12/2026 que passavam (S5, critérios 24 a 28, 30).
+        ("(`docs/pesquisa-custo-maquina.md`), hipótese.", "(`docs/pesquisa-custo-maquina.md`)."),
+        ("uma T4 reservada por 1 ano no Brasil a R$", "uma L4 sob demanda nos EUA a R$"),
+        ("ligado o mês inteiro", "em horário comercial"),
+        ("No cenário de 60%, a troca ainda se paga", "No cenário de 80%, a troca ainda se paga"),
+        ("pela pesquisa de 13/12/2026", "pela pesquisa de 12/12/2026"),
         ("No de 30%, o ROI já é negativo", "No de 80%, o ROI já é negativo"),
         ("a R$ 2.183,76 (US$ 385,17) por mês, hipótese", "a R$ 2.183,76 (US$ 385,17) por mês"),
     ],
@@ -400,3 +425,40 @@ def test_a_machine_number_typed_by_hand_fails(antes, depois):
     texto = _texto()
     assert antes in texto
     assert conferir(texto.replace(antes, depois))
+
+
+def conferir_case(case: str, relatorio: str) -> list[str]:
+    """S5, critério 29: os números da máquina no case são os do relatório."""
+    erros = []
+    resultado = _secoes(relatorio)["Resultado em uma frase"]
+    achado = _servidor(resultado)
+    descricao = re.search(r"uma [^,.]+? a R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\) por mês", resultado).group(0)
+    roi = case[case.index("## 7. Meta de ROI"):]
+    if descricao not in roi:
+        erros.append(f"o case não traz o servidor do relatório: {descricao}")
+    if f"ROI de {achado.group(2)} e payback no {achado.group(3)}º mês" not in roi:
+        erros.append(f"o case não traz o ROI com o servidor do relatório: {achado.group(2)}, {achado.group(3)}º mês")
+    premissas = _secoes(relatorio)["ROI e payback em três cenários"]
+    minimo = re.search(r"Com o servidor do resultado, são \d+ pessoas \([\d,]+%\)", premissas).group(0)
+    if minimo not in case[case.index("## 6. Meta de adoção"):case.index("## 7. Meta de ROI")]:
+        erros.append(f"o case não traz a adoção mínima com o servidor do relatório: {minimo}")
+    return erros
+
+
+def test_the_case_gives_the_machine_numbers_of_the_report():
+    assert conferir_case(CASE.read_text(encoding="utf-8"), _texto()) == []
+
+
+@pytest.mark.parametrize(
+    "antes, depois",
+    [
+        ("a R$ 2.183,76 (US$ 385,17) por mês, hipótese, o cenário base", "a R$ 2.177,01 (US$ 383,98) por mês, hipótese, o cenário base"),
+        ("ROI de 12,7% e payback no 9º mês", "ROI de 12,8% e payback no 9º mês"),
+        ("ROI de 12,7% e payback no 9º mês", "ROI de 12,7% e payback no 10º mês"),
+        ("são 105 pessoas (52,5%)", "são 104 pessoas (52,0%)"),
+    ],
+)
+def test_a_machine_number_typed_by_hand_in_the_case_fails(antes, depois):
+    case = CASE.read_text(encoding="utf-8")
+    assert antes in case
+    assert conferir_case(case.replace(antes, depois), _texto())
