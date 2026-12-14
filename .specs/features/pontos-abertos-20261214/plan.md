@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-14 - user: "plano aprovado, me forneça o prompt para nova sessao"
 **Settled mid-build:** none
-**Review:** ainda não enviada
+**Review:** sent at 67b273b
 **Fix pass:** ainda não feito
 
 ## Problem
