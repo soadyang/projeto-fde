@@ -110,7 +110,7 @@ def test_e01_to_e22_keep_id_turns_and_known_failure():
 # ---------------------------------------------------------------- 29: os casos novos vêm de falha observada
 def test_new_cases_come_from_observed_failures_with_a_date():
     novos = [caso for caso in _casos() if int(caso["id"][1:]) >= 23]
-    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 34)]
+    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 36)]
     for caso in novos:
         assert "2026" in caso["origem"], caso["id"]
         assert "Proposto pelo autor" not in caso["origem"], caso["id"]
@@ -215,3 +215,59 @@ def test_every_indicator_table_shows_the_number_cases_the_cases_give(doc):
     numero = [r for r in run_casos(_casos()) if r["caso_de_numero"]]
     certos = sum(r["numero_ok"] for r in numero)
     assert f"{certos} de {len(numero)} " in doc.read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- rodada pendencias-aulao, S1 (critérios 1 a 6)
+MEDICAO_29_11 = "medicoes/20261129T204522561359.md"
+TESTE_DA_ROTA_SIMPLES = "tests/test_conversas.py::test_simple_route_uses_the_cheap_model_and_does_not_move_the_counter"
+CHANGELOG = ROOT / "CHANGELOG.md"
+
+
+def _pergunta_da_medicao(qid: str) -> str:
+    conjunto = json.loads((ROOT / "data" / "conjunto_medicao.json").read_text(encoding="utf-8"))
+    return next(t["question"] for c in conjunto["conversations"] for t in c["turns"] if t["id"] == qid)
+
+
+def _secao_v1() -> str:
+    texto = CHANGELOG.read_text(encoding="utf-8")
+    inicio = texto.index("## v1.0")
+    return texto[inicio:texto.index("\n## ", inicio + 1)]
+
+
+@pytest.mark.parametrize(("cid", "qids"), [("E34", ["q01"]), ("E35", ["q01", "q02"])])
+def test_the_measurement_of_29_11_became_cases_that_reach_only_the_route(cid, qids):
+    caso = next(c for c in _casos() if c["id"] == cid)
+    assert [t["pergunta"] for t in caso["turnos"]] == [_pergunta_da_medicao(q) for q in qids]
+    assert [t["rota_esperada"] for t in caso["turnos"]] == ["simples"] * len(qids)
+    assert [t["anexo"] for t in caso["turnos"]] == [None] * len(qids)
+    assert (caso["categoria"], caso["gravidade"], caso["falha_conhecida"]) == ("rota simples", "media", False)
+    origem = caso["origem"]
+    for marca in ("29/11/2026", MEDICAO_29_11, "nota de débito", "só a rota", TESTE_DA_ROTA_SIMPLES):
+        assert marca in origem, (cid, marca)
+    assert run_casos([caso])[0]["bate"]
+
+
+def test_the_q01_question_is_the_one_of_the_measurement_set():
+    assert _pergunta_da_medicao("q01") == "Qual a diferença entre nota de débito e crédito?"
+    assert _pergunta_da_medicao("q02") == "E o prazo de emissão?"
+
+
+def test_the_v1_changelog_shows_the_score_the_cases_give():
+    results = run_casos(_casos())
+    acertos = sum(r["bate"] for r in results)
+    assert f"{acertos} de {len(results)} na rota esperada" in _secao_v1()
+
+
+@pytest.mark.parametrize("doc", PLACAR + [CHANGELOG], ids=lambda d: d.name)
+def test_every_document_shows_the_observed_count_the_cases_give(doc):
+    casos = _casos()
+    texto = _secao_v1() if doc == CHANGELOG else doc.read_text(encoding="utf-8")
+    assert re.search(rf"\b{len(_observados(casos))} (?:de|dos) {len(casos)}\b", texto)
+
+
+def test_the_panel_lists_e34_and_e35_in_the_table_and_in_the_failure_log():
+    texto = PAINEL.read_text(encoding="utf-8")
+    for cid in ("E34", "E35"):
+        assert re.search(rf"^\| {cid} \|", texto, re.M), cid
+    linha = next(l for l in texto.splitlines() if l.startswith("| 29/11/2026 | E34 e E35 |"))
+    assert "AD-013" in linha

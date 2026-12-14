@@ -225,9 +225,9 @@ def test_a_turn_in_another_month_is_not_active_this_month(client):
 
 
 # ---------------------------------------------------------------- 70, 71, 72: casos de avaliação
-def test_eval_file_has_e01_to_e33_with_expected_routes():
+def test_eval_file_has_e01_to_e35_with_expected_routes():
     casos = load_casos(CASOS)
-    assert [c["id"] for c in casos] == [f"E{n:02d}" for n in range(1, 34)]
+    assert [c["id"] for c in casos] == [f"E{n:02d}" for n in range(1, 36)]
     for caso in casos:
         for turno in caso["turnos"]:
             assert turno["rota_esperada"] in ("numero", "simples", "forte")
@@ -251,15 +251,15 @@ def test_cases_that_miss_are_exactly_the_known_failures():
     missed = {r["id"] for r in results if not r["bate"]}
     known = {r["id"] for r in results if r["falha_conhecida"]}
     assert missed == known == {"E11", "E16", "E21", "E22"}
-    assert len(results) - len(missed) == 29
+    assert len(results) - len(missed) == 31
 
 
 def test_eval_card_shows_hits_and_number_cases(client):
     card = _card(_panel(client), "rotas_certas")
-    assert card["medido"] == "29 de 33 (87,9%)"
+    assert card["medido"] == "31 de 35 (88,6%)"
     assert card["detalhe"] == "10 de 10 casos de número na rota de número"
     assert card["estado"] == "meta não atingida"
-    assert len(card["casos"]) == 33
+    assert len(card["casos"]) == 35
 
 
 def test_eval_card_meets_the_goal_only_with_90_percent_and_every_number_case(tmp_path):
