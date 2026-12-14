@@ -233,3 +233,51 @@ export const TIPOS_DE_DADO: { nome: string; hoje: boolean }[] = [
   { nome: "Dados de saúde", hoje: false },
   { nome: "Nome com endereço", hoje: false },
 ];
+
+// ---------------------------------------------------------------- "Canais" (S5)
+
+export type Canal = { id: string; nome: string; linha: string; entra: string; regra: string; registro: string };
+
+export const CANAIS: Canal[] = [
+  {
+    id: "intranet",
+    nome: "Chat dentro da intranet",
+    linha: "A pessoa entra com o login único da empresa e conversa sem sair da intranet.",
+    entra: "Pelo login único da empresa: a pessoa é a mesma do chat, com o mesmo perfil e o mesmo setor.",
+    regra: "A pergunta digitada passa pela regra do CPF e do CNPJ, que decide a rota antes de qualquer modelo.",
+    registro: 'O turno entra no registro com a origem "Intranet", a rota, o motivo e os tokens. O texto da conversa não entra.',
+  },
+  {
+    id: "mensagens",
+    nome: "Chat na ferramenta de mensagens",
+    linha: "A pergunta é feita na ferramenta de mensagens que a empresa já usa, pela conta da empresa.",
+    entra: "Pela conta da empresa na ferramenta de mensagens: sem conta reconhecida, a pergunta não é respondida.",
+    regra: "A mensagem passa pela regra do CPF e do CNPJ como uma pergunta digitada no chat, e a resposta volta na mesma conversa com a rota à vista.",
+    registro: 'O turno entra no registro com a origem "Mensagens". O limite gasto é o da pessoa.',
+  },
+  {
+    id: "audio",
+    nome: "Áudio",
+    linha: "O áudio vira texto na máquina, antes da regra do CPF e do CNPJ.",
+    entra: "Pelo chat, já com a pessoa identificada. Formatos de exemplo: MP3, WAV e M4A, até 25 MB.",
+    regra: "A conversão em texto é feita na máquina: o áudio não sai da empresa. O texto passa pela regra como uma pergunta digitada.",
+    registro: 'O turno entra no registro com a origem "Áudio". Nem o áudio nem o texto dele entram.',
+  },
+  {
+    id: "imagem",
+    nome: "Imagem",
+    linha: "O texto da imagem é lido na máquina, antes da regra do CPF e do CNPJ.",
+    entra: "Pelo chat, já com a pessoa identificada. Formatos de exemplo: PNG e JPG, até 5 MB.",
+    regra: "A leitura do texto é feita na máquina: a imagem não sai da empresa. O texto lido passa pela regra como uma pergunta digitada.",
+    registro: 'O turno entra no registro com a origem "Imagem". Nem a imagem nem o texto dela entram.',
+  },
+];
+
+/** Turnos de exemplo para a origem no registro: sem nome de pessoa e sem texto de conversa. */
+export const TURNOS_DE_EXEMPLO: { quando: string; setor: string; origem: string; rota: string; tokens: number }[] = [
+  { quando: "14/12 09:12", setor: "RH", origem: "Intranet", rota: "simples", tokens: 820 },
+  { quando: "14/12 09:30", setor: "Jurídico", origem: "Chat", rota: "forte", tokens: 4310 },
+  { quando: "14/12 10:02", setor: "Financeiro", origem: "Áudio", rota: "de número", tokens: 640 },
+  { quando: "14/12 10:44", setor: "RH", origem: "Mensagens", rota: "simples", tokens: 510 },
+  { quando: "14/12 11:05", setor: "Jurídico", origem: "Imagem", rota: "de número", tokens: 1180 },
+];

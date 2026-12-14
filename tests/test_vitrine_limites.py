@@ -1,4 +1,4 @@
-"""Vitrine em camadas: o que as cinco telas nunca fazem (critérios 4, 5, 6 e 17 do plano `vitrine-camadas`, AD-088).
+"""Vitrine em camadas: o que as cinco telas nunca fazem (critérios 4, 5, 6, 17 e 38 do plano `vitrine-camadas`, AD-088).
 
 Os testes leem os arquivos do front: a vitrine não chama a API, não guarda nada no navegador, não cita setor fora
 dos quatro permitidos, não traz endereço fora de `.example` e não tem campo de senha nem valor de segredo.
@@ -71,6 +71,24 @@ def test_no_password_field(arquivo):
     texto = arquivo.read_text(encoding="utf-8")
     assert "Input.Password" not in texto
     assert not re.search(r"""type=["']password["']""", texto)
+
+
+# Critério 38
+FERRAMENTA_DE_TERCEIRO = re.compile(r"whats\s*app|telegram|slack|teams|discord|signal|messenger", re.I)
+ENVIO_DE_ARQUIVO = re.compile(r"""\bUpload\b|type=["']file["']""")
+
+
+def test_channels_name_no_third_party_tool_and_take_no_file():
+    canais = (WEB / "pages" / "Canais.tsx").read_text(encoding="utf-8")
+    dados = (VITRINE / "dados.ts").read_text(encoding="utf-8")
+    bloco = dados[dados.index('"Canais" (S5)'):]
+    for texto in (canais, bloco):
+        assert not FERRAMENTA_DE_TERCEIRO.search(texto)
+        assert not ENVIO_DE_ARQUIVO.search(texto)
+    entradas = re.findall(r'entra: "([^"]+)"', bloco)
+    assert len(entradas) == 4
+    assert all(re.search(r"login|conta da empresa|identificada", e) for e in entradas)
+    assert FERRAMENTA_DE_TERCEIRO.search("Chat no Slack") and ENVIO_DE_ARQUIVO.search("<Upload />")
 
 
 # Critério 4
