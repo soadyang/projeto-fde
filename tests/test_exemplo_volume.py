@@ -294,7 +294,7 @@ def test_the_suite_generates_the_example_bank_once_and_copies_it():
         n = len(re.findall(r"exemplo\.gerar\(", arquivo.read_text(encoding="utf-8")))
         if n:
             chamadas[arquivo.name] = n
-    assert chamadas == {"conftest.py": 1, "test_exemplo.py": 1}
+    assert chamadas == {"conftest.py": 1, "test_exemplo.py": 1, "test_exemplo_volume.py": 1}
 
 
 # ---------------------------------------------------------------- critério 17
@@ -311,3 +311,49 @@ def test_no_document_says_the_example_has_12_months():
             if "exemplo" in linha.casefold():
                 assert not re.search(r"\b12 meses\b", linha), (nome, linha[:200])
     assert any("24 meses" in textos[nome] for nome in arquivos)
+
+
+# ---------------------------------------------------------------- passe de correção da revisão (achado 1)
+
+
+@pytest.mark.parametrize(
+    "hoje",
+    [date(2026, 8, 1), date(2026, 12, 1), date(2027, 1, 4), date(2027, 2, 1)],
+    ids=["sabado-dia-1", "terca-dia-1", "segunda-dia-4", "segunda-dia-1"],
+)
+def test_the_situations_hold_on_any_day_of_the_month(hoje, tmp_path):
+    # Critério 8 em qualquer data: a subida gera com o dia em que roda, também no começo do mês e num sábado.
+    path = tmp_path / "exemplo.db"
+    exemplo.gerar(path, hoje)  # gera do zero: é a geração em outra data que está em prova
+    mes = hoje.strftime("%Y-%m")
+    con = _ro(path)
+    try:
+        def forte(local):
+            return con.execute(
+                """SELECT COALESCE(SUM(e.total_tokens), 0) FROM usage_events e JOIN users u ON u.id = e.user_id
+                   WHERE u.email = ? AND e.month_key = ? AND e.event_type = 'turn' AND e.route = 'forte'""",
+                (f"{local}@empresa.ficticia", mes),
+            ).fetchone()[0]
+
+        def limite(local):
+            return con.execute("SELECT monthly_limit_tokens FROM users WHERE email = ?", (f"{local}@empresa.ficticia",)).fetchone()[0]
+
+        assert forte(exemplo.BLOQUEADA) >= limite(exemplo.BLOQUEADA) > 0
+        assert 0.80 <= forte(exemplo.ACIMA_80) / limite(exemplo.ACIMA_80) < 0.99
+        setores = {
+            row[0]
+            for row in con.execute(
+                """SELECT s.slug FROM usage_events e JOIN users u ON u.id = e.user_id JOIN sectors s ON s.id = e.sector_id
+                   WHERE u.email = ? AND e.month_key = ? AND e.event_type = 'turn'""",
+                (f"{exemplo.MUDOU_DE_SETOR}@empresa.ficticia", mes),
+            )
+        }
+        assert setores == {"comercial", "operacoes"}
+        desativada = con.execute(
+            """SELECT COUNT(*) FROM usage_events e JOIN users u ON u.id = e.user_id
+               WHERE u.email = ? AND e.month_key = ? AND e.event_type = 'turn'""",
+            (f"{exemplo.DESATIVADA}@empresa.ficticia", mes),
+        ).fetchone()[0]
+        assert desativada > 0
+    finally:
+        con.close()

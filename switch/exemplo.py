@@ -467,7 +467,6 @@ def gerar(path: str | Path, hoje: date) -> None:
         usam = [local for local in com_chat if onde[local] != SETOR_SEM_USO and local != PENDENTE]
         fator = {local: rnd.uniform(0.85, 1.15) for local in usam}
         dias_atuais = _dias(hoje.year, hoje.month, hoje)
-        uteis_atuais = [d for d in dias_atuais if d.weekday() < 5]
         meio_do_mes = max(1, hoje.day // 2)
 
         def setor_do_turno(local: str, dia: date) -> int:
@@ -476,9 +475,12 @@ def gerar(path: str | Path, hoje: date) -> None:
                 return setor[SETOR_ANTERIOR]
             return setor[onde[local]]
 
-        def conversa_no_dia(local: str, dia: date) -> None:
-            setor_id = setor_do_turno(local, dia)
-            turnos = _perguntas(rnd, slug_de[setor_id])
+        def conversa_no_dia(local: str, dia: date, setor_id: int | None = None, so_forte: bool = False) -> None:
+            setor_id = setor_do_turno(local, dia) if setor_id is None else setor_id
+            if so_forte:
+                turnos = [(p, None, r) for p, r in (rnd.choice(CONTEUDO[slug_de[setor_id]]["forte"]) for _ in range(TURNOS_POR_CONVERSA[0]))]
+            else:
+                turnos = _perguntas(rnd, slug_de[setor_id])
             g.conversa(ids[local], setor_id, _momentos(dia, len(turnos), rnd), turnos)
 
         for indice, (ano, mes) in enumerate(meses):
@@ -501,11 +503,17 @@ def gerar(path: str | Path, hoje: date) -> None:
                         for _ in range(2 if rnd.random() < DUAS_CONVERSAS else 1):
                             conversa_no_dia(local, dia)
 
-        # A troca de setor tem turno nos dois setores no mês corrente, um em cada metade dele.
-        conversa_no_dia(MUDOU_DE_SETOR, uteis_atuais[0])
-        conversa_no_dia(MUDOU_DE_SETOR, uteis_atuais[-1])
+        # As situações do mês corrente valem em qualquer dia da geração, também no dia 1 e num fim de semana
+        # (passe de correção da revisão): o primeiro e o último dia do mês até hoje, úteis ou não.
+        primeiro, ultimo = dias_atuais[0], dias_atuais[-1]
+        # A troca de setor tem turno nos dois setores: no anterior no primeiro dia, no novo no último.
+        conversa_no_dia(MUDOU_DE_SETOR, primeiro, setor[SETOR_ANTERIOR])
+        conversa_no_dia(MUDOU_DE_SETOR, ultimo, setor[onde[MUDOU_DE_SETOR]])
         # A desativada tem turno no mês corrente.
-        conversa_no_dia(DESATIVADA, uteis_atuais[0])
+        conversa_no_dia(DESATIVADA, primeiro)
+        # A bloqueada e a que passou de 80% têm uso na rota forte, para o limite ficar abaixo do gasto.
+        for local in (BLOQUEADA, ACIMA_80):
+            conversa_no_dia(local, ultimo, so_forte=True)
 
         # Limites proporcionais ao uso forte do mês corrente (critério 9): cada pessoa fica abaixo de
         # 80%; a bloqueada passa de 100% e a outra fica entre 80% e 99%; uma sem limite.
