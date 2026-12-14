@@ -67,3 +67,13 @@ def test_the_readme_says_where_the_code_is():
         assert "`switch/`" in trecho and "`web/`" in trecho, trecho
         assert "Python" in trecho and "React" in trecho, trecho
         assert "`src/`" in trecho, trecho
+
+
+# ---------------------------------------------------------------- rodada pendencias-aulao, S3 (critério 26)
+def test_how_to_run_says_the_python_the_project_requires_and_how_long_the_tests_take():
+    exigido = re.search(r'requires-python = ">=(\d+\.\d+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8")).group(1)
+    secao = _readme().split("## Como rodar", 1)[1].split("\n## ", 1)[0]
+    testes = secao[secao.index("Os testes não chamam modelo nenhum"):]
+    assert f"Python {exigido} ou mais novo" in testes
+    assert "ambiente virtual" in testes
+    assert re.search(r"cerca de \d+ minutos", testes)

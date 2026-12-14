@@ -107,7 +107,7 @@ Na tela de entrada, "Primeiro acesso", "Lembrar-me", "Esqueci a senha", "Entrar 
 
 O mesmo `docker compose up --build` sobe também o produto de exemplo, em `http://localhost:8001`. É o mesmo switch sobre outro banco: 40 pessoas fictícias em 5 setores e 24 meses de uso, que o switch gera na primeira subida, de semente fixa, na pasta `data-exemplo/`, fora do git. Entre com renata.campos@empresa.ficticia, a administradora do exemplo, e a mesma senha de `SWITCH_DEMO_PASSWORD`; o "Trocar de pessoa" passa às outras pessoas do exemplo. Ele é só de leitura. No chat, a pergunta fica desligada e a busca nas conversas responde. A troca de pessoa funciona e não entra no registro, e toda outra gravação, a cor do avatar inclusive, volta com "Dados de exemplo: só leitura.". Uma faixa "Dados de exemplo" fica no topo de toda tela. Todo número do exemplo é fictício. O produto da demonstração, em `http://localhost:8000`, mostra só o que foi medido, e nenhum número do exemplo entra no relatório de impacto, no contrato de sucesso nem no case.
 
-Os testes não chamam modelo nenhum (o gateway é um dublê e o banco é um SQLite temporário):
+Os testes não chamam modelo nenhum (o gateway é um dublê e o banco é um SQLite temporário). Eles pedem Python 3.12 ou mais novo, de preferência num ambiente virtual criado para isso, e a suíte leva cerca de 10 minutos:
 
 ```bash
 pip install -e ".[dev]"
