@@ -36,7 +36,7 @@ Em "Editar pessoa", o administrador muda o setor e o perfil, e o painel mostra a
 
 A demonstração começa pela entrada do administrador. Só ele vê o atalho "Trocar de pessoa" (`SWITCH_DEMO=1`), que passa a outra pessoa do elenco sem digitar a senha de novo. Enquanto ele vê outra pessoa, uma faixa diz quem entrou e oferece "Voltar para" ele. Cada troca fica no registro como "troca de pessoa", com quem entrou, quem passou a ser visto e quando, e só o administrador a vê. A troca não conta como uso.
 
-Na entrada, "Entrar com SSO", "Entrar com Google" e "Esqueci minha senha" são vitrine: aparecem e não conectam a nada, e nenhum e-mail sai.
+Na entrada, "Primeiro acesso", "Lembrar-me", "Esqueci a senha", "Entrar com SSO" e "Entrar com Google" são vitrine: aparecem e não conectam a nada. "Esqueci a senha" mostra "Verifique seu e-mail", mas nenhum e-mail sai.
 
 No fim do menu, para os três perfis e nos dois produtos, o grupo "Para onde o produto cresce" tem cinco vitrines com dados de exemplo: "API do switch", "Assistentes por setor", "Skills e MCP", "Canais" e "Gestão da plataforma". Cada uma traz a etiqueta "Dados de exemplo" e a frase "O chat ainda não usa nada desta tela. Nada aqui é gravado e nada sai da máquina." Nenhuma chama a API do switch, guarda algo no navegador ou mostra valor de segredo. Em "Skills e MCP" o administrador abre o cadastro de skill e de servidor, e o item salvo some quando a página é recarregada.
 

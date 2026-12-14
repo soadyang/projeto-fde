@@ -18,7 +18,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 | Teto | Tokens por mês de um setor, definidos pelo administrador. Não há teto para a empresa toda |
 | Reserva do setor | O que o gestor não distribuiu do teto |
 | Bônus | Extra que vale só no mês: da pessoa (gestor, tirado da reserva) ou do setor (administrador sobe o teto) |
-| Entrada | A pessoa entra com e-mail e senha. A demonstração começa pela entrada do administrador, e só ele tem o atalho que troca de pessoa entre as do elenco. SSO, Google e a recuperação de senha aparecem só como vitrine |
+| Entrada | A pessoa entra com e-mail e senha. A demonstração começa pela entrada do administrador, e só ele tem o atalho que troca de pessoa entre as do elenco. "Primeiro acesso", "Lembrar-me", SSO, Google e a recuperação de senha aparecem só como vitrine |
 | Primeiro acesso pendente | Marca, em Usuários, de quem ainda não entrou com e-mail e senha nem tem evento no registro. Ser escolhida pelo atalho não conta |
 | Perfil | Administrador, gestor de setor ou colaborador; três e fixos |
 | Conversa | Onde fica o texto. Só a pessoa vê e continua as próprias conversas, e só no setor e no perfil em que a conversa nasceu; depois de uma mudança, ela lê as antigas sem perguntar nelas. O gestor do setor em que a conversa nasceu lê as escritas por colaborador, e o administrador não lê nenhuma |
@@ -65,6 +65,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 | 09/12/2026 | Com a cotação informada, o real vem em destaque e o dólar ao lado | Yang Oliveira | Fechada |
 | 10/12/2026 | O atalho "Trocar de pessoa" é só de quem entrou como administrador. Cada troca vira um evento no registro, visto só por ele, e não conta como uso | Yang Oliveira | Fechada |
 | 10/12/2026 | SSO, Google e a recuperação de senha aparecem na entrada como vitrine, sem ação | Yang Oliveira | Fechada |
+| 14/12/2026 | A entrada segue a tela de entrada "Centralizado" de referência: "Primeiro acesso" e "Lembrar-me" entram como vitrine, e a recuperação mostra "Verifique seu e-mail" sem enviar nada | Yang Oliveira | Fechada |
 | 09/12/2026 | A barra do limite é azul abaixo de 50%, laranja de 50% a 79% e vermelha a partir de 80% | Yang Oliveira | Fechada |
 | 09/12/2026 | Os casos de avaliação ganham categoria, gravidade, origem e critério, e os novos vêm só de falha observada | Yang Oliveira | Fechada |
 | 10/12/2026 | A cotação desta versão é R$ 5,6696, fechamento de 09/12/2026, Investing.com | Yang Oliveira | Fechada |
