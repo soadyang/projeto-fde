@@ -2,9 +2,9 @@
 
 O que mudou no chat corporativo com switch, por data, de 25/11/2026 até a tag `v1.0`. O motivo de cada decisão está em [.specs/STATE.md](.specs/STATE.md).
 
-## v1.0
+## v1.0, 14/12/2026
 
-A versão que a banca de 15/12/2026 avalia. Nada entra depois dela, e a data entra no commit da tag.
+A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 
 - Chat individual com conversas separadas, entrada com e-mail e senha e três perfis fixos: colaborador, gestor de setor e administrador.
 - Três rotas por pergunta: número (CPF ou CNPJ formatado, respondida na máquina), simples (pedido curto e direto, modelo barato de fora) e forte (o resto, o único que gasta o limite).

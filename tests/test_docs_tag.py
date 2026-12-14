@@ -56,12 +56,15 @@ def test_the_glossary_keeps_the_old_decision_marked_and_adds_the_undated_tag():
     assert "| Tag | Versão que a banca avalia" in texto
 
 
-def test_the_changelog_opens_with_v1_without_a_date_and_lists_this_round():
+def test_the_changelog_opens_with_v1_dated_only_in_the_tag_commit_and_lists_this_round():
+    # AD-080: antes da tag, "## v1.0" sem data e a frase de que a data entra no commit da tag;
+    # no commit que recebe a tag, "## v1.0, dd/mm/aaaa" (decisão do autor em 14/12/2026, item 124 do STATE).
     texto = _texto(ROOT / "CHANGELOG.md")
     titulos = re.findall(r"^## (.+)$", texto, flags=re.M)
-    assert titulos[0] == "v1.0"
+    assert re.fullmatch(r"v1\.0(, \d{2}/\d{2}/\d{4})?", titulos[0]), titulos[0]
     v1 = texto.split("## v1.0", 1)[1].split("\n## ", 1)[0]
-    assert "a data entra no commit da tag" in v1
+    if titulos[0] == "v1.0":
+        assert "a data entra no commit da tag" in v1
     for conserto in ["deixa de ser administrador", "primeiro acesso pendente", "Início", "bônus", "Simulador"]:
         assert conserto in v1, conserto
 
