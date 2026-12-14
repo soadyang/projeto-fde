@@ -1,5 +1,7 @@
 # Exemplo com volume de empresa
 
+Substituído pelo plano `.specs/features/revisao-3-8-10/plan.md` (14/12/2026), que completa este e o constrói. Este arquivo fica como registro.
+
 **Approved**:
 **Settled mid-build:** none
 **Review:**
