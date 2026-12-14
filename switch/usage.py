@@ -489,6 +489,18 @@ def parse_page(value: str | None) -> int | None:
     return int(value)
 
 
+EVENTS_INVALIDO = "Valor inválido para events."
+
+
+def parse_events(value: str | None) -> bool:
+    """`events` de `GET /api/uso` (porta 2 do plano `pontos-abertos-20261214`): sem ele ou `1`, a lista vem; `0`, não."""
+    if value is None or value == "1":
+        return True
+    if value == "0":
+        return False
+    raise UsageInputError(EVENTS_INVALIDO)
+
+
 def pagina_registros(events: list, page: int) -> list:
     """As linhas da página `page` da lista já filtrada, na ordem dela; depois da última, nenhuma."""
     inicio = (page - 1) * PAGE_SIZE

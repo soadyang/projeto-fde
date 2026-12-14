@@ -197,7 +197,8 @@ export const api = {
   sessao: () => call<Sessao>("GET", "/api/sessao", undefined, true),
   elenco: () => call<{ elenco: Pessoa[] }>("GET", "/api/elenco"),
   trocar: (email: string) => call<Sessao>("POST", "/api/trocar", { email }),
-  uso: (month?: string | null) => call<Uso>("GET", month ? `/api/uso?${new URLSearchParams({ month })}` : "/api/uso"),
+  /** Sem a lista de eventos do mês, que "Uso" e "Limites" não desenham (porta 2 do plano `pontos-abertos-20261214`). */
+  uso: (month?: string | null) => call<Uso>("GET", `/api/uso?${new URLSearchParams(month ? { month, events: "0" } : { events: "0" })}`),
   conversas: () => call<{ conversas: Conversa[]; aviso: string | null }>("GET", "/api/conversas"),
   criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
   // O texto vai no corpo, nunca no endereço (porta 1).

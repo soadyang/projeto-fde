@@ -65,7 +65,7 @@ flowchart LR
 | domain | Em `GET /api/registros` com `page`, `events` passa a ser a página, não o mês; o mês inteiro fica em `total`, `summary`, `totais` e `por_dia`. Quem decide por `events` hoje: `web/src/pages/Registros.tsx` (pagina no navegador e mostra "Nenhum registro com este filtro." quando a lista vem vazia), que muda; a página da V1 (`switch/page.py:956,998`) e os testes de hoje, que pedem sem `page` e não mudam. "Conversa do exemplo" passa a ter um tema; "pergunta do setor" passa a ser abertura, continuação ou fecho de um tema |
 | stored data | Banco medido: nada. Banco de exemplo: nada a migrar; o `data-exemplo/exemplo.db` do autor só muda se for apagado antes da subida, o que espera o sim dele |
 | readers | "Registros" pede página. "Uso" e "Limites" (`web/src/pages/Uso.tsx:335`, `Limites.tsx:661,668`) recebem o uso sem `events`. No 8001, depois do banco novo: a lista de conversas, a busca, "Equipe", "Ranking" por rota e motivo, "Uso", "Registros" e "Indicadores". A página da V1 do 8000 lê o mesmo de hoje |
-| docs | `CHANGELOG.md` (seção v1.0), o docstring de `switch/exemplo.py`, e duas ADs novas no STATE: a AD-104 detalha a AD-044 (a página) e a AD-105 detalha a AD-103 (os números do exemplo deixam de ser US$ 118 a 124 e 1.100 de saída) |
+| docs | `CHANGELOG.md` (seção v1.0), o docstring de `switch/exemplo.py`, e três ADs novas no STATE: a AD-104 detalha a AD-044 (a página), a AD-106 registra `events=0` em `/api/uso` e a AD-105 detalha a AD-103 (os números do exemplo deixam de ser US$ 118 a 124 e 1.100 de saída) |
 
 ```mermaid
 erDiagram

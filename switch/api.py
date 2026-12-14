@@ -79,6 +79,7 @@ from switch.usage import (
     parse_month,
     parse_rate,
     parse_model_filter,
+    parse_events,
     parse_page,
     parse_route_filter,
     pagina_registros,
@@ -578,8 +579,9 @@ def create_app(
         request: Request,
         month: str | None = None,
         machine_monthly_usd: str | None = None,
+        events: str | None = None,
     ):
-        return _usage(request, month, machine_monthly_usd)
+        return _usage(request, month, machine_monthly_usd, events)
 
     @app.put("/api/setores/{slug}/teto")
     async def put_cap(request: Request, slug: str):
@@ -1051,11 +1053,12 @@ def _rate():
     return parse_rate(os.environ.get("SWITCH_USD_BRL"))
 
 
-def _usage(request: Request, month: str | None, machine_raw: str | None):
+def _usage(request: Request, month: str | None, machine_raw: str | None, events: str | None = None):
     viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         machine = parse_machine(machine_raw)
+        com_eventos = parse_events(events)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     if machine is None:
@@ -1069,7 +1072,11 @@ def _usage(request: Request, month: str | None, machine_raw: str | None):
         machine_monthly_usd=machine,
     )
     rate = _rate()
-    shown = with_brl(present(payload, viewer), rate)
+    shown = present(payload, viewer)
+    # Porta 2 do plano `pontos-abertos-20261214`: com `events=0`, o mesmo corpo sem a lista do mês.
+    if not com_eventos:
+        shown.pop("events", None)
+    shown = with_brl(shown, rate)
     shown["cotacao"] = rate_info(rate)
     _com_meses(shown, month_key)
     return shown
