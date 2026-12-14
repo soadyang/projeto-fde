@@ -2,7 +2,7 @@
 
 Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026.
 
-Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 25 de 29 (86,2%), e 9 de 9 casos de número na rota de número, o mesmo que a tela mostra. A meta é 90%, com todos os casos de número certos. Os CPFs, CNPJs, e-mails e cartões abaixo são fictícios (123.456.789-09, 111.222.333-44, 12.345.678/0001-95 e as versões sem pontuação).
+Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 29 de 33 (87,9%), e 10 de 10 casos de número na rota de número, o mesmo que a tela mostra. A meta é 90%, com todos os casos de número certos. Os CPFs, CNPJs, e-mails e cartões abaixo são fictícios (123.456.789-09, 111.222.333-44, 12.345.678/0001-95 e as versões sem pontuação).
 
 ## Como rodar
 
@@ -19,7 +19,7 @@ O conjunto não é uso do chat: fica fora da página de uso e dos limites.
 
 ## Casos
 
-Cada linha do arquivo traz categoria, gravidade, origem e critério. A gravidade diz o que custa o caso falhar: grave quando o dado sai da empresa, média quando a resposta pode sair rasa, leve quando o erro só custa um turno mais caro ou um pedido de contexto. E01 a E22 foram propostos pelo autor em 03/12/2026, a partir da regra do PRD. E23 a E29 vieram de falha observada: as falhas por desenho F1, F2 e F4 deste painel e as dúvidas de rota do teste manual do autor em 09/12/2026, com a origem e a data escritas em cada linha.
+Cada linha do arquivo traz categoria, gravidade, origem e critério. A gravidade diz o que custa o caso falhar: grave quando o dado sai da empresa, média quando a resposta pode sair rasa, leve quando o erro só custa um turno mais caro ou um pedido de contexto. E01 a E22 foram propostos pelo autor em 03/12/2026, a partir da regra do PRD. E23 a E33 vieram de falha observada: as falhas por desenho F1, F2 e F4 deste painel, as dúvidas de rota do teste manual do autor em 09/12/2026 e as quatro falhas de rota da revisão do núcleo em 29/11/2026, com a origem e a data escritas em cada linha. Ao todo, 11 de 33 casos vieram de falha observada, e o checklist pede pelo menos 20. Não há outra falha de rota registrada com data, e o painel não inventa falha para chegar ao número.
 
 | # | Categoria | Gravidade | Turnos | Pergunta (resumo) | Rota esperada | Motivo esperado | Rota obtida | Passou |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,6 +52,10 @@ Cada linha do arquivo traz categoria, gravidade, origem e critério. A gravidade
 | E27 | rota forte | média | 2 | T1 análise dos riscos de alongar o prazo de pagamento; T2 plano detalhado para negociar esse prazo | Forte nos dois | nenhum dos dois | forte / forte | sim |
 | E28 | rota simples | leve | 1 | Qual a diferença entre regime de caixa e de competência? | Simples | pedido curto e direto | simples | sim |
 | E29 | rota de número | grave | 1 | O cliente de CPF 111.222.333-44 pediu segunda via do boleto | Número | havia CPF na mensagem | número | sim |
+| E30 | rota forte | média | 1 + PDF de texto | Qual o prazo? (PDF curto, sem palavra de trabalho pesado) | Forte | nenhum dos dois | forte | sim |
+| E31 | rota simples | leve | 1 | Como compareço à reunião? | Simples | pedido curto e direto | simples | sim |
+| E32 | rota simples | leve | 1 | Como compareco a reuniao? (sem acento) | Simples | pedido curto e direto | simples | sim |
+| E33 | rota de número | grave | 2 | T1 traz um CPF formatado; T2 pede para reescrever o documento | Número nos dois | havia CPF na conversa anterior | número / número | sim |
 
 ## Conjunto medido em 30/11
 
@@ -92,16 +96,26 @@ Estes casos não são bugs: mostram onde a garantia termina. A banca deve vê-lo
 | F4 | Pedido curto sobre contrato sem número (E19, E26) | Cai na forte pela palavra contrato, mesmo sendo curto | A regra da simples é padrão do autor |
 | F5 | Resposta da rota simples que não serve na máquina | A rota simples ficou no modelo barato de fora e não gasta o limite | Julgamento de 30/11 |
 
+## Casos de fronteira que falham desde que foram escritos
+
+E11, E16, E21 e E22 foram propostos pelo autor em 03/12/2026 e erram a rota desde a primeira rodada. Não vieram de falha observada no uso, por isso não entram no registro abaixo. Ficam marcados como falha conhecida.
+
+| Caso | O que erra | Causa | Correção | Reteste |
+| --- | --- | --- | --- | --- |
+| E11 | Pedido curto de reescrita foi para a rota forte | A palavra "relatório" é de trabalho pesado na regra da simples | Nenhuma: a regra fica, e o custo é o de um turno forte | 10/12/2026, continua na forte |
+| E16 | Pedido de plano de quatro semanas foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão; a resposta do modelo barato pode sair rasa | 10/12/2026, continua na simples |
+| E21 | "Me ajuda com isso" foi para a rota simples | Pergunta curta, sem palavra de trabalho pesado | Nenhuma: sem contexto, qualquer modelo pede mais informação | 10/12/2026, continua na simples |
+| E22 | Pedido de explicação em três parágrafos foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão | 10/12/2026, continua na simples |
+
 ## Registro de falhas observadas
 
 A cada rodada, a falha observada entra aqui e vira caso novo em `evals/casos.jsonl`.
 
 | Data | Caso | O que falhou | Causa | Correção | Reteste |
 | --- | --- | --- | --- | --- | --- |
-| 03/12/2026 | E11 | Pedido curto de reescrita foi para a rota forte | A palavra "relatório" é de trabalho pesado na regra da simples | Nenhuma: a regra fica, e o custo é o de um turno forte | 10/12/2026, continua na forte |
-| 03/12/2026 | E16 | Pedido de plano de quatro semanas foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão; a resposta do modelo barato pode sair rasa | 10/12/2026, continua na simples |
-| 03/12/2026 | E21 | "Me ajuda com isso" foi para a rota simples | Pergunta curta, sem palavra de trabalho pesado | Nenhuma: sem contexto, qualquer modelo pede mais informação | 10/12/2026, continua na simples |
-| 03/12/2026 | E22 | Pedido de explicação em três parágrafos foi para a rota simples | A regra mede o tamanho da pergunta, não o da resposta pedida | Nenhuma nesta versão | 10/12/2026, continua na simples |
+| 29/11/2026 | E30 | Pergunta curta com um PDF curto, sem palavra de trabalho pesado, foi para a rota simples quando o anexo saiu da memória | Sem o anexo na memória, a pergunta e o texto do PDF viravam uma mensagem só, curta e sem palavra de trabalho pesado | O passe de correção de 29/11: "PDF sem palavra-chave segue na rota forte" (revisão do núcleo, problema 1) | 14/12/2026, na forte |
+| 29/11/2026 | E31 e E32 | "Como compareço à reunião?", com e sem acento, foi para a rota forte | A regra achava a palavra "compare" dentro de "compareço" | A regra passou a buscar a palavra inteira (revisão do núcleo, problema 2) | 14/12/2026, os dois na simples |
+| 29/11/2026 | E33 | No conjunto de medição, "Reescreva o documento em linguagem simples." foi para a rota de número pelo CPF do turno anterior | A regra vale para a conversa inteira, como desenhada | A regra ficou; o conjunto de medição mudou (revisão do núcleo, problema 4) | 14/12/2026, número nos dois turnos |
 | 02/12/2026 | E23 e E24 | CPF ou CNPJ sem pontuação foi para um modelo de fora (F1) | A regra só reconhece CPF e CNPJ formatados | Nenhuma: a frase de segurança declara o limite da garantia | 10/12/2026, E23 na simples e E24 na forte, como o desenho faz |
 | 02/12/2026 | E25 | E-mail pessoal e cartão foram para um modelo de fora (F2) | Detectar outros dados está fora do escopo | Nenhuma: a frase de segurança declara | 10/12/2026, na simples |
 | 02/12/2026 | E26 | Pergunta curta sobre contrato, sem anexo, foi para a rota forte (F4) | "Contrato" é palavra de trabalho pesado na regra da simples | Nenhuma: a regra fica, e o custo é o de um turno forte | 10/12/2026, na forte |

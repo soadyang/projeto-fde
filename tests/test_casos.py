@@ -1,6 +1,7 @@
 """S4 da versão da banca: os casos de avaliação dizem de onde vieram (critérios 28 a 30)."""
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -109,7 +110,7 @@ def test_e01_to_e22_keep_id_turns_and_known_failure():
 # ---------------------------------------------------------------- 29: os casos novos vêm de falha observada
 def test_new_cases_come_from_observed_failures_with_a_date():
     novos = [caso for caso in _casos() if int(caso["id"][1:]) >= 23]
-    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 30)]
+    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 34)]
     for caso in novos:
         assert "2026" in caso["origem"], caso["id"]
         assert "Proposto pelo autor" not in caso["origem"], caso["id"]
@@ -128,3 +129,71 @@ def test_short_unformatted_cpf_goes_to_the_simple_route_outside_the_guarantee():
     resultado = run_casos([caso])[0]
     assert resultado["obtida"] == "simples"
     assert resultado["bate"]
+
+
+# ---------------------------------------------------------------- rodada correcao-revisao-20261213, S2
+PAINEL = ROOT / "docs" / "04-painel-de-evals.md"
+PLACAR = [
+    ROOT / "README.md",
+    ROOT / "docs" / "02-contrato-de-sucesso.md",
+    PAINEL,
+    ROOT / "docs" / "Checklist de finalização · Chat corporativo com switch.md",
+]
+REVISAO_NUCLEO = ".specs/features/nucleo-switch/review.md"
+
+
+def _observados(casos: list[dict]) -> list[dict]:
+    """Os casos que vieram de falha observada: só a origem decide (AD-096)."""
+    return [c for c in casos if "Proposto pelo autor" not in c["origem"]]
+
+
+@pytest.mark.parametrize(
+    ("cid", "turnos"),
+    [
+        ("E30", [("Qual o prazo?", "Prestacao de servicos entre as partes por doze meses.", "forte")]),
+        ("E31", [("Como compareço à reunião?", None, "simples")]),
+        ("E32", [("Como compareco a reuniao?", None, "simples")]),
+        ("E33", [("O cadastro antigo tem o CPF 987.654.321-00.", None, "numero"), ("Reescreva o documento em linguagem simples.", None, "numero")]),
+    ],
+)
+def test_the_route_failures_of_29_11_are_cases_that_pass(cid, turnos):
+    caso = next(c for c in _casos() if c["id"] == cid)
+    assert [(t["pergunta"], t["anexo"], t["rota_esperada"]) for t in caso["turnos"]] == turnos
+    assert REVISAO_NUCLEO in caso["origem"] and "29/11/2026" in caso["origem"]
+    assert caso["falha_conhecida"] is False
+    assert run_casos([caso])[0]["bate"]
+
+
+def _registro() -> list[str]:
+    texto = PAINEL.read_text(encoding="utf-8")
+    secao = texto[texto.index("## Registro de falhas observadas"):]
+    ids = []
+    for linha in secao.splitlines():
+        if linha.startswith("| ") and not linha.startswith(("| Data", "| ---")):
+            ids += re.findall(r"E\d{2}", linha.split("|")[2])
+    return ids
+
+
+def test_the_failure_log_lists_only_cases_whose_origin_is_an_observed_failure():
+    casos = {c["id"]: c for c in _casos()}
+    registro = _registro()
+    assert registro
+    assert [cid for cid in registro if "Proposto pelo autor" in casos[cid]["origem"]] == []
+    assert {c["id"] for c in _observados(_casos())} <= set(registro)
+
+
+def test_the_panel_states_the_observed_count_against_the_checklist():
+    casos = _casos()
+    texto = PAINEL.read_text(encoding="utf-8")
+    assert f"{len(_observados(casos))} de {len(casos)} casos vieram de falha observada" in texto
+    assert "o checklist pede pelo menos 20" in texto
+
+
+@pytest.mark.parametrize("doc", PLACAR, ids=lambda d: d.name)
+def test_every_document_shows_the_score_the_cases_give(doc):
+    results = run_casos(_casos())
+    acertos = sum(r["bate"] for r in results)
+    pct = f"{acertos / len(results) * 100:.1f}".replace(".", ",")
+    texto = doc.read_text(encoding="utf-8")
+    assert f"{acertos} de {len(results)} ({pct}%)" in texto or f"{acertos} de {len(results)} na rota esperada" in texto
+    assert "25 de 29" not in texto
