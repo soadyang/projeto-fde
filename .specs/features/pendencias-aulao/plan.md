@@ -3,7 +3,7 @@
 **Approved**: 2026-12-14 - user: "plano aprovado, mas qual plano executo primeiro, este o o que te mostrei da outra sessao?"
 **Settled mid-build:** none
 **Review:** sent at 3968827
-**Fix pass:**
+**Fix pass:** done - o teste das linhas do PRD passa a conferir que cada número de linha citado no veredito aponta para a regra certa (problema 3); os cabeçalhos do painel e do checklist passam a 14/12/2026 (problema 6); o item 138 do STATE registra a rodada (problema 5). Ficaram sem mudança: o problema 1, porque a S5 espera a outra rodada e o sim do autor; o problema 2, porque é decisão do autor ler a linha 182 do PRD como regra de rota, e o E37 segue como limite do desenho até ele dizer; e o problema 4, porque o critério 16 define a causa por rota, motivo e razão, e a razão é julgamento de quem classifica
 
 ## Problem
 

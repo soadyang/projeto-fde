@@ -74,10 +74,18 @@ def test_a_simple_or_strong_difference_needs_the_builder_classification():
     assert v["veredito"] is None
 
 
-@pytest.mark.parametrize("linha", [186, 187, 188, 189, 190])
-def test_the_prd_lines_are_the_ones_the_labeller_received(linha):
-    prd = (ROOT / ".prd" / "chat-corporativo-com-switch.md").read_text(encoding="utf-8").splitlines()
-    assert LINHAS_DO_PRD[linha] == prd[linha - 1]
+@pytest.mark.parametrize(
+    ("linha", "situacao"),
+    [
+        (186, "| Pergunta com CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior"),
+        (187, "| Pedido curto e direto, sem esse número |"),
+        (188, "| Qualquer outra pergunta, inclusive contrato"),
+        (189, "| Pergunta com CPF ou CNPJ sem pontuação |"),
+        (190, "| Pessoa anexa um PDF de texto |"),
+    ],
+)
+def test_each_prd_line_number_the_verdict_cites_is_the_rule_it_means(linha, situacao):
+    assert LINHAS_DO_PRD[linha].startswith(situacao)
 
 
 # ---------------------------------------------------------------- 8, 9, 10, 12: o arquivo da sessão

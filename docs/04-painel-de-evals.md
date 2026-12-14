@@ -1,6 +1,6 @@
 # 04 · Painel de evals e falhas
 
-Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026.
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 14/12/2026.
 
 Os casos estão em [evals/casos.jsonl](../evals/casos.jsonl), e a tela "Indicadores" do administrador os roda a cada vez que abre: cada turno passa pela regra do switch, com os turnos anteriores do caso como conversa anterior, e o caso passa se todos os turnos caem na rota esperada. Placar de hoje: 31 de 37 (83,8%), e 10 de 10 casos de número na rota de número, o mesmo que a tela mostra. A meta é 90%, com todos os casos de número certos. Os CPFs, CNPJs, e-mails e cartões abaixo são fictícios (123.456.789-09, 111.222.333-44, 12.345.678/0001-95 e as versões sem pontuação).
 
