@@ -1,9 +1,11 @@
 import { ExperimentOutlined, InfoCircleOutlined } from "@ant-design/icons";
-import { Alert, Card, Flex, Tag, Typography, theme } from "antd";
-import type { CSSProperties, ReactNode } from "react";
+import { Alert, Breadcrumb, Card, Flex, Progress, Tag, Typography, theme } from "antd";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Ajuda } from "@/components/Ajuda";
+import { useFaixaCor } from "@/components/Faixa";
 import type { RouteKey } from "@/routes";
 import { AVISO_VITRINE } from "./dados";
+import { faixa, percentual } from "./numeros";
 
 /** A etiqueta das cinco vitrines (critério 2): amarelo de preenchimento, texto `on-accent`. */
 export function EtiquetaExemplo() {
@@ -78,4 +80,38 @@ export function CabecalhoVitrine({ chave, titulo, sub, extra, aviso = true }: { 
       {aviso && <Alert type="info" showIcon icon={<InfoCircleOutlined />} title={AVISO_VITRINE} role="note" />}
     </Flex>
   );
+}
+
+/**
+ * Uso contra o limite, com a barra na escala do limite (AD-057): azul abaixo de 50%, laranja de 50% a 79%, vermelho de
+ * 80% em diante. `texto` é o "X de Y" já formatado; o percentual sai de `numeros.ts`.
+ */
+export function BarraLimite({ uso, limite, texto, rotulo }: { uso: number; limite: number; texto: string; rotulo: string }) {
+  const p = percentual(uso, limite);
+  const tons = useFaixaCor(faixa(p));
+  return (
+    <Flex vertical gap={4}>
+      <Flex justify="space-between" align="baseline" gap={8} wrap>
+        <Typography.Text type="secondary" className="tabular">
+          {texto}
+        </Typography.Text>
+        <Typography.Text strong className="tabular" style={{ color: tons?.cor }}>
+          {`${p}%`}
+        </Typography.Text>
+      </Flex>
+      <Progress percent={Math.min(p, 100)} showInfo={false} strokeColor={tons?.cor} size="small" aria-label={`${rotulo}: ${p}% do limite`} />
+    </Flex>
+  );
+}
+
+/** A trilha do detalhe em página própria (critérios 25, 32 e 37): o primeiro elo volta para a lista. */
+export function Trilha({ chave, lista, nome }: { chave: RouteKey; lista: string; nome: string }) {
+  return <Breadcrumb style={{ marginBottom: 8 }} items={[{ title: lista, href: `#/${chave}` }, { title: nome }]} />;
+}
+
+/** Ao abrir ou fechar o detalhe em página própria, a tela começa do topo, como uma página nova. */
+export function useTopoAoTrocar(id: string | null) {
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [id]);
 }

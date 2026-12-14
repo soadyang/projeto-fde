@@ -63,3 +63,5 @@ html.exemplo .ant-app > .ant-layout { min-height: calc(100vh - var(--faixa-exemp
 /* Ranking (R3b, S5): no celular a coluna "Por rota" sai e os turnos por rota aparecem na linha aberta. */
 .so-celular { display: flex; }
 @media (min-width: 768px) { .so-celular { display: none; } }
+/* Número do passo nas vitrines: o círculo amarelo com o número em on-accent, igual nos três passos. */
+.vitrine-passo { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: var(--ant-color-primary); color: var(--ant-color-text-light-solid); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }

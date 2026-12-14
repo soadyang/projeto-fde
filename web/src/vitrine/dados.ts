@@ -159,3 +159,58 @@ export const CATALOGO: Item[] = [
     ],
   },
 ];
+
+// ---------------------------------------------------------------- "Assistentes por setor" (S3)
+
+export type Assistente = {
+  id: string;
+  nome: string;
+  setor: string;
+  descricao: string;
+  instrucoes: string;
+  gasto: number;
+  limite: number;
+  nota: number;
+  ativo: boolean;
+  /** Ids do catálogo: as skills e os servidores que ele usaria. */
+  itens: string[];
+};
+
+export const ASSISTENTES: Assistente[] = [
+  {
+    id: "juridico",
+    nome: "Assistente do Jurídico",
+    setor: "Jurídico",
+    descricao: "Lê cláusulas e aponta prazo, multa e foro.",
+    instrucoes: "Responde só sobre contrato. Cita a cláusula de onde tirou a resposta. Diz quando o texto não traz a informação.",
+    gasto: 78,
+    limite: 120,
+    nota: 4.6,
+    ativo: true,
+    itens: ["s1", "s4", "m4"],
+  },
+  {
+    id: "rh",
+    nome: "Assistente do RH",
+    setor: "RH",
+    descricao: "Explica férias, benefícios e folha de ponto.",
+    instrucoes: "Responde pela política interna. Não informa dado de outra pessoa. Indica o canal do RH quando não souber.",
+    gasto: 41,
+    limite: 80,
+    nota: 4.2,
+    ativo: true,
+    itens: ["s4", "m1"],
+  },
+  {
+    id: "financeiro",
+    nome: "Assistente do Financeiro",
+    setor: "Financeiro",
+    descricao: "Explica lançamentos e monta a conciliação do mês.",
+    instrucoes: "Responde com o plano de contas da empresa. Mostra a conta usada em cada lançamento.",
+    gasto: 0,
+    limite: 100,
+    nota: 3.9,
+    ativo: false,
+    itens: ["s2", "m5"],
+  },
+];
