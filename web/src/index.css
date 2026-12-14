@@ -10,6 +10,8 @@ body { font-family: "Archivo", "Segoe UI", system-ui, sans-serif; background: va
 /* Etiqueta da rota: recebe o foco do teclado para abrir a dica, com o mesmo contorno de foco dos botões do antd. */
 .rota-tag:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
 .dica-foco:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 1px; }
+/* Cartão da vitrine que abre um item: o mesmo contorno de foco, para quem navega só pelo teclado (critério 48). */
+.vitrine-cartao:focus-visible { outline: var(--ant-line-width-focus, 3px) solid var(--ant-color-primary-border); outline-offset: 2px; }
 
 /* Termo marcado (Typography.Text mark): o antd 6.7.0 pinta um amarelo fixo, fora do tema; aqui é o amarelo do tema com texto on-accent, nos dois modos. */
 .ant-typography mark { background-color: var(--ant-color-primary); color: var(--ant-color-text-light-solid); }
@@ -30,6 +32,7 @@ input:-webkit-autofill:focus {
 .side-nav .nav-chip { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
 .side-nav .ant-menu-title-content { position: relative; z-index: 1; margin-inline-start: 14px; }
 .side-nav .ant-menu-item-selected { font-weight: 600; }
+.side-nav .ant-menu-item-group-title { text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* Alça de largura da lateral (Shell): arrastar ou setas do teclado. */
 .nav-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; z-index: 31; cursor: col-resize; touch-action: none; outline: none; }

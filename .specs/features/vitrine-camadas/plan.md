@@ -2,6 +2,7 @@
 
 **Approved**: 2026-12-13 - user: "sim às duas, plano aprovado"
 **Settled mid-build:** none
+**Build:** S1 em 13/12/2026, na branch `vitrine-camadas`. A suíte tinha, antes da S1, uma falha que não é desta rodada: `tests/test_docs_tag.py::test_the_changelog_opens_with_v1_without_a_date_and_lists_this_round` pede `## v1.0` sem data, e o commit da tag (`c79970b`) datou o CHANGELOG. O critério 46 pede esse arquivo passando; ele é tratado na S7. A ajuda (i) das cinco vitrines não aparece no navegador durante o build: as portas 8000 e 8001 servem a imagem antiga, sem as chaves novas em `AJUDA`; o `tests/test_ajuda.py` cobre o texto, e o (i) se confere no fechamento, depois da reconstrução.
 **Review:**
 **Fix pass:**
 
@@ -323,10 +324,10 @@ Componentes e props, com onde foram confirmados. `A` é `web/node_modules/antd/e
 
 | Componente | Props usadas | Confirmado em |
 | --- | --- | --- |
-| `Menu` | `items` com `type: "group"` | `A/menu/menu.d.ts:70`, `A/menu/interface.d.ts:28`; `showcase/src/components/AppSidebar.tsx:78-99` |
+| `Menu` | `items` com `type: "group"`; tokens `darkGroupTitleColor`, `groupTitleFontSize` | `A/menu/menu.d.ts:70`, `A/menu/interface.d.ts:28`, `A/menu/style/index.d.ts:31,294`; `showcase/src/components/AppSidebar.tsx:78-99` |
 | `Drawer` | `open`, `size`, `destroyOnHidden`, `onClose`, `title`, `extra`, `footer` | `A/drawer/Drawer.d.ts:17,19,26`, `A/drawer/DrawerPanel.d.ts:46-48,61`; em uso em `web/src/components/CastDrawer.tsx:44` |
 | `Tabs` | `items`, `activeKey`, `onChange` | em uso em `web/src/components/Shell.tsx` (abas por grupo) |
-| `Breadcrumb` | `items` | a confirmar nos tipos instalados antes de usar (`A/breadcrumb/`) |
+| `Breadcrumb` | `items` | `A/breadcrumb/Breadcrumb.d.ts:58` (conferido na S1, em 13/12/2026) |
 | `Input.Search`, `Input.TextArea` | `variant`, `allowClear`, `onChange` | `A/input/Input.d.ts:70`, `A/input/index.d.ts:17-18` |
 | `Segmented` | `options`, `block` | `A/segmented/index.d.ts:37,39`; em uso em `web/src/components/IndicadoresNoTempo.tsx:78` |
 | `Select` | `options`, `popupMatchSelectWidth` | `A/select/index.d.ts:102`; em uso em `web/src/components/Mes.tsx:14` |
@@ -344,7 +345,7 @@ Componentes e props, com onde foram confirmados. `A` é `web/node_modules/antd/e
 | `Tag` | `variant`, `icon` | `A/tag/index.d.ts:30,36` |
 | `Table` | `columns`, `dataSource`, `pagination`, `size`, `scroll` | `A/table/InternalTable.d.ts:47-52`; em uso em `web/src/pages/Limites.tsx:473` |
 | `Card` | `hoverable`, `styles`, `variant` | `A/card/Card.d.ts:50,66,67` |
-| `Rate` | `value`, `disabled`, `allowHalf` | `@rc-component/rate`; a confirmar nos tipos instalados antes de usar |
+| `Rate` | `value`, `disabled`, `allowHalf` | `A/rate/index.d.ts:6` estende `web/node_modules/@rc-component/rate/lib/Rate.d.ts:3-4` (conferido na S1, em 13/12/2026) |
 | `App.useApp` | `message` | `A/app/index.d.ts:6`; em uso em `web/src/pages/Limites.tsx:356` |
 | Ícones | `ApiOutlined`, `RobotOutlined`, `AppstoreOutlined`, `ShareAltOutlined`, `ControlOutlined`, `KeyOutlined`, `AudioOutlined`, `PictureOutlined`, `GlobalOutlined`, `CommentOutlined`, `SafetyCertificateOutlined` e os demais | conferidos em `@ant-design/icons` 6.3.4 instalado |
 

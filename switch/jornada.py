@@ -218,13 +218,25 @@ AJUDA = {
         "titulo": "Como funciona",
         "texto": "O caminho de uma pergunta: a escolha da rota, o limite, o modelo que responde e o que fica no registro.",
     },
-    "skills": {
-        "titulo": "Skills corporativas",
-        "texto": "Vitrine do que o chat pode ganhar depois. Hoje nada nesta tela age.",
+    "api-switch": {
+        "titulo": "API do switch",
+        "texto": "Vitrine: sistemas da empresa que usariam o switch, com a chave, o limite do mês e o que a proteção cobriria. Os dados são de exemplo e nada nesta tela funciona.",
     },
-    "mcp": {
-        "titulo": "MCP corporativo",
-        "texto": "Vitrine do que o chat pode ganhar depois. Hoje nada nesta tela age.",
+    "assistentes": {
+        "titulo": "Assistentes por setor",
+        "texto": "Vitrine: um assistente por setor, com instruções, limite de gasto e as skills e os servidores que usaria. Os dados são de exemplo e nada nesta tela funciona.",
+    },
+    "catalogo": {
+        "titulo": "Skills e MCP",
+        "texto": "Vitrine: o catálogo de skills e servidores MCP, com busca, filtros e detalhe. O que se cadastra aqui some ao recarregar. Os dados são de exemplo e nada nesta tela funciona.",
+    },
+    "canais": {
+        "titulo": "Canais",
+        "texto": "Vitrine: por onde a pergunta chegaria além do chat, e a origem de cada turno no registro. Os dados são de exemplo e nada nesta tela funciona.",
+    },
+    "gestao": {
+        "titulo": "Gestão da plataforma",
+        "texto": "Vitrine: orçamento em camadas, cobrança por setor, saúde por rota e guarda do registro. Os dados são de exemplo e nada nesta tela funciona.",
     },
 }
 

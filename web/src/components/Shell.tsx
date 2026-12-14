@@ -15,7 +15,6 @@ import { ComoFunciona } from "@/pages/ComoFunciona";
 import { Equipe } from "@/pages/Equipe";
 import { BlockBoundary, Uso } from "@/pages/Uso";
 import { Limites } from "@/pages/Limites";
-import { Mcp } from "@/pages/Mcp";
 import { Modelos } from "@/pages/Modelos";
 import { Pessoas } from "@/pages/Pessoas";
 import { Indicadores } from "@/pages/Indicadores";
@@ -23,8 +22,13 @@ import { Inicio } from "@/pages/Inicio";
 import { Registros } from "@/pages/Registros";
 import { Ranking } from "@/pages/Ranking";
 import { Simulador } from "@/pages/Simulador";
-import { Skills } from "@/pages/Skills";
-import { go, grupoDe, homeFor, menuFor, readHash, routes, type RouteKey } from "@/routes";
+import { ApiSwitch } from "@/pages/ApiSwitch";
+import { Assistentes } from "@/pages/Assistentes";
+import { Canais } from "@/pages/Canais";
+import { Catalogo } from "@/pages/Catalogo";
+import { Gestao } from "@/pages/Gestao";
+import { go, grupoDe, homeFor, menuFor, readHash, routes, type Grupo, type RouteKey } from "@/routes";
+import { VitrineProvider } from "@/vitrine/estado";
 import { signatureGradient, sidebarSurface, tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
@@ -45,11 +49,14 @@ const menuTheme = {
       itemBorderRadius: 999,
       itemMarginInline: 12,
       iconMarginInlineEnd: 14,
+      // Título do grupo "Para onde o produto cresce" (DESIGN.md, Navegação: caixa alta em sidebar-text-muted, 11 px).
+      darkGroupTitleColor: sidebarSurface.muted,
+      groupTitleFontSize: 11,
     },
   },
 };
 
-const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona />, skills: () => <Skills />, mcp: () => <Mcp /> };
+const PAGES: Partial<Record<RouteKey, (pessoa: Sessao["pessoa"]) => React.ReactNode>> = { inicio: (pessoa) => <Inicio perfil={pessoa.perfil} />, indicadores: () => <Indicadores />, simulador: () => <Simulador />, pessoas: () => <Pessoas />, modelos: () => <Modelos />, chat: () => <Chat />, equipe: () => <Equipe />, limites: () => <Limites />, uso: (pessoa) => <Uso perfil={pessoa.perfil} />, registros: (pessoa) => <Registros pessoa={pessoa} />, "como-funciona": () => <ComoFunciona />, "api-switch": () => <ApiSwitch />, assistentes: () => <Assistentes />, catalogo: (pessoa) => <Catalogo perfil={pessoa.perfil} setor={pessoa.setor} />, canais: () => <Canais />, gestao: () => <Gestao /> };
 // A aba "Ranking" de "Uso" (R3b, S5).
 PAGES.ranking = (pessoa) => <Ranking pessoa={pessoa} />;
 
@@ -171,7 +178,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
 
   const grupo = forbidden ? undefined : grupoDe(pessoa.perfil, page);
 
-  const menuItems: MenuProps["items"] = grupos.map((item) => ({
+  const menuItem = (item: Grupo) => ({
     key: item.key,
     icon: (
       <span className="nav-icon">
@@ -186,7 +193,15 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
     ),
     // Texto simples: com a lateral recolhida, o antd mostra o nome em dica (critério 52).
     label: item.label,
-  }));
+  });
+  // Os itens com `secao` entram num grupo do menu com título (critério 1); recolhida, a lateral esconde o título.
+  const menuItems: MenuProps["items"] = [];
+  for (const item of grupos) {
+    const anterior = menuItems[menuItems.length - 1];
+    if (!item.secao) menuItems.push(menuItem(item));
+    else if (anterior && anterior.type === "group" && anterior.key === item.secao) anterior.children?.push(menuItem(item));
+    else menuItems.push({ type: "group", key: item.secao, label: collapsed ? null : item.secao, children: [menuItem(item)] });
+  }
   const abrirGrupo = (key: string) => {
     const escolhido = grupos.find((item) => item.key === key);
     if (escolhido) go(escolhido.abas[0].key);
@@ -196,6 +211,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
 
   return (
     <AjudaProvider>
+    <VitrineProvider>
     <Layout style={{ minHeight: "100vh" }}>
       {showSider && (
         <Sider
@@ -414,6 +430,7 @@ export function Shell({ sessao, onSwap, onLeft }: Props) {
       <MeuPerfil open={perfilOpen} pessoa={pessoa} trocada={sessao.entrou_como !== null} onClose={() => setPerfilOpen(false)} onPessoa={atualizarPessoa} />
       {demo && <CastDrawer open={castOpen} current={pessoa.email} onClose={() => setCastOpen(false)} onSwap={onSwap} />}
     </Layout>
+    </VitrineProvider>
     </AjudaProvider>
   );
 }
