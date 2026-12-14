@@ -3,7 +3,7 @@
 **Approved**: 2026-12-14 - user: "plano aprovado, me forneça o prompt para nova sessao"
 **Settled mid-build:** none
 **Review:** sent at 67b273b
-**Fix pass:** ainda não feito
+**Fix pass:** done - review.md achados 1 e 2 anotados em Differences; 3 e 4 levados ao autor; 5 e 6 sem mudança (pasta captures nunca existiu; .mcp.json e evaluations fora da rodada)
 
 ## Problem
 
@@ -257,7 +257,8 @@ A tela é "Registros", que já existe e passou pelo Gate do `DESIGN.md`. Nada no
 
 ## Differences from the source
 
-None - the product matches the source
+- Critério 32: "Indicadores" não mostra o número de turnos. No mês corrente o build conferiu o custo do mês, igual nas três telas, e os turnos entre "Uso" e "Registros" (STATE item 137). A S4 confere o custo em "Indicadores" do mesmo jeito.
+- Gerador: todo dia útil de um mês com uso ganha ao menos uma conversa. Regra decidida pelo agente no build, para o teste antigo de dia útil vazio passar sem mudar (AD-105). Não é decisão do autor, por isso fica fora de Settled mid-build.
 
 ## Sources
 
