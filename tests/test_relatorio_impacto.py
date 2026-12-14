@@ -5,16 +5,23 @@ arquivo da medição de 30/11/2026, refaz a cascata, o ROI e o payback, e devolv
 que não bate. Um número digitado à mão, ou uma premissa trocada sem refazer a tabela, aparece ali.
 """
 
+import csv
+
+import pytest
 import json
 import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from switch.indicators import load_medicao
+from switch.pricing import cost_usd
 
 ROOT = Path(__file__).resolve().parents[1]
 RELATORIO = ROOT / "docs" / "05-relatorio-de-impacto.md"
 MEDICAO = ROOT / "medicoes" / "20261130T081633329158.json"
+PESQUISA = ROOT / "docs" / "pesquisa-custo-maquina.md"
+AMOSTRA = ROOT / "data" / "amostra-sintetica.csv"
+FORTE = "strong-gemini"
 
 # O uso de preparação de 09/12/2026 (`.specs/STATE.md`, item 74): custo e turnos da empresa.
 PREPARACAO_USD = Decimal("0.233138")
@@ -109,6 +116,23 @@ def _confere_dinheiro(cell: str, usd: Decimal, cotacao: Decimal, onde: str, erro
         erros.append(f"{onde}: R$ {brl} escrito, a conta dá {_q(usd * cotacao)}")
 
 
+def _servidores_24x7() -> set[Decimal]:
+    """O custo 24x7 em US$ de cada servidor da tabela-resumo da pesquisa (as linhas que não são compra)."""
+    texto = PESQUISA.read_text(encoding="utf-8")
+    tabela = texto[texto.index("## Tabela-resumo"):texto.index("## Afirmações")]
+    return {_num(r[1]) for r in _linhas(tabela)[1:] if "compra" not in r[0] and not r[1].startswith(":")}
+
+
+def _escala(maquina_usd: Decimal, turnos: int) -> int:
+    """A partir de quantas pessoas a economia da rota de número (o que os turnos dela custariam no modelo
+    forte, AD-038) paga a máquina: fração e custo por turno da amostra sintética."""
+    linhas = list(csv.DictReader(AMOSTRA.open(encoding="utf-8")))
+    numero = [r for r in linhas if r["rota"] == "numero"]
+    economia = sum(cost_usd(FORTE, int(r["tokens_entrada"]), int(r["tokens_saida"])) for r in numero) / len(numero)
+    por_pessoa = turnos * Decimal(len(numero)) / len(linhas) * economia
+    return int(-(-maquina_usd // por_pessoa))
+
+
 def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     erros: list[str] = []
     secoes = _secoes(texto)
@@ -188,21 +212,37 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     if f"US$ {turno_preparacao}".replace(".", ",") not in riscos or f"ROI de {_pct(caro['roi'])} e payback no {caro['payback']}º mês" not in riscos:
         erros.append(f"o risco do turno mais caro não confere: ROI {_pct(caro['roi'])}, {caro['payback']}º mês")
 
-    # O custo da máquina (rodada `custo-maquina`): o teto é o líquido do cenário de 60% dividido pela janela,
-    # e o ROI com a máquina comprada sai da mesma conta com a máquina somada ao operar.
+    # O custo da máquina (rodada `custo-maquina`). No resultado, o ROI do cenário de 60% com o servidor de
+    # referência somado ao operar; no bloco 6, o teto, a faixa da pesquisa e a escala da rota de número.
+    achado = re.search(r"a R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\) por mês, hipótese, o ROI cai para ([−\d,]+%) e o payback vai para o (\d+)º mês", resultado)
+    if not achado:
+        erros.append("o resultado não traz o ROI com o servidor de referência")
+        return erros
+    servidor = _num(achado.group(1))
+    _confere_dinheiro(achado.group(0)[2:], servidor, cotacao, "servidor de referência", erros)
+    com_servidor = _conta(int(p["pessoas"] * Decimal("0.6")), dict(p, sustentacao=p["sustentacao"] + servidor), custo_turno)
+    if achado.group(2) != _pct(com_servidor["roi"]) or int(achado.group(3)) != com_servidor["payback"]:
+        erros.append(f"o ROI com o servidor não confere: {_pct(com_servidor['roi'])}, {com_servidor['payback']}º mês")
+
     fora = secoes["O que não está na conta"]
     maquina = next((linha for linha in fora.splitlines() if "máquina da rota de número" in linha), "")
-    teto = base["liquido"] / p["janela"]
-    _confere_dinheiro(maquina[maquina.find("até R$"):], teto, cotacao, "teto da máquina", erros)
-    achado = re.search(r"a R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\) por mês, o cenário de 60% cai para ROI de ([−\d,]+%) e payback no (\d+)º mês", maquina)
-    if not achado:
-        erros.append("sem o ROI do cenário de 60% com a máquina comprada")
+    _confere_dinheiro(maquina[maquina.find("até R$"):], base["liquido"] / p["janela"], cotacao, "teto da máquina", erros)
+    faixa = re.search(r"de (R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\)) a (R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\)) por mês", maquina)
+    if not faixa:
+        erros.append("sem a faixa de mercado do servidor")
     else:
-        com_maquina = dict(p, sustentacao=p["sustentacao"] + _num(achado.group(1)))
-        conta = _conta(int(p["pessoas"] * Decimal("0.6")), com_maquina, custo_turno)
-        _confere_dinheiro(achado.group(0)[2:], _num(achado.group(1)), cotacao, "máquina comprada", erros)
-        if achado.group(2) != _pct(conta["roi"]) or int(achado.group(3)) != conta["payback"]:
-            erros.append(f"o ROI com a máquina não confere: {_pct(conta['roi'])}, {conta['payback']}º mês")
+        servidores = _servidores_24x7()
+        for cell, usd in ((faixa.group(1), faixa.group(2)), (faixa.group(3), faixa.group(4))):
+            _confere_dinheiro(cell, _num(usd), cotacao, "faixa do servidor", erros)
+        if (_num(faixa.group(2)), _num(faixa.group(4))) != (min(servidores), max(servidores)):
+            erros.append(f"a faixa não é a da pesquisa: US$ {min(servidores)} a {max(servidores)}")
+        if servidor not in servidores:
+            erros.append("o servidor do resultado não está na tabela da pesquisa")
+    if ("No de 30%, o ROI já é negativo" in maquina) != (contas[Decimal("0.3")]["roi"] < 0):
+        erros.append("a frase do cenário de 30% não confere com o ROI dele")
+    pessoas = _escala(servidor, p["turnos"])
+    if f"a partir de {pessoas} pessoas" not in maquina:
+        erros.append(f"a escala da rota de número não confere: {pessoas} pessoas")
     return erros
 
 
@@ -248,3 +288,22 @@ def test_the_report_names_the_quote_source_and_date():
     texto = _texto()
     assert "R$ 5,6696 por dólar" in texto
     assert "09/12/2026" in texto and "Investing.com" in texto
+
+
+@pytest.mark.parametrize(
+    "antes, depois",
+    [
+        ("o ROI cai para 12,7%", "o ROI cai para 20,0%"),
+        ("o payback vai para o 9º mês", "o payback vai para o 8º mês"),
+        ("até R$ 3.287,46 (US$ 579,84)", "até R$ 3.401,76 (US$ 600,00)"),
+        ("de R$ 1.279,91 (US$ 225,75) a", "de R$ 476,25 (US$ 84,00) a"),
+        ("a partir de 837 pessoas", "a partir de 500 pessoas"),
+        ("No de 30%, o ROI já é negativo", "No de 80%, o ROI já é negativo"),
+        ("a R$ 2.183,76 (US$ 385,17) por mês, hipótese", "a R$ 2.183,76 (US$ 385,17) por mês"),
+    ],
+)
+def test_a_machine_number_typed_by_hand_fails(antes, depois):
+    """O custo da máquina (rodada `custo-maquina`): ROI com o servidor, teto, faixa, escala e cenário de 30%."""
+    texto = _texto()
+    assert antes in texto
+    assert conferir(texto.replace(antes, depois))

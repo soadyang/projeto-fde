@@ -51,7 +51,7 @@ No elenco da demonstração, a meta é 6 das 7 pessoas que têm chat com ao meno
 
 ## 7. Meta de ROI
 
-ROI de 50,5% em 12 meses no cenário base, com payback no 6º mês; −15,6% com 30% de adoção e 87,2% com 80%. A conta: realizado = pessoas que adotam × licença × (1 − baseline) × captura; operar = pessoas que adotam × turnos × custo por turno + sustentação; ROI = (realizado − implantação − operar) ÷ (implantação + operar).
+ROI de 50,5% em 12 meses no cenário base, com payback no 6º mês; −15,6% com 30% de adoção e 87,2% com 80%. Com um servidor com GPU para a rota de número, uma T4 reservada por 1 ano no Brasil a R$ 2.183,76 (US$ 385,17) por mês, hipótese, o cenário base cai para ROI de 12,7% e payback no 9º mês. O teto da máquina, a faixa de mercado e a medição de capacidade estão no relatório de impacto e em `docs/pesquisa-custo-maquina.md`. A conta: realizado = pessoas que adotam × licença × (1 − baseline) × captura; operar = pessoas que adotam × turnos × custo por turno + sustentação; ROI = (realizado − implantação − operar) ÷ (implantação + operar).
 
 | Premissa | Valor | Tipo |
 | --- | --- | --- |

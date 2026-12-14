@@ -4,7 +4,7 @@ Chat corporativo com switch, 10/12/2026. Valores em real, com o dólar ao lado, 
 
 ## 1. Resultado em uma frase
 
-Se 60% dos 200 colaboradores trocarem a licença pelo chat, a troca devolve R$ 39.449,53 (US$ 6.958,08) líquidos em 12 meses: ROI de 50,5%, com a implantação paga no 6º mês.
+Se 60% dos 200 colaboradores trocarem a licença pelo chat, a troca devolve R$ 39.449,53 (US$ 6.958,08) líquidos em 12 meses: ROI de 50,5%, com a implantação paga no 6º mês. Com um servidor com GPU para a rota de número, uma T4 reservada por 1 ano no Brasil a R$ 2.183,76 (US$ 385,17) por mês, hipótese, o ROI cai para 12,7% e o payback vai para o 9º mês.
 
 ## 2. Indicadores
 
@@ -54,7 +54,7 @@ Realizado = pessoas que adotam × licença × (1 − baseline) × captura. Opera
 
 ## 6. O que não está na conta
 
-- O custo da máquina da rota de número. A demonstração roda no computador do autor. Pela pesquisa de 13/12/2026 (`docs/pesquisa-custo-maquina.md`), essa máquina custa de R$ 285,73 a R$ 7.077,36 por mês, hipótese: o mínimo é um computador comprado, amortizado em 36 meses e ligado em horário comercial; o máximo, um servidor alugado em São Paulo e ligado o mês inteiro. No cenário de 60%, a troca ainda se paga em 12 meses se a máquina custar até R$ 3.287,46 (US$ 579,84) por mês. No de 30%, o ROI já é negativo e qualquer máquina o piora. Com o computador comprado e ligado o mês inteiro, a R$ 477,15 (US$ 84,16) por mês, o cenário de 60% cai para ROI de 40,2% e payback no 7º mês. Onde a máquina roda é decisão do time de tecnologia da empresa.
+- O custo da máquina da rota de número, fora da tabela de cenários. A demonstração roda no notebook do autor. Para 200 pessoas usando o chat como a única IA da empresa, a referência é um servidor com GPU de datacenter ligado o mês inteiro, de R$ 1.279,91 (US$ 225,75) a R$ 7.077,36 (US$ 1.248,30) por mês pela pesquisa de 13/12/2026 (`docs/pesquisa-custo-maquina.md`), hipótese. No cenário de 60%, a troca ainda se paga em 12 meses com a máquina até R$ 3.287,46 (US$ 579,84) por mês. No de 30%, o ROI já é negativo e qualquer máquina o piora. Pela economia de tokens, sem contar a segurança, a rota de número só paga o servidor do resultado a partir de 837 pessoas usando o chat. Onde a máquina roda é decisão do time de tecnologia da empresa.
 - As horas economizadas: ninguém decidiu o que fazer com elas, e contá-las poria no ROI um dinheiro que não chega ao caixa.
 - O tempo do gestor para definir limites e ler conversas: não foi medido.
 - A economia dos 200 colaboradores como resultado medido: a empresa é fictícia, e o uso medido é o de 7 pessoas numa demonstração.

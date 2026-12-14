@@ -123,7 +123,7 @@ python -m pytest
 
 Casos de avaliação ([evals/casos.jsonl](evals/casos.jsonl)): 25 de 29 na rota esperada. Os quatro que erram estão marcados como falha conhecida. E23 a E29 vieram de falha observada: CPF ou CNPJ sem pontuação, outro dado sensível, contrato numa pergunta curta e as dúvidas de rota do teste manual de 09/12/2026. No E11 ("Reescreva em tom cordial: ..."), a palavra "relatório" manda um pedido curto para a rota forte. No E16, no E21 e no E22, a pergunta é curta e cai na rota simples, embora peça uma resposta longa ou não tenha contexto: a regra mede o tamanho da pergunta, não o da resposta. O painel completo está em [docs/04-painel-de-evals.md](docs/04-painel-de-evals.md).
 
-Não verificado: Firefox, WebKit e leitor de tela. As telas foram usadas no Chromium. A demonstração roda numa máquina só, sem HTTPS, sem backup automático do banco e sem monitoramento.
+Não verificado: Firefox, WebKit e leitor de tela. As telas foram usadas no Chromium. A demonstração roda numa máquina só, sem HTTPS, sem backup automático do banco e sem monitoramento. A rota de número roda no Ollama do notebook do autor, que gera cerca de 15 tokens por segundo somando todos os pedidos: uma resposta leva uns 15 s, e 10 perguntas ao mesmo tempo terminam em quase 4 minutos (medição de 13/12/2026 em `docs/pesquisa-custo-maquina.md`). Numa empresa, a rota de número precisa de um servidor com GPU e de um servidor de inferência que atenda vários pedidos juntos, escolhidos pelo time de tecnologia.
 
 ## Handover
 

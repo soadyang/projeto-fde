@@ -65,7 +65,7 @@ Fato:
 
 A API devolve a reserva com `unitOfMeasure` "1 Hour", mas o valor é o total do período (US$ 2.709 por hora não faz sentido para essa VM). Tratei como total do ano, que é a leitura que a API dá às reservas.
 
-Estimativa, reserva de 1 ano por mês: East US US$ 2.709 / 12 = **US$ 225,75** (R$ 1.279,91). Brazil South US$ 4.622 / 12 = **US$ 385,17** (R$ 2.183,74). A reserva é paga ligada ou não, então o horário comercial custa o mesmo que o 24x7.
+Estimativa, reserva de 1 ano por mês: East US US$ 2.709 / 12 = **US$ 225,75** (R$ 1.279,91). Brazil South US$ 4.622 / 12 = **US$ 385,17** (R$ 2.183,76, do valor mensal arredondado × 5,6696). A reserva é paga ligada ou não, então o horário comercial custa o mesmo que o 24x7.
 
 A série `NVadsA10_v5` (A10) aparece na mesma API, mas o tamanho menor, `Standard_NV6ads_A10_v5`, é uma fração da A10. Não confirmei a VRAM dele e não o pus na tabela.
 
@@ -97,7 +97,7 @@ O compromisso de 1 ano do Google (CUD) é cobrado pelas horas do compromisso, n�
 
 ## B. Comprar: desktop com GPU de 8 a 16 GB
 
-As GPUs dos exemplos do pedido (RTX 4060, RTX 4060 Ti) foram substituídas pela família RTX 5060. A RTX 5060 Ti sai com 8 GB ou 16 GB.
+As RTX 4060 e RTX 4060 Ti, citadas no enunciado desta pesquisa, foram substituídas pela família RTX 5060. A RTX 5060 Ti sai com 8 GB ou 16 GB.
 
 ### Preço do fabricante, em US$ (referência)
 
@@ -143,7 +143,7 @@ Filtro: classe "Comercial", mercado "CATIVO", tipo "Regular" (sem geração dist
 | Comercial, subgrupo B3 (baixa tensão) | 22.590 GWh | R$ 19,86 bilhões | R$ 0,879 / kWh | **R$ 1,131 / kWh** |
 | Comercial, todos os subgrupos | 28.159 GWh | R$ 24,34 bilhões | R$ 0,864 / kWh | R$ 1,108 / kWh |
 
-As somas de energia e receita são fato (lidas no arquivo). A divisão é estimativa minha. Uso o B3 com tributos, **R$ 1,1307 / kWh**, porque um escritório pequeno costuma estar em baixa tensão e paga a conta com imposto. É média nacional: a tarifa real depende da distribuidora.
+As somas de energia e receita são fato (lidas no arquivo). A divisão é estimativa minha. Com tributos, a tarifa sobe cerca de 28,7% (1,131 ÷ 0,879 ≈ 1,287); a conta desse acréscimo não está reproduzida nesta nota, e o valor deve ser tratado como estimativa. Uso o B3 com tributos, **R$ 1,1307 / kWh**, porque um escritório pequeno costuma estar em baixa tensão e paga a conta com imposto. É média nacional: a tarifa real depende da distribuidora.
 
 **Conta da energia por mês:**
 
@@ -157,7 +157,7 @@ Amortização + energia.
 | Opção | 24x7 | Horário comercial |
 | :--- | :--- | :--- |
 | PC com RTX 5060 Ti 8 GB | 223,54 + 206,35 = R$ 429,89 (US$ 75,82) | 223,54 + 62,19 = R$ 285,73 (US$ 50,40) |
-| PC com RTX 5060 Ti 16 GB | 270,81 + 206,35 = R$ 477,15 (US$ 84,16) | 270,81 + 62,19 = R$ 332,99 (US$ 58,73) |
+| PC com RTX 5060 Ti 16 GB | 270,81 + 206,35 = R$ 477,16 (US$ 84,16) | 270,81 + 62,19 = R$ 332,99 (US$ 58,73) |
 
 ## C. Capacidade
 
@@ -168,6 +168,20 @@ Há benchmark, mas ele não responde à pergunta dos 200 colaboradores.
 
 Nenhuma fonte lida diz quantas perguntas com CPF ou CNPJ uma empresa de 200 pessoas faz por hora, nem quantos usuários simultâneos uma dessas GPUs atende com o `qwen2.5:7b`. Por isso esta nota **não afirma** que uma GPU dessas basta para a rota de número. Para afirmar, falta o volume da rota e uma medição com o modelo do projeto.
 
+### Medido no notebook da demonstração (13/12/2026)
+
+Fato, medido pelo autor do projeto em 13/12/2026: Ollama 0.40.19 no Docker, `qwen2.5:7b` em Q4_K_M, numa RTX 4050 Laptop de 6 GB. O modelo ocupa 5,15 GB e só 4,2 GB cabem na GPU, então parte dele roda na CPU. As perguntas são as seis da rota de número do conjunto sintético de 30/11/2026 (`data/conjunto_medicao.json`: q03, q04, q08, q09, q10 e q19), cada uma com o histórico da conversa, chamando a API do Ollama direto, sem o switch.
+
+| Teste | Respostas | Tempo de cada uma | Vazão somada |
+| :--- | :--- | :--- | :--- |
+| Uma por vez, duas rodadas | 12, média de 317 tokens | mediana de 14,7 s; de 2,6 s a 66,4 s | 15,2 tokens/s |
+| 5 ao mesmo tempo | 5, 1.792 tokens no total | mediana de 110,9 s; o lote inteiro em 119,6 s | 15,0 tokens/s |
+| 10 ao mesmo tempo | 10, 3.303 tokens no total | mediana de 112,5 s; o lote inteiro em 226,7 s | 14,6 tokens/s |
+
+O Ollama atendeu os pedidos simultâneos em paralelo, mas a vazão somada ficou em cerca de 15 tokens/s nos três testes: neste notebook, o limite é a GPU, não a fila. Ler a pergunta e o histórico levou de 0,1 s a 1,2 s; quase todo o tempo é a geração da resposta.
+
+Estimativa, para 200 pessoas usando o chat como a única IA da empresa, com as premissas do relatório de impacto (220 turnos por pessoa no mês) e a fração de turnos de número da amostra sintética (6 de 20): 200 × 220 × 30% = 13.200 perguntas de número no mês, cerca de 60 por hora em 22 dias de 10 horas. No notebook, cada resposta ocupa a GPU por cerca de 21 s (317 ÷ 15,2), e as 60 por hora a ocupam em cerca de 35% da hora, com espera longa nos picos. Uma GPU de servidor que carregue o modelo inteiro deve ser várias vezes mais rápida (no placar acima, a T4 e a RTX 5060 Ti geram de 3 a 6 vezes os 15 tokens por segundo medidos aqui, em outro modelo), e um servidor de inferência que agrupa pedidos aumenta a vazão somada. Nenhum dos dois foi medido.
+
 ## Tabela-resumo
 
 Custo mensal estimado. Nuvem: só a instância, sem disco e tráfego. Compra: amortização em 36 meses mais energia.
@@ -175,9 +189,9 @@ Custo mensal estimado. Nuvem: só a instância, sem disco e tráfego. Compra: am
 | Opção | 24x7, US$ | 24x7, R$ | Horário comercial, US$ | Horário comercial, R$ | Fonte |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | PC com RTX 5060 Ti 8 GB (compra) | 75,82 | 429,89 | 50,40 | 285,73 | KaBuM! (produto 1046452), NVIDIA, ANEEL SAMP |
-| PC com RTX 5060 Ti 16 GB (compra) | 84,16 | 477,15 | 58,73 | 332,99 | KaBuM! (produto 1021363), NVIDIA, ANEEL SAMP |
+| PC com RTX 5060 Ti 16 GB (compra) | 84,16 | 477,16 | 58,73 | 332,99 | KaBuM! (produto 1021363), NVIDIA, ANEEL SAMP |
 | Azure `NC4as_T4_v3`, reserva 1 ano, East US | 225,75 | 1.279,91 | 225,75 | 1.279,91 | Azure Retail Prices API |
-| Azure `NC4as_T4_v3`, reserva 1 ano, Brazil South | 385,17 | 2.183,74 | 385,17 | 2.183,74 | Azure Retail Prices API |
+| Azure `NC4as_T4_v3`, reserva 1 ano, Brazil South | 385,17 | 2.183,76 | 385,17 | 2.183,76 | Azure Retail Prices API |
 | AWS `g4dn.xlarge` (T4), Virgínia | 383,98 | 2.177,01 | 115,72 | 656,09 | AWS EC2 On-Demand Pricing |
 | Azure `NC4as_T4_v3` (T4), East US | 383,98 | 2.177,01 | 115,72 | 656,09 | Azure Retail Prices API |
 | Google `g2-standard-4` (L4), Iowa, CUD 1 ano | 407,63 | 2.311,10 | (122,85) | (696,50) | Google Cloud Accelerator-optimized pricing |
@@ -196,7 +210,7 @@ Valores entre parênteses: o CUD é cobrado pelo período do compromisso, então
 
 ## Afirmações que esta nota não faz
 
-1. Que uma dessas GPUs atende sozinha a rota de número de 200 colaboradores. Não há fonte para o volume da rota nem medição com o `qwen2.5:7b`.
+1. Que uma dessas GPUs atende sozinha a rota de número de 200 colaboradores. O `qwen2.5:7b` foi medido só no notebook da demonstração, e o volume da rota vem de 20 perguntas sintéticas.
 2. Preço da AWS com compromisso de 1 ano. Não coletado.
 3. Preço do Google Cloud em São Paulo (`southamerica-east1`), e se a L4 existe lá. A página só trouxe Iowa.
 4. VRAM de `g6f.xlarge` (AWS) e de `Standard_NV6ads_A10_v5` (Azure). Por isso as duas ficaram fora.
