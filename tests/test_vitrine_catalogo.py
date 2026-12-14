@@ -12,7 +12,7 @@ TESTES = sorted((RAIZ / "tests" / "web").glob("*.test.mjs"))
 
 
 def test_the_node_tests_are_found():
-    assert [teste.name for teste in TESTES] == ["catalogo.test.mjs", "numeros.test.mjs"]
+    assert [teste.name for teste in TESTES] == ["catalogo.test.mjs", "entrada.test.mjs", "numeros.test.mjs"]
 
 
 def test_the_showcase_rules_pass_under_node():

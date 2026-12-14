@@ -34,3 +34,6 @@ docs/*.docx
 # Sincronização de pasta
 .tmp.drivedownload/
 .tmp.driveupload/
+
+# Capturas da rodada entrada-showcase: mostram o showcase, que fica fora do git
+.specs/features/entrada-showcase/captures/
