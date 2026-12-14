@@ -3,6 +3,10 @@
 Gera, de semente fixa, 40 pessoas fictícias em 5 setores e 24 meses de uso até o dia da geração,
 com as situações da resposta 13 do autor. Nada daqui toca o banco medido: o gerador só escreve num
 arquivo ausente ou vazio, e a subida para antes de abrir um banco que não é do modo em que roda.
+
+Cada conversa do exemplo tem um tema só (`switch/temas/`), da abertura ao último turno, e a saída do
+modelo forte fica perto de 800 tokens por turno. Com esse volume, "Registros" pede uma página de 20
+linhas por vez ao `switch`, em vez da lista do mês inteiro (plano `pontos-abertos-20261214`).
 """
 
 import os
@@ -15,6 +19,7 @@ from switch.conversa import history
 from switch.pricing import cost_usd
 from switch.router import decide
 from switch.store import Store
+from switch.temas.setores import TEMAS
 
 SEMENTE = 2026
 MARCA = "dados de exemplo"
@@ -64,126 +69,10 @@ BONUS_SETOR = "comercial"
 ANEXO_RECUSADO = "natalia.coelho"
 ENTRADA_RECUSADA = "isabela.cunha"
 
-# O que as pessoas perguntam, por setor (critérios 18 a 21 do plano `revisao-3-8-10`). Cada pergunta
-# tem a sua resposta, sempre a mesma e só dela. A rota e o motivo saem de `decide`, como no chat: as
-# "simples" são curtas e sem palavra de análise, as "fortes" pedem análise ou são longas, as de
-# "numero" trazem o CPF ou o CNPJ fictício. Os anexos são PDFs inventados; o de CPF vai para a máquina.
+# O que as pessoas perguntam mora em `switch/temas/`: 8 temas por setor com uso, e cada conversa é de
+# um tema só (S2 do plano `pontos-abertos-20261214`). Cada pergunta tem a sua resposta, só dela. A rota e
+# o motivo saem de `decide`, como no chat. O CPF ou o CNPJ fictício só aparece no fecho de um tema.
 CNPJ_FICTICIO = "00.000.000/0000-00"
-
-CONTEUDO = {
-    "financeiro": {
-        "simples": (
-            ("Qual o prazo para lançar uma nota fiscal de fornecedor no mês?", "As notas de fornecedor entram até o terceiro dia útil do mês seguinte. Depois disso o lançamento vai para a competência do mês em que chegou."),
-            ("Como peço o reembolso de um táxi de visita a cliente?", "Abra o pedido no portal de despesas, anexe o recibo e marque o centro de custo da visita. O gestor aprova e o valor cai na folha seguinte."),
-            ("Qual a data de corte da folha deste mês?", "O corte da folha é no dia 20. O que chegar depois disso entra na folha do mês seguinte, com a diferença paga em folha complementar se for urgente."),
-            ("Quem aprova pagamento acima de dez mil reais?", "Pagamento acima de dez mil reais precisa da aprovação do gestor do Financeiro e de mais um diretor, nessa ordem."),
-            ("Como se escreve o histórico de um lançamento de adiantamento?", "Use \"Adiantamento a fornecedor\", o número do pedido e o mês de competência, nessa ordem, sem abreviar o nome do fornecedor."),
-            ("Em que conta entra a assinatura anual de software?", "A assinatura anual entra como despesa antecipada e é apropriada mês a mês, um doze avos por competência."),
-        ),
-        "forte": (
-            ("Faça uma análise da variação das despesas de viagem entre o primeiro e o segundo semestre e diga o que explica a alta.", "A alta vem de três frentes: mais visitas a cliente no segundo semestre, passagens compradas com menos antecedência e diárias de hotel mais caras nas capitais. Comprar com 15 dias de antecedência e usar a lista de hotéis conveniados reduziria a despesa em cerca de um quinto."),
-            ("Compare pagar o fornecedor à vista com 3% de desconto ou em 60 dias sem desconto, com o caixa que temos hoje.", "Com o caixa folgado, o desconto de 3% à vista rende mais do que a aplicação no período de 60 dias. Se o caixa do mês estiver abaixo da reserva mínima, vale pagar em 60 dias e preservar o caixa."),
-            ("Monte um relatório curto do fechamento do mês para a diretoria, com receita, despesa, resultado e os três desvios mais relevantes.", "Rascunho do relatório: receita dentro do orçado, despesa 4% acima por conta de viagens e consultoria, resultado positivo, menor que o previsto. Desvios: viagens, consultoria jurídica e manutenção da frota. Proposta: rever as viagens do próximo trimestre."),
-            ("Proponha uma estratégia para reduzir o prazo médio de recebimento sem perder clientes grandes.", "Três frentes: desconto pequeno para pagamento antecipado, cobrança automática dois dias antes do vencimento e negociação caso a caso com os cinco maiores clientes. A meta razoável é encurtar o prazo em uma semana em dois trimestres."),
-            ("Analise se vale trocar a conciliação bancária manual por importação automática do extrato, considerando o tempo da equipe.", "A importação automática elimina a digitação e deixa para a equipe só as exceções. Pelo volume de lançamentos de hoje, o ganho é de cerca de dois dias de trabalho por mês, e o custo de implantação se paga no primeiro trimestre."),
-            ("Revise o plano detalhado de fechamento contábil e aponte as etapas que podem correr em paralelo para ganhar um dia.", "A conciliação de fornecedores e a apuração de impostos podem correr juntas, e a provisão de férias pode começar antes do corte da folha. Com isso o fechamento ganha um dia sem mudar o responsável de nenhuma etapa."),
-        ),
-        "numero": (
-            (f"Confira se o CPF {CPF_FICTICIO} tem reembolso pendente.", "Há um reembolso pendente de aprovação para esse cadastro, lançado no mês passado e ainda sem o recibo anexado."),
-            (f"Qual o saldo em aberto do fornecedor de CNPJ {CNPJ_FICTICIO}?", "O fornecedor tem duas notas em aberto, uma vencendo nesta semana e outra no fim do mês, sem nenhuma em atraso."),
-        ),
-        "anexos": (
-            ("demonstrativo-trimestral.pdf", "Demonstrativo do trimestre. Receita 1.250 mil. Despesa operacional 980 mil. Viagens 85 mil. Consultoria 60 mil. Resultado 270 mil.", "Resuma o demonstrativo em anexo e diga qual linha mais pesou no resultado.", "O resultado do trimestre foi positivo, e a despesa operacional foi a linha que mais pesou. Dentro dela, viagens e consultoria somam a maior parte do que passou do orçado."),
-            ("orcamento-viagens.pdf", "Orçamento de viagens. Previsto 70 mil por trimestre. Realizado 85 mil. Passagens 52 mil. Hospedagem 25 mil. Diárias 8 mil.", "O orçamento de viagens em anexo estourou? Explique onde.", "Estourou em cerca de 21%. Passagens respondem pela maior parte do excesso, compradas em cima da hora; a hospedagem ficou perto do previsto."),
-            ("politica-reembolso.pdf", "Política de reembolso. Recibo obrigatório. Prazo de envio de 30 dias. Teto de refeição por dia. Quilometragem paga pela tabela interna.", "Pela política em anexo, um recibo enviado depois de 40 dias é pago?", "Pela política, não: o prazo de envio é de 30 dias. O caminho é pedir exceção ao gestor, que pode aprovar com justificativa."),
-        ),
-        "anexo_cpf": ("cadastro-reembolso.pdf", f"Ficha de reembolso. Titular com CPF {CPF_FICTICIO}. Valor de 320 reais. Motivo: visita a cliente.", "Confira a ficha de reembolso em anexo e diga se falta algo.", "A ficha está completa: tem o titular, o valor e o motivo. Falta só o recibo digitalizado para seguir para aprovação."),
-    },
-    "juridico": {
-        "simples": (
-            ("Qual o prazo para responder uma notificação extrajudicial?", "O prazo é o que a própria notificação fixa; quando ela não fixa, a prática da casa é responder em até dez dias corridos."),
-            ("Onde fica o modelo de procuração para representação em cartório?", "O modelo está na pasta de modelos do setor, na subpasta de procurações, na versão revisada deste ano."),
-            ("Quem assina o termo de confidencialidade com fornecedor?", "Assina o diretor da área que contrata o fornecedor, com o visto do Jurídico na última página."),
-            ("Como peço a revisão de um aditivo com urgência?", "Abra o chamado no portal do Jurídico com a marca de urgência e diga a data limite; o prazo padrão cai de cinco para dois dias úteis."),
-            ("Qual a diferença entre prazo de vigência e prazo de execução?", "Vigência é o período em que o acordo vale; execução é o tempo para entregar o que foi combinado, que costuma ser menor."),
-            ("Um e-mail serve como aceite formal de proposta?", "Serve quando a proposta prevê aceite por escrito e o e-mail vem de quem tem poder para aceitar; guarde a mensagem com a proposta."),
-        ),
-        "forte": (
-            ("Revise a cláusula de multa do contrato de prestação de serviços e diga se o valor é proporcional ao atraso.", "A multa do contrato é fixa e não acompanha o tempo de atraso, o que a torna desproporcional nos atrasos curtos. A sugestão é trocar por multa diária com teto, mantendo a rescisão para atraso longo."),
-            ("Compare o contrato de locação atual com a proposta de renovação e aponte o que piorou para a empresa.", "Na renovação do contrato pioraram dois pontos: o reajuste passou a ser anual por um índice mais alto e a multa de saída antecipada dobrou. O prazo e a garantia ficaram iguais."),
-            ("Escreva um parecer curto sobre a possibilidade de rescindir o contrato com o fornecedor de limpeza por baixa qualidade.", "Parecer: o contrato permite rescisão por descumprimento depois de notificação com prazo para corrigir. Sem os registros das falhas, a rescisão fica frágil; o caminho é notificar, documentar por 30 dias e então rescindir."),
-            ("Faça uma análise dos riscos de assinar o contrato de software sem a cláusula de proteção de dados.", "Sem a cláusula, o contrato não diz quem responde por um vazamento nem como os dados voltam no fim da relação. O risco é alto; a recomendação é não assinar sem a cláusula de tratamento e devolução de dados."),
-            ("Reescreva o documento de política de assinaturas para deixar claro quem pode assinar o quê e até que valor.", "Proposta de texto: diretores assinam acordos até o valor da sua alçada; acima dela, assinam dois diretores; procuradores assinam só o que a procuração descreve; o Jurídico vista tudo que tem multa ou exclusividade."),
-            ("Monte uma estratégia para renegociar os contratos de manutenção que vencem no próximo semestre.", "Agrupar os contratos por fornecedor, pedir proposta de pacote com prazo maior e trocar reajuste anual por índice com teto. Começar pelos três maiores, que concentram a maior parte do gasto."),
-        ),
-        "numero": (
-            (f"Verifique se há processo em nome do CPF {CPF_FICTICIO}.", "Não há processo ativo para esse cadastro na base do setor; há um registro antigo, já arquivado."),
-            (f"O fornecedor de CNPJ {CNPJ_FICTICIO} tem certidões em dia?", "As certidões do fornecedor estão em dia; a trabalhista vence no mês que vem e precisa ser pedida de novo."),
-        ),
-        "anexos": (
-            ("minuta-prestacao-servicos.pdf", "Minuta de contrato de prestação de serviços. Objeto: suporte técnico. Prazo de 12 meses. Multa de 20% por rescisão. Foro da capital.", "Leia a minuta de contrato em anexo e aponte as cláusulas que pedem negociação.", "Na minuta de contrato, pedem negociação a multa de 20% por rescisão, que é alta para um contrato de 12 meses, e a falta de nível de serviço para o suporte. O foro está adequado."),
-            ("aditivo-locacao.pdf", "Aditivo ao contrato de locação. Novo valor mensal. Reajuste anual. Prazo prorrogado por 24 meses. Multa de saída de três aluguéis.", "O aditivo em anexo muda o que no contrato de locação?", "O aditivo prorroga o contrato de locação por 24 meses, atualiza o aluguel e fixa a multa de saída em três aluguéis. O resto do contrato original continua valendo."),
-            ("termo-confidencialidade.pdf", "Termo de confidencialidade. Vigência de cinco anos. Informação confidencial definida de forma ampla. Sem exceção para informação pública.", "O termo de confidencialidade em anexo está equilibrado?", "Está amplo demais: não exclui a informação que já é pública nem a que a outra parte já tinha. Vale incluir essas duas exceções antes de assinar."),
-        ),
-        "anexo_cpf": ("procuracao-representante.pdf", f"Procuração. Outorgado com CPF {CPF_FICTICIO}. Poderes para representar a empresa em cartório. Validade de um ano.", "A procuração em anexo dá poderes suficientes para registrar o aditivo?", "Dá: a procuração cobre representação em cartório e está dentro da validade de um ano. O registro do aditivo pode seguir."),
-    },
-    "comercial": {
-        "simples": (
-            ("Qual o desconto máximo que posso dar sem aprovação?", "Sem aprovação, o desconto máximo é de 8% sobre a tabela; acima disso, o gestor do Comercial aprova."),
-            ("Como cadastro um cliente novo no sistema de vendas?", "Use o formulário de cliente novo, preencha os dados de faturamento e anexe o comprovante de endereço; o cadastro é validado em um dia útil."),
-            ("Até quando vale a tabela de preços deste trimestre?", "A tabela vale até o último dia do trimestre; a nova é publicada na última semana e passa a valer no primeiro dia útil seguinte."),
-            ("Escreva uma saudação curta para abrir um e-mail a um cliente novo.", "Bom dia! É um prazer começar a trabalhar com vocês. Sou do time comercial e fico à disposição para o que precisarem."),
-            ("Qual o prazo de entrega padrão para pedidos da capital?", "Para a capital, o prazo padrão é de três dias úteis depois da confirmação do pagamento."),
-            ("Como registro uma visita no funil de vendas?", "Abra a oportunidade, registre a visita com data e resumo e mova a etapa se o cliente pediu proposta."),
-        ),
-        "forte": (
-            ("Analise a queda de vendas da região sul no último trimestre e proponha três ações para recuperar.", "A queda vem de dois clientes grandes que reduziram pedidos e de um concorrente com preço menor. Ações: visita da gerência aos dois clientes, pacote com frete incluso e campanha para clientes inativos da região."),
-            ("Compare vender por representante ou por equipe própria no interior, com custo e alcance.", "O representante custa menos no começo e já conhece a região, mas o time próprio dá mais controle do preço e do relacionamento. Para o volume de hoje, representante no interior e equipe própria nas capitais."),
-            ("Monte uma proposta comercial para um cliente que pede 15% de desconto em troca de contrato de dois anos.", "Proposta: 10% de desconto no primeiro ano e 15% no segundo, com volume mínimo mensal e reajuste anual pela tabela. Isso protege a margem do início e premia a fidelidade."),
-            ("Faça uma estratégia de campanha para o fim do ano focada em clientes que não compram há seis meses.", "Segmentar os inativos por ticket, oferecer condição especial com validade curta e ligar para os vinte maiores antes do e-mail. A meta é reativar um em cada cinco."),
-            ("Escreva um relatório curto do funil deste mês, com oportunidades abertas, ganhas, perdidas e o motivo principal das perdas.", "Relatório do funil: mais oportunidades abertas que no mês anterior, taxa de ganho estável e perdas concentradas em preço. Sugestão: revisar a política de desconto para pedidos grandes."),
-            ("Faça uma análise do roteiro de apresentação do produto para clientes do varejo e diga o que cortar para caber em dez minutos.", "Corte a história da empresa e a parte técnica detalhada; mantenha o problema do cliente, a demonstração e o preço. Termine com a próxima etapa combinada."),
-        ),
-        "numero": (
-            (f"Atualize o contato do cliente de CPF {CPF_FICTICIO}.", "O contato foi conferido no cadastro: telefone e e-mail estão atualizados desde a última compra."),
-            (f"Qual o limite de crédito do cliente de CNPJ {CNPJ_FICTICIO}?", "O cliente tem limite aprovado para pedidos mensais e nenhum título vencido; o próximo pedido pode seguir sem análise extra."),
-        ),
-        "anexos": (
-            ("pedido-cliente-varejo.pdf", "Pedido de compra. Cliente do varejo. 40 unidades do produto A. Entrega em 15 dias. Pagamento em 30 dias.", "Confira o pedido em anexo e diga se dá para atender no prazo.", "Dá para atender: as 40 unidades estão em estoque e a entrega em 15 dias está dentro do prazo padrão. O pagamento em 30 dias segue a condição do cliente."),
-            ("proposta-concorrente.pdf", "Proposta de concorrente. Preço 12% menor. Frete por conta do cliente. Prazo de entrega de 20 dias. Sem suporte local.", "Esta proposta do concorrente em anexo é melhor que a nossa?", "No preço sim, mas o frete por conta do cliente e o prazo de 20 dias comem boa parte da diferença. O suporte local é o argumento mais forte para manter o cliente."),
-            ("metas-trimestre.pdf", "Metas do trimestre. Capital: 1.200 mil. Interior: 600 mil. Novos clientes: 25. Ticket médio: 8 mil.", "Resuma as metas em anexo e diga qual é a mais difícil.", "As metas somam 1.800 mil em vendas, 25 clientes novos e ticket médio de 8 mil. A de clientes novos é a mais difícil, porque o funil de hoje tem menos oportunidades novas do que isso pede."),
-        ),
-        "anexo_cpf": ("ficha-cliente.pdf", f"Ficha de cliente pessoa física. CPF {CPF_FICTICIO}. Compras nos últimos 12 meses: 6. Ticket médio de 1.500 reais.", "A ficha de cliente em anexo justifica um desconto de fidelidade?", "Justifica: seis compras em um ano com ticket estável. Um desconto de fidelidade pequeno no próximo pedido é razoável."),
-    },
-    "operacoes": {
-        "simples": (
-            ("Qual o horário de recebimento de mercadoria no depósito?", "O depósito recebe de segunda a sexta, das 7h às 16h; fora disso, só com agendamento."),
-            ("Como agendo a manutenção preventiva de um veículo da frota?", "Abra o pedido de manutenção com a placa e a quilometragem; a oficina conveniada confirma a data em até dois dias."),
-            ("Quem libera a saída de material do estoque?", "A saída é liberada pelo líder do estoque, com a requisição assinada pelo gestor da área que pediu."),
-            ("Qual o estoque mínimo de caixas de papelão?", "O mínimo é de 500 caixas; abaixo disso o pedido de reposição sai automático para o fornecedor."),
-            ("Como registro uma avaria na entrega?", "Registre na nota de entrega, tire foto da avaria e abra a ocorrência no sistema no mesmo dia."),
-            ("Qual a escala de plantão do fim de semana?", "O plantão do fim de semana é de um líder e dois operadores, em rodízio mensal publicado no mural."),
-        ),
-        "forte": (
-            ("Analise os atrasos de entrega do mês e diga quais rotas concentram o problema e por quê.", "Os atrasos se concentram em duas rotas do interior, onde a janela de entrega do cliente é curta e a saída do depósito atrasa. Antecipar a saída em uma hora resolveria a maior parte."),
-            ("Compare manter a frota própria ou terceirizar as entregas da capital, com custo e controle.", "A frota própria dá controle do horário e da qualidade, mas custa mais com manutenção e motoristas parados. Terceirizar a capital reduz o custo fixo; o risco é a pontualidade, que pede contrato com multa por atraso."),
-            ("Monte um plano detalhado de inventário anual que não pare o depósito por mais de um dia.", "Contar por setores ao longo de duas semanas, deixando para o dia de parada só os itens de maior giro. Usar coletor de código de barras e dupla contagem nos itens de valor alto."),
-            ("Proponha uma estratégia para reduzir o tempo de separação de pedidos no depósito.", "Reorganizar o depósito pela curva de giro, separar por onda em vez de pedido a pedido e medir o tempo por separador. A meta realista é reduzir um quarto do tempo em dois meses."),
-            ("Faça um relatório curto das ocorrências de segurança do trimestre e das medidas tomadas.", "Relatório: poucas ocorrências, todas leves, concentradas na doca de carga. Medidas: faixa de pedestres na doca, treinamento de empilhadeira e checagem diária dos equipamentos."),
-            ("Faça uma análise do procedimento de devolução de mercadoria e aponte onde ele demora mais do que deveria.", "A demora está na conferência, que espera o retorno do vendedor para liberar. Dar ao estoque autonomia para conferir e devolver até um valor reduz o prazo pela metade."),
-        ),
-        "numero": (
-            (f"Confira o cadastro do motorista de CPF {CPF_FICTICIO}.", "O cadastro do motorista está ativo, com habilitação válida e o último exame em dia."),
-            (f"A transportadora de CNPJ {CNPJ_FICTICIO} está homologada?", "A transportadora está homologada, com seguro de carga em dia e avaliação satisfatória no último semestre."),
-        ),
-        "anexos": (
-            ("relatorio-entregas.pdf", "Relatório de entregas do mês. Entregas no prazo: 92%. Atrasos em duas rotas do interior. Avarias: 0,8%.", "Leia o relatório de entregas em anexo e diga se a meta foi cumprida.", "A meta de entregas no prazo é de 95%, então ficou abaixo, com 92%. Os atrasos estão em duas rotas do interior; as avarias ficaram dentro do limite."),
-            ("checklist-veiculo.pdf", "Checklist de veículo. Pneus ok. Freios com desgaste. Luzes ok. Documentação em dia. Próxima revisão em 2 mil quilômetros.", "O checklist do veículo em anexo libera a viagem?", "Libera com ressalva: os freios têm desgaste e a revisão está próxima. Vale antecipar a troca das pastilhas antes de uma viagem longa."),
-            ("inventario-parcial.pdf", "Inventário parcial. Itens contados: 1.200. Divergências: 18. Maior divergência em fita adesiva e etiquetas.", "Resuma o inventário parcial em anexo e diga o que investigar.", "Foram contados 1.200 itens com 18 divergências, a maior em fita adesiva e etiquetas. Vale investigar a saída desses dois itens, que costuma ser feita sem requisição."),
-        ),
-        "anexo_cpf": ("ficha-motorista.pdf", f"Ficha de motorista terceirizado. CPF {CPF_FICTICIO}. Habilitação categoria D. Curso de direção defensiva concluído.", "O motorista da ficha em anexo pode dirigir o caminhão da rota do interior?", "Pode: a habilitação categoria D cobre o caminhão e o curso de direção defensiva está concluído."),
-    },
-}
 
 
 def exemplo_on() -> bool:
@@ -257,11 +146,11 @@ FIM_DE_SEMANA = 0.02
 SETOR_FECHAMENTO = "financeiro"
 DIAS_FECHAMENTO = 5
 TURNOS_POR_CONVERSA = (5, 15)
-FORTE_PESO = 0.53
-ANEXO = 0.07
+# A chance de cada um dos dois PDFs do tema entrar numa conversa.
+ANEXO_NA_CONVERSA = 0.3
 NUMERO_NO_FIM = 0.3
 NUMERO_NO_ANEXO = 1 / 3
-DUAS_CONVERSAS = 0.2
+DUAS_CONVERSAS = 0.65
 
 
 def _meses(hoje: date) -> list[tuple[int, int]]:
@@ -311,34 +200,45 @@ def _momentos(dia: date, n: int, rnd: random.Random) -> list[datetime]:
 
 def _tokens(rota: str, rnd: random.Random) -> tuple[int, int]:
     if rota == "forte":
-        return rnd.randint(3400, 3990), rnd.randint(1000, 1190)
+        # A saída do forte perto de 800 tokens (critério 23 do plano `pontos-abertos-20261214`).
+        return rnd.randint(3400, 3990), rnd.randint(700, 900)
     if rota == "simples":
         return rnd.randint(150, 900), rnd.randint(80, 400)
     return rnd.randint(300, 1500), rnd.randint(100, 500)
 
 
-def _perguntas(rnd: random.Random, slug: str) -> list[tuple[str, tuple[str, str] | None, str]]:
+def _perguntas(rnd: random.Random, slug: str, so_forte: bool = False) -> list[tuple[str, tuple[str, str] | None, str]]:
     """Os turnos de uma conversa do setor: pergunta, anexo (nome e texto) ou nada, e a resposta da pergunta.
 
-    O CPF ou o CNPJ só no último turno: depois dele a conversa toda iria para a máquina.
+    Um tema por conversa (critério 19 do plano `pontos-abertos-20261214`): uma abertura, as continuações
+    na ordem em que o tema as escreve, sem repetir, os PDFs do tema em qualquer ponto depois da abertura
+    e, às vezes, um fecho com o CPF ou o CNPJ fictício, só no último turno: depois dele a conversa toda
+    iria para a máquina. `so_forte` dá uma conversa curta só da rota forte, para as situações do limite.
     """
-    banco = CONTEUDO[slug]
-    saida = []
-    for _ in range(rnd.randint(*TURNOS_POR_CONVERSA)):
-        sorteio = rnd.random()
-        if sorteio < ANEXO:
-            nome, texto, pergunta, resposta = rnd.choice(banco["anexos"])
+    tema = rnd.choice(TEMAS[slug])
+    if so_forte:
+        forte = lambda par: decide(par[0], None, []).route == "forte"  # noqa: E731
+        pergunta, resposta = rnd.choice([par for par in tema.aberturas if forte(par)])
+        fortes = [par for par in tema.continuacoes if forte(par)]
+        escolhidas = sorted(rnd.sample(range(len(fortes)), TURNOS_POR_CONVERSA[0] - 1))
+        return [(pergunta, None, resposta), *((fortes[i][0], None, fortes[i][1]) for i in escolhidas)]
+    n = rnd.randint(*TURNOS_POR_CONVERSA)
+    fecho = rnd.random() < NUMERO_NO_FIM
+    meio = n - 1 - fecho
+    anexos = [anexo for anexo in tema.anexos if rnd.random() < ANEXO_NA_CONVERSA][:meio]
+    escolhidas = sorted(rnd.sample(range(len(tema.continuacoes)), meio - len(anexos)))
+    seguem: list = [(tema.continuacoes[i][0], None, tema.continuacoes[i][1]) for i in escolhidas]
+    for nome, texto, pergunta, resposta in anexos:
+        seguem.insert(rnd.randint(0, len(seguem)), (pergunta, (nome, texto), resposta))
+    pergunta, resposta = rnd.choice(tema.aberturas)
+    saida = [(pergunta, None, resposta), *seguem]
+    if fecho:
+        if rnd.random() < NUMERO_NO_ANEXO:
+            nome, texto, pergunta, resposta = tema.anexo_cpf
             saida.append((pergunta, (nome, texto), resposta))
         else:
-            pergunta, resposta = rnd.choice(banco["forte"] if sorteio < ANEXO + FORTE_PESO else banco["simples"])
+            pergunta, resposta = rnd.choice(tema.fechos)
             saida.append((pergunta, None, resposta))
-    if rnd.random() < NUMERO_NO_FIM:
-        if rnd.random() < NUMERO_NO_ANEXO:
-            nome, texto, pergunta, resposta = banco["anexo_cpf"]
-            saida[-1] = (pergunta, (nome, texto), resposta)
-        else:
-            pergunta, resposta = rnd.choice(banco["numero"])
-            saida[-1] = (pergunta, None, resposta)
     return saida
 
 
@@ -477,10 +377,7 @@ def gerar(path: str | Path, hoje: date) -> None:
 
         def conversa_no_dia(local: str, dia: date, setor_id: int | None = None, so_forte: bool = False) -> None:
             setor_id = setor_do_turno(local, dia) if setor_id is None else setor_id
-            if so_forte:
-                turnos = [(p, None, r) for p, r in (rnd.choice(CONTEUDO[slug_de[setor_id]]["forte"]) for _ in range(TURNOS_POR_CONVERSA[0]))]
-            else:
-                turnos = _perguntas(rnd, slug_de[setor_id])
+            turnos = _perguntas(rnd, slug_de[setor_id], so_forte)
             g.conversa(ids[local], setor_id, _momentos(dia, len(turnos), rnd), turnos)
 
         for indice, (ano, mes) in enumerate(meses):
@@ -490,6 +387,7 @@ def gerar(path: str | Path, hoje: date) -> None:
             fechamento = set(_uteis_do_mes(ano, mes)[-DIAS_FECHAMENTO:])
             for dia in _dias(ano, mes, hoje):
                 util = dia.weekday() < 5
+                antes = len(g.conversas)
                 for local in usam:
                     if not util:
                         if rnd.random() < FIM_DE_SEMANA:
@@ -502,6 +400,9 @@ def gerar(path: str | Path, hoje: date) -> None:
                     if rnd.random() < min(1.0, adocao * fator[local]):
                         for _ in range(2 if rnd.random() < DUAS_CONVERSAS else 1):
                             conversa_no_dia(local, dia)
+                # Nenhum dia útil de um mês com uso fica sem turno (critério antigo 5), pela regra e não pela sorte.
+                if util and len(g.conversas) == antes:
+                    conversa_no_dia(rnd.choice(usam), dia)
 
         # As situações do mês corrente valem em qualquer dia da geração, também no dia 1 e num fim de semana
         # (passe de correção da revisão): o primeiro e o último dia do mês até hoje, úteis ou não.

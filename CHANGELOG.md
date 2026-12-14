@@ -20,6 +20,7 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - O custo da máquina da rota de número como hipótese de mercado no relatório de impacto e no case: com uma T4 reservada no Brasil, o ROI do cenário base cai de 50,5% para 12,7%, se uma T4 bastar, o que não foi medido. A medição de capacidade do notebook fica em `medicoes/`, e a pesquisa diz que o Ollama atende um pedido por vez.
 - Quatro casos de avaliação novos (E30 a E33), das falhas de rota de 29/11/2026: 29 de 33 na rota esperada, e 11 dos 33 casos vieram de falha observada.
 - O ícone da página, o avatar com imagem transparente sobre a cor da pessoa, a lista de "Custo por pessoa" com dez linhas e rolagem, e a tela do cadastro chamada "Usuários" em todo lugar.
+- No produto de exemplo, cada conversa tem um tema só, da primeira à última pergunta, e a resposta do modelo forte fica perto de 800 tokens. "Registros" pede uma página de 20 linhas por vez ao `switch`, e um mês inteiro abre sem baixar a lista do mês.
 - A tela de entrada nova, no layout centralizado: fundo pontilhado, o símbolo no topo do cartão, o seletor "Entrar" e "Primeiro acesso", "Lembrar-me" e "Esqueci a senha". "Primeiro acesso", "Lembrar-me" e a confirmação "Verifique seu e-mail" são vitrine: nada é criado, a sessão não muda e nenhum e-mail sai.
 
 ## 10/12/2026

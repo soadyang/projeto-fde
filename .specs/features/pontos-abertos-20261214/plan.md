@@ -21,7 +21,7 @@ Quando isto sair, o autor troca o mês em "Uso" e em "Registros" do 8001 e a tel
 
 ## Shape
 
-Reaproveita `usage.present_registros`, que já recorta por pessoa, tipo, rota e modelo e conta o `summary`, e `usage.report`, que já soma tokens e custo como `company`; reaproveita `switch.exemplo.gerar`, com a mesma semente, as mesmas 40 pessoas, as mesmas situações, `decide` para a rota e `cost_usd` para o custo. O corte da página, o `total` e os `totais` ficam em `switch/usage.py`, a leitura de `page` e de `events` em `switch/api.py`, e os temas e os tokens em `switch/exemplo.py`: o `python -m pytest` chega aos três por `tests/test_registros*.py`, `tests/test_usage.py`, `tests/test_cotacao.py` e `tests/test_exemplo*.py`.
+Reaproveita `usage.present_registros`, que já recorta por pessoa, tipo, rota e modelo e conta o `summary`, e `usage.report`, que já soma tokens e custo como `company`; reaproveita `switch.exemplo.gerar`, com a mesma semente, as mesmas 40 pessoas, as mesmas situações, `decide` para a rota e `cost_usd` para o custo. O corte da página, o `total` e os `totais` ficam em `switch/usage.py`, a leitura de `page` e de `events` em `switch/api.py`, os tokens e a montagem da conversa em `switch/exemplo.py`, e os temas em `switch/temas/` (um arquivo por setor, AD-105): o `python -m pytest` chega a eles por `tests/test_registros*.py`, `tests/test_usage.py`, `tests/test_cotacao.py` e `tests/test_exemplo*.py`.
 
 1. A pessoa escolhe o mês, um filtro ou uma página em `web/src/pages/Registros.tsx` (exists) -> `api.registros` em `web/src/api.ts` (exists) pede `GET /api/registros` com os filtros de hoje e `page=<n>` (door 1).
 2. `switch.api._registros` (exists): sessão, mês e filtros como hoje; lê `page` e recusa o que não é inteiro a partir de 1.
@@ -30,7 +30,7 @@ Reaproveita `usage.present_registros`, que já recorta por pessoa, tipo, rota e 
 5. `series.registros_por_dia` (exists): o gráfico sai da lista filtrada inteira, antes do corte da página.
 6. out: a página, `total` e `totais`; a `Table` desenha as 20 linhas e a paginação com `total`.
 7. `api.uso` em `web/src/api.ts` (exists) pede `GET /api/uso` com `events=0` (door 2) -> `switch.api._usage` (exists) devolve o mesmo corpo sem `events`; a página da V1 (`switch/page.py`, exists) pede sem o parâmetro e recebe a lista.
-8. `switch.exemplo` (exists): o conteúdo passa a ser por tema; `gerar` monta cada conversa de um tema só e sorteia a saída forte perto de 800; `switch.router.decide` e `switch.pricing.cost_usd` (exists) dão rota e custo; persiste em `exemplo.db`, que `switch.api` (exists) lê como hoje.
+8. `switch.exemplo` (exists): o conteúdo passa a ser por tema, em `switch/temas/` (new, AD-105); `gerar` monta cada conversa de um tema só e sorteia a saída forte perto de 800; `switch.router.decide` e `switch.pricing.cost_usd` (exists) dão rota e custo; persiste em `exemplo.db`, que `switch.api` (exists) lê como hoje.
 
 ```mermaid
 sequenceDiagram
@@ -53,7 +53,7 @@ flowchart LR
     W["switch/page.py, V1 (exists)"] -- "sem o parâmetro" --> V
     V -- "sem events" --> U
     V -- "com events" --> W
-    G["8. switch.exemplo temas (exists)"] --> H["gerar, switch.router.decide, switch.pricing.cost_usd (exists)"]
+    G["8. switch.exemplo e switch/temas (new)"] --> H["gerar, switch.router.decide, switch.pricing.cost_usd (exists)"]
     H --> I["exemplo.db"]
     I --> J["switch.api (exists)"]
 ```
@@ -65,7 +65,7 @@ flowchart LR
 | domain | Em `GET /api/registros` com `page`, `events` passa a ser a página, não o mês; o mês inteiro fica em `total`, `summary`, `totais` e `por_dia`. Quem decide por `events` hoje: `web/src/pages/Registros.tsx` (pagina no navegador e mostra "Nenhum registro com este filtro." quando a lista vem vazia), que muda; a página da V1 (`switch/page.py:956,998`) e os testes de hoje, que pedem sem `page` e não mudam. "Conversa do exemplo" passa a ter um tema; "pergunta do setor" passa a ser abertura, continuação ou fecho de um tema |
 | stored data | Banco medido: nada. Banco de exemplo: nada a migrar; o `data-exemplo/exemplo.db` do autor só muda se for apagado antes da subida, o que espera o sim dele |
 | readers | "Registros" pede página. "Uso" e "Limites" (`web/src/pages/Uso.tsx:335`, `Limites.tsx:661,668`) recebem o uso sem `events`. No 8001, depois do banco novo: a lista de conversas, a busca, "Equipe", "Ranking" por rota e motivo, "Uso", "Registros" e "Indicadores". A página da V1 do 8000 lê o mesmo de hoje |
-| docs | `CHANGELOG.md` (seção v1.0), o docstring de `switch/exemplo.py`, e uma AD nova no STATE que detalha a AD-044 (a página) e a AD-103 (os números do exemplo deixam de ser US$ 118 a 124 e 1.100 de saída) |
+| docs | `CHANGELOG.md` (seção v1.0), o docstring de `switch/exemplo.py`, e duas ADs novas no STATE: a AD-104 detalha a AD-044 (a página) e a AD-105 detalha a AD-103 (os números do exemplo deixam de ser US$ 118 a 124 e 1.100 de saída) |
 
 ```mermaid
 erDiagram

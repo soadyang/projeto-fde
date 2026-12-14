@@ -112,7 +112,8 @@ def test_turns_per_active_person_per_workday_and_the_strong_route(turnos, mes):
     entrada = sum(t["prompt_tokens"] for t in fortes) / len(fortes)
     saida = sum(t["completion_tokens"] for t in fortes) / len(fortes)
     assert 2000 <= entrada <= 4000, entrada
-    assert 500 <= saida <= 1200, saida
+    # Critério 23 do plano `pontos-abertos-20261214`: a saída do forte perto de 800 substitui a faixa de 500 a 1.200.
+    assert 750 <= saida <= 850, saida
 
 
 # ---------------------------------------------------------------- critério 4
