@@ -432,8 +432,18 @@ def test_the_readme_and_the_system_doc_say_where_the_example_bank_lives():
         assert "data-exemplo" not in texto, arquivo
         assert "volume" in texto and "`exemplo`" in texto, arquivo
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "no volume `exemplo` do Docker" in readme
+    assert "pasta `exemplo`" not in readme
+    # Gerar de novo, na ordem, sem nomear o volume: com dois clones na máquina, o nome muda pela pasta.
+    passos = [
+        "`docker compose rm -sf switch-exemplo`",
+        '`docker compose run --rm --no-deps --entrypoint sh switch-exemplo -c "rm -f /app/exemplo/exemplo.db*"`',
+        "`docker compose up -d switch-exemplo`",
+    ]
+    posicoes = [readme.find(passo) for passo in passos]
+    assert -1 not in posicoes and posicoes == sorted(posicoes), posicoes
+    assert "docker volume rm" not in readme
     assert "docker compose down -v" not in readme
-    assert "docker compose rm -sf switch-exemplo" in readme
 
 
 def test_the_example_folder_is_ignored_by_git():
