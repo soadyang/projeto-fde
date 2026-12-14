@@ -247,15 +247,16 @@ export const api = {
     const qs = textos ? new URLSearchParams(textos).toString() : "";
     return call<Simulador>("GET", qs ? `/api/simulador?${qs}` : "/api/simulador");
   },
-  registros: (filtro: FiltroRegistros) => {
+  /** `page` pede uma página de 20 linhas; a resposta traz `total` e `totais` do mês (porta 1 do plano `pontos-abertos-20261214`). */
+  registros: (filtro: FiltroRegistros, page: number) => {
     const query = new URLSearchParams();
     if (filtro.event_type) query.set("event_type", filtro.event_type);
     if (filtro.route) query.set("route", filtro.route);
     if (filtro.pessoa) query.set("pessoa", filtro.pessoa);
     if (filtro.modelo) query.set("modelo", filtro.modelo);
     if (filtro.month) query.set("month", filtro.month);
-    const qs = query.toString();
-    return call<Registros>("GET", qs ? `/api/registros?${qs}` : "/api/registros");
+    query.set("page", String(page));
+    return call<Registros>("GET", `/api/registros?${query}`);
   },
 };
 
@@ -409,10 +410,16 @@ export type Registros = ComMeses & {
   route: Rota | null;
   pessoa: string | null;
   modelo: string | null;
+  /** Só as linhas da página pedida; o tamanho da lista filtrada inteira vem em `total`. */
   events: Registro[];
   summary: ResumoRegistros;
   empty: boolean;
   cotacao: Cotacao;
+  page: number;
+  page_size: number;
+  total: number;
+  /** Os turnos que `summary.turn` conta, no formato de `company` de "Uso"; a tela não desenha. */
+  totais: { tokens: number; cost_usd: string; cost_label: string; turns: Record<Rota, number> };
 };
 
 /** Um cartão do painel (critérios 65 a 74). `medido` nulo: "Ainda não medido.", sem número. */
