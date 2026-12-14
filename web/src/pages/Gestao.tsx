@@ -105,8 +105,8 @@ function TabelaCobranca({ linhas }: { linhas: LinhaDeCobranca[] }) {
             </Flex>
           ),
         },
-        { title: "Custo do mês", dataIndex: "custo", align: "right", render: (v: number) => <span className="tabular">{usd(v)}</span> },
-        { title: "Orçamento", dataIndex: "orcamento", align: "right", render: (v: number) => <span className="tabular">{usd(v)}</span> },
+        { title: "Custo do mês", dataIndex: "custo", align: "right", render: (v: number) => <span className="tabular" style={{ whiteSpace: "nowrap" }}>{usd(v)}</span> },
+        { title: "Orçamento", dataIndex: "orcamento", align: "right", render: (v: number) => <span className="tabular" style={{ whiteSpace: "nowrap" }}>{usd(v)}</span> },
         {
           title: "Uso do orçamento",
           key: "uso",

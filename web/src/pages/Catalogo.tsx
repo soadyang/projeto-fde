@@ -2,7 +2,7 @@ import { ApiOutlined, AppstoreOutlined, CheckCircleOutlined, DownOutlined, Excla
 import { Alert, Button, Col, Collapse, Descriptions, Drawer, Dropdown, Empty, Flex, Form, Grid, Input, InputNumber, Row, Segmented, Select, Switch, Tag, Typography, theme } from "antd";
 import { useState } from "react";
 import { Reveal } from "@/components/motion";
-import { go, goItem, useItemDoEndereco } from "@/routes";
+import { goItem, useItemDoEndereco } from "@/routes";
 import { alternarAtivo, CONSULTA_INICIAL, ferramentasDeExemplo, liberarFerramenta, porId, prefixoDe, salvar, ver, type Autenticacao, type Consulta, type Ferramenta, type FiltroSituacao, type FiltroTipo, type Item, type Perfil, type Tipo } from "@/vitrine/catalogo";
 import { NOMES_DE_SEGREDO, SEGREDO_NA_TELA } from "@/vitrine/dados";
 import { useCatalogo } from "@/vitrine/estado";
@@ -119,7 +119,7 @@ export function Catalogo({ perfil, setor }: { perfil: Perfil; setor: string | nu
       <Detalhe
         item={aberto}
         admin={admin}
-        onFechar={() => go("catalogo")}
+        onFechar={() => window.location.replace("#/catalogo")}
         onAlternar={(id) => setItens(alternarAtivo(itens, id))}
         onLiberar={(id, ferramenta, liberada) => setItens(liberarFerramenta(itens, id, ferramenta, liberada))}
       />
@@ -340,6 +340,7 @@ function Formulario({ tipo, itens, onFechar, onSalvar }: { tipo: Tipo | null; it
   const [campos, setCampos] = useState<Campos>(VAZIO);
   const [erro, setErro] = useState<string | null>(null);
   const [testado, setTestado] = useState(false);
+  const [guia, setGuia] = useState<string[]>([]);
   const [ultimo, setUltimo] = useState<Tipo | null>(tipo);
   if (tipo && tipo !== ultimo) setUltimo(tipo);
   const mostrado = tipo ?? ultimo;
@@ -348,6 +349,7 @@ function Formulario({ tipo, itens, onFechar, onSalvar }: { tipo: Tipo | null; it
     setCampos(VAZIO);
     setErro(null);
     setTestado(false);
+    setGuia([]);
   };
   const fechar = () => {
     limpar();
@@ -384,7 +386,7 @@ function Formulario({ tipo, itens, onFechar, onSalvar }: { tipo: Tipo | null; it
     >
       {mostrado && (
         <Form layout="vertical" requiredMark={false} autoComplete="off" onFinish={enviar}>
-          <Collapse ghost items={[{ key: "guia", label: "O que é?", children: <Typography.Paragraph style={{ margin: 0 }}>{GUIA[mostrado]}</Typography.Paragraph> }]} style={{ marginBottom: 12 }} />
+          <Collapse ghost activeKey={guia} onChange={(chaves) => setGuia(chaves)} items={[{ key: "guia", label: "O que é?", children: <Typography.Paragraph style={{ margin: 0 }}>{GUIA[mostrado]}</Typography.Paragraph> }]} style={{ marginBottom: 12 }} />
           <Form.Item
             label="Nome"
             htmlFor="vitrine-nome"
