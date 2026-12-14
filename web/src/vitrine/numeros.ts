@@ -40,3 +40,26 @@ export function contarChaves(sistemas: { chaveAtiva: boolean }[]): { sistemas: n
   const ativas = sistemas.filter((s) => s.chaveAtiva).length;
   return { sistemas: sistemas.length, ativas, revogadas: sistemas.length - ativas };
 }
+
+export type LinhaDeCobranca = { setor: string; custo: number; orcamento: number; percentual: number; alerta: boolean };
+
+/**
+ * "Cobrança por setor" (critérios 40 e 42): o percentual de cada setor na escala do limite, o alerta de 80% e o
+ * resumo do mês que a "Visão geral" mostra.
+ */
+export function cobranca(setores: { setor: string; custo: number; orcamento: number }[]): LinhaDeCobranca[] & {
+  resumo: { custo: number; orcamento: number; emAlerta: number };
+} {
+  const linhas = setores.map((s) => {
+    const p = percentual(s.custo, s.orcamento);
+    return { ...s, percentual: p, alerta: emAlerta(p) };
+  });
+  const custo = Math.round(setores.reduce((soma, s) => soma + s.custo, 0) * 100) / 100;
+  const orcamento = Math.round(setores.reduce((soma, s) => soma + s.orcamento, 0) * 100) / 100;
+  return Object.assign(linhas, { resumo: { custo, orcamento, emAlerta: linhas.filter((l) => l.alerta).length } });
+}
+
+/** "Orçamento" (critério 41): da camada de fora para a de dentro, nenhuma passa da anterior. */
+export function camadasEncaixadas(camadas: { valor: number }[]): boolean {
+  return camadas.every((c, i) => i === 0 || c.valor <= camadas[i - 1].valor);
+}

@@ -1,8 +1,8 @@
-// Os números das vitrines (critérios 24, 30, 42 e 49 do plano `vitrine-camadas`). Rodado pelo `python -m pytest`.
+// Os números das vitrines (critérios 24, 29, 31, 40 a 43 e 49 do plano `vitrine-camadas`). Rodado pelo `python -m pytest`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contarChaves, decimal, emAlerta, faixa, inteiro, percentual, usd } from "../../web/src/vitrine/numeros.ts";
-import { SISTEMAS, TIPOS_DE_DADO } from "../../web/src/vitrine/dados.ts";
+import { camadasEncaixadas, cobranca, contarChaves, decimal, emAlerta, faixa, inteiro, percentual, usd } from "../../web/src/vitrine/numeros.ts";
+import { CAMADAS, COBRANCA, SAUDE, SISTEMAS, TIPOS_DE_DADO } from "../../web/src/vitrine/dados.ts";
 
 test("percentual arredonda e não divide por zero", () => {
   assert.equal(percentual(212, 250), 85);
@@ -50,4 +50,39 @@ test("os cartões de API do switch saem da lista: 3 sistemas, 2 chaves ativas, 1
 test("só CPF e CNPJ formatados funciona hoje, entre cinco tipos de dado", () => {
   assert.equal(TIPOS_DE_DADO.length, 5);
   assert.deepEqual(TIPOS_DE_DADO.filter((t) => t.hoje).map((t) => t.nome), ["CPF e CNPJ formatados"]);
+});
+
+// Critério 40 e 42
+test("a cobrança por setor dá o percentual e o alerta de 80%: Jurídico 85% com alerta, RH 70% sem", () => {
+  const linhas = cobranca(COBRANCA);
+  assert.deepEqual(linhas.map((l) => [l.setor, l.percentual, l.alerta]), [
+    ["Financeiro", 48, false],
+    ["Jurídico", 85, true],
+    ["RH", 70, false],
+  ]);
+  assert.deepEqual(COBRANCA.map((c) => c.setor).sort(), ["Financeiro", "Jurídico", "RH"]);
+});
+
+test("o resumo do mês soma custo e orçamento e conta os setores em alerta", () => {
+  assert.deepEqual(cobranca(COBRANCA).resumo, { custo: 412.6, orcamento: 600, emAlerta: 1 });
+  const dois = cobranca([{ setor: "A", custo: 80, orcamento: 100 }, { setor: "B", custo: 99, orcamento: 100 }]);
+  assert.equal(dois.resumo.emAlerta, 2);
+  assert.equal(cobranca([]).resumo.emAlerta, 0);
+});
+
+// Critério 41
+test("o orçamento tem três camadas, Setor, Assistente e Pessoa, e a de dentro não passa da de fora", () => {
+  assert.deepEqual(CAMADAS.map((c) => c.nome), ["Setor", "Assistente", "Pessoa"]);
+  assert.equal(camadasEncaixadas(CAMADAS), true);
+  assert.equal(camadasEncaixadas([{ valor: 250 }, { valor: 120 }, { valor: 121 }]), false);
+  assert.equal(camadasEncaixadas([{ valor: 100 }, { valor: 120 }, { valor: 20 }]), false);
+  assert.equal(camadasEncaixadas([{ valor: 50 }, { valor: 50 }, { valor: 50 }]), true);
+});
+
+// Critério 43
+test("a saúde por rota traz as três rotas com turnos, respondido e tempo", () => {
+  assert.deepEqual(SAUDE.map((s) => s.rota), ["de número", "simples", "forte"]);
+  for (const s of SAUDE) {
+    assert.ok(s.turnos > 0 && s.respondido > 0 && s.respondido <= 100 && s.tempo.endsWith(" s"));
+  }
 });

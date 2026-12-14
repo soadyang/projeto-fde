@@ -281,3 +281,28 @@ export const TURNOS_DE_EXEMPLO: { quando: string; setor: string; origem: string;
   { quando: "14/12 10:44", setor: "RH", origem: "Mensagens", rota: "simples", tokens: 510 },
   { quando: "14/12 11:05", setor: "Jurídico", origem: "Imagem", rota: "de número", tokens: 1180 },
 ];
+
+// ---------------------------------------------------------------- "Gestão da plataforma" (S6)
+
+/** Custo do mês e orçamento de cada setor, em dólar. */
+export const COBRANCA: { setor: string; custo: number; orcamento: number }[] = [
+  { setor: "Financeiro", custo: 96, orcamento: 200 },
+  { setor: "Jurídico", custo: 212, orcamento: 250 },
+  { setor: "RH", custo: 104.6, orcamento: 150 },
+];
+
+/** As três camadas do orçamento, da de fora para a de dentro. */
+export const CAMADAS: { nome: string; quem: string; exemplo: string; valor: number }[] = [
+  { nome: "Setor", quem: "O teto do mês, definido pelo administrador.", exemplo: "Jurídico", valor: 250 },
+  { nome: "Assistente", quem: "Quanto o assistente do setor pode gastar.", exemplo: "Assistente do Jurídico", valor: 120 },
+  { nome: "Pessoa", quem: "O limite de cada pessoa, definido pelo gestor.", exemplo: "Uma pessoa do Jurídico", valor: 20 },
+];
+
+/** Respostas por rota no mês. */
+export const SAUDE: { rota: string; turnos: number; respondido: number; tempo: string }[] = [
+  { rota: "de número", turnos: 412, respondido: 99.3, tempo: "1,8 s" },
+  { rota: "simples", turnos: 1960, respondido: 99.8, tempo: "0,9 s" },
+  { rota: "forte", turnos: 655, respondido: 98.6, tempo: "3,4 s" },
+];
+
+export const GUARDA_DO_REGISTRO = "24 meses";
