@@ -168,19 +168,19 @@ Há benchmark, mas ele não responde à pergunta dos 200 colaboradores.
 
 Nenhuma fonte lida diz quantas perguntas com CPF ou CNPJ uma empresa de 200 pessoas faz por hora, nem quantos usuários simultâneos uma dessas GPUs atende com o `qwen2.5:7b`. Por isso esta nota **não afirma** que uma GPU dessas basta para a rota de número. Para afirmar, falta o volume da rota e uma medição com o modelo do projeto.
 
-### Medido no notebook da demonstração (13/12/2026)
+### Medido no notebook da demonstração (14/12/2026)
 
-Fato, medido pelo autor do projeto em 13/12/2026: Ollama 0.40.19 no Docker, `qwen2.5:7b` em Q4_K_M, numa RTX 4050 Laptop de 6 GB. O modelo ocupa 5,15 GB e só 4,2 GB cabem na GPU, então parte dele roda na CPU. As perguntas são as seis da rota de número do conjunto sintético de 30/11/2026 (`data/conjunto_medicao.json`: q03, q04, q08, q09, q10 e q19), cada uma com o histórico da conversa, chamando a API do Ollama direto, sem o switch.
+Fato, medido em 14/12/2026 com `medicoes/capacidade.py`, que guardou a saída em `medicoes/capacidade-20261214.json`: Ollama 0.40.19 no Docker, `qwen2.5:7b` em Q4_K_M, numa RTX 4050 Laptop de 6 GB. O modelo ocupa 5,15 GB e só 4,2 GB cabem na GPU, então parte dele roda na CPU. As perguntas são as seis da rota de número do conjunto sintético de 30/11/2026 (`data/conjunto_medicao.json`: q03, q04, q08, q09, q10 e q19), cada uma com o histórico da conversa, chamando a API do Ollama direto, sem o switch. A medição de 13/12/2026 não tem saída guardada, e os números dela não são usados aqui: refeita em 14/12, a vazão e o lote de 10 se confirmaram, e as medianas não, porque o tamanho das respostas muda a cada rodada.
 
 | Teste | Respostas | Tempo de cada uma | Vazão somada |
 | :--- | :--- | :--- | :--- |
-| Uma por vez, duas rodadas | 12, média de 317 tokens | mediana de 14,7 s; de 2,6 s a 66,4 s | 15,2 tokens/s |
-| 5 ao mesmo tempo | 5, 1.792 tokens no total | mediana de 110,9 s; o lote inteiro em 119,6 s | 15,0 tokens/s |
-| 10 ao mesmo tempo | 10, 3.303 tokens no total | mediana de 112,5 s; o lote inteiro em 226,7 s | 14,6 tokens/s |
+| Uma por vez, duas rodadas | 12, média de 368 tokens | mediana de 19,7 s; de 5,8 s a 77,6 s | 14,9 tokens/s |
+| 5 ao mesmo tempo | 5, 991 tokens no total | mediana de 46,5 s; o lote inteiro em 66,7 s | 14,9 tokens/s |
+| 10 ao mesmo tempo | 10, 3.273 tokens no total | mediana de 83,9 s; o lote inteiro em 215,3 s | 15,2 tokens/s |
 
-O Ollama atendeu os pedidos simultâneos em paralelo, mas a vazão somada ficou em cerca de 15 tokens/s nos três testes: neste notebook, o limite é a GPU, não a fila. Ler a pergunta e o histórico levou de 0,1 s a 1,2 s; quase todo o tempo é a geração da resposta.
+O Ollama atendeu os pedidos simultâneos um por vez, como o padrão do FAQ diz: cada resposta foi gerada a cerca de 15 tokens/s, e a soma dos tempos de geração quase fecha o tempo do lote (5 juntos: 65,8 s de geração, lote de 66,7 s; 10 juntos: 212,9 s de geração, lote de 215,3 s). Quem chega depois espera na fila. Ler a pergunta e o histórico levou de 0,06 s a 0,44 s; quase todo o tempo é a geração da resposta.
 
-Estimativa, para 200 pessoas usando o chat como a única IA da empresa, com as premissas do relatório de impacto (220 turnos por pessoa no mês) e a fração de turnos de número da amostra sintética (6 de 20): 200 × 220 × 30% = 13.200 perguntas de número no mês, cerca de 60 por hora em 22 dias de 10 horas. No notebook, cada resposta ocupa a GPU por cerca de 21 s (317 ÷ 15,2), e as 60 por hora a ocupam em cerca de 35% da hora, com espera longa nos picos. Uma GPU de servidor que carregue o modelo inteiro deve ser várias vezes mais rápida (no placar acima, a T4 e a RTX 5060 Ti geram de 3 a 6 vezes os 15 tokens por segundo medidos aqui, em outro modelo), e um servidor de inferência que agrupa pedidos aumenta a vazão somada. Nenhum dos dois foi medido.
+Estimativa, para 200 pessoas usando o chat como a única IA da empresa, com as premissas do relatório de impacto (220 turnos por pessoa no mês) e a fração de turnos de número da amostra sintética (6 de 20): 200 × 220 × 30% = 13.200 perguntas de número no mês, cerca de 60 por hora em 22 dias de 10 horas. No notebook, cada resposta ocupa a GPU por cerca de 24,7 s (368 ÷ 14,9), e as 60 por hora a ocupam em cerca de 41% da hora, com espera longa nos picos: 10 perguntas juntas terminam em quase 4 minutos. Uma GPU de servidor que carregue o modelo inteiro deve ser várias vezes mais rápida (no placar acima, a T4 e a RTX 5060 Ti geram de 3 a 6 vezes os 15 tokens por segundo medidos aqui, em outro modelo), e um servidor de inferência que agrupa pedidos aumenta a vazão somada. Nenhum dos dois foi medido.
 
 ## Tabela-resumo
 
