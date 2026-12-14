@@ -17,7 +17,7 @@ Reusa o pedido de entrada de hoje (`api.entrar`, `POST /api/entrar`), o aviso qu
 
 1. a pessoa abre o produto sem sessão -> `App` (exists) - mostra `Entrada` com o aviso, se houver
 2. `Entrada` (exists) - desenha o cartão no layout "Centralizado" e troca, sem pedido, entre os passos "Entrar", "Primeiro acesso", "Recuperar senha" e "Verifique seu e-mail"
-3. `entrada/mascara` (new) - função pura: recebe o e-mail digitado e devolve a forma mascarada da confirmação
+3. `entrada/email` e `entrada/mascara` (new) - funções puras: se o e-mail digitado tem formato válido (o sinal no campo) e a forma mascarada da confirmação
 4. "Entrar" -> `api.entrar` (exists) -> `POST /api/entrar` (exists) - abre a sessão ou devolve 401 com a mensagem de hoje
 5. out: a sessão aberta vai para o `App` (exists), como hoje; "Primeiro acesso", "Lembrar-me", "Enviar link", SSO e Google não mandam pedido nenhum
 
@@ -28,6 +28,7 @@ flowchart LR
     P --> S["POST /api/entrar (exists)"]
     S -->|"sessão"| A
     E -->|"Enviar link"| M["3. entrada/mascara (new)"]
+    E -->|"e-mail digitado"| V["3. entrada/email (new)"]
     M -->|"e-mail mascarado"| E
 ```
 
