@@ -110,7 +110,7 @@ def test_e01_to_e22_keep_id_turns_and_known_failure():
 # ---------------------------------------------------------------- 29: os casos novos vêm de falha observada
 def test_new_cases_come_from_observed_failures_with_a_date():
     novos = [caso for caso in _casos() if int(caso["id"][1:]) >= 23]
-    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 36)]
+    assert [caso["id"] for caso in novos] == [f"E{n}" for n in range(23, 38)]
     for caso in novos:
         assert "2026" in caso["origem"], caso["id"]
         assert "Proposto pelo autor" not in caso["origem"], caso["id"]

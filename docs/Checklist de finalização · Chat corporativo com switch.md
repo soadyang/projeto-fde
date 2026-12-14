@@ -19,7 +19,7 @@ Autor: Yang Oliveira. Versão de 13/12/2026, alinhada ao PRD de 02/12/2026. A ta
 - As entregas em `docs/01-ontologia.md`, `docs/02-contrato-de-sucesso.md`, `docs/03-sistema.md`, `docs/04-painel-de-evals.md`, `docs/05-relatorio-de-impacto.md` e `docs/06-case.md`, mais o glossário e registro de decisão, o CHANGELOG e a amostra sintética.
 - Medição de 30/11, conjunto q01 a q20. Passagem 1, tudo no modelo forte: US$ 0,492972. Passagem 2, pelo switch: US$ 0,188126. Turno médio de 827 tokens.
 - Uso de preparação de 09/12/2026, feito pela tela com os modelos de verdade: 19.390 tokens, US$ 0,233138, 17 turnos (número 4, simples 6, forte 7), 6 de 7 pessoas ativas. Os seis estados: Carla bloqueada (154%), Bruno acima de 80% (87%), Diego sem limite definido, Ana, Helena e Igor em dia, o RH com teto de 10.000 e sem uso, e os tetos de 40.000 no Financeiro e 12.000 no Jurídico.
-- Casos de avaliação: 31 de 35 na rota esperada, e os quatro que erram são falhas conhecidas. Cada caso traz categoria, gravidade, origem e critério; E23 a E35 vieram de falha observada, 13 de 35, abaixo dos 20 pedidos.
+- Casos de avaliação: 31 de 37 na rota esperada, e os seis que erram são falhas conhecidas. Cada caso traz categoria, gravidade, origem e critério; E23 a E37 vieram de falha observada, 15 de 37, abaixo dos 20 pedidos.
 - Câmbio escolhido: R$ 5,6696 por dólar, fechamento de 09/12/2026, Investing.com.
 
 ## O que falta

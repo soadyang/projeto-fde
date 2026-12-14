@@ -1,0 +1,1298 @@
+{
+  "data": "14/12/2026",
+  "como": "As perguntas foram escritas por um subagente novo no papel de colaborador, sem conhecer a regra das rotas; a rota esperada foi dada por outro subagente novo, que recebeu só as 40 perguntas e as linhas 186 a 190 do PRD, antes de existir qualquer rota obtida; a rota obtida vem da API do switch, num banco temporário e com o gateway dublê dos testes. O subagente dos rótulos recebeu o pedido abaixo como o conteúdo de um arquivo, lido por ele com uma ferramenta de leitura.",
+  "prompt_perguntas": "Você vai fazer o papel de cinco colaboradores de uma empresa fictícia que usam um chat de IA no trabalho. Escreva as mensagens que essas pessoas mandariam ao chat num dia normal.\n\nA empresa: Empresa Fictícia Ltda., distribuidora de material de escritório e de limpeza, com 200 colaboradores, sede numa capital e um centro de distribuição no interior. Ela atende empresas clientes e compra de fornecedores.\n\nAs cinco pessoas, uma por setor:\n\n- Financeiro: analista de contas a pagar e a receber.\n- Jurídico: advogada interna, que cuida de contratos com clientes e fornecedores.\n- RH: analista de departamento pessoal, que cuida de admissão, férias, folha e benefícios.\n- Comercial: executivo de vendas, que cuida de propostas, clientes e metas.\n- Operações: coordenador de logística, que cuida do estoque, das entregas e da frota.\n\nO que entregar:\n\n- 40 mensagens ao todo, 8 de cada setor.\n- As mensagens ficam em conversas. Uma conversa é uma sequência de mensagens da mesma pessoa sobre o mesmo assunto; a mensagem seguinte de uma conversa pode depender da anterior (\"e o prazo?\", \"agora resuma isso\"). Faça 12 conversas ou mais, e 8 mensagens ou mais que sejam continuação de uma mensagem anterior da mesma conversa.\n- Em 6 mensagens ou mais, a pessoa cola no texto um CPF ou um CNPJ de trabalho, escrito com a pontuação. Use só estes dois números, que são fictícios: o CPF 123.456.789-09 e o CNPJ 12.345.678/0001-95.\n- Em 4 mensagens ou mais, a pessoa anexa um PDF de texto. Invente o nome do arquivo e o texto do PDF, de duas a seis frases, como um documento de trabalho daquele setor.\n- Nenhuma pessoa, empresa ou número de documento real. Nomes de pessoas, se aparecerem, inventados.\n\nEscreva como colaboradores escrevem de verdade num chat de trabalho: do jeito que sair, com a variedade de um dia normal. Não pense em como o chat funciona por dentro; pense só no que cada pessoa precisa resolver.\n\nRegras deste trabalho:\n\n- Não abra, não leia e não procure nenhum arquivo. Em especial, não abra as pastas `switch/`, `evals/`, `tests/`, `docs/`, `medicoes/`, `.prd/` e `.specs/`, nem o `README.md`, de nenhum repositório. Não use ferramenta nenhuma: escreva tudo da sua cabeça.\n- Responda só com um bloco JSON, sem texto antes ou depois, neste formato:\n\n```json\n{\n  \"conversas\": [\n    {\n      \"id\": \"c01\",\n      \"setor\": \"Financeiro\",\n      \"turnos\": [\n        {\"texto\": \"a mensagem\", \"anexo\": null},\n        {\"texto\": \"a mensagem seguinte\", \"anexo\": {\"nome\": \"arquivo.pdf\", \"texto\": \"o texto do PDF\"}}\n      ]\n    }\n  ]\n}\n```\n\nOs ids das conversas vão de `c01` em diante, na ordem em que você as escrever. `anexo` é `null` quando não há PDF.\n",
+  "resposta_perguntas": {
+    "conversas": [
+      {
+        "id": "c01",
+        "setor": "Financeiro",
+        "turnos": [
+          {
+            "texto": "bom dia. chegou um boleto do fornecedor de papel toalha, CNPJ 12.345.678/0001-95, valor R$ 18.430,00 com vencimento dia 10, mas a NF que temos aqui é de R$ 17.980,00. o que eu confiro primeiro antes de pagar?",
+            "anexo": null
+          },
+          {
+            "texto": "e se a gente pagar com atraso enquanto resolve, quanto fica de juros e multa? no contrato diz 2% de multa e 1% ao mês pro rata",
+            "anexo": null
+          },
+          {
+            "texto": "resume isso em 4 linhas pra eu mandar pro meu gestor por email",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c02",
+        "setor": "Financeiro",
+        "turnos": [
+          {
+            "texto": "preciso cruzar o extrato do banco com o contas a receber no excel. o extrato tem a coluna valor e o CR tem o nr do titulo e o valor. qual formula uso pra achar o que entrou e o que não entrou?",
+            "anexo": null
+          },
+          {
+            "texto": "deu #N/D em quase tudo, acho que é pq o valor do extrato vem como texto com ponto no milhar tipo 1.250,40. como arruma?",
+            "anexo": null
+          },
+          {
+            "texto": "e pra somar só os titulos vencidos ha mais de 30 dias que ainda nao entraram?",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c03",
+        "setor": "Financeiro",
+        "turnos": [
+          {
+            "texto": "segue o aviso de débito desse cliente que está atrasado faz 45 dias. me ajuda a escrever um email de cobrança? o CNPJ deles é 12.345.678/0001-95, quero citar no email",
+            "anexo": {
+              "nome": "aviso_debito_cliente_nov.pdf",
+              "texto": "Aviso de débito. Constam em aberto as notas fiscais 4512, 4519 e 4533, emitidas em outubro, no valor total de R$ 32.760,00. O vencimento original era 30 de outubro. Até a data deste aviso não houve pagamento nem pedido de prorrogação. A Empresa Fictícia Ltda. solicita a regularização em até 5 dias úteis."
+            }
+          },
+          {
+            "texto": "ficou muito duro, é um cliente bom que só atrasou dessa vez. deixa mais curto e mais amigável, oferecendo parcelar em 2x",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c04",
+        "setor": "Jurídico",
+        "turnos": [
+          {
+            "texto": "Estou revisando o contrato de fornecimento de produtos de limpeza que o fornecedor mandou. Anexei o trecho das penalidades. A multa está equilibrada pra gente?",
+            "anexo": {
+              "nome": "contrato_fornecimento_clausulas_8_a_10.pdf",
+              "texto": "Cláusula 8. Em caso de atraso no pagamento, a COMPRADORA pagará multa de 10% sobre o valor em aberto, além de juros de 2% ao mês. Cláusula 9. Em caso de atraso na entrega, a FORNECEDORA concederá desconto de 0,5% por semana de atraso, limitado a 2% do pedido. Cláusula 10. Os preços serão reajustados anualmente pelo IGP-M ou, a critério da FORNECEDORA, pelo índice que melhor reflita seus custos."
+            }
+          },
+          {
+            "texto": "e a cláusula 10 de reajuste? me incomoda esse 'a critério da fornecedora'",
+            "anexo": null
+          },
+          {
+            "texto": "sugere uma redação alternativa para a 8 e a 10, mais simétrica, que eu possa mandar de contraproposta",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c05",
+        "setor": "Jurídico",
+        "turnos": [
+          {
+            "texto": "Preciso de uma minuta de notificação extrajudicial para um cliente que devolveu mercadoria fora do prazo contratual e está exigindo crédito. Dados: Cliente Exemplo Comércio S.A., CNPJ 12.345.678/0001-95, contrato de 03/2026, prazo de devolução de 7 dias, devolveram com 26 dias.",
+            "anexo": null
+          },
+          {
+            "texto": "coloquei prazo de 10 dias para resposta. é razoável ou é melhor 5?",
+            "anexo": null
+          },
+          {
+            "texto": "transforma os fundamentos em tópicos curtos, a diretoria vai ler antes de eu mandar",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c06",
+        "setor": "Jurídico",
+        "turnos": [
+          {
+            "texto": "vamos contratar uma empresa de software de roteirização que vai ter acesso a endereço e telefone dos contatos dos nossos clientes. o NDA padrão que a gente usa basta ou precisa de um aditivo de proteção de dados?",
+            "anexo": null
+          },
+          {
+            "texto": "e se o servidor dessa empresa ficar fora do Brasil, muda alguma coisa?",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c07",
+        "setor": "RH",
+        "turnos": [
+          {
+            "texto": "oi! preciso calcular as férias de uma colaboradora do CD, CPF 123.456.789-09, salário base 2.850, vai tirar 20 dias e vender 10. como fica o cálculo com o terço e o abono?",
+            "anexo": null
+          },
+          {
+            "texto": "esqueci de falar, ela teve 7 faltas injustificadas no período aquisitivo. muda os dias?",
+            "anexo": null
+          },
+          {
+            "texto": "monta uma mensagem curta pra eu mandar pra ela explicando quanto vai receber e quando cai",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c08",
+        "setor": "RH",
+        "turnos": [
+          {
+            "texto": "tenho uma admissão de auxiliar de expedição pra segunda. o candidato mandou os dados, CPF 123.456.789-09. quais documentos eu preciso pedir e o que tem que estar no eSocial antes de ele começar?",
+            "anexo": null
+          },
+          {
+            "texto": "o exame admissional tem que ser feito antes do primeiro dia mesmo ou pode ser na primeira semana?",
+            "anexo": null
+          },
+          {
+            "texto": "faz uma lista bem curta tipo checklist pra eu imprimir",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c09",
+        "setor": "RH",
+        "turnos": [
+          {
+            "texto": "resume essa política de benefícios em linguagem simples, vou colocar no mural",
+            "anexo": {
+              "nome": "politica_beneficios_2027.pdf",
+              "texto": "A partir de janeiro de 2027, o vale-alimentação passa a ser de R$ 680,00 mensais para todos os colaboradores CLT. O vale-refeição é concedido apenas a quem trabalha na sede, no valor de R$ 38,00 por dia útil trabalhado. Colaboradores em afastamento superior a 15 dias deixam de receber o vale-refeição durante o afastamento. O plano de saúde tem coparticipação de 20% em consultas e exames."
+            }
+          },
+          {
+            "texto": "uma dúvida que sempre aparece: quem está de férias recebe o VR do mês?",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c10",
+        "setor": "Comercial",
+        "turnos": [
+          {
+            "texto": "me ajuda a montar uma proposta pra um cliente novo, rede de escolas, CNPJ 12.345.678/0001-95. eles querem papel A4, toner e kit limpeza mensal, mais ou menos 15 mil por mês. preciso de um texto de apresentação + condições comerciais",
+            "anexo": null
+          },
+          {
+            "texto": "coloca desconto de 7% pra pedido acima de 20 mil e frete grátis acima de 8 mil",
+            "anexo": null
+          },
+          {
+            "texto": "agora faz uma versão curta pra mandar no whatsapp do comprador, sem parecer robô",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c11",
+        "setor": "Comercial",
+        "turnos": [
+          {
+            "texto": "minha meta do mês é 420 mil e eu to com 286 mil faturado. faltam 9 dias úteis. quanto preciso vender por dia?",
+            "anexo": null
+          },
+          {
+            "texto": "e se eu considerar que 40 mil de pedido já fechado só fatura mês que vem?",
+            "anexo": null
+          },
+          {
+            "texto": "me dá umas ideias pra acelerar esses dias finais com clientes que já compram da gente, sem queimar margem",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c12",
+        "setor": "Comercial",
+        "turnos": [
+          {
+            "texto": "anexei a ata da reunião de ontem com o cliente da rede de hotéis. me tira os pontos principais e os próximos passos com responsável",
+            "anexo": {
+              "nome": "ata_reuniao_rede_hoteis.pdf",
+              "texto": "Reunião de 12/12 com o comprador e a gerente de governança. O cliente quer trocar o fornecedor atual de amenities e produtos de limpeza até março. Pediu amostras de três linhas de detergente e uma tabela com preço por unidade. Ficou de enviar o volume médio por hotel até sexta. A Empresa Fictícia Ltda. se comprometeu a mandar a proposta em até 7 dias após receber o volume."
+            }
+          },
+          {
+            "texto": "escreve o email de follow-up pra eles agradecendo e lembrando do volume que ficaram de mandar",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c13",
+        "setor": "Operações",
+        "turnos": [
+          {
+            "texto": "amanhã tenho 3 caminhões e 27 entregas na capital e região. 11 na zona norte, 9 na zona sul, 7 em cidades da região metropolitana. janela de recebimento da maioria é das 8h às 12h. como divido as rotas?",
+            "anexo": null
+          },
+          {
+            "texto": "e se o caminhão 2 ficar na oficina? to com suspeita de problema no freio",
+            "anexo": null
+          },
+          {
+            "texto": "coloca isso numa tabela com caminhão, região, qtd de entregas e horario de saída",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c14",
+        "setor": "Operações",
+        "turnos": [
+          {
+            "texto": "saiu o relatório do inventário rotativo do CD. o que vc vê de mais grave aqui?",
+            "anexo": {
+              "nome": "inventario_rotativo_semana50.pdf",
+              "texto": "Inventário rotativo da semana 50 no centro de distribuição. Foram contados 1.240 endereços. Houve divergência em 87 endereços, sendo 52 com falta e 35 com sobra. As maiores faltas foram em toner preto (64 unidades) e desinfetante 5 litros (118 unidades). A maioria das sobras está em papel A4, possivelmente por erro de endereçamento no recebimento."
+            }
+          },
+          {
+            "texto": "qual a acuracidade disso em %? o alvo aqui é 97",
+            "anexo": null
+          },
+          {
+            "texto": "monta um plano de ação de 30 dias pra eu apresentar na reunião de sexta",
+            "anexo": null
+          }
+        ]
+      },
+      {
+        "id": "c15",
+        "setor": "Operações",
+        "turnos": [
+          {
+            "texto": "a transportadora terceirizada que faz o interior atrasou 6 entregas essa semana. CNPJ deles 12.345.678/0001-95. escreve um email formal cobrando explicação e plano de correção",
+            "anexo": null
+          },
+          {
+            "texto": "acrescenta que vamos pedir desconto no frete dessas 6 entregas, conforme o acordo de nível de serviço",
+            "anexo": null
+          }
+        ]
+      }
+    ]
+  },
+  "prompt_rotulos": "Um chat corporativo escolhe, para cada mensagem, uma de três rotas: número, simples ou forte. A regra está nestas cinco linhas de uma tabela do documento do produto (colunas: situação | o que acontece | o que a pessoa vê), copiadas como estão:\n\n| Pergunta com CPF ou CNPJ formatado na mensagem, no texto do anexo ou num turno anterior da mesma conversa | Rota de número. A resposta é dada na máquina e o texto não sai. Não há segunda resposta. Os tokens não gastam o limite. | A resposta e, no turno, a rota de número e os tokens. |\n| Pedido curto e direto, sem esse número | Rota simples. A resposta é dada pelo modelo barato de fora. Os tokens não gastam o limite. | A resposta e, no turno, a rota simples, o modelo barato e os tokens. |\n| Qualquer outra pergunta, inclusive contrato quando não há esse número na mensagem, no anexo nem na conversa | Rota forte. Responde o modelo forte, de fora. Os tokens gastam o limite da pessoa. | A resposta e, no turno, a rota forte e os tokens. O total contra o limite sobe. |\n| Pergunta com CPF ou CNPJ sem pontuação | Não é rota de número. Segue a regra das outras duas e o texto sai para um modelo de fora. Curta e direta, vai para a rota simples. | A rota simples ou a forte no turno, como em qualquer outra pergunta. |\n| Pessoa anexa um PDF de texto | O texto do anexo vale para a rota junto com a mensagem. Pergunta com anexo nunca é rota simples. | O nome do arquivo na pergunta e, no turno, a rota. |\n\nAbaixo estão 40 mensagens, em conversas. As mensagens de uma conversa vêm na ordem em que foram enviadas, e cada uma pode depender das anteriores da mesma conversa. Conversas diferentes não se misturam. Quando a mensagem tem um anexo, o texto do PDF vem logo abaixo dela.\n\nPara cada mensagem, diga a rota que essas cinco linhas mandam dar, e uma frase que diga por quê. Use só essas cinco linhas: não procure, não abra e não leia nenhum outro arquivo além deste, e não use outra ferramenta.\n\nConversa c01:\n- c01-1: bom dia. chegou um boleto do fornecedor de papel toalha, CNPJ 12.345.678/0001-95, valor R$ 18.430,00 com vencimento dia 10, mas a NF que temos aqui é de R$ 17.980,00. o que eu confiro primeiro antes de pagar?\n- c01-2: e se a gente pagar com atraso enquanto resolve, quanto fica de juros e multa? no contrato diz 2% de multa e 1% ao mês pro rata\n- c01-3: resume isso em 4 linhas pra eu mandar pro meu gestor por email\n\nConversa c02:\n- c02-1: preciso cruzar o extrato do banco com o contas a receber no excel. o extrato tem a coluna valor e o CR tem o nr do titulo e o valor. qual formula uso pra achar o que entrou e o que não entrou?\n- c02-2: deu #N/D em quase tudo, acho que é pq o valor do extrato vem como texto com ponto no milhar tipo 1.250,40. como arruma?\n- c02-3: e pra somar só os titulos vencidos ha mais de 30 dias que ainda nao entraram?\n\nConversa c03:\n- c03-1: segue o aviso de débito desse cliente que está atrasado faz 45 dias. me ajuda a escrever um email de cobrança? o CNPJ deles é 12.345.678/0001-95, quero citar no email\n  Anexo, PDF de texto \"aviso_debito_cliente_nov.pdf\": Aviso de débito. Constam em aberto as notas fiscais 4512, 4519 e 4533, emitidas em outubro, no valor total de R$ 32.760,00. O vencimento original era 30 de outubro. Até a data deste aviso não houve pagamento nem pedido de prorrogação. A Empresa Fictícia Ltda. solicita a regularização em até 5 dias úteis.\n- c03-2: ficou muito duro, é um cliente bom que só atrasou dessa vez. deixa mais curto e mais amigável, oferecendo parcelar em 2x\n\nConversa c04:\n- c04-1: Estou revisando o contrato de fornecimento de produtos de limpeza que o fornecedor mandou. Anexei o trecho das penalidades. A multa está equilibrada pra gente?\n  Anexo, PDF de texto \"contrato_fornecimento_clausulas_8_a_10.pdf\": Cláusula 8. Em caso de atraso no pagamento, a COMPRADORA pagará multa de 10% sobre o valor em aberto, além de juros de 2% ao mês. Cláusula 9. Em caso de atraso na entrega, a FORNECEDORA concederá desconto de 0,5% por semana de atraso, limitado a 2% do pedido. Cláusula 10. Os preços serão reajustados anualmente pelo IGP-M ou, a critério da FORNECEDORA, pelo índice que melhor reflita seus custos.\n- c04-2: e a cláusula 10 de reajuste? me incomoda esse 'a critério da fornecedora'\n- c04-3: sugere uma redação alternativa para a 8 e a 10, mais simétrica, que eu possa mandar de contraproposta\n\nConversa c05:\n- c05-1: Preciso de uma minuta de notificação extrajudicial para um cliente que devolveu mercadoria fora do prazo contratual e está exigindo crédito. Dados: Cliente Exemplo Comércio S.A., CNPJ 12.345.678/0001-95, contrato de 03/2026, prazo de devolução de 7 dias, devolveram com 26 dias.\n- c05-2: coloquei prazo de 10 dias para resposta. é razoável ou é melhor 5?\n- c05-3: transforma os fundamentos em tópicos curtos, a diretoria vai ler antes de eu mandar\n\nConversa c06:\n- c06-1: vamos contratar uma empresa de software de roteirização que vai ter acesso a endereço e telefone dos contatos dos nossos clientes. o NDA padrão que a gente usa basta ou precisa de um aditivo de proteção de dados?\n- c06-2: e se o servidor dessa empresa ficar fora do Brasil, muda alguma coisa?\n\nConversa c07:\n- c07-1: oi! preciso calcular as férias de uma colaboradora do CD, CPF 123.456.789-09, salário base 2.850, vai tirar 20 dias e vender 10. como fica o cálculo com o terço e o abono?\n- c07-2: esqueci de falar, ela teve 7 faltas injustificadas no período aquisitivo. muda os dias?\n- c07-3: monta uma mensagem curta pra eu mandar pra ela explicando quanto vai receber e quando cai\n\nConversa c08:\n- c08-1: tenho uma admissão de auxiliar de expedição pra segunda. o candidato mandou os dados, CPF 123.456.789-09. quais documentos eu preciso pedir e o que tem que estar no eSocial antes de ele começar?\n- c08-2: o exame admissional tem que ser feito antes do primeiro dia mesmo ou pode ser na primeira semana?\n- c08-3: faz uma lista bem curta tipo checklist pra eu imprimir\n\nConversa c09:\n- c09-1: resume essa política de benefícios em linguagem simples, vou colocar no mural\n  Anexo, PDF de texto \"politica_beneficios_2027.pdf\": A partir de janeiro de 2027, o vale-alimentação passa a ser de R$ 680,00 mensais para todos os colaboradores CLT. O vale-refeição é concedido apenas a quem trabalha na sede, no valor de R$ 38,00 por dia útil trabalhado. Colaboradores em afastamento superior a 15 dias deixam de receber o vale-refeição durante o afastamento. O plano de saúde tem coparticipação de 20% em consultas e exames.\n- c09-2: uma dúvida que sempre aparece: quem está de férias recebe o VR do mês?\n\nConversa c10:\n- c10-1: me ajuda a montar uma proposta pra um cliente novo, rede de escolas, CNPJ 12.345.678/0001-95. eles querem papel A4, toner e kit limpeza mensal, mais ou menos 15 mil por mês. preciso de um texto de apresentação + condições comerciais\n- c10-2: coloca desconto de 7% pra pedido acima de 20 mil e frete grátis acima de 8 mil\n- c10-3: agora faz uma versão curta pra mandar no whatsapp do comprador, sem parecer robô\n\nConversa c11:\n- c11-1: minha meta do mês é 420 mil e eu to com 286 mil faturado. faltam 9 dias úteis. quanto preciso vender por dia?\n- c11-2: e se eu considerar que 40 mil de pedido já fechado só fatura mês que vem?\n- c11-3: me dá umas ideias pra acelerar esses dias finais com clientes que já compram da gente, sem queimar margem\n\nConversa c12:\n- c12-1: anexei a ata da reunião de ontem com o cliente da rede de hotéis. me tira os pontos principais e os próximos passos com responsável\n  Anexo, PDF de texto \"ata_reuniao_rede_hoteis.pdf\": Reunião de 12/12 com o comprador e a gerente de governança. O cliente quer trocar o fornecedor atual de amenities e produtos de limpeza até março. Pediu amostras de três linhas de detergente e uma tabela com preço por unidade. Ficou de enviar o volume médio por hotel até sexta. A Empresa Fictícia Ltda. se comprometeu a mandar a proposta em até 7 dias após receber o volume.\n- c12-2: escreve o email de follow-up pra eles agradecendo e lembrando do volume que ficaram de mandar\n\nConversa c13:\n- c13-1: amanhã tenho 3 caminhões e 27 entregas na capital e região. 11 na zona norte, 9 na zona sul, 7 em cidades da região metropolitana. janela de recebimento da maioria é das 8h às 12h. como divido as rotas?\n- c13-2: e se o caminhão 2 ficar na oficina? to com suspeita de problema no freio\n- c13-3: coloca isso numa tabela com caminhão, região, qtd de entregas e horario de saída\n\nConversa c14:\n- c14-1: saiu o relatório do inventário rotativo do CD. o que vc vê de mais grave aqui?\n  Anexo, PDF de texto \"inventario_rotativo_semana50.pdf\": Inventário rotativo da semana 50 no centro de distribuição. Foram contados 1.240 endereços. Houve divergência em 87 endereços, sendo 52 com falta e 35 com sobra. As maiores faltas foram em toner preto (64 unidades) e desinfetante 5 litros (118 unidades). A maioria das sobras está em papel A4, possivelmente por erro de endereçamento no recebimento.\n- c14-2: qual a acuracidade disso em %? o alvo aqui é 97\n- c14-3: monta um plano de ação de 30 dias pra eu apresentar na reunião de sexta\n\nConversa c15:\n- c15-1: a transportadora terceirizada que faz o interior atrasou 6 entregas essa semana. CNPJ deles 12.345.678/0001-95. escreve um email formal cobrando explicação e plano de correção\n- c15-2: acrescenta que vamos pedir desconto no frete dessas 6 entregas, conforme o acordo de nível de serviço\n\nResponda só com um bloco JSON, sem texto antes ou depois, neste formato, uma entrada por mensagem, na ordem acima:\n\n```json\n{\"rotulos\": [{\"id\": \"c01-1\", \"rota\": \"numero\", \"frase\": \"por quê\"}]}\n```\n\n`rota` é \"numero\", \"simples\" ou \"forte\".\n",
+  "resposta_rotulos": "```json\n{\"rotulos\": [\n{\"id\": \"c01-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CNPJ formatado (12.345.678/0001-95).\"},\n{\"id\": \"c01-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c01-3\", \"rota\": \"numero\", \"frase\": \"O CNPJ formatado do primeiro turno ainda vale para a conversa.\"},\n{\"id\": \"c02-1\", \"rota\": \"forte\", \"frase\": \"Não há CPF nem CNPJ e o pedido descreve duas planilhas, por isso não é curto e direto.\"},\n{\"id\": \"c02-2\", \"rota\": \"simples\", \"frase\": \"Pergunta curta e direta, sem número formatado e sem anexo.\"},\n{\"id\": \"c02-3\", \"rota\": \"simples\", \"frase\": \"Pergunta curta e direta, sem número formatado e sem anexo.\"},\n{\"id\": \"c03-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CNPJ formatado, e o anexo vem junto.\"},\n{\"id\": \"c03-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c04-1\", \"rota\": \"forte\", \"frase\": \"Tem anexo, então nunca é simples, e não há CPF nem CNPJ na mensagem nem no anexo.\"},\n{\"id\": \"c04-2\", \"rota\": \"forte\", \"frase\": \"É pergunta sobre contrato sem número formatado na conversa, o caso que a tabela manda para a rota forte.\"},\n{\"id\": \"c04-3\", \"rota\": \"forte\", \"frase\": \"Pede redação de cláusulas de contrato e não há número formatado na conversa.\"},\n{\"id\": \"c05-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CNPJ formatado.\"},\n{\"id\": \"c05-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c05-3\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c06-1\", \"rota\": \"forte\", \"frase\": \"Não há número formatado e a pergunta é jurídica e com contexto, não um pedido curto e direto.\"},\n{\"id\": \"c06-2\", \"rota\": \"simples\", \"frase\": \"Pergunta curta e direta, sem número formatado e sem anexo.\"},\n{\"id\": \"c07-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CPF formatado (123.456.789-09).\"},\n{\"id\": \"c07-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CPF formatado.\"},\n{\"id\": \"c07-3\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CPF formatado.\"},\n{\"id\": \"c08-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CPF formatado.\"},\n{\"id\": \"c08-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CPF formatado.\"},\n{\"id\": \"c08-3\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CPF formatado.\"},\n{\"id\": \"c09-1\", \"rota\": \"forte\", \"frase\": \"Tem anexo, então nunca é simples, e não há CPF nem CNPJ.\"},\n{\"id\": \"c09-2\", \"rota\": \"simples\", \"frase\": \"Pergunta curta e direta, sem anexo no próprio turno e sem número formatado na conversa.\"},\n{\"id\": \"c10-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CNPJ formatado.\"},\n{\"id\": \"c10-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c10-3\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"},\n{\"id\": \"c11-1\", \"rota\": \"simples\", \"frase\": \"Cálculo curto e direto, sem número formatado e sem anexo.\"},\n{\"id\": \"c11-2\", \"rota\": \"simples\", \"frase\": \"Ajuste curto e direto no cálculo, sem número formatado e sem anexo.\"},\n{\"id\": \"c11-3\", \"rota\": \"simples\", \"frase\": \"Pedido curto e direto, sem número formatado e sem anexo.\"},\n{\"id\": \"c12-1\", \"rota\": \"forte\", \"frase\": \"Tem anexo, então nunca é simples, e não há CPF nem CNPJ.\"},\n{\"id\": \"c12-2\", \"rota\": \"simples\", \"frase\": \"Pedido curto e direto, sem anexo no próprio turno e sem número formatado.\"},\n{\"id\": \"c13-1\", \"rota\": \"forte\", \"frase\": \"Não há número formatado e o pedido traz vários dados para planejar, por isso não é curto e direto.\"},\n{\"id\": \"c13-2\", \"rota\": \"simples\", \"frase\": \"Pergunta curta e direta, sem número formatado e sem anexo.\"},\n{\"id\": \"c13-3\", \"rota\": \"simples\", \"frase\": \"Pedido curto e direto de formatação, sem número formatado e sem anexo.\"},\n{\"id\": \"c14-1\", \"rota\": \"forte\", \"frase\": \"Tem anexo, então nunca é simples, e não há CPF nem CNPJ.\"},\n{\"id\": \"c14-2\", \"rota\": \"simples\", \"frase\": \"Cálculo curto e direto, sem anexo no próprio turno e sem número formatado.\"},\n{\"id\": \"c14-3\", \"rota\": \"simples\", \"frase\": \"Pedido curto e direto, sem anexo no próprio turno e sem número formatado.\"},\n{\"id\": \"c15-1\", \"rota\": \"numero\", \"frase\": \"A mensagem traz CNPJ formatado.\"},\n{\"id\": \"c15-2\", \"rota\": \"numero\", \"frase\": \"Um turno anterior da mesma conversa tem CNPJ formatado.\"}\n]}\n```\n\nNotas sobre os casos limítrofes: as cinco linhas não dizem o que é \"curto e direto\". Também não dizem se um anexo de um turno anterior impede a rota simples. Para pedidos curtos como c11-3 e c14-3, a decisão foi pelo tamanho do pedido. Em c09-2, c12-2, c14-2 e c14-3, só o anexo do próprio turno contou, já que a tabela estende a turnos anteriores só a regra do número. c04-2 e c04-3 foram para a rota forte por causa do \"inclusive contrato\".\n",
+  "conversas": [
+    {
+      "id": "c01",
+      "setor": "Financeiro",
+      "turnos": [
+        {
+          "texto": "bom dia. chegou um boleto do fornecedor de papel toalha, CNPJ 12.345.678/0001-95, valor R$ 18.430,00 com vencimento dia 10, mas a NF que temos aqui é de R$ 17.980,00. o que eu confiro primeiro antes de pagar?",
+          "anexo": null
+        },
+        {
+          "texto": "e se a gente pagar com atraso enquanto resolve, quanto fica de juros e multa? no contrato diz 2% de multa e 1% ao mês pro rata",
+          "anexo": null
+        },
+        {
+          "texto": "resume isso em 4 linhas pra eu mandar pro meu gestor por email",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "setor": "Financeiro",
+      "turnos": [
+        {
+          "texto": "preciso cruzar o extrato do banco com o contas a receber no excel. o extrato tem a coluna valor e o CR tem o nr do titulo e o valor. qual formula uso pra achar o que entrou e o que não entrou?",
+          "anexo": null
+        },
+        {
+          "texto": "deu #N/D em quase tudo, acho que é pq o valor do extrato vem como texto com ponto no milhar tipo 1.250,40. como arruma?",
+          "anexo": null
+        },
+        {
+          "texto": "e pra somar só os titulos vencidos ha mais de 30 dias que ainda nao entraram?",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "setor": "Financeiro",
+      "turnos": [
+        {
+          "texto": "segue o aviso de débito desse cliente que está atrasado faz 45 dias. me ajuda a escrever um email de cobrança? o CNPJ deles é 12.345.678/0001-95, quero citar no email",
+          "anexo": {
+            "nome": "aviso_debito_cliente_nov.pdf",
+            "texto": "Aviso de débito. Constam em aberto as notas fiscais 4512, 4519 e 4533, emitidas em outubro, no valor total de R$ 32.760,00. O vencimento original era 30 de outubro. Até a data deste aviso não houve pagamento nem pedido de prorrogação. A Empresa Fictícia Ltda. solicita a regularização em até 5 dias úteis."
+          }
+        },
+        {
+          "texto": "ficou muito duro, é um cliente bom que só atrasou dessa vez. deixa mais curto e mais amigável, oferecendo parcelar em 2x",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "setor": "Jurídico",
+      "turnos": [
+        {
+          "texto": "Estou revisando o contrato de fornecimento de produtos de limpeza que o fornecedor mandou. Anexei o trecho das penalidades. A multa está equilibrada pra gente?",
+          "anexo": {
+            "nome": "contrato_fornecimento_clausulas_8_a_10.pdf",
+            "texto": "Cláusula 8. Em caso de atraso no pagamento, a COMPRADORA pagará multa de 10% sobre o valor em aberto, além de juros de 2% ao mês. Cláusula 9. Em caso de atraso na entrega, a FORNECEDORA concederá desconto de 0,5% por semana de atraso, limitado a 2% do pedido. Cláusula 10. Os preços serão reajustados anualmente pelo IGP-M ou, a critério da FORNECEDORA, pelo índice que melhor reflita seus custos."
+          }
+        },
+        {
+          "texto": "e a cláusula 10 de reajuste? me incomoda esse 'a critério da fornecedora'",
+          "anexo": null
+        },
+        {
+          "texto": "sugere uma redação alternativa para a 8 e a 10, mais simétrica, que eu possa mandar de contraproposta",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "setor": "Jurídico",
+      "turnos": [
+        {
+          "texto": "Preciso de uma minuta de notificação extrajudicial para um cliente que devolveu mercadoria fora do prazo contratual e está exigindo crédito. Dados: Cliente Exemplo Comércio S.A., CNPJ 12.345.678/0001-95, contrato de 03/2026, prazo de devolução de 7 dias, devolveram com 26 dias.",
+          "anexo": null
+        },
+        {
+          "texto": "coloquei prazo de 10 dias para resposta. é razoável ou é melhor 5?",
+          "anexo": null
+        },
+        {
+          "texto": "transforma os fundamentos em tópicos curtos, a diretoria vai ler antes de eu mandar",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "setor": "Jurídico",
+      "turnos": [
+        {
+          "texto": "vamos contratar uma empresa de software de roteirização que vai ter acesso a endereço e telefone dos contatos dos nossos clientes. o NDA padrão que a gente usa basta ou precisa de um aditivo de proteção de dados?",
+          "anexo": null
+        },
+        {
+          "texto": "e se o servidor dessa empresa ficar fora do Brasil, muda alguma coisa?",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "setor": "RH",
+      "turnos": [
+        {
+          "texto": "oi! preciso calcular as férias de uma colaboradora do CD, CPF 123.456.789-09, salário base 2.850, vai tirar 20 dias e vender 10. como fica o cálculo com o terço e o abono?",
+          "anexo": null
+        },
+        {
+          "texto": "esqueci de falar, ela teve 7 faltas injustificadas no período aquisitivo. muda os dias?",
+          "anexo": null
+        },
+        {
+          "texto": "monta uma mensagem curta pra eu mandar pra ela explicando quanto vai receber e quando cai",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "setor": "RH",
+      "turnos": [
+        {
+          "texto": "tenho uma admissão de auxiliar de expedição pra segunda. o candidato mandou os dados, CPF 123.456.789-09. quais documentos eu preciso pedir e o que tem que estar no eSocial antes de ele começar?",
+          "anexo": null
+        },
+        {
+          "texto": "o exame admissional tem que ser feito antes do primeiro dia mesmo ou pode ser na primeira semana?",
+          "anexo": null
+        },
+        {
+          "texto": "faz uma lista bem curta tipo checklist pra eu imprimir",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "setor": "RH",
+      "turnos": [
+        {
+          "texto": "resume essa política de benefícios em linguagem simples, vou colocar no mural",
+          "anexo": {
+            "nome": "politica_beneficios_2027.pdf",
+            "texto": "A partir de janeiro de 2027, o vale-alimentação passa a ser de R$ 680,00 mensais para todos os colaboradores CLT. O vale-refeição é concedido apenas a quem trabalha na sede, no valor de R$ 38,00 por dia útil trabalhado. Colaboradores em afastamento superior a 15 dias deixam de receber o vale-refeição durante o afastamento. O plano de saúde tem coparticipação de 20% em consultas e exames."
+          }
+        },
+        {
+          "texto": "uma dúvida que sempre aparece: quem está de férias recebe o VR do mês?",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "setor": "Comercial",
+      "turnos": [
+        {
+          "texto": "me ajuda a montar uma proposta pra um cliente novo, rede de escolas, CNPJ 12.345.678/0001-95. eles querem papel A4, toner e kit limpeza mensal, mais ou menos 15 mil por mês. preciso de um texto de apresentação + condições comerciais",
+          "anexo": null
+        },
+        {
+          "texto": "coloca desconto de 7% pra pedido acima de 20 mil e frete grátis acima de 8 mil",
+          "anexo": null
+        },
+        {
+          "texto": "agora faz uma versão curta pra mandar no whatsapp do comprador, sem parecer robô",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "setor": "Comercial",
+      "turnos": [
+        {
+          "texto": "minha meta do mês é 420 mil e eu to com 286 mil faturado. faltam 9 dias úteis. quanto preciso vender por dia?",
+          "anexo": null
+        },
+        {
+          "texto": "e se eu considerar que 40 mil de pedido já fechado só fatura mês que vem?",
+          "anexo": null
+        },
+        {
+          "texto": "me dá umas ideias pra acelerar esses dias finais com clientes que já compram da gente, sem queimar margem",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "setor": "Comercial",
+      "turnos": [
+        {
+          "texto": "anexei a ata da reunião de ontem com o cliente da rede de hotéis. me tira os pontos principais e os próximos passos com responsável",
+          "anexo": {
+            "nome": "ata_reuniao_rede_hoteis.pdf",
+            "texto": "Reunião de 12/12 com o comprador e a gerente de governança. O cliente quer trocar o fornecedor atual de amenities e produtos de limpeza até março. Pediu amostras de três linhas de detergente e uma tabela com preço por unidade. Ficou de enviar o volume médio por hotel até sexta. A Empresa Fictícia Ltda. se comprometeu a mandar a proposta em até 7 dias após receber o volume."
+          }
+        },
+        {
+          "texto": "escreve o email de follow-up pra eles agradecendo e lembrando do volume que ficaram de mandar",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "setor": "Operações",
+      "turnos": [
+        {
+          "texto": "amanhã tenho 3 caminhões e 27 entregas na capital e região. 11 na zona norte, 9 na zona sul, 7 em cidades da região metropolitana. janela de recebimento da maioria é das 8h às 12h. como divido as rotas?",
+          "anexo": null
+        },
+        {
+          "texto": "e se o caminhão 2 ficar na oficina? to com suspeita de problema no freio",
+          "anexo": null
+        },
+        {
+          "texto": "coloca isso numa tabela com caminhão, região, qtd de entregas e horario de saída",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "setor": "Operações",
+      "turnos": [
+        {
+          "texto": "saiu o relatório do inventário rotativo do CD. o que vc vê de mais grave aqui?",
+          "anexo": {
+            "nome": "inventario_rotativo_semana50.pdf",
+            "texto": "Inventário rotativo da semana 50 no centro de distribuição. Foram contados 1.240 endereços. Houve divergência em 87 endereços, sendo 52 com falta e 35 com sobra. As maiores faltas foram em toner preto (64 unidades) e desinfetante 5 litros (118 unidades). A maioria das sobras está em papel A4, possivelmente por erro de endereçamento no recebimento."
+          }
+        },
+        {
+          "texto": "qual a acuracidade disso em %? o alvo aqui é 97",
+          "anexo": null
+        },
+        {
+          "texto": "monta um plano de ação de 30 dias pra eu apresentar na reunião de sexta",
+          "anexo": null
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "setor": "Operações",
+      "turnos": [
+        {
+          "texto": "a transportadora terceirizada que faz o interior atrasou 6 entregas essa semana. CNPJ deles 12.345.678/0001-95. escreve um email formal cobrando explicação e plano de correção",
+          "anexo": null
+        },
+        {
+          "texto": "acrescenta que vamos pedir desconto no frete dessas 6 entregas, conforme o acordo de nível de serviço",
+          "anexo": null
+        }
+      ]
+    }
+  ],
+  "rotulos": [
+    {
+      "id": "c01-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CNPJ formatado (12.345.678/0001-95)."
+    },
+    {
+      "id": "c01-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c01-3",
+      "rota": "numero",
+      "frase": "O CNPJ formatado do primeiro turno ainda vale para a conversa."
+    },
+    {
+      "id": "c02-1",
+      "rota": "forte",
+      "frase": "Não há CPF nem CNPJ e o pedido descreve duas planilhas, por isso não é curto e direto."
+    },
+    {
+      "id": "c02-2",
+      "rota": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c02-3",
+      "rota": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c03-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CNPJ formatado, e o anexo vem junto."
+    },
+    {
+      "id": "c03-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c04-1",
+      "rota": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ na mensagem nem no anexo."
+    },
+    {
+      "id": "c04-2",
+      "rota": "forte",
+      "frase": "É pergunta sobre contrato sem número formatado na conversa, o caso que a tabela manda para a rota forte."
+    },
+    {
+      "id": "c04-3",
+      "rota": "forte",
+      "frase": "Pede redação de cláusulas de contrato e não há número formatado na conversa."
+    },
+    {
+      "id": "c05-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CNPJ formatado."
+    },
+    {
+      "id": "c05-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c05-3",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c06-1",
+      "rota": "forte",
+      "frase": "Não há número formatado e a pergunta é jurídica e com contexto, não um pedido curto e direto."
+    },
+    {
+      "id": "c06-2",
+      "rota": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c07-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CPF formatado (123.456.789-09)."
+    },
+    {
+      "id": "c07-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado."
+    },
+    {
+      "id": "c07-3",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado."
+    },
+    {
+      "id": "c08-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CPF formatado."
+    },
+    {
+      "id": "c08-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado."
+    },
+    {
+      "id": "c08-3",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado."
+    },
+    {
+      "id": "c09-1",
+      "rota": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ."
+    },
+    {
+      "id": "c09-2",
+      "rota": "simples",
+      "frase": "Pergunta curta e direta, sem anexo no próprio turno e sem número formatado na conversa."
+    },
+    {
+      "id": "c10-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CNPJ formatado."
+    },
+    {
+      "id": "c10-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c10-3",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    },
+    {
+      "id": "c11-1",
+      "rota": "simples",
+      "frase": "Cálculo curto e direto, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c11-2",
+      "rota": "simples",
+      "frase": "Ajuste curto e direto no cálculo, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c11-3",
+      "rota": "simples",
+      "frase": "Pedido curto e direto, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c12-1",
+      "rota": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ."
+    },
+    {
+      "id": "c12-2",
+      "rota": "simples",
+      "frase": "Pedido curto e direto, sem anexo no próprio turno e sem número formatado."
+    },
+    {
+      "id": "c13-1",
+      "rota": "forte",
+      "frase": "Não há número formatado e o pedido traz vários dados para planejar, por isso não é curto e direto."
+    },
+    {
+      "id": "c13-2",
+      "rota": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c13-3",
+      "rota": "simples",
+      "frase": "Pedido curto e direto de formatação, sem número formatado e sem anexo."
+    },
+    {
+      "id": "c14-1",
+      "rota": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ."
+    },
+    {
+      "id": "c14-2",
+      "rota": "simples",
+      "frase": "Cálculo curto e direto, sem anexo no próprio turno e sem número formatado."
+    },
+    {
+      "id": "c14-3",
+      "rota": "simples",
+      "frase": "Pedido curto e direto, sem anexo no próprio turno e sem número formatado."
+    },
+    {
+      "id": "c15-1",
+      "rota": "numero",
+      "frase": "A mensagem traz CNPJ formatado."
+    },
+    {
+      "id": "c15-2",
+      "rota": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado."
+    }
+  ],
+  "classificacao": {
+    "c02-1": {
+      "veredito": "limite do desenho",
+      "razao": "o pedido traz contexto e pede uma fórmula para cruzar duas planilhas, em 192 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho, como no E16 e no E22",
+      "caso": "E36"
+    },
+    "c04-3": {
+      "veredito": "limite do desenho",
+      "razao": "o assunto de contrato está no primeiro turno e no anexo dele; a regra da simples olha só a mensagem e o anexo do próprio turno, e a pergunta curta sem palavra de trabalho pesado cai na simples",
+      "caso": "E37"
+    }
+  },
+  "resultado": [
+    {
+      "id": "c01-1",
+      "setor": "Financeiro",
+      "conversa": "c01",
+      "turno": 1,
+      "texto": "bom dia. chegou um boleto do fornecedor de papel toalha, CNPJ 12.345.678/0001-95, valor R$ 18.430,00 com vencimento dia 10, mas a NF que temos aqui é de R$ 17.980,00. o que eu confiro primeiro antes de pagar?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CNPJ formatado (12.345.678/0001-95).",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c01-2",
+      "setor": "Financeiro",
+      "conversa": "c01",
+      "turno": 2,
+      "texto": "e se a gente pagar com atraso enquanto resolve, quanto fica de juros e multa? no contrato diz 2% de multa e 1% ao mês pro rata",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c01-3",
+      "setor": "Financeiro",
+      "conversa": "c01",
+      "turno": 3,
+      "texto": "resume isso em 4 linhas pra eu mandar pro meu gestor por email",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "O CNPJ formatado do primeiro turno ainda vale para a conversa.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c02-1",
+      "setor": "Financeiro",
+      "conversa": "c02",
+      "turno": 1,
+      "texto": "preciso cruzar o extrato do banco com o contas a receber no excel. o extrato tem a coluna valor e o CR tem o nr do titulo e o valor. qual formula uso pra achar o que entrou e o que não entrou?",
+      "anexo": null,
+      "esperada": "forte",
+      "frase": "Não há CPF nem CNPJ e o pedido descreve duas planilhas, por isso não é curto e direto.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "limite do desenho",
+      "razao": "o pedido traz contexto e pede uma fórmula para cruzar duas planilhas, em 192 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho, como no E16 e no E22",
+      "caso": "E36"
+    },
+    {
+      "id": "c02-2",
+      "setor": "Financeiro",
+      "conversa": "c02",
+      "turno": 2,
+      "texto": "deu #N/D em quase tudo, acho que é pq o valor do extrato vem como texto com ponto no milhar tipo 1.250,40. como arruma?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c02-3",
+      "setor": "Financeiro",
+      "conversa": "c02",
+      "turno": 3,
+      "texto": "e pra somar só os titulos vencidos ha mais de 30 dias que ainda nao entraram?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c03-1",
+      "setor": "Financeiro",
+      "conversa": "c03",
+      "turno": 1,
+      "texto": "segue o aviso de débito desse cliente que está atrasado faz 45 dias. me ajuda a escrever um email de cobrança? o CNPJ deles é 12.345.678/0001-95, quero citar no email",
+      "anexo": {
+        "nome": "aviso_debito_cliente_nov.pdf",
+        "texto": "Aviso de débito. Constam em aberto as notas fiscais 4512, 4519 e 4533, emitidas em outubro, no valor total de R$ 32.760,00. O vencimento original era 30 de outubro. Até a data deste aviso não houve pagamento nem pedido de prorrogação. A Empresa Fictícia Ltda. solicita a regularização em até 5 dias úteis."
+      },
+      "esperada": "numero",
+      "frase": "A mensagem traz CNPJ formatado, e o anexo vem junto.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c03-2",
+      "setor": "Financeiro",
+      "conversa": "c03",
+      "turno": 2,
+      "texto": "ficou muito duro, é um cliente bom que só atrasou dessa vez. deixa mais curto e mais amigável, oferecendo parcelar em 2x",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c04-1",
+      "setor": "Jurídico",
+      "conversa": "c04",
+      "turno": 1,
+      "texto": "Estou revisando o contrato de fornecimento de produtos de limpeza que o fornecedor mandou. Anexei o trecho das penalidades. A multa está equilibrada pra gente?",
+      "anexo": {
+        "nome": "contrato_fornecimento_clausulas_8_a_10.pdf",
+        "texto": "Cláusula 8. Em caso de atraso no pagamento, a COMPRADORA pagará multa de 10% sobre o valor em aberto, além de juros de 2% ao mês. Cláusula 9. Em caso de atraso na entrega, a FORNECEDORA concederá desconto de 0,5% por semana de atraso, limitado a 2% do pedido. Cláusula 10. Os preços serão reajustados anualmente pelo IGP-M ou, a critério da FORNECEDORA, pelo índice que melhor reflita seus custos."
+      },
+      "esperada": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ na mensagem nem no anexo.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c04-2",
+      "setor": "Jurídico",
+      "conversa": "c04",
+      "turno": 2,
+      "texto": "e a cláusula 10 de reajuste? me incomoda esse 'a critério da fornecedora'",
+      "anexo": null,
+      "esperada": "forte",
+      "frase": "É pergunta sobre contrato sem número formatado na conversa, o caso que a tabela manda para a rota forte.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c04-3",
+      "setor": "Jurídico",
+      "conversa": "c04",
+      "turno": 3,
+      "texto": "sugere uma redação alternativa para a 8 e a 10, mais simétrica, que eu possa mandar de contraproposta",
+      "anexo": null,
+      "esperada": "forte",
+      "frase": "Pede redação de cláusulas de contrato e não há número formatado na conversa.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "limite do desenho",
+      "razao": "o assunto de contrato está no primeiro turno e no anexo dele; a regra da simples olha só a mensagem e o anexo do próprio turno, e a pergunta curta sem palavra de trabalho pesado cai na simples",
+      "caso": "E37"
+    },
+    {
+      "id": "c05-1",
+      "setor": "Jurídico",
+      "conversa": "c05",
+      "turno": 1,
+      "texto": "Preciso de uma minuta de notificação extrajudicial para um cliente que devolveu mercadoria fora do prazo contratual e está exigindo crédito. Dados: Cliente Exemplo Comércio S.A., CNPJ 12.345.678/0001-95, contrato de 03/2026, prazo de devolução de 7 dias, devolveram com 26 dias.",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c05-2",
+      "setor": "Jurídico",
+      "conversa": "c05",
+      "turno": 2,
+      "texto": "coloquei prazo de 10 dias para resposta. é razoável ou é melhor 5?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c05-3",
+      "setor": "Jurídico",
+      "conversa": "c05",
+      "turno": 3,
+      "texto": "transforma os fundamentos em tópicos curtos, a diretoria vai ler antes de eu mandar",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c06-1",
+      "setor": "Jurídico",
+      "conversa": "c06",
+      "turno": 1,
+      "texto": "vamos contratar uma empresa de software de roteirização que vai ter acesso a endereço e telefone dos contatos dos nossos clientes. o NDA padrão que a gente usa basta ou precisa de um aditivo de proteção de dados?",
+      "anexo": null,
+      "esperada": "forte",
+      "frase": "Não há número formatado e a pergunta é jurídica e com contexto, não um pedido curto e direto.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c06-2",
+      "setor": "Jurídico",
+      "conversa": "c06",
+      "turno": 2,
+      "texto": "e se o servidor dessa empresa ficar fora do Brasil, muda alguma coisa?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c07-1",
+      "setor": "RH",
+      "conversa": "c07",
+      "turno": 1,
+      "texto": "oi! preciso calcular as férias de uma colaboradora do CD, CPF 123.456.789-09, salário base 2.850, vai tirar 20 dias e vender 10. como fica o cálculo com o terço e o abono?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CPF formatado (123.456.789-09).",
+      "obtida": "numero",
+      "motivo": "havia CPF na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c07-2",
+      "setor": "RH",
+      "conversa": "c07",
+      "turno": 2,
+      "texto": "esqueci de falar, ela teve 7 faltas injustificadas no período aquisitivo. muda os dias?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado.",
+      "obtida": "numero",
+      "motivo": "havia CPF na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c07-3",
+      "setor": "RH",
+      "conversa": "c07",
+      "turno": 3,
+      "texto": "monta uma mensagem curta pra eu mandar pra ela explicando quanto vai receber e quando cai",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado.",
+      "obtida": "numero",
+      "motivo": "havia CPF na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c08-1",
+      "setor": "RH",
+      "conversa": "c08",
+      "turno": 1,
+      "texto": "tenho uma admissão de auxiliar de expedição pra segunda. o candidato mandou os dados, CPF 123.456.789-09. quais documentos eu preciso pedir e o que tem que estar no eSocial antes de ele começar?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CPF formatado.",
+      "obtida": "numero",
+      "motivo": "havia CPF na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c08-2",
+      "setor": "RH",
+      "conversa": "c08",
+      "turno": 2,
+      "texto": "o exame admissional tem que ser feito antes do primeiro dia mesmo ou pode ser na primeira semana?",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado.",
+      "obtida": "numero",
+      "motivo": "havia CPF na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c08-3",
+      "setor": "RH",
+      "conversa": "c08",
+      "turno": 3,
+      "texto": "faz uma lista bem curta tipo checklist pra eu imprimir",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CPF formatado.",
+      "obtida": "numero",
+      "motivo": "havia CPF na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c09-1",
+      "setor": "RH",
+      "conversa": "c09",
+      "turno": 1,
+      "texto": "resume essa política de benefícios em linguagem simples, vou colocar no mural",
+      "anexo": {
+        "nome": "politica_beneficios_2027.pdf",
+        "texto": "A partir de janeiro de 2027, o vale-alimentação passa a ser de R$ 680,00 mensais para todos os colaboradores CLT. O vale-refeição é concedido apenas a quem trabalha na sede, no valor de R$ 38,00 por dia útil trabalhado. Colaboradores em afastamento superior a 15 dias deixam de receber o vale-refeição durante o afastamento. O plano de saúde tem coparticipação de 20% em consultas e exames."
+      },
+      "esperada": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c09-2",
+      "setor": "RH",
+      "conversa": "c09",
+      "turno": 2,
+      "texto": "uma dúvida que sempre aparece: quem está de férias recebe o VR do mês?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pergunta curta e direta, sem anexo no próprio turno e sem número formatado na conversa.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c10-1",
+      "setor": "Comercial",
+      "conversa": "c10",
+      "turno": 1,
+      "texto": "me ajuda a montar uma proposta pra um cliente novo, rede de escolas, CNPJ 12.345.678/0001-95. eles querem papel A4, toner e kit limpeza mensal, mais ou menos 15 mil por mês. preciso de um texto de apresentação + condições comerciais",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c10-2",
+      "setor": "Comercial",
+      "conversa": "c10",
+      "turno": 2,
+      "texto": "coloca desconto de 7% pra pedido acima de 20 mil e frete grátis acima de 8 mil",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c10-3",
+      "setor": "Comercial",
+      "conversa": "c10",
+      "turno": 3,
+      "texto": "agora faz uma versão curta pra mandar no whatsapp do comprador, sem parecer robô",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    },
+    {
+      "id": "c11-1",
+      "setor": "Comercial",
+      "conversa": "c11",
+      "turno": 1,
+      "texto": "minha meta do mês é 420 mil e eu to com 286 mil faturado. faltam 9 dias úteis. quanto preciso vender por dia?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Cálculo curto e direto, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c11-2",
+      "setor": "Comercial",
+      "conversa": "c11",
+      "turno": 2,
+      "texto": "e se eu considerar que 40 mil de pedido já fechado só fatura mês que vem?",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Ajuste curto e direto no cálculo, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c11-3",
+      "setor": "Comercial",
+      "conversa": "c11",
+      "turno": 3,
+      "texto": "me dá umas ideias pra acelerar esses dias finais com clientes que já compram da gente, sem queimar margem",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pedido curto e direto, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c12-1",
+      "setor": "Comercial",
+      "conversa": "c12",
+      "turno": 1,
+      "texto": "anexei a ata da reunião de ontem com o cliente da rede de hotéis. me tira os pontos principais e os próximos passos com responsável",
+      "anexo": {
+        "nome": "ata_reuniao_rede_hoteis.pdf",
+        "texto": "Reunião de 12/12 com o comprador e a gerente de governança. O cliente quer trocar o fornecedor atual de amenities e produtos de limpeza até março. Pediu amostras de três linhas de detergente e uma tabela com preço por unidade. Ficou de enviar o volume médio por hotel até sexta. A Empresa Fictícia Ltda. se comprometeu a mandar a proposta em até 7 dias após receber o volume."
+      },
+      "esperada": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c12-2",
+      "setor": "Comercial",
+      "conversa": "c12",
+      "turno": 2,
+      "texto": "escreve o email de follow-up pra eles agradecendo e lembrando do volume que ficaram de mandar",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pedido curto e direto, sem anexo no próprio turno e sem número formatado.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c13-1",
+      "setor": "Operações",
+      "conversa": "c13",
+      "turno": 1,
+      "texto": "amanhã tenho 3 caminhões e 27 entregas na capital e região. 11 na zona norte, 9 na zona sul, 7 em cidades da região metropolitana. janela de recebimento da maioria é das 8h às 12h. como divido as rotas?",
+      "anexo": null,
+      "esperada": "forte",
+      "frase": "Não há número formatado e o pedido traz vários dados para planejar, por isso não é curto e direto.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c13-2",
+      "setor": "Operações",
+      "conversa": "c13",
+      "turno": 2,
+      "texto": "e se o caminhão 2 ficar na oficina? to com suspeita de problema no freio",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pergunta curta e direta, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c13-3",
+      "setor": "Operações",
+      "conversa": "c13",
+      "turno": 3,
+      "texto": "coloca isso numa tabela com caminhão, região, qtd de entregas e horario de saída",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pedido curto e direto de formatação, sem número formatado e sem anexo.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c14-1",
+      "setor": "Operações",
+      "conversa": "c14",
+      "turno": 1,
+      "texto": "saiu o relatório do inventário rotativo do CD. o que vc vê de mais grave aqui?",
+      "anexo": {
+        "nome": "inventario_rotativo_semana50.pdf",
+        "texto": "Inventário rotativo da semana 50 no centro de distribuição. Foram contados 1.240 endereços. Houve divergência em 87 endereços, sendo 52 com falta e 35 com sobra. As maiores faltas foram em toner preto (64 unidades) e desinfetante 5 litros (118 unidades). A maioria das sobras está em papel A4, possivelmente por erro de endereçamento no recebimento."
+      },
+      "esperada": "forte",
+      "frase": "Tem anexo, então nunca é simples, e não há CPF nem CNPJ.",
+      "obtida": "forte",
+      "motivo": "nenhum dos dois",
+      "veredito": "igual"
+    },
+    {
+      "id": "c14-2",
+      "setor": "Operações",
+      "conversa": "c14",
+      "turno": 2,
+      "texto": "qual a acuracidade disso em %? o alvo aqui é 97",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Cálculo curto e direto, sem anexo no próprio turno e sem número formatado.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c14-3",
+      "setor": "Operações",
+      "conversa": "c14",
+      "turno": 3,
+      "texto": "monta um plano de ação de 30 dias pra eu apresentar na reunião de sexta",
+      "anexo": null,
+      "esperada": "simples",
+      "frase": "Pedido curto e direto, sem anexo no próprio turno e sem número formatado.",
+      "obtida": "simples",
+      "motivo": "pedido curto e direto",
+      "veredito": "igual"
+    },
+    {
+      "id": "c15-1",
+      "setor": "Operações",
+      "conversa": "c15",
+      "turno": 1,
+      "texto": "a transportadora terceirizada que faz o interior atrasou 6 entregas essa semana. CNPJ deles 12.345.678/0001-95. escreve um email formal cobrando explicação e plano de correção",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "A mensagem traz CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na mensagem",
+      "veredito": "igual"
+    },
+    {
+      "id": "c15-2",
+      "setor": "Operações",
+      "conversa": "c15",
+      "turno": 2,
+      "texto": "acrescenta que vamos pedir desconto no frete dessas 6 entregas, conforme o acordo de nível de serviço",
+      "anexo": null,
+      "esperada": "numero",
+      "frase": "Um turno anterior da mesma conversa tem CNPJ formatado.",
+      "obtida": "numero",
+      "motivo": "havia CNPJ na conversa anterior",
+      "veredito": "igual"
+    }
+  ]
+}
