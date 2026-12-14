@@ -1,6 +1,6 @@
 """O banco de exemplo (portas 2 a 4 do plano `versao-banca-r3b`, AD-069).
 
-Gera, de semente fixa, 40 pessoas fictícias em 5 setores e 12 meses de uso até o dia da geração,
+Gera, de semente fixa, 40 pessoas fictícias em 5 setores e 24 meses de uso até o dia da geração,
 com as situações da resposta 13 do autor. Nada daqui toca o banco medido: o gerador só escreve num
 arquivo ausente ou vazio, e a subida para antes de abrir um banco que não é do modo em que roda.
 """
@@ -11,6 +11,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from switch.conversa import history
 from switch.pricing import cost_usd
 from switch.router import decide
 from switch.store import Store
@@ -145,10 +146,28 @@ def _hoje() -> date:
     return datetime.now().astimezone().date()
 
 
+# O volume de uma empresa média (critérios 1 a 6 do plano `revisao-3-8-10`): a chance de uma pessoa
+# usar o chat num dia útil cresce de ADOCAO_INICIAL, no primeiro mês com uso, a ADOCAO_FINAL, no
+# corrente, numa curva que acelera (CURVA); quem usa abre uma conversa de 5 a 15 turnos, às vezes duas
+# (DUAS_CONVERSAS). O volume é o menor que fica nas faixas do plano: a tela tem de abrir em até 2 s. No fim de semana quase ninguém
+# usa. Nos últimos dias úteis do mês o Financeiro fecha o mês e todo mundo dele usa, mais vezes.
+MESES = 24
+ADOCAO_INICIAL = 0.13
+ADOCAO_FINAL = 0.62
+CURVA = 1.5
+FIM_DE_SEMANA = 0.02
+SETOR_FECHAMENTO = "financeiro"
+DIAS_FECHAMENTO = 5
+TURNOS_POR_CONVERSA = (5, 15)
+FORTE_PESO = 0.59
+NUMERO_NO_FIM = 0.3
+DUAS_CONVERSAS = 0.2
+
+
 def _meses(hoje: date) -> list[tuple[int, int]]:
     ano, mes = hoje.year, hoje.month
     saida = []
-    for _ in range(12):
+    for _ in range(MESES):
         saida.append((ano, mes))
         mes -= 1
         if mes == 0:
@@ -165,66 +184,87 @@ def _dias(ano: int, mes: int, hoje: date) -> list[date]:
     return dias
 
 
+def _uteis_do_mes(ano: int, mes: int) -> list[date]:
+    """Os dias úteis do mês inteiro, também os que ainda não chegaram: o fechamento é o fim do mês."""
+    d = date(ano, mes, 1)
+    dias = []
+    while d.month == mes:
+        if d.weekday() < 5:
+            dias.append(d)
+        d += timedelta(days=1)
+    return dias
+
+
 def _momento(dia: date, rnd: random.Random) -> datetime:
     return datetime(dia.year, dia.month, dia.day, rnd.randint(8, 18), rnd.randint(0, 59), rnd.randint(0, 59)).astimezone()
 
 
+def _momentos(dia: date, n: int, rnd: random.Random) -> list[datetime]:
+    """Os turnos de uma conversa, no mesmo dia, de um a seis minutos um do outro."""
+    atual = datetime(dia.year, dia.month, dia.day, rnd.randint(8, 16), rnd.randint(0, 59), rnd.randint(0, 59))
+    saida = []
+    for _ in range(n):
+        saida.append(atual.astimezone())
+        atual += timedelta(minutes=rnd.randint(1, 6), seconds=rnd.randint(0, 59))
+    return saida
+
+
 def _tokens(rota: str, rnd: random.Random) -> tuple[int, int]:
     if rota == "forte":
-        return rnd.randint(400, 1400), rnd.randint(300, 1200)
+        return rnd.randint(3400, 3990), rnd.randint(1000, 1190)
     if rota == "simples":
-        return rnd.randint(40, 160), rnd.randint(30, 220)
-    return rnd.randint(60, 200), rnd.randint(40, 180)
+        return rnd.randint(150, 900), rnd.randint(80, 400)
+    return rnd.randint(300, 1500), rnd.randint(100, 500)
 
 
-def _pergunta(rnd: random.Random, forte_peso: float = 0.3) -> str:
-    sorteio = rnd.random()
-    if sorteio < 0.2:
-        return rnd.choice(PERGUNTAS_NUMERO)
-    if sorteio < 1 - forte_peso:
-        return rnd.choice(PERGUNTAS_SIMPLES)
-    return rnd.choice(PERGUNTAS_FORTE)
+def _perguntas(rnd: random.Random) -> list[str]:
+    """As perguntas de uma conversa. A de CPF só no fim: depois dela a conversa toda iria para a máquina."""
+    n = rnd.randint(*TURNOS_POR_CONVERSA)
+    saida = [rnd.choice(PERGUNTAS_FORTE if rnd.random() < FORTE_PESO else PERGUNTAS_SIMPLES) for _ in range(n)]
+    if rnd.random() < NUMERO_NO_FIM:
+        saida[-1] = rnd.choice(PERGUNTAS_NUMERO)
+    return saida
 
 
 class _Gerador:
+    """Junta as linhas em memória, com os ids já dados, e grava tudo de uma vez no fim."""
+
     def __init__(self, con: sqlite3.Connection, rnd: random.Random):
         self.con = con
         self.rnd = rnd
+        self.eventos: list[tuple] = []
+        self.turnos: list[tuple] = []
+        self.conversas: list[tuple] = []
 
     def evento(self, user_id, sector_id, tipo, momento, *, rota=None, motivo=None):
-        self.con.execute(
-            """
-            INSERT INTO usage_events (created_at, month_key, user_id, sector_id, event_type, route,
-                route_reason, model_id, prompt_tokens, completion_tokens, total_tokens, cost_usd)
-            VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 0, 0, 0, 0)
-            """,
-            (momento.isoformat(timespec="seconds"), momento.strftime("%Y-%m"), user_id, sector_id, tipo, rota, motivo),
+        self.eventos.append(
+            (len(self.eventos) + 1, momento.isoformat(timespec="seconds"), momento.strftime("%Y-%m"), user_id, sector_id, tipo, rota, motivo, None, 0, 0, 0, 0.0)
         )
 
     def conversa(self, user_id, sector_id, momentos: list[datetime], perguntas: list[str]) -> list[tuple[str, int]]:
-        """Uma conversa com um turno por pergunta; devolve a rota e os tokens totais de cada turno."""
-        inicio = momentos[0].isoformat(timespec="seconds")
-        conversa_id = self.con.execute(
-            "INSERT INTO conversations (user_id, sector_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-            (user_id, sector_id, perguntas[0][:60], inicio, momentos[-1].isoformat(timespec="seconds")),
-        ).lastrowid
-        anteriores: list[str] = []
+        """Uma conversa com um turno por pergunta; devolve a rota e os tokens totais de cada turno.
+
+        A rota sai de `decide` com a conversa anterior que o chat lê (`switch.conversa.history`).
+        """
+        conversa_id = len(self.conversas) + 1
+        self.conversas.append(
+            (conversa_id, user_id, sector_id, perguntas[0][:60], momentos[0].isoformat(timespec="seconds"), momentos[-1].isoformat(timespec="seconds"))
+        )
+        anteriores: list[dict] = []
         feitos = []
         for momento, pergunta in zip(momentos, perguntas):
-            decisao = decide(pergunta, None, list(anteriores))
+            decisao = decide(pergunta, None, history(anteriores))
             prompt, completion = _tokens(decisao.route, self.rnd)
             carimbo = momento.isoformat(timespec="seconds")
-            evento = self.con.execute(
-                """
-                INSERT INTO usage_events (created_at, month_key, user_id, sector_id, event_type, route,
-                    route_reason, model_id, prompt_tokens, completion_tokens, total_tokens, cost_usd)
-                VALUES (?, ?, ?, ?, 'turn', ?, ?, ?, ?, ?, ?, ?)
-                """,
+            evento_id = len(self.eventos) + 1
+            self.eventos.append(
                 (
+                    evento_id,
                     carimbo,
                     momento.strftime("%Y-%m"),
                     user_id,
                     sector_id,
+                    "turn",
                     decisao.route,
                     decisao.reason,
                     decisao.model_id,
@@ -232,18 +272,37 @@ class _Gerador:
                     completion,
                     prompt + completion,
                     float(cost_usd(decisao.model_id, prompt, completion)),
-                ),
-            ).lastrowid
-            self.con.execute(
-                """
-                INSERT INTO turns (conversation_id, created_at, question, attachment_name, attachment_text, answer, usage_event_id)
-                VALUES (?, ?, ?, NULL, NULL, ?, ?)
-                """,
-                (conversa_id, carimbo, pergunta, RESPOSTA, evento),
+                )
             )
-            anteriores.append(pergunta)
+            self.turnos.append((len(self.turnos) + 1, conversa_id, carimbo, pergunta, None, None, RESPOSTA, evento_id))
+            anteriores.append({"question": pergunta, "attachment_text": None, "answer": RESPOSTA})
             feitos.append((decisao.route, prompt + completion))
         return feitos
+
+    def gravar(self) -> None:
+        self.con.executemany(
+            """
+            INSERT INTO usage_events (id, created_at, month_key, user_id, sector_id, event_type, route,
+                route_reason, model_id, prompt_tokens, completion_tokens, total_tokens, cost_usd)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            self.eventos,
+        )
+        self.con.executemany(
+            "INSERT INTO conversations (id, user_id, sector_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            self.conversas,
+        )
+        self.con.executemany(
+            """
+            INSERT INTO turns (id, conversation_id, created_at, question, attachment_name, attachment_text, answer, usage_event_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            self.turnos,
+        )
+
+
+def _mil_acima(tokens: float) -> int:
+    return int(-(-tokens // 1000)) * 1000
 
 
 def gerar(path: str | Path, hoje: date) -> None:
@@ -278,60 +337,75 @@ def gerar(path: str | Path, hoje: date) -> None:
                 onde[local] = slug
 
         g = _Gerador(con, rnd)
-        forte_no_mes: dict[str, int] = {}
         com_chat = [local for local in ids if local != ADMIN[1]]
+        usam = [local for local in com_chat if onde[local] != SETOR_SEM_USO and local != PENDENTE]
+        fator = {local: rnd.uniform(0.85, 1.15) for local in usam}
+        dias_atuais = _dias(hoje.year, hoje.month, hoje)
+        uteis_atuais = [d for d in dias_atuais if d.weekday() < 5]
+        meio_do_mes = max(1, hoje.day // 2)
+
+        def setor_do_turno(local: str, dia: date) -> int:
+            # A pessoa que mudou de setor esteve no anterior até a metade do mês corrente.
+            if local == MUDOU_DE_SETOR and (dia.strftime("%Y-%m") != mes_atual or dia.day <= meio_do_mes):
+                return setor[SETOR_ANTERIOR]
+            return setor[onde[local]]
+
+        def conversa_no_dia(local: str, dia: date) -> None:
+            perguntas = _perguntas(rnd)
+            g.conversa(ids[local], setor_do_turno(local, dia), _momentos(dia, len(perguntas), rnd), perguntas)
+
         for indice, (ano, mes) in enumerate(meses):
             if indice == 0:
                 continue  # o primeiro mês da janela fica sem uso na empresa
-            dias = _dias(ano, mes, hoje)
-            corrente = f"{ano:04d}-{mes:02d}" == mes_atual
-            for local in com_chat:
-                slug = onde[local]
-                if slug == SETOR_SEM_USO or local == PENDENTE:
-                    continue
-                if local in (BLOQUEADA, ACIMA_80) and corrente:
-                    continue  # o mês corrente dessas duas é montado abaixo, para o percentual cair onde deve
-                if rnd.random() < 0.25:
-                    continue
-                for _ in range(rnd.randint(1, 3)):
-                    n = rnd.randint(1, 3)
-                    momentos = sorted(_momento(rnd.choice(dias), rnd) for _ in range(n))
-                    perguntas = [_pergunta(rnd) for _ in range(n)]
-                    setor_do_turno = slug
-                    if local == MUDOU_DE_SETOR and (not corrente or momentos[0].day <= max(1, hoje.day // 2)):
-                        setor_do_turno = SETOR_ANTERIOR
-                    for rota, total in g.conversa(ids[local], setor[setor_do_turno], momentos, perguntas):
-                        if corrente and rota == "forte":
-                            forte_no_mes[local] = forte_no_mes.get(local, 0) + total
+            adocao = ADOCAO_INICIAL + (ADOCAO_FINAL - ADOCAO_INICIAL) * ((indice - 1) / (len(meses) - 2)) ** CURVA
+            fechamento = set(_uteis_do_mes(ano, mes)[-DIAS_FECHAMENTO:])
+            for dia in _dias(ano, mes, hoje):
+                util = dia.weekday() < 5
+                for local in usam:
+                    if not util:
+                        if rnd.random() < FIM_DE_SEMANA:
+                            conversa_no_dia(local, dia)
+                        continue
+                    if onde[local] == SETOR_FECHAMENTO and dia in fechamento:
+                        for _ in range(2):
+                            conversa_no_dia(local, dia)
+                        continue
+                    if rnd.random() < min(1.0, adocao * fator[local]):
+                        for _ in range(2 if rnd.random() < DUAS_CONVERSAS else 1):
+                            conversa_no_dia(local, dia)
 
-        # O mês corrente da bloqueada e da que passou de 80%: só rota forte, para o limite ficar abaixo do gasto.
-        dias_atuais = _dias(hoje.year, hoje.month, hoje)
-        for local in (BLOQUEADA, ACIMA_80):
-            momentos = sorted(_momento(rnd.choice(dias_atuais), rnd) for _ in range(3))
-            for rota, total in g.conversa(ids[local], setor[onde[local]], momentos, [rnd.choice(PERGUNTAS_FORTE) for _ in range(3)]):
-                forte_no_mes[local] = forte_no_mes.get(local, 0) + total
         # A troca de setor tem turno nos dois setores no mês corrente, um em cada metade dele.
-        g.conversa(ids[MUDOU_DE_SETOR], setor[SETOR_ANTERIOR], [_momento(dias_atuais[0], rnd)], [rnd.choice(PERGUNTAS_SIMPLES)])
-        g.conversa(ids[MUDOU_DE_SETOR], setor[onde[MUDOU_DE_SETOR]], [_momento(dias_atuais[-1], rnd)], [rnd.choice(PERGUNTAS_SIMPLES)])
+        conversa_no_dia(MUDOU_DE_SETOR, uteis_atuais[0])
+        conversa_no_dia(MUDOU_DE_SETOR, uteis_atuais[-1])
         # A desativada tem turno no mês corrente.
-        g.conversa(ids[DESATIVADA], setor[onde[DESATIVADA]], [_momento(dias_atuais[0], rnd)], [rnd.choice(PERGUNTAS_SIMPLES)])
+        conversa_no_dia(DESATIVADA, uteis_atuais[0])
 
-        # Limites: a bloqueada com 100% ou mais, a outra entre 80% e 99%, uma sem limite; o resto com folga.
+        # Limites proporcionais ao uso forte do mês corrente (critério 9): cada pessoa fica abaixo de
+        # 80%; a bloqueada passa de 100% e a outra fica entre 80% e 99%; uma sem limite.
+        forte_no_mes: dict[int, int] = {}
+        for e in g.eventos:
+            if e[5] == "turn" and e[6] == "forte" and e[2] == mes_atual:
+                forte_no_mes[e[3]] = forte_no_mes.get(e[3], 0) + e[11]
         limites: dict[str, int | None] = {}
         for local in com_chat:
-            limites[local] = rnd.choice((20000, 25000, 30000, 40000))
-        limites[BLOQUEADA] = max(1000, (forte_no_mes[BLOQUEADA] * 9 // 10) // 100 * 100)
-        limites[ACIMA_80] = -(-forte_no_mes[ACIMA_80] * 100 // 90 // 100) * 100
+            gasto = forte_no_mes.get(ids[local], 0)
+            if gasto:
+                limites[local] = int(-(-gasto / rnd.uniform(0.40, 0.75) // 10000)) * 10000
+            else:
+                limites[local] = rnd.choice((100000, 150000, 200000))
+        limites[BLOQUEADA] = forte_no_mes[ids[BLOQUEADA]] * 9 // 10 // 1000 * 1000
+        limites[ACIMA_80] = _mil_acima(forte_no_mes[ids[ACIMA_80]] / 0.88)
         limites[SEM_LIMITE] = None
         limites[DESATIVADA] = None
         for local, limite in limites.items():
             con.execute("UPDATE users SET monthly_limit_tokens = ? WHERE id = ?", (limite, ids[local]))
-        con.execute("UPDATE users SET deactivated_at = ? WHERE id = ?", (_momento(dias_atuais[-1], rnd).isoformat(timespec="seconds"), ids[DESATIVADA]))
+        desativada_em = datetime(hoje.year, hoje.month, hoje.day, 19, 0, 0).astimezone()
+        con.execute("UPDATE users SET deactivated_at = ? WHERE id = ?", (desativada_em.isoformat(timespec="seconds"), ids[DESATIVADA]))
 
-        # Tetos: a soma dos limites do setor mais uma reserva.
+        # Tetos: a soma dos limites do setor mais 10%, arredondada para cima ao milhar.
         for slug, _ in SETORES:
             soma = sum(limites[l] or 0 for l in com_chat if onde[l] == slug)
-            con.execute("UPDATE sectors SET monthly_cap_tokens = ? WHERE id = ?", (soma + 20000, setor[slug]))
+            con.execute("UPDATE sectors SET monthly_cap_tokens = ? WHERE id = ?", (-(-soma * 11 // 10_000) * 1000, setor[slug]))
         agora = _momento(dias_atuais[0], rnd).isoformat(timespec="seconds")
         con.execute(
             "INSERT INTO user_month_bonuses (user_id, sector_id, month_key, tokens, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -346,6 +420,7 @@ def gerar(path: str | Path, hoje: date) -> None:
         g.evento(ids[BLOQUEADA], setor[onde[BLOQUEADA]], "blocked_by_limit", _momento(dias_atuais[-1], rnd), rota="forte", motivo="bloqueado por limite")
         g.evento(ids[ANEXO_RECUSADO], setor[onde[ANEXO_RECUSADO]], "attachment_rejected", _momento(dias_atuais[-1], rnd))
         g.evento(ids[ENTRADA_RECUSADA], setor[onde[ENTRADA_RECUSADA]], "access_denied", _momento(dias_atuais[-1], rnd))
+        g.gravar()
 
         # A pessoa que mudou de setor está hoje no setor novo; os turnos antigos ficam no setor em que foram gravados.
         con.execute("CREATE TABLE example_marker (seed INTEGER NOT NULL, generated_on TEXT NOT NULL)")

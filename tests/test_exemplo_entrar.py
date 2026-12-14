@@ -4,7 +4,6 @@ Dados sintéticos, banco temporário. O relógio da suíte está parado em 30/11
 """
 
 import sqlite3
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,7 +12,6 @@ from switch import exemplo
 from switch.api import create_app
 from tests.sessao import como
 
-HOJE = date(2026, 11, 30)
 SENHA = "senha-sintetica"
 ADMIN = "renata.campos@empresa.ficticia"
 LEONARDO = f"{exemplo.PENDENTE}@empresa.ficticia"
@@ -40,12 +38,10 @@ def senha(monkeypatch):
 
 
 @pytest.fixture
-def app(senha, tmp_path, monkeypatch):
+def app(senha, exemplo_copia, monkeypatch):
+    # Critério 15 do plano `revisao-3-8-10`: uma cópia do banco gerado uma vez na sessão.
     monkeypatch.setenv("SWITCH_EXEMPLO", "1")
-    path = tmp_path / "exemplo" / "exemplo.db"
-    path.parent.mkdir()
-    exemplo.gerar(path, HOJE)
-    return create_app(db_path=path, gateway=_Gateway(), api_key="k")
+    return create_app(db_path=exemplo_copia, gateway=_Gateway(), api_key="k")
 
 
 def _pendente(app, email=LEONARDO):

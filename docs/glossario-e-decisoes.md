@@ -32,7 +32,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 | Frase de segurança | A única garantia: CPF ou CNPJ formatado fica na máquina. Não cita lei |
 | Núcleo e fila | O núcleo não sai; a fila sai na ordem do corte |
 | Tag | Versão que a banca avalia, a `v1.0`. Não tem data marcada: o autor a cria quando avisar, antes de 15/12/2026 |
-| Produto de exemplo | O segundo endereço (`http://localhost:8001`): o mesmo switch sobre um banco com 40 pessoas fictícias e 12 meses de uso, gerado por programa. Só leitura. Todo número dele é fictício e nenhum entra no relatório de impacto, no contrato nem no case |
+| Produto de exemplo | O segundo endereço (`http://localhost:8001`): o mesmo switch sobre um banco com 40 pessoas fictícias e 24 meses de uso, gerado por programa. Só leitura. Todo número dele é fictício e nenhum entra no relatório de impacto, no contrato nem no case |
 | Produto medido | O endereço da demonstração (`http://localhost:8000`), com o banco preenchido só pela tela e pela medição. Mostra só o que foi medido |
 | Série no tempo | O uso, o custo por pessoa e as pessoas ativas por dia, semana, mês ou ano, sempre no alcance de quem olha |
 | Ranking | Quem fez mais turnos no mês, quantos em cada rota e por qual motivo gravado no registro. Empate pelo nome |

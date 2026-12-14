@@ -58,11 +58,9 @@ def modo_exemplo(monkeypatch):
 
 
 @pytest.fixture
-def banco(tmp_path):
-    path = tmp_path / "exemplo" / "exemplo.db"
-    path.parent.mkdir()
-    exemplo.gerar(path, HOJE)
-    return path
+def banco(exemplo_copia):
+    # Critério 15 do plano `revisao-3-8-10`: uma cópia do banco gerado uma vez na sessão.
+    return exemplo_copia
 
 
 @pytest.fixture
@@ -146,9 +144,8 @@ def test_the_measured_product_opens_its_own_bank(tmp_path, monkeypatch):
 # ---------------------------------------------------------------- critério 14: determinístico
 
 
-def test_two_generations_on_the_same_day_have_the_same_rows(tmp_path):
-    a, b = tmp_path / "a.db", tmp_path / "b.db"
-    exemplo.gerar(a, HOJE)
+def test_two_generations_on_the_same_day_have_the_same_rows(exemplo_gerado, tmp_path):
+    a, b = exemplo_gerado, tmp_path / "b.db"
     exemplo.gerar(b, HOJE)
     assert _dump(a) == _dump(b)
     assert len(_dump(a)) > 1000
@@ -177,14 +174,15 @@ def test_forty_fictitious_people_in_five_sectors(banco):
     assert not {w for p in pessoas for w in p[0].casefold().split()} & medidas_palavras
 
 
-def test_turns_in_three_routes_in_eleven_of_twelve_months(banco):
+def test_turns_in_three_routes_in_23_of_24_months(banco):
+    # Plano `revisao-3-8-10`, critério 1: 24 meses, o primeiro (2024-12) sem uso.
     con = sqlite3.connect(banco)
     rows = con.execute("SELECT month_key, route FROM usage_events WHERE event_type = 'turn'").fetchall()
     con.close()
     por_mes: dict = {}
     for mes, rota in rows:
         por_mes.setdefault(mes, set()).add(rota)
-    assert sorted(por_mes) == [f"2026-{m:02d}" for m in range(1, 12)]  # dezembro de 2025 sem uso
+    assert sorted(por_mes) == [f"2025-{m:02d}" for m in range(1, 13)] + [f"2026-{m:02d}" for m in range(1, 12)]
     assert all(rotas == {"numero", "simples", "forte"} for rotas in por_mes.values())
 
 
@@ -238,11 +236,16 @@ def test_a_sector_without_use_and_a_first_month_without_use(ctx):
     client, _, _ = ctx
     rh = como(client, _email("paulo.teixeira")).get("/api/uso/serie", params={"periodo": "mes"}).json()
     assert rh["vazio"] is True
+    # Plano `revisao-3-8-10`: o mês sem uso é o primeiro dos 24 (2024-12), fora dos 12 da visão "Mês",
+    # e os 12 que ela mostra têm turno.
     empresa = como(client, ADMIN).get("/api/uso/serie", params={"periodo": "mes"}).json()
-    primeiro = empresa["pontos"][0]["chave"]
-    assert primeiro == "2025-12"
-    assert sum(p["turnos"] for p in empresa["pontos"] if p["chave"] == primeiro) == 0
-    assert all(sum(p["turnos"] for p in empresa["pontos"] if p["chave"] == c) > 0 for c in {p["chave"] for p in empresa["pontos"]} - {primeiro})
+    assert empresa["pontos"][0]["chave"] == "2025-12"
+    assert all(sum(p["turnos"] for p in empresa["pontos"] if p["chave"] == c) > 0 for c in {p["chave"] for p in empresa["pontos"]})
+    con = sqlite3.connect(f"file:{client.app.state.store.path}?mode=ro", uri=True)
+    try:
+        assert con.execute("SELECT COUNT(*) FROM usage_events WHERE month_key = '2024-12'").fetchone()[0] == 0
+    finally:
+        con.close()
 
 
 def test_a_person_bonus_and_a_sector_bonus_this_month(ctx):
@@ -509,12 +512,14 @@ def test_the_chat_search_answers_in_the_example_and_writes_nothing(ctx):
         conversa, pergunta = con.execute(
             """
             SELECT c.id, t.question FROM turns t JOIN conversations c ON c.id = t.conversation_id
-            JOIN users u ON u.id = c.user_id WHERE u.email = ? ORDER BY t.id LIMIT 1
+            JOIN users u ON u.id = c.user_id WHERE u.email = ? ORDER BY t.id DESC LIMIT 1
             """,
             (pessoa,),
         ).fetchone()
     finally:
         con.close()
+    # Plano `revisao-3-8-10` (decisão do autor no build): a conversa mais recente, porque a busca devolve
+    # as 50 mais recentes e a pessoa tem centenas de conversas no exemplo de 24 meses.
     palavra = max(pergunta.split(), key=len).strip("?.,;:")
     antes = _dump(app.state.store.path)
     como(client, pessoa)

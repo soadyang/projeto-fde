@@ -4,7 +4,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026.
 
 O sistema é este repositório. Ele sobe com `docker compose up --build`, e o [README](../README.md) diz o que preencher no `.env`, o endereço e os e-mails do elenco. A demonstração roda na máquina do autor, com os modelos de verdade.
 
-O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas fictícias e 12 meses de uso gerados por programa. Ele mostra as telas cheias, com as séries no tempo e o ranking, e não aceita escrita. Todo número dele é fictício. O produto da demonstração mostra só o que foi medido, e nenhum número do exemplo entra no relatório de impacto, no contrato de sucesso nem no case.
+O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas fictícias e 24 meses de uso gerados por programa. Ele mostra as telas cheias, com as séries no tempo e o ranking, e não aceita escrita. Todo número dele é fictício. O produto da demonstração mostra só o que foi medido, e nenhum número do exemplo entra no relatório de impacto, no contrato de sucesso nem no case.
 
 ## O que roda
 

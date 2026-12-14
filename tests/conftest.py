@@ -36,3 +36,36 @@ class _FrozenDatetime(datetime):
 def frozen_clock(monkeypatch):
     monkeypatch.setattr(switch.store, "datetime", _FrozenDatetime)
     monkeypatch.setattr(switch.usage, "datetime", _FrozenDatetime)
+
+
+# Critério 15 do plano `revisao-3-8-10`: o banco de exemplo é gerado uma vez por sessão de teste,
+# com a data que a suíte fixa, e cada teste que precisa dele recebe uma cópia do arquivo.
+EXEMPLO_HOJE = FROZEN_NOW.date()
+EXEMPLO_GERACAO: dict = {}
+
+
+@pytest.fixture(scope="session")
+def exemplo_gerado(tmp_path_factory):
+    import time
+
+    from switch import exemplo
+
+    path = tmp_path_factory.mktemp("exemplo-gerado") / "exemplo.db"
+    inicio = time.perf_counter()
+    exemplo.gerar(path, EXEMPLO_HOJE)
+    EXEMPLO_GERACAO["segundos"] = time.perf_counter() - inicio
+    return path
+
+
+@pytest.fixture
+def exemplo_copia(exemplo_gerado, tmp_path):
+    path = tmp_path / "exemplo" / "exemplo.db"
+    path.parent.mkdir()
+    shutil.copyfile(exemplo_gerado, path)
+    return path
+
+
+@pytest.fixture
+def exemplo_segundos(exemplo_gerado) -> float:
+    """O tempo da geração da sessão (critério 15), lido do mesmo módulo que gerou."""
+    return EXEMPLO_GERACAO["segundos"]

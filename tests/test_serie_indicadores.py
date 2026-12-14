@@ -3,13 +3,12 @@
 O relógio da suíte está parado em 30/11/2026, uma segunda-feira (`tests/conftest.py`).
 """
 
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 
-from switch import exemplo
 from switch.api import create_app
 from tests.sessao import como
 
@@ -191,14 +190,12 @@ def test_without_the_measurement_file_there_is_no_cost_goal(tmp_path, monkeypatc
     assert body["meta_ativas"] == 6
 
 
-def test_goals_never_come_in_the_example(tmp_path, monkeypatch):
+def test_goals_never_come_in_the_example(exemplo_copia, monkeypatch):
     monkeypatch.setenv("SWITCH_EXEMPLO", "1")
     monkeypatch.setenv("SWITCH_DEMO", "1")
     monkeypatch.setenv("SWITCH_DEMO_PASSWORD", "senha-sintetica")
     monkeypatch.delenv("SWITCH_USD_BRL", raising=False)
-    path = tmp_path / "exemplo.db"
-    exemplo.gerar(path, date(2026, 11, 30))
-    client = TestClient(create_app(db_path=path, gateway=_Gateway(), api_key="k"))
+    client = TestClient(create_app(db_path=exemplo_copia, gateway=_Gateway(), api_key="k"))
     body = _serie(client, "renata.campos@empresa.ficticia", periodo="mes")
     assert body["meta_custo"] is None and body["meta_ativas"] is None
     assert body["vazio"] is False
