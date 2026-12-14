@@ -126,4 +126,6 @@ def test_the_readme_gives_a_range_from_the_stored_measurement():
     assert faixa in texto
     assert f"10 perguntas ao mesmo tempo terminam em quase {math.ceil(dez['lote_s'] / 60)} minutos" in texto
     assert "medição de 14/12/2026 em `medicoes/capacidade-20261214.json`" in texto
-    assert "nos picos" in texto
+    segundos = Decimal(str(r["media_tokens"])) / Decimal(str(r["vazao_somada_tps"]))
+    ocupacao = _r(segundos * POR_HORA / 3600 * 100, 0)
+    assert f"Na média, 200 pessoas ocupariam essa GPU em cerca de {ocupacao}% da hora; é nos picos que a fila cresce. Por isso, numa empresa, a rota de número precisa de um servidor com GPU" in texto

@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-14 - user: "plano aprovado, vamos construir com o fable em nova sessao e executar em outra nova janela com opus?"
 **Settled mid-build:** none
-**Review:** <pendente>
-**Fix pass:** <pendente>
+**Review:** sent at 0d37e99
+**Fix pass:** done - (M1) a origem do E30 e a linha dele no registro de falhas dizem que o caso alcança só a regra de rota e que o caminho do cache de 29/11 é coberto por `tests/test_api.py::test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload`, com teste que exige as duas menções; (P1) item 125 no `STATE.md` com commits, suíte e uso no navegador, e esta linha; (P2) o teste exige o detalhe de casos de número (10 de 10, de `run_casos`) no README, no contrato e no painel, e a frase inteira dos picos no README, com a ocupação de 41% derivada do JSON. Não mudou: (P3) o `.mcp.json` com o servidor `stitch` e o arquivo da revisão de 13/12 ficam sem commit, porque não são desta rodada e pedem decisão do autor.
 
 ## Problem
 

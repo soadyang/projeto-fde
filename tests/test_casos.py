@@ -197,3 +197,21 @@ def test_every_document_shows_the_score_the_cases_give(doc):
     texto = doc.read_text(encoding="utf-8")
     assert f"{acertos} de {len(results)} ({pct}%)" in texto or f"{acertos} de {len(results)} na rota esperada" in texto
     assert "25 de 29" not in texto
+
+
+TESTE_DO_CACHE = "tests/test_api.py::test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload"
+
+
+def test_e30_says_the_cache_path_of_29_11_is_covered_elsewhere():
+    """A falha de 29/11 era no cache de anexo da API; o E30 só alcança a regra de rota (revisão da rodada, M1)."""
+    caso = next(c for c in _casos() if c["id"] == "E30")
+    assert TESTE_DO_CACHE in caso["origem"]
+    linha = next(l for l in PAINEL.read_text(encoding="utf-8").splitlines() if l.startswith("| 29/11/2026 | E30 |"))
+    assert TESTE_DO_CACHE in linha
+
+
+@pytest.mark.parametrize("doc", [d for d in PLACAR if "Checklist" not in d.name], ids=lambda d: d.name)
+def test_every_indicator_table_shows_the_number_cases_the_cases_give(doc):
+    numero = [r for r in run_casos(_casos()) if r["caso_de_numero"]]
+    certos = sum(r["numero_ok"] for r in numero)
+    assert f"{certos} de {len(numero)} " in doc.read_text(encoding="utf-8")
