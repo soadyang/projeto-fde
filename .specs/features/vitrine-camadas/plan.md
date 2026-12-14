@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-13 - user: "sim às duas, plano aprovado"
 **Settled mid-build:** none
-**Build:** S1 em 13/12/2026, na branch `vitrine-camadas`. A suíte tinha, antes da S1, uma falha que não é desta rodada: `tests/test_docs_tag.py::test_the_changelog_opens_with_v1_without_a_date_and_lists_this_round` pede `## v1.0` sem data, e o commit da tag (`c79970b`) datou o CHANGELOG. O critério 46 pede esse arquivo passando; ele é tratado na S7. A ajuda (i) das cinco vitrines não aparece no navegador durante o build: as portas 8000 e 8001 servem a imagem antiga, sem as chaves novas em `AJUDA`; o `tests/test_ajuda.py` cobre o texto, e o (i) se confere no fechamento, depois da reconstrução.
+**Build:** S1 em 13/12/2026, na branch `vitrine-camadas`. A suíte tinha, antes da S1, uma falha que não é desta rodada: `tests/test_docs_tag.py::test_the_changelog_opens_with_v1_without_a_date_and_lists_this_round` pede `## v1.0` sem data, e o commit da tag (`c79970b`) datou o CHANGELOG. O critério 46 pede esse arquivo passando; a S7 o resolve pela AD-080, sem mudar o teste: a tag vai sair de `c79970b` para um commit novo, então a seção volta a abrir com `## v1.0`, sem data, e a data entra no commit que for tagueado. A ajuda (i) das cinco vitrines não aparece no navegador durante o build: as portas 8000 e 8001 servem a imagem antiga, sem as chaves novas em `AJUDA`; o `tests/test_ajuda.py` cobre o texto, e o (i) se confere no fechamento, depois da reconstrução. Fatias commitadas: S1 `a928e74`, S2 `4bafa96`, S3 `4b9c03c`, S4 `21e2aca`, S5 `0ae7547`, S6 `5785406`, S7 no commit seguinte; cada uma com a suíte (só a falha do `test_docs_tag` até a S7, que a fecha: 1139 passam), o `tsc -b` e o build passando, e a tela usada no navegador pelo servidor de desenvolvimento do `web/` nas portas 5175 (API 8000) e 5174 (API 8001), em 1440 e 390 px, claro e escuro.
 **Review:**
 **Fix pass:**
 
@@ -326,7 +326,7 @@ Componentes e props, com onde foram confirmados. `A` é `web/node_modules/antd/e
 | --- | --- | --- |
 | `Menu` | `items` com `type: "group"`; tokens `darkGroupTitleColor`, `groupTitleFontSize` | `A/menu/menu.d.ts:70`, `A/menu/interface.d.ts:28`, `A/menu/style/index.d.ts:31,294`; `showcase/src/components/AppSidebar.tsx:78-99` |
 | `Drawer` | `open`, `size`, `destroyOnHidden`, `onClose`, `title`, `extra`, `footer` | `A/drawer/Drawer.d.ts:17,19,26`, `A/drawer/DrawerPanel.d.ts:46-48,61`; em uso em `web/src/components/CastDrawer.tsx:44` |
-| `Tabs` | `items`, `activeKey`, `onChange` | em uso em `web/src/components/Shell.tsx` (abas por grupo) |
+| `Tabs` | `items` (item com `icon`), `activeKey`, `onChange` | em uso em `web/src/components/Shell.tsx` (abas por grupo); `icon` do item em `web/node_modules/@rc-component/tabs/lib/interface.d.ts:19` (conferido na S3) |
 | `Breadcrumb` | `items` | `A/breadcrumb/Breadcrumb.d.ts:58` (conferido na S1, em 13/12/2026) |
 | `Input.Search`, `Input.TextArea` | `variant`, `allowClear`, `onChange` | `A/input/Input.d.ts:70`, `A/input/index.d.ts:17-18` |
 | `Segmented` | `options`, `block` | `A/segmented/index.d.ts:37,39`; em uso em `web/src/components/IndicadoresNoTempo.tsx:78` |
@@ -338,6 +338,8 @@ Componentes e props, com onde foram confirmados. `A` é `web/node_modules/antd/e
 | `Statistic` | `title`, `value`, `styles` | `A/statistic/Statistic.d.ts:33,36,40` (`valueStyle` é antigo) |
 | `Collapse` | `items`, `ghost` | `A/collapse/Collapse.d.ts:24,45`; em uso em `web/src/pages/Inicio.tsx:152` |
 | `Form` | `layout`, `form`, `requiredMark` | `A/form/Form.d.ts:44,49,54`; em uso em `web/src/pages/Entrada.tsx:74` |
+| `Form.Item` | `htmlFor`, `validateStatus`, `help` | `A/form/FormItemLabel.d.ts:11`, `A/form/FormItem/index.d.ts:30` (conferido na S2) |
+| `Grid.useBreakpoint` | `md` | `A/grid/index.d.ts:3` (conferido na S3) |
 | `InputNumber` | `suffix` | `A/input-number/index.d.ts:60` (`addonAfter` é antigo) |
 | `Switch` | `checked`, `onChange`, `disabled` | `A/switch/index.d.ts:28,40,44` |
 | `Empty` | `image`, `description`, filhos | `A/empty/index.d.ts:28-30`; em uso em `web/src/components/IndicadoresNoTempo.tsx:95` |

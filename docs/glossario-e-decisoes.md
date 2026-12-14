@@ -76,4 +76,4 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 
 ## Escopo antigo, que não vale
 
-O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo, e das duas primeiras ficam só as telas de vitrine. Em 02/12 saíram também o histórico compartilhado do setor e o chat de terceiros da primeira versão. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.
+O PRD cita como escopo antigo: rota simples no modelo local, skill e MCP na demo e segunda chamada. Skill, MCP e segunda chamada estão em Fora de escopo, e das duas primeiras fica só a vitrine "Skills e MCP", uma das cinco do grupo "Para onde o produto cresce", com dados de exemplo. Em 02/12 saíram também o histórico compartilhado do setor e o chat de terceiros da primeira versão. A rota simples saiu da máquina em 29/11: responde no modelo barato de fora e não gasta o limite. A rota de número continua na máquina.

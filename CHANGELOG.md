@@ -2,14 +2,14 @@
 
 O que mudou no chat corporativo com switch, por data, de 25/11/2026 até a tag `v1.0`. O motivo de cada decisão está em [.specs/STATE.md](.specs/STATE.md).
 
-## v1.0, 13/12/2026
+## v1.0
 
-A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
+A versão que a banca de 15/12/2026 avalia. Nada entra depois dela, e a data entra no commit da tag.
 
 - Chat individual com conversas separadas, entrada com e-mail e senha e três perfis fixos: colaborador, gestor de setor e administrador.
 - Três rotas por pergunta: número (CPF ou CNPJ formatado, respondida na máquina), simples (pedido curto e direto, modelo barato de fora) e forte (o resto, o único que gasta o limite).
 - Teto por setor, limite por pessoa, bônus do mês, aviso aos 80% e bloqueio da rota forte aos 100%.
-- Uso, registro, indicadores, simulador de retorno, cadastro de pessoas, pesquisa, tela de modelos, "Como funciona" e as telas de vitrine de skills e MCP.
+- Uso, registro, indicadores, simulador de retorno, cadastro de pessoas, pesquisa, tela de modelos, "Como funciona" e o grupo "Para onde o produto cresce", com cinco vitrines de dados de exemplo: "API do switch", "Assistentes por setor", "Skills e MCP", "Canais" e "Gestão da plataforma".
 - Custo em real primeiro, com o dólar ao lado, quando a cotação está informada.
 - Menu em grupos e abas, que recolhe e muda de largura, e um (i) em cada tela que diz para que ela serve.
 - O administrador muda o setor e o perfil das pessoas, com um gestor ativo por setor; cada conversa fica no setor em que nasceu; a imagem própria no avatar.

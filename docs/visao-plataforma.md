@@ -57,10 +57,10 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 
 | # | Ideia | Fonte | Como entraria | Cuidado |
 | --- | --- | --- | --- | --- |
-| 3.1 | Cadastro de servidor MCP: nome (vira prefixo das ferramentas), URL, tempo limite, descrição | [visto] | Tira o "MCP corporativo" do "Em breve" | Só servidores aprovados pela TI |
+| 3.1 | Cadastro de servidor MCP: nome (vira prefixo das ferramentas), URL, tempo limite, descrição | [visto] | Faz funcionar o cadastro de servidor que a vitrine "Skills e MCP" só mostra | Só servidores aprovados pela TI |
 | 3.2 | Autenticação do servidor MCP: nenhuma, token, cabeçalho próprio; cabeçalhos extras só para valor não sensível | [visto] | Segredo guardado no servidor, nunca na tela | Servidor sem autenticação só dentro da rede |
 | 3.3 | Botão "testar e descobrir ferramentas" e a escolha de quais liberar | [visto] | O administrador libera ferramenta por ferramenta | Ferramenta que grava ou envia pede confirmação da pessoa no chat |
-| 3.4 | Ferramenta própria com parâmetros, tempo limite e botão de teste | [visto] | Base das "Skills corporativas" | Ver 3.6 |
+| 3.4 | Ferramenta própria com parâmetros, tempo limite e botão de teste | [visto] | Base das skills da vitrine "Skills e MCP" | Ver 3.6 |
 | 3.5 | Descrição de "quando e para que usar" a ferramenta, com exemplo ruim e bom; modelos prontos (busca, cálculo, envio) | [visto] | Regra de escrita de toda ferramenta e skill | A descrição decide quando o modelo chama: revisar como regra |
 | 3.6 | Ferramenta que roda código Python escrito pelo usuário | [visto] | Só com ambiente isolado e aprovação da TI | Risco alto; nunca como recurso aberto |
 | 3.7 | Cofre de segredos das ferramentas, com contagem na tela | [visto] | Segredo cadastrado uma vez, usado por nome | Valor nunca volta à tela |
@@ -71,7 +71,7 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 3.12 | Guia da ferramenta em quatro passos: a pessoa pergunta, o modelo decide chamar, o código roda, o modelo usa o resultado | [visto] | Texto do "Como funciona" quando houver ferramentas | — |
 | 3.13 | Parâmetros da ferramenta com atalhos prontos e "detectar do código"; exemplo completo de um parâmetro (nome, tipo, descrição, obrigatório, valor padrão) | [visto] | Formulário de ferramenta do administrador | — |
 | 3.14 | Editor de código com atalhos de teclado e tela cheia, e uma lista fechada de módulos permitidos | [visto] | A lista fechada é um controle de segurança que vale copiar, se 3.6 um dia entrar | Lista fechada não substitui o ambiente isolado |
-| 3.15 | Exemplos prontos de ferramenta: buscar dados, enviar dados, usar segredo, calcular, buscar na web | [visto] | Catálogo inicial de skills corporativas | — |
+| 3.15 | Exemplos prontos de ferramenta: buscar dados, enviar dados, usar segredo, calcular, buscar na web | [visto] | Catálogo inicial de skills da empresa | — |
 | 3.16 | Ferramentas que geram arquivo: planilha, PDF, documento de texto, imagem | [visto] | Skill corporativa "gerar o relatório no modelo da empresa", que já é exemplo da vitrine de Skills | O arquivo gerado conta no registro |
 | 3.17 | Ajudante que escreve o pedido para outro modelo gerar o código da ferramenta | [visto] | Ajuda ao administrador | O código gerado passa pela mesma revisão de qualquer código |
 | 3.18 | Segredos da ferramenta escolhidos numa lista, com "detectar do código" | [visto] | Ligação entre ferramenta e cofre (3.7) | — |
@@ -130,20 +130,20 @@ Vistos lá e úteis em qualquer tela nova daqui:
 
 ## A vitrine dentro do produto
 
-A V1 já usa vitrine em três lugares: Skills e MCP corporativos, os controles "Em breve" da tela de modelos e os botões de SSO e Google na entrada. A ideia é usar o mesmo recurso para mostrar o tamanho do crescimento, sem nada funcionar.
+A V1 já usa vitrine em três lugares: o grupo "Para onde o produto cresce", os controles "Em breve" da tela de modelos e os botões de SSO e Google na entrada. A ideia é usar o mesmo recurso para mostrar o tamanho do crescimento, sem nada funcionar.
 
 Duas formas possíveis:
 
 1. **Uma tela "Para onde o produto cresce"**, com as cinco camadas deste documento em cartões, cada um marcado "Em breve" e com dois ou três exemplos. Uma tela, um item de menu.
 2. **Uma vitrine por camada**, como Skills e MCP hoje: "Assistentes por setor", "API do switch", "Orçamento por setor". Mais itens de menu, mais telas.
 
-A primeira é mais barata e não enche o menu. Qualquer das duas muda o PRD (hoje ele fixa dois itens de vitrine, PRD:48) e passa por `tlc-prd` e por uma rodada do `tlc-spec-lean`, como a vitrine de Skills e MCP passou.
+A primeira é mais barata e não enche o menu. Em 13/12/2026 o PRD ficou com a segunda: cinco vitrines com dados de exemplo no grupo "Para onde o produto cresce" ("API do switch", "Assistentes por setor", "Skills e MCP", "Canais" e "Gestão da plataforma"), feitas por uma rodada do `tlc-spec-lean`.
 
 ## Ordem sugerida
 
 1. API do switch (1.1, 1.2) e proteção de dado ampliada (1.5): amplia o que já funciona.
 2. Assistentes por setor com roteamento em duas etapas (2.1 a 2.7): um setor primeiro, medido.
-3. Conexões MCP e ferramentas (3.1 a 3.8): tira a vitrine do "Em breve".
+3. Conexões MCP e ferramentas (3.1 a 3.8): faz funcionar o que a vitrine "Skills e MCP" mostra.
 4. Gestão completa (5.x).
 5. Conhecimento com busca (3.9), canais novos e multimídia (4.x).
 

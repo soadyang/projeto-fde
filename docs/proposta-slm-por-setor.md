@@ -1,6 +1,6 @@
 # Proposta de evolução: modelo pequeno por setor
 
-Proposta escrita em 13/12/2026, depois da entrega. Não muda o PRD, o código nem a regra das rotas. Para virar produto, passa antes por uma alteração do PRD (`tlc-prd`) e por um plano próprio (`tlc-spec-lean`), como Skills e MCP, que hoje são só a vitrine "Em breve".
+Proposta escrita em 13/12/2026, depois da entrega. Não muda o PRD, o código nem a regra das rotas. Para virar produto, passa antes por uma alteração do PRD (`tlc-prd`) e por um plano próprio (`tlc-spec-lean`), como Skills e MCP, que hoje são só uma vitrine com dados de exemplo.
 
 ## De onde parte
 
