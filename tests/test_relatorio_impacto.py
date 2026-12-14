@@ -187,6 +187,22 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     caro = _conta(int(p["pessoas"] * Decimal("0.6")), p, turno_preparacao)
     if f"US$ {turno_preparacao}".replace(".", ",") not in riscos or f"ROI de {_pct(caro['roi'])} e payback no {caro['payback']}º mês" not in riscos:
         erros.append(f"o risco do turno mais caro não confere: ROI {_pct(caro['roi'])}, {caro['payback']}º mês")
+
+    # O custo da máquina (rodada `custo-maquina`): o teto é o líquido do cenário de 60% dividido pela janela,
+    # e o ROI com a máquina comprada sai da mesma conta com a máquina somada ao operar.
+    fora = secoes["O que não está na conta"]
+    maquina = next((linha for linha in fora.splitlines() if "máquina da rota de número" in linha), "")
+    teto = base["liquido"] / p["janela"]
+    _confere_dinheiro(maquina[maquina.find("até R$"):], teto, cotacao, "teto da máquina", erros)
+    achado = re.search(r"a R\$ [\d.]+,\d{2} \(US\$ ([\d.]+,\d{2})\) por mês, o cenário de 60% cai para ROI de ([−\d,]+%) e payback no (\d+)º mês", maquina)
+    if not achado:
+        erros.append("sem o ROI do cenário de 60% com a máquina comprada")
+    else:
+        com_maquina = dict(p, sustentacao=p["sustentacao"] + _num(achado.group(1)))
+        conta = _conta(int(p["pessoas"] * Decimal("0.6")), com_maquina, custo_turno)
+        _confere_dinheiro(achado.group(0)[2:], _num(achado.group(1)), cotacao, "máquina comprada", erros)
+        if achado.group(2) != _pct(conta["roi"]) or int(achado.group(3)) != conta["payback"]:
+            erros.append(f"o ROI com a máquina não confere: {_pct(conta['roi'])}, {conta['payback']}º mês")
     return erros
 
 

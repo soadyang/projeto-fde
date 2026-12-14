@@ -54,7 +54,7 @@ Realizado = pessoas que adotam × licença × (1 − baseline) × captura. Opera
 
 ## 6. O que não está na conta
 
-- O custo da máquina da rota de número: a demonstração roda no computador do autor, não há máquina da empresa a precificar, e a conta não inventa uma.
+- O custo da máquina da rota de número. A demonstração roda no computador do autor. Pela pesquisa de 13/12/2026 (`docs/pesquisa-custo-maquina.md`), essa máquina custa de R$ 285,73 a R$ 7.077,36 por mês, hipótese: o mínimo é um computador comprado, amortizado em 36 meses e ligado em horário comercial; o máximo, um servidor alugado em São Paulo e ligado o mês inteiro. No cenário de 60%, a troca ainda se paga em 12 meses se a máquina custar até R$ 3.287,46 (US$ 579,84) por mês. No de 30%, o ROI já é negativo e qualquer máquina o piora. Com o computador comprado e ligado o mês inteiro, a R$ 477,15 (US$ 84,16) por mês, o cenário de 60% cai para ROI de 40,2% e payback no 7º mês. Onde a máquina roda é decisão do time de tecnologia da empresa.
 - As horas economizadas: ninguém decidiu o que fazer com elas, e contá-las poria no ROI um dinheiro que não chega ao caixa.
 - O tempo do gestor para definir limites e ler conversas: não foi medido.
 - A economia dos 200 colaboradores como resultado medido: a empresa é fictícia, e o uso medido é o de 7 pessoas numa demonstração.

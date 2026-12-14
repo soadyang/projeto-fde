@@ -25,7 +25,7 @@ Resolve:
 - Pergunta, anexo ou conversa com CPF ou CNPJ formatado é respondida na máquina, sem sair da empresa.
 - Cada turno fica registrado com quem, setor, rota, motivo, modelo, tokens e custo, sem o texto.
 
-Não resolve, e fica fora: medir ganho de produtividade ou horas economizadas; detectar CPF sem pontuação, cartão, endereço ou outro dado pessoal; busca em documentos da empresa (RAG); escolher modelo por pessoa ou trocar de fornecedor pela tela; entrada por SSO; o custo da máquina da rota de número, que hoje é o computador do autor.
+Não resolve, e fica fora: medir ganho de produtividade ou horas economizadas; detectar CPF sem pontuação, cartão, endereço ou outro dado pessoal; busca em documentos da empresa (RAG); escolher modelo por pessoa ou trocar de fornecedor pela tela; entrada por SSO; o custo da máquina da rota de número fica fora do ROI: hoje é o computador do autor, e a faixa de mercado e o teto estão no relatório de impacto.
 
 ## Indicadores
 
