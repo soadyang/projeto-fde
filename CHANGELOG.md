@@ -17,6 +17,8 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Documentos da banca em `docs/01` a `docs/06`, com o relatório de impacto e o ROI em três cenários.
 - Correções da validação externa de 13/12/2026: quem deixa de ser administrador para de ver a outra pessoa na sessão do atalho; entrar no produto de exemplo não grava nada nem tira a marca de "primeiro acesso pendente"; o Início de quem mudou de setor conta as perguntas do mês inteiro; o bônus fica no setor que o concedeu; com a cotação, o Simulador mostra o real em todo texto e o custo por turno em real tem quatro casas.
 - As frases com o nome do setor seguem o artigo da prévia ("reserva de Operações", "do Jurídico"), e a confirmação de desativar quem não tem limite diz que a reserva não muda.
+- O custo da máquina da rota de número como hipótese de mercado no relatório de impacto e no case: com uma T4 reservada no Brasil, o ROI do cenário base cai de 50,5% para 12,7%, se uma T4 bastar, o que não foi medido. A medição de capacidade do notebook fica em `medicoes/`, e a pesquisa diz que o Ollama atende um pedido por vez.
+- Quatro casos de avaliação novos (E30 a E33), das falhas de rota de 29/11/2026: 29 de 33 na rota esperada, e 11 dos 33 casos vieram de falha observada.
 - O ícone da página, o avatar com imagem transparente sobre a cor da pessoa, a lista de "Custo por pessoa" com dez linhas e rolagem, e a tela do cadastro chamada "Usuários" em todo lugar.
 
 ## 10/12/2026
