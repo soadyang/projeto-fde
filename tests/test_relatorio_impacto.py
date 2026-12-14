@@ -6,6 +6,7 @@ que não bate. Um número digitado à mão, ou uma premissa trocada sem refazer 
 """
 
 import csv
+import math
 
 import pytest
 import json
@@ -123,14 +124,19 @@ def _servidores_24x7() -> set[Decimal]:
     return {_num(r[1]) for r in _linhas(tabela)[1:] if "compra" not in r[0] and not r[1].startswith(":")}
 
 
-def _escala(maquina_usd: Decimal, turnos: int) -> int:
-    """A partir de quantas pessoas a economia da rota de número (o que os turnos dela custariam no modelo
-    forte, AD-038) paga a máquina: fração e custo por turno da amostra sintética."""
+def _economia_por_pessoa(turnos: int) -> Decimal:
+    """O que os turnos de número de uma pessoa no mês custariam no modelo forte (AD-038): fração e custo
+    por turno da amostra sintética."""
     linhas = list(csv.DictReader(AMOSTRA.open(encoding="utf-8")))
     numero = [r for r in linhas if r["rota"] == "numero"]
     economia = sum(cost_usd(FORTE, int(r["tokens_entrada"]), int(r["tokens_saida"])) for r in numero) / len(numero)
-    por_pessoa = turnos * Decimal(len(numero)) / len(linhas) * economia
-    return int(-(-maquina_usd // por_pessoa))
+    return turnos * Decimal(len(numero)) / len(linhas) * economia
+
+
+def _escala(maquina_usd: Decimal, turnos: int) -> int:
+    """A partir de quantas pessoas a economia da rota de número paga a máquina: a primeira pessoa inteira
+    cuja economia somada cobre o custo, arredondando para cima (837,85 dá 838)."""
+    return math.ceil(maquina_usd / _economia_por_pessoa(turnos))
 
 
 def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
@@ -243,6 +249,13 @@ def conferir(texto: str, medicao_path: Path = MEDICAO) -> list[str]:
     pessoas = _escala(servidor, p["turnos"])
     if f"a partir de {pessoas} pessoas" not in maquina:
         erros.append(f"a escala da rota de número não confere: {pessoas} pessoas")
+    empresa = re.search(r"Com as (\d+) pessoas, a rota de número economiza (R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\)) por mês e custa (R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\)) a mais do que economiza", maquina)
+    if not empresa or int(empresa.group(1)) != p["pessoas"]:
+        erros.append(f"sem o que a rota de número economiza e custa a mais com as {p['pessoas']} pessoas")
+    else:
+        economia = p["pessoas"] * _economia_por_pessoa(p["turnos"])
+        _confere_dinheiro(empresa.group(2), economia, cotacao, "economia da rota de número", erros)
+        _confere_dinheiro(empresa.group(3), servidor - economia, cotacao, "o que a rota de número custa a mais", erros)
     return erros
 
 
@@ -297,7 +310,10 @@ def test_the_report_names_the_quote_source_and_date():
         ("o payback vai para o 9º mês", "o payback vai para o 8º mês"),
         ("até R$ 3.287,46 (US$ 579,84)", "até R$ 3.401,76 (US$ 600,00)"),
         ("de R$ 1.279,91 (US$ 225,75) a", "de R$ 476,25 (US$ 84,00) a"),
-        ("a partir de 837 pessoas", "a partir de 500 pessoas"),
+        ("a partir de 838 pessoas", "a partir de 500 pessoas"),
+        ("a partir de 838 pessoas", "a partir de 837 pessoas"),
+        ("economiza R$ 521,28 (US$ 91,94)", "economiza R$ 521,28 (US$ 91,93)"),
+        ("custa R$ 1.662,48 (US$ 293,23) a mais", "custa R$ 1.662,48 (US$ 293,32) a mais"),
         ("No de 30%, o ROI já é negativo", "No de 80%, o ROI já é negativo"),
         ("a R$ 2.183,76 (US$ 385,17) por mês, hipótese", "a R$ 2.183,76 (US$ 385,17) por mês"),
     ],
