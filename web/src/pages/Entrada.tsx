@@ -60,6 +60,8 @@ export function Entrada({ notice, onOpened }: Props) {
   const [error, setError] = useState<string | null>(null);
   // E-mail da recuperação depois de "Enviar link": a confirmação é só o visual (AD-100), nada sai do navegador.
   const [enviado, setEnviado] = useState<string | null>(null);
+  // O e-mail que a recuperação abre já preenchido: vai em initialValues, porque o formulário só existe nesse passo.
+  const [emailRecuperar, setEmailRecuperar] = useState("");
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const reduce = useReducedMotion();
   const { token } = theme.useToken();
@@ -92,7 +94,7 @@ export function Entrada({ notice, onOpened }: Props) {
   const shown = passo === "entrar" ? (error ?? notice) : null;
 
   const abrirRecuperar = () => {
-    recuperar.setFieldsValue({ email: form.getFieldValue("email") ?? "" });
+    setEmailRecuperar(String(form.getFieldValue("email") ?? "").trim());
     ir("recuperar");
   };
   const voltar = () => {
@@ -215,7 +217,7 @@ export function Entrada({ notice, onOpened }: Props) {
       <>
         <TituloPasso title="Recuperar senha" text="Informe o e-mail da sua conta e enviaremos um link de redefinição." />
         {/* "Enviar link" só confere o e-mail e mostra a confirmação (AD-100): sem pedido e sem gravar nada. */}
-        <Form form={recuperar} name="recuperar" layout="vertical" requiredMark={false} onFinish={({ email: digitado }) => setEnviado(digitado)}>
+        <Form form={recuperar} name="recuperar" layout="vertical" requiredMark={false} preserve={false} initialValues={{ email: emailRecuperar }} onFinish={({ email: digitado }) => setEnviado(digitado)}>
           <Form.Item
             name="email"
             label="E-mail"

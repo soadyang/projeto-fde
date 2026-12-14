@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-14 - user: "plano aprovado, pode mover para worktree e voltar a branch"
 **Settled mid-build:** none
-**Review:**
-**Fix pass:**
+**Review:** sent at 8b95d1a
+**Fix pass:** done - P2: "Esqueci a senha" leva o e-mail sem os espaços das pontas, e o formulário da recuperação recebe o e-mail por `initialValues` com `preserve={false}`, o que tira o aviso de `useForm` não conectado (O1) e um defeito achado no passe: a segunda abertura mostrava o e-mail da primeira (`Entrada.tsx`); P4: o critério 23 cita `tests/web/entrada.test.mjs`, o arquivo construído; O2: item 129 do `STATE.md`. Sem mudança: P1, porque o exemplo do critério 5 ("API fora do ar → Não foi possível entrar agora.") estava errado desde o plano: com a rede cortada a tela mostra a mensagem do cliente da API, "Não foi possível falar com o servidor. Confira a conexão e tente de novo.", como antes da rodada; mudar a frase é decisão do autor. P3, porque o `web/` não tem executor de teste de tela (AD-091 rejeitou o `vitest`); os três "não manda pedido" foram conferidos no navegador pela contagem de pedidos, na build e na revisão.
 
 ## Problem
 
@@ -110,7 +110,7 @@ Quem lê o PRD e os documentos encontra a entrada que a tela mostra.
 
 21. The PRD SHALL dizer, na vitrine da entrada, que "Primeiro acesso" mostra só a frase da AD-098, que "Lembrar-me" é vitrine sem efeito, que "Esqueci a senha" abre a recuperação e que "Enviar link" mostra "Verifique seu e-mail" sem que nenhum e-mail saia; a emenda passa pela skill `tlc-prd`
 22. The `README.md`, o `docs/03-sistema.md` e o `docs/glossario-e-decisoes.md` SHALL dizer o mesmo que o PRD sobre a entrada, com "Esqueci a senha" no lugar de "Esqueci minha senha"
-23. WHEN `python -m pytest` roda THEN o sistema SHALL executar `tests/web/mascara.test.mjs` pelo `node --test`, e `tests/test_vitrine_catalogo.py` SHALL listar os três arquivos de teste do Node
+23. WHEN `python -m pytest` roda THEN o sistema SHALL executar `tests/web/entrada.test.mjs` pelo `node --test`, e `tests/test_vitrine_catalogo.py` SHALL listar os três arquivos de teste do Node
 
 ## Design
 
