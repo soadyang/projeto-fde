@@ -1,5 +1,5 @@
-import { CheckCircleFilled, KeyOutlined, LockOutlined, LoginOutlined, MailOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Checkbox, Col, Divider, Flex, Form, Input, Row, Segmented, Typography, theme } from "antd";
+import { ArrowLeftOutlined, CheckCircleFilled, KeyOutlined, LockOutlined, LoginOutlined, MailOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Checkbox, Col, Divider, Flex, Form, Input, Result, Row, Segmented, Typography, theme } from "antd";
 import { AnimatePresence, motion, useAnimate, useReducedMotion, type Variants } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { api, ApiError, type Sessao } from "@/api";
@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { EMAIL_ENTRADA_EXEMPLO, useAmbiente } from "@/components/Exemplo";
 import { usePageVariants } from "@/components/motion";
 import { emailValido } from "@/entrada/email";
+import { mascararEmail } from "@/entrada/mascara";
 import { tint } from "@/theme/accents";
 import { palette } from "@/theme/antd-theme";
 import { useThemeState } from "@/theme/theme-context";
@@ -57,6 +58,8 @@ export function Entrada({ notice, onOpened }: Props) {
   const [dir, setDir] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // E-mail da recuperação depois de "Enviar link": a confirmação é só o visual (AD-100), nada sai do navegador.
+  const [enviado, setEnviado] = useState<string | null>(null);
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const reduce = useReducedMotion();
   const { token } = theme.useToken();
@@ -93,7 +96,8 @@ export function Entrada({ notice, onOpened }: Props) {
     ir("recuperar");
   };
   const voltar = () => {
-    form.setFieldsValue({ email: recuperar.getFieldValue("email") ?? "", senha: "" });
+    form.setFieldsValue({ email: enviado ?? recuperar.getFieldValue("email") ?? "", senha: "" });
+    setEnviado(null);
     ir("entrar");
   };
 
@@ -184,22 +188,52 @@ export function Entrada({ notice, onOpened }: Props) {
         </Row>
       </>
     ),
-    primeiro: null,
-    recuperar: (
-      <Form form={recuperar} name="recuperar" layout="vertical" requiredMark={false}>
-        <TituloPasso title="Recuperar senha" text="Informe o e-mail da sua conta e enviaremos um link de redefinição." />
-        <Form.Item name="email" label="E-mail">
-          <Input size="large" prefix={<MailOutlined />} autoComplete="username" inputMode="email" autoFocus />
-        </Form.Item>
-        <Button type="primary" htmlType="button" size="large" block>
-          Enviar link
+    // Vitrine (AD-098): sem formulário de cadastro e sem pedido; quem cria o acesso é o administrador.
+    primeiro: (
+      <>
+        <TituloPasso title="Primeiro acesso" text="Seu acesso é criado pelo administrador. Use o e-mail e a senha que ele passou para entrar." />
+        <Button type="text" block icon={<ArrowLeftOutlined />} onClick={() => ir("entrar")}>
+          Voltar para a entrada
         </Button>
-        <Flex justify="center" style={{ marginTop: 16 }}>
-          <Button type="link" onClick={voltar}>
-            Voltar para a entrada
+      </>
+    ),
+    recuperar: enviado ? (
+      <motion.div initial={reduce ? false : { opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease }}>
+        <Result
+          icon={<MailOutlined />}
+          title="Verifique seu e-mail"
+          subTitle={`Se houver uma conta para ${mascararEmail(enviado)}, você receberá um link para criar uma nova senha.`}
+          style={{ padding: "16px 0" }}
+          extra={
+            <Button type="primary" onClick={voltar} autoFocus>
+              Voltar para o login
+            </Button>
+          }
+        />
+      </motion.div>
+    ) : (
+      <>
+        <TituloPasso title="Recuperar senha" text="Informe o e-mail da sua conta e enviaremos um link de redefinição." />
+        {/* "Enviar link" só confere o e-mail e mostra a confirmação (AD-100): sem pedido e sem gravar nada. */}
+        <Form form={recuperar} name="recuperar" layout="vertical" requiredMark={false} onFinish={({ email: digitado }) => setEnviado(digitado)}>
+          <Form.Item
+            name="email"
+            label="E-mail"
+            rules={[
+              { required: true, message: "Informe seu e-mail" },
+              { type: "email", message: "E-mail inválido" },
+            ]}
+          >
+            <Input size="large" prefix={<MailOutlined />} autoComplete="username" inputMode="email" autoFocus />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" size="large" block>
+            Enviar link
           </Button>
-        </Flex>
-      </Form>
+          <Button type="text" block icon={<ArrowLeftOutlined />} onClick={voltar} style={{ marginTop: 8 }}>
+            Voltar para o login
+          </Button>
+        </Form>
+      </>
     ),
   };
 
@@ -235,7 +269,7 @@ export function Entrada({ notice, onOpened }: Props) {
               <Segmented<Passo>
                 block
                 value={passo}
-                onChange={(v) => v === "entrar" && ir(v)}
+                onChange={ir}
                 options={[
                   { label: "Entrar", value: "entrar" },
                   { label: "Primeiro acesso", value: "primeiro" },

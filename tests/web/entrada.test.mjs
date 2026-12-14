@@ -1,7 +1,17 @@
-// As regras da entrada (critério 7 do plano `entrada-showcase`). Rodado pelo `python -m pytest`.
+// As regras da entrada (critérios 7 e 19 do plano `entrada-showcase`). Rodado pelo `python -m pytest`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emailValido } from "../../web/src/entrada/email.ts";
+import { mascararEmail } from "../../web/src/entrada/mascara.ts";
+
+test("a máscara guarda a primeira letra, quatro asteriscos e o domínio inteiro", () => {
+  assert.equal(mascararEmail("ana@empresa.ficticia"), "a****@empresa.ficticia");
+  assert.equal(mascararEmail("x@b.co"), "x****@b.co");
+  // Pontas sem espaço, caixa mantida.
+  assert.equal(mascararEmail(" Ana@Empresa.Ficticia "), "A****@Empresa.Ficticia");
+  // Nome longo não vaza além da primeira letra.
+  assert.equal(mascararEmail("gestor.financeiro@empresa.ficticia"), "g****@empresa.ficticia");
+});
 
 test("o sinal de e-mail válido aparece só com nome, arroba e domínio com ponto", () => {
   assert.equal(emailValido("ana@empresa.ficticia"), true);
