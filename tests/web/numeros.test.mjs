@@ -1,7 +1,8 @@
 // Os números das vitrines (critérios 24, 30, 42 e 49 do plano `vitrine-camadas`). Rodado pelo `python -m pytest`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decimal, emAlerta, faixa, inteiro, percentual, usd } from "../../web/src/vitrine/numeros.ts";
+import { contarChaves, decimal, emAlerta, faixa, inteiro, percentual, usd } from "../../web/src/vitrine/numeros.ts";
+import { SISTEMAS, TIPOS_DE_DADO } from "../../web/src/vitrine/dados.ts";
 
 test("percentual arredonda e não divide por zero", () => {
   assert.equal(percentual(212, 250), 85);
@@ -36,4 +37,17 @@ test("inteiro e decimal com o separador do pt-BR", () => {
   assert.equal(inteiro(1240000), "1.240.000");
   assert.equal(decimal(4.6), "4,6");
   assert.equal(decimal(99.25), "99,3");
+});
+
+// Critério 29
+test("os cartões de API do switch saem da lista: 3 sistemas, 2 chaves ativas, 1 revogada", () => {
+  assert.deepEqual(contarChaves(SISTEMAS), { sistemas: 3, ativas: 2, revogadas: 1 });
+  assert.deepEqual(contarChaves([{ chaveAtiva: false }]), { sistemas: 1, ativas: 0, revogadas: 1 });
+  assert.deepEqual(contarChaves([]), { sistemas: 0, ativas: 0, revogadas: 0 });
+});
+
+// Critério 31
+test("só CPF e CNPJ formatados funciona hoje, entre cinco tipos de dado", () => {
+  assert.equal(TIPOS_DE_DADO.length, 5);
+  assert.deepEqual(TIPOS_DE_DADO.filter((t) => t.hoje).map((t) => t.nome), ["CPF e CNPJ formatados"]);
 });

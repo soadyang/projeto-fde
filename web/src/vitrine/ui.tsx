@@ -4,6 +4,9 @@ import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Ajuda } from "@/components/Ajuda";
 import { useFaixaCor } from "@/components/Faixa";
 import type { RouteKey } from "@/routes";
+import { tint } from "@/theme/accents";
+import { palette } from "@/theme/antd-theme";
+import { useThemeState } from "@/theme/theme-context";
 import { AVISO_VITRINE } from "./dados";
 import { faixa, percentual } from "./numeros";
 
@@ -114,4 +117,54 @@ export function useTopoAoTrocar(id: string | null) {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [id]);
+}
+
+/**
+ * Cartão de número com pastilha de ícone. O focal da tela (DESIGN.md) é amarelo no escuro, com texto `on-accent`;
+ * no claro, é o maior número da tela.
+ */
+export function Numero({ rotulo, valor, nota, icone, focal = false }: { rotulo: string; valor: string; nota: string; icone: ReactNode; focal?: boolean }) {
+  const { token } = theme.useToken();
+  const { mode } = useThemeState();
+  const amarelo = focal && mode === "dark";
+  const cor = amarelo ? token.colorTextLightSolid : undefined;
+  return (
+    <Card style={{ height: "100%", background: amarelo ? token.colorPrimary : undefined, border: amarelo ? "none" : undefined }} styles={{ body: { padding: 20 } }}>
+      <Flex justify="space-between" align="flex-start" gap={12}>
+        <Flex vertical gap={4} style={{ minWidth: 0 }}>
+          <Typography.Text style={{ fontWeight: 500, color: amarelo ? cor : token.colorTextSecondary }}>{rotulo}</Typography.Text>
+          <Typography.Text className="tabular" style={{ fontSize: focal ? 36 : 28, fontWeight: 700, lineHeight: 1.2, color: cor }}>
+            {valor}
+          </Typography.Text>
+          <Typography.Text style={{ fontSize: 13, color: amarelo ? cor : token.colorTextSecondary }}>{nota}</Typography.Text>
+        </Flex>
+        {amarelo ? (
+          <span aria-hidden style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "none", width: 40, height: 40, borderRadius: 12, fontSize: 18, background: tint(palette.onAccent, 0.12), color: token.colorTextLightSolid }}>
+            {icone}
+          </span>
+        ) : (
+          <Pastilha>{icone}</Pastilha>
+        )}
+      </Flex>
+    </Card>
+  );
+}
+
+/** Seção numerada do detalhe em página própria (critérios 32 e 37). */
+export function SecaoNumerada({ numero, titulo, children }: { numero: number; titulo: string; children: ReactNode }) {
+  return (
+    <Card
+      title={
+        <Flex align="center" gap={12}>
+          <span className="vitrine-passo" aria-hidden>
+            {numero}
+          </span>
+          <span>{titulo}</span>
+        </Flex>
+      }
+      styles={{ body: { padding: 20 } }}
+    >
+      {children}
+    </Card>
+  );
 }

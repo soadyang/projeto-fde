@@ -214,3 +214,22 @@ export const ASSISTENTES: Assistente[] = [
     itens: ["s2", "m5"],
   },
 ];
+
+// ---------------------------------------------------------------- "API do switch" (S4)
+
+export type Sistema = { id: string; nome: string; setor: string; para: string; uso: number; limite: number; chaveAtiva: boolean; emitida: string };
+
+export const SISTEMAS: Sistema[] = [
+  { id: "portal", nome: "Portal do colaborador", setor: "RH", para: "Responder dúvidas de férias e benefícios dentro do portal.", uso: 1240000, limite: 2000000, chaveAtiva: true, emitida: "03/11/2026" },
+  { id: "contratos", nome: "Gestão de contratos", setor: "Jurídico", para: "Resumir cláusulas de contratos sem número de documento.", uso: 1290000, limite: 1500000, chaveAtiva: true, emitida: "18/10/2026" },
+  { id: "fechamento", nome: "Fechamento contábil", setor: "Financeiro", para: "Explicar lançamentos do fechamento do mês.", uso: 310000, limite: 1000000, chaveAtiva: false, emitida: "02/09/2026" },
+];
+
+/** Os tipos de dado que a proteção poderia cobrir. Só o primeiro funciona hoje: é a regra do CPF e do CNPJ do switch. */
+export const TIPOS_DE_DADO: { nome: string; hoje: boolean }[] = [
+  { nome: "CPF e CNPJ formatados", hoje: true },
+  { nome: "CPF e CNPJ sem pontuação", hoje: false },
+  { nome: "Dados bancários", hoje: false },
+  { nome: "Dados de saúde", hoje: false },
+  { nome: "Nome com endereço", hoje: false },
+];

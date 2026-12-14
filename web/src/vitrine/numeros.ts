@@ -34,3 +34,9 @@ export function inteiro(n: number): string {
 export function decimal(n: number): string {
   return n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+
+/** Os três cartões de "API do switch" (critério 29), contados da lista de sistemas. */
+export function contarChaves(sistemas: { chaveAtiva: boolean }[]): { sistemas: number; ativas: number; revogadas: number } {
+  const ativas = sistemas.filter((s) => s.chaveAtiva).length;
+  return { sistemas: sistemas.length, ativas, revogadas: sistemas.length - ativas };
+}
