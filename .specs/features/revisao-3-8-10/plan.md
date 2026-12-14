@@ -1,7 +1,7 @@
 # Revisão de 13/12: problemas 3, 8 e 10
 
 **Approved**: 2026-12-14 - user: "plano aprovado, me forneça o prompt para nova sessao."
-**Settled mid-build:** 2026-12-14, S1 - o teste `test_the_chat_search_answers_in_the_example_and_writes_nothing` quebrou com o volume (ele buscava a primeira conversa da pessoa, e a busca devolve as 50 mais recentes). user: "Usar a conversa mais recente (Recomendado)" - só a escolha da conversa muda; a afirmação do teste fica. 2026-12-14, S1 - critério 16: no servidor de desenvolvimento do `web/` as telas ficaram em 1,8 a 2,1 s, e o banco antigo, quase vazio, já dava 1,45 a 1,6 s ali (o modo dev pede cada chamada duas vezes); no app compilado servido pelo `switch`, como no 8001, 0,6 a 1,1 s. user: "No app compilado (Recomendado)" - o critério 16 e o 24 se medem no build servido pelo `switch`, o volume fica (US$ 110 a 123 nos meses completos recentes) e o dev segue para clicar e conferir claro e escuro.
+**Settled mid-build:** 2026-12-14, S1 - o teste `test_the_chat_search_answers_in_the_example_and_writes_nothing` quebrou com o volume (ele buscava a primeira conversa da pessoa, e a busca devolve as 50 mais recentes). user: "Usar a conversa mais recente (Recomendado)" - só a escolha da conversa muda; a afirmação do teste fica. 2026-12-14, S1 - critério 16: no servidor de desenvolvimento do `web/` as telas ficaram em 1,8 a 2,1 s, e o banco antigo, quase vazio, já dava 1,45 a 1,6 s ali (o modo dev pede cada chamada duas vezes); no app compilado servido pelo `switch`, como no 8001, 0,6 a 1,1 s. user: "No app compilado (Recomendado)" - o critério 16 e o 24 se medem no build servido pelo `switch`, o volume fica (US$ 110 a 123 nos meses completos recentes) e o dev segue para clicar e conferir claro e escuro. 2026-12-14, S2 - critério 24: a lista de conversas de uma pessoa do Financeiro (394 conversas) levava 20 s no app compilado, porque `Store.conversations` varre `turns` inteira para cada conversa, sem índice; descer o volume não alcançava 2 s. user: "Índice só no banco de exemplo (Recomendado)" - o gerador cria `turns_conversation` em `turns(conversation_id)` no `exemplo.db`; Store, API, telas e o banco medido não mudam.
 **Review:**
 **Fix pass:**
 
@@ -69,6 +69,7 @@ None - nada consumido de fora muda: nenhuma rota nova, nenhuma assinatura altera
 
 None - o único dado gravado é o `exemplo.db`, que sai da semente fixa e se refaz apagando o arquivo; nenhum esquema, contrato ou dependência nova.
 
+- Found in build (S2): the example bank gets `CREATE INDEX turns_conversation ON turns(conversation_id)`, written only by `switch.exemplo.gerar`. Reversible: deleting `exemplo.db` and regenerating. Rejected: the index in the `Store` schema, which would write it into the measured `data/switch.db` on the next start of the 8000.
 - Nothing else in this change is hard to reverse
 
 ## Criteria
