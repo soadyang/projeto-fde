@@ -79,7 +79,10 @@ from switch.usage import (
     parse_month,
     parse_rate,
     parse_model_filter,
+    parse_events,
+    parse_page,
     parse_route_filter,
+    pagina_registros,
     present,
     present_registros,
     rate_info,
@@ -576,8 +579,9 @@ def create_app(
         request: Request,
         month: str | None = None,
         machine_monthly_usd: str | None = None,
+        events: str | None = None,
     ):
-        return _usage(request, month, machine_monthly_usd)
+        return _usage(request, month, machine_monthly_usd, events)
 
     @app.put("/api/setores/{slug}/teto")
     async def put_cap(request: Request, slug: str):
@@ -734,8 +738,9 @@ def create_app(
         route: str | None = None,
         pessoa: str | None = None,
         modelo: str | None = None,
+        page: str | None = None,
     ):
-        return _registros(request, month, event_type, route, pessoa, modelo)
+        return _registros(request, month, event_type, route, pessoa, modelo, page=page)
 
     @app.get("/registros")
     def registros_page(
@@ -1048,11 +1053,12 @@ def _rate():
     return parse_rate(os.environ.get("SWITCH_USD_BRL"))
 
 
-def _usage(request: Request, month: str | None, machine_raw: str | None):
+def _usage(request: Request, month: str | None, machine_raw: str | None, events: str | None = None):
     viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         machine = parse_machine(machine_raw)
+        com_eventos = parse_events(events)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     if machine is None:
@@ -1066,7 +1072,11 @@ def _usage(request: Request, month: str | None, machine_raw: str | None):
         machine_monthly_usd=machine,
     )
     rate = _rate()
-    shown = with_brl(present(payload, viewer), rate)
+    shown = present(payload, viewer)
+    # Porta 2 do plano `pontos-abertos-20261214`: com `events=0`, o mesmo corpo sem a lista do mês.
+    if not com_eventos:
+        shown.pop("events", None)
+    shown = with_brl(shown, rate)
     shown["cotacao"] = rate_info(rate)
     _com_meses(shown, month_key)
     return shown
@@ -1079,13 +1089,14 @@ def _com_meses(shown: dict, month_key: str) -> None:
     shown["mes_titulo"] = mes_titulo(month_key, atual)
 
 
-def _registros(request, month, event_type, route, pessoa=None, modelo=None, trocas=True):
+def _registros(request, month, event_type, route, pessoa=None, modelo=None, trocas=True, page=None):
     viewer = _viewer(request)
     try:
         month_key = parse_month(month)
         kind = parse_event_type(event_type)
         chosen = parse_route_filter(route)
         model = parse_model_filter(modelo)
+        pagina = parse_page(page)
     except UsageInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     snap = scope_snapshot(request.app.state.store.snapshot(month_key), viewer)
@@ -1099,15 +1110,20 @@ def _registros(request, month, event_type, route, pessoa=None, modelo=None, troc
     # As trocas de pessoa vão só para o administrador; o alcance é o da pessoa vista (critérios 35 e 36).
     swaps = swap_rows(request.app.state.store.person_swaps(month_key)) if trocas and viewer["role"] == "admin" else None
     rate = _rate()
-    shown = with_brl(present_registros(payload, viewer, kind, chosen, pessoa, model, swaps), rate)
+    shown = present_registros(payload, viewer, kind, chosen, pessoa, model, swaps, page=pagina)
+    # O gráfico do registro (R3b, S4): do mesmo recorte da tabela, no mesmo pedido (critérios 33 e 36).
+    # A troca de pessoa entra como quinto tipo só onde a lista a traz: para o administrador (critério 34).
+    # Com `page`, sai da lista filtrada inteira, antes do corte (porta 1 do plano `pontos-abertos-20261214`).
+    tipos = SUMMARY_TYPES if swaps is None else (*SUMMARY_TYPES, "person_swap")
+    por_dia = registros_por_dia(shown["events"], month_key, tipos)
+    if pagina is not None:
+        shown["events"] = pagina_registros(shown["events"], pagina)
+    shown = with_brl(shown, rate)
     for event in shown.get("events", []):
         event["motivo_dica"] = dica_do_motivo(event.get("route_reason")) if event.get("event_type") == "turn" else None
     shown["cotacao"] = rate_info(rate)
     _com_meses(shown, month_key)
-    # O gráfico do registro (R3b, S4): do mesmo recorte da tabela, no mesmo pedido (critérios 33 e 36).
-    # A troca de pessoa entra como quinto tipo só onde a lista a traz: para o administrador (critério 34).
-    tipos = SUMMARY_TYPES if swaps is None else (*SUMMARY_TYPES, "person_swap")
-    shown["por_dia"] = registros_por_dia(shown["events"], month_key, tipos)
+    shown["por_dia"] = por_dia
     return shown
 
 

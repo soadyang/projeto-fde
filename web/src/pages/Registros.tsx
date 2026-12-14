@@ -271,10 +271,10 @@ function Detalhe({ registro, cotacao, onClose }: { registro: Registro | null; co
   );
 }
 
-function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa; onLimpar: () => void }) {
+// A tabela desenha a página que o `switch` mandou; a paginação usa o `total` dele (porta 1 do plano `pontos-abertos-20261214`).
+function Lista({ data, pessoa, onLimpar, pagina, paginando, onPagina }: { data: RegistrosData; pessoa: Pessoa; onLimpar: () => void; pagina: number; paginando: boolean; onPagina: (pagina: number) => void }) {
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
-  const [page, setPage] = useState(1);
   const [aberto, setAberto] = useState<Registro | null>(null);
   const cotacao = data.cotacao;
 
@@ -317,7 +317,7 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
   const columns: TableColumnsType<Registro> = mobile ? [quando, tipo, custo] : [quando, ...meio.slice(0, campos.indexOf("rota")), tipo, ...meio.slice(campos.indexOf("rota")), custo];
 
   // Critério 23: o mês tem registro, o filtro não trouxe nenhum.
-  if (data.events.length === 0) return <VazioFiltro onLimpar={onLimpar} />;
+  if (data.total === 0) return <VazioFiltro onLimpar={onLimpar} />;
 
   return (
     <>
@@ -326,6 +326,8 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
       rowKey="id"
       dataSource={data.events}
       columns={columns}
+      // Na troca de página as linhas de antes e a paginação ficam no lugar, para o foco do teclado não sair (critério 10).
+      loading={paginando}
       // A linha abre o painel com o clique, o toque ou Enter (critério 67); a escolhida fica marcada.
       onRow={(registro) => ({
         tabIndex: 0,
@@ -375,10 +377,11 @@ function Lista({ data, pessoa, onLimpar }: { data: RegistrosData; pessoa: Pessoa
           : undefined
       }
       pagination={{
-        current: page,
+        current: pagina,
         pageSize: POR_PAGINA,
+        total: data.total,
         showSizeChanger: false,
-        onChange: setPage,
+        onChange: onPagina,
         showTotal: (total) => `${total} ${total === 1 ? "registro" : "registros"}`,
       }}
     />
@@ -494,6 +497,10 @@ function ListaSkeleton() {
 type ListaProps = {
   load: Load;
   filtrando: boolean;
+  paginando: boolean;
+  pagina: number;
+  onPagina: (pagina: number) => void;
+  onRetryLista: () => void;
   erroLista: string | null;
   filtro: FiltroRegistros;
   pessoa: Pessoa;
@@ -504,7 +511,7 @@ type ListaProps = {
   onRetry: () => void;
 };
 
-function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, busca, onBusca, onFiltro, onLimpar, onRetry }: ListaProps) {
+function ListaBloco({ load, filtrando, paginando, pagina, onPagina, onRetryLista, erroLista, filtro, pessoa, busca, onBusca, onFiltro, onLimpar, onRetry }: ListaProps) {
   // O mês sem registro não tem o que filtrar (critério 13): os controles saem junto com a lista.
   const mesVazio = load.kind === "ready" && load.data.empty;
   return (
@@ -522,7 +529,8 @@ function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, busca, onBusca
         {(load.kind === "loading" || filtrando) && <ListaSkeleton />}
         {(load.kind === "error" || erroLista !== null) && !filtrando && (
           <div style={{ padding: 20 }}>
-            <BlockError message={load.kind === "error" ? load.message : (erroLista ?? "")} onRetry={onRetry} />
+            {/* A falha de uma página ou de um filtro pede de novo só a lista, na mesma página (critério 13). */}
+            <BlockError message={load.kind === "error" ? load.message : (erroLista ?? "")} onRetry={load.kind === "error" ? onRetry : onRetryLista} />
           </div>
         )}
         {load.kind === "ready" && erroLista === null && !filtrando && (
@@ -533,7 +541,7 @@ function ListaBloco({ load, filtrando, erroLista, filtro, pessoa, busca, onBusca
               </div>
             ) : (
               // A chave muda com o filtro: a lista nova abre na página 1 (critério 22).
-              <Lista key={`${filtro.event_type ?? TODOS}-${filtro.route ?? TODOS}-${filtro.modelo ?? TODOS}-${filtro.pessoa ?? ""}-${filtro.month ?? ""}`} data={load.data} pessoa={pessoa} onLimpar={onLimpar} />
+              <Lista key={`${filtro.event_type ?? TODOS}-${filtro.route ?? TODOS}-${filtro.modelo ?? TODOS}-${filtro.pessoa ?? ""}-${filtro.month ?? ""}`} data={load.data} pessoa={pessoa} onLimpar={onLimpar} pagina={pagina} paginando={paginando} onPagina={onPagina} />
             )}
           </BlockBoundary>
         )}
@@ -549,12 +557,13 @@ const ALTURA_DIA = 220;
  * Os eventos por dia, acima da tabela (critérios 35 a 37): colunas empilhadas por tipo, nas cores das
  * contagens, do mesmo pedido da tabela. Some no mês sem evento; a dica só tem dia, tipo e contagem.
  */
-function PorDiaBloco({ load, filtrando, erroLista }: { load: Load; filtrando: boolean; erroLista: string | null }) {
+function PorDiaBloco({ load, filtrando, erroLista, erroDaPagina }: { load: Load; filtrando: boolean; erroLista: string | null; erroDaPagina: boolean }) {
   const c = useChartTheme();
   const amber = useTom("amber");
   const orange = useTom("orange");
   const slate = useTom("slate");
-  if (load.kind !== "ready" || load.data.empty || erroLista !== null) return null;
+  // A falha de uma página não muda o recorte: o gráfico fica (critério 13). A de um filtro o tira.
+  if (load.kind !== "ready" || load.data.empty || (erroLista !== null && !erroDaPagina)) return null;
   const pontos = (load.data as RegistrosComDia).por_dia ?? [];
   if (!filtrando && !pontos.some((p) => p.total > 0)) return null;
   // A troca de pessoa (critério 34) leva o neutro da lateral, o único tom que não repete as outras quatro cores nos dois modos.
@@ -609,44 +618,54 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
   const [filtrando, setFiltrando] = useState(false);
   // Critério 15: a falha da troca de um filtro fica só na lista; as contagens já na tela não dependem do filtro (AD-044).
   const [erroLista, setErroLista] = useState<string | null>(null);
-  // Só a última chamada desenha: a resposta de um filtro já trocado é descartada.
+  // A página da tabela é pedida ao `switch`; a troca de página só marca a tabela como carregando (critério 10).
+  const [pagina, setPagina] = useState(1);
+  const [paginando, setPaginando] = useState(false);
+  const [erroDaPagina, setErroDaPagina] = useState(false);
+  // Só a última chamada desenha: a resposta de um filtro ou de uma página já trocados é descartada (critério 12).
   const pedido = useRef(0);
 
-  const buscar = useCallback((escolhido: FiltroRegistros, soLista: boolean) => {
+  // "tudo": contagens, gráfico e lista recarregam; "lista": só a lista e o gráfico; "pagina": só a tabela.
+  const buscar = useCallback((escolhido: FiltroRegistros, modo: "tudo" | "lista" | "pagina", numero: number) => {
     const atual = ++pedido.current;
     setErroLista(null);
-    if (soLista) setFiltrando(true);
-    else {
-      setFiltrando(false);
-      setLoad({ kind: "loading" });
-    }
+    setErroDaPagina(modo === "pagina");
+    setPagina(numero);
+    setFiltrando(modo === "lista");
+    setPaginando(modo === "pagina");
+    if (modo === "tudo") setLoad({ kind: "loading" });
     api
-      .registros(escolhido)
+      .registros(escolhido, numero)
       .then((data) => {
         if (atual === pedido.current) setLoad({ kind: "ready", data });
       })
       .catch((failure: unknown) => {
         if (atual !== pedido.current) return;
         const message = failure instanceof ApiError ? failure.message : "";
-        if (soLista) setErroLista(message);
-        else setLoad({ kind: "error", message });
+        if (modo === "tudo") setLoad({ kind: "error", message });
+        else setErroLista(message);
       })
       .finally(() => {
-        if (atual === pedido.current) setFiltrando(false);
+        if (atual !== pedido.current) return;
+        setFiltrando(false);
+        setPaginando(false);
       });
   }, []);
 
-  useEffect(() => buscar(SEM_FILTRO, false), [buscar]);
-  // "Atualizar" e "Tentar de novo" refazem a chamada com os filtros em uso (critério 16).
-  const fetchRegistros = useCallback(() => buscar(filtro, false), [buscar, filtro]);
+  useEffect(() => buscar(SEM_FILTRO, "tudo", 1), [buscar]);
+  // "Atualizar" e "Tentar de novo" refazem a chamada com os filtros em uso, na página 1 (critérios 11 e 16).
+  const fetchRegistros = useCallback(() => buscar(filtro, "tudo", 1), [buscar, filtro]);
+  // O erro de uma página ou de um filtro pede de novo a mesma página, só na lista (critério 13).
+  const retryLista = () => buscar(filtro, erroDaPagina ? "pagina" : "lista", pagina);
+  const paginar = (numero: number) => buscar(filtro, "pagina", numero);
   const filtrar = (novo: FiltroRegistros) => {
     setFiltro(novo);
-    buscar(novo, load.kind === "ready");
+    buscar(novo, load.kind === "ready" ? "lista" : "tudo", 1);
   };
   // A pessoa e o mês mudam também as contagens (critérios 63 e 66): a página inteira recarrega.
   const recortar = (novo: FiltroRegistros) => {
     setFiltro(novo);
-    buscar(novo, false);
+    buscar(novo, "tudo", 1);
   };
 
   // A busca por pessoa espera a digitação parar e vai ao `switch`.
@@ -701,9 +720,9 @@ export function Registros({ pessoa }: { pessoa: Pessoa }) {
           <Contagens load={load} admin={pessoa.perfil === "admin"} onRetry={fetchRegistros} />
         </BlockBoundary>
         <BlockBoundary onRetry={fetchRegistros}>
-          <PorDiaBloco load={load} filtrando={filtrando} erroLista={erroLista} />
+          <PorDiaBloco load={load} filtrando={filtrando} erroLista={erroLista} erroDaPagina={erroDaPagina} />
         </BlockBoundary>
-        <ListaBloco load={load} filtrando={filtrando} erroLista={erroLista} filtro={filtro} pessoa={pessoa} busca={busca} onBusca={setBusca} onFiltro={filtrar} onLimpar={limpar} onRetry={fetchRegistros} />
+        <ListaBloco load={load} filtrando={filtrando} paginando={paginando} pagina={pagina} onPagina={paginar} onRetryLista={retryLista} erroLista={erroLista} filtro={filtro} pessoa={pessoa} busca={busca} onBusca={setBusca} onFiltro={filtrar} onLimpar={limpar} onRetry={fetchRegistros} />
       </Flex>
     </>
   );

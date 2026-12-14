@@ -54,7 +54,7 @@ Evidência: a linha 182 do PRD diz "Continua de onde parou, com os turnos anteri
 
 ### 5. Baixo: o STATE não registra o fim do build
 
-`.specs/STATE.md` não mudou depois de `7f69e24`. O item 137 descreve o plano; não diz que S1 a S4 foram construídas, que a suíte passou, nem que a S5 está parada à espera do sim do autor. O `CLAUDE.md` ("Fim da sessão") pede isso no `plan.md`, no `review.md` ou no `STATE.md`. O `plan.md` só ganhou "Review: sent at 3968827". A S3 está registrada em `clone-limpo.md`, e esta revisão registra o resto; falta a linha do STATE para a próxima sessão.
+`.specs/STATE.md` não mudou depois de `7f69e24`. O item 137 (renumerado 139 na junção com o `main`) descreve o plano; não diz que S1 a S4 foram construídas, que a suíte passou, nem que a S5 está parada à espera do sim do autor. O `CLAUDE.md` ("Fim da sessão") pede isso no `plan.md`, no `review.md` ou no `STATE.md`. O `plan.md` só ganhou "Review: sent at 3968827". A S3 está registrada em `clone-limpo.md`, e esta revisão registra o resto; falta a linha do STATE para a próxima sessão.
 
 ### 6. Baixo: cabeçalhos de versão desatualizados
 

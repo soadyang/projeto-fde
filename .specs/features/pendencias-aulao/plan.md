@@ -1,7 +1,7 @@
 # Pendências do aulão antes do fechamento
 
 **Approved**: 2026-12-14 - user: "plano aprovado, mas qual plano executo primeiro, este o o que te mostrei da outra sessao?"
-**Settled mid-build:** 14/12/2026, depois da revisão, sobre a linha 182 do PRD e o E37 - user: "Não vale para a simples, E37 fica como limite do desenho" (AD-105)
+**Settled mid-build:** 14/12/2026, depois da revisão, sobre a linha 182 do PRD e o E37 - user: "Não vale para a simples, E37 fica como limite do desenho" (AD-108)
 **Review:** sent at 3968827
 **Fix pass:** done - o teste das linhas do PRD passa a conferir que cada número de linha citado no veredito aponta para a regra certa (problema 3); os cabeçalhos do painel e do checklist passam a 14/12/2026 (problema 6); o item 138 do STATE registra a rodada (problema 5). Ficaram sem mudança: o problema 1, porque a S5 espera a outra rodada e o sim do autor; o problema 2, porque é decisão do autor ler a linha 182 do PRD como regra de rota, e o E37 segue como limite do desenho até ele dizer; e o problema 4, porque o critério 16 define a causa por rota, motivo e razão, e a razão é julgamento de quem classifica
 
@@ -49,7 +49,7 @@ A S3 e a S5 não passam por esse caminho: são o uso do repositório por quem s�
 
 | Front | What changes |
 | --- | --- |
-| domain | "falha observada" era só a falha registrada com data em uso, medição, teste manual ou revisão (AD-096). Passa a incluir a falha vista numa sessão de observação conduzida por agentes, com a pergunta escrita sem conhecer a regra (AD-104). Quem decide por esse termo hoje: o campo `origem` de `evals/casos.jsonl`, `tests/test_casos.py` (`test_new_cases_come_from_observed_failures_with_a_date`, `test_the_panel_states_the_observed_count_against_the_checklist`) e o parágrafo "Casos" de `docs/04-painel-de-evals.md` |
+| domain | "falha observada" era só a falha registrada com data em uso, medição, teste manual ou revisão (AD-096). Passa a incluir a falha vista numa sessão de observação conduzida por agentes, com a pergunta escrita sem conhecer a regra (AD-107). Quem decide por esse termo hoje: o campo `origem` de `evals/casos.jsonl`, `tests/test_casos.py` (`test_new_cases_come_from_observed_failures_with_a_date`, `test_the_panel_states_the_observed_count_against_the_checklist`) e o parágrafo "Casos" de `docs/04-painel-de-evals.md` |
 | stored data | nothing to migrate - `data/switch.db` e `data-exemplo/` não são abertos; a sessão usa um banco temporário |
 | readers | a tela "Indicadores", o `README.md` (tabela de indicadores e "Falhas conhecidas"), `docs/02-contrato-de-sucesso.md`, `docs/04-painel-de-evals.md`, `docs/Checklist de finalização · Chat corporativo com switch.md` e o `CHANGELOG.md` mostram o placar e a contagem novos. `docs/06-case.md` não cita o placar (conferido por busca em 14/12/2026), então o PDF não é impresso de novo |
 
@@ -183,7 +183,7 @@ Depois da rodada `pontos-abertos-20261214` e da revisão desta, quem só tem o R
 | Origem do clone | `git clone` do repositório local, no commit em teste | Tem os mesmos arquivos rastreados que o GitHub; clonar do GitHub exigiria enviar a branch antes | n |
 | Tela no navegador na worktree | `npm ci` no `web/` da worktree e a API num banco temporário, em portas livres | A worktree não tem `node_modules`; as portas 8000 e 8001 ficam com a outra rodada | n |
 | Entrada no `main` | A branch `pendencias-aulao` recebe o `main` depois da outra rodada, com os conflitos esperados no `STATE.md`, no `CHANGELOG.md` e no `README.md`; avançar o `main` e enviar pedem o sim do autor | As duas rodadas correm ao mesmo tempo em pastas separadas | n |
-| Números do registro | AD-104 e item 137 nesta branch | A outra rodada pode usar os mesmos números; quem juntar depois renumera, como no item 133 | n |
+| Números do registro | AD-104 e item 137 nesta branch; renumerados para AD-107 e item 139 na junção com o `main` em `113f252` | A outra rodada pode usar os mesmos números; quem juntar depois renumera, como no item 133 | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -191,11 +191,11 @@ Depois da rodada `pontos-abertos-20261214` e da revisão desta, quem só tem o R
 
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
-| "O painel de evals tem pelo menos 20 casos vindos de falhas observadas" | De 13 a 23 casos, o que a observação der; o painel diz a contagem e não inventa falha | y - AD-104 |
+| "O painel de evals tem pelo menos 20 casos vindos de falhas observadas" | De 13 a 23 casos, o que a observação der; o painel diz a contagem e não inventa falha | y - AD-107 |
 | "Tag v1.0 criada" em 12/12 e "O que entrar no repositório depois de 12/12 não conta" | A tag tem a data do fechamento do projeto | y - AD-102 |
-| `src/` para a entrega 3 | `switch/` e `web/`, com o lugar do código dito no README | y - AD-104 |
-| "O case está em docs/, assinado quando for operação real" | Protótipo com empresa fictícia; o autor assina mesmo assim, no fechamento | y - AD-104 |
-| "Colaboradores: avaliadores da banca, com leitura" | Ainda sem os avaliadores; o autor libera por último | y - AD-104 |
+| `src/` para a entrega 3 | `switch/` e `web/`, com o lugar do código dito no README | y - AD-107 |
+| "O case está em docs/, assinado quando for operação real" | Protótipo com empresa fictícia; o autor assina mesmo assim, no fechamento | y - AD-107 |
+| "Colaboradores: avaliadores da banca, com leitura" | Ainda sem os avaliadores; o autor libera por último | y - AD-107 |
 
 ## Sources
 

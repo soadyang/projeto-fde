@@ -22,6 +22,7 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Dois casos de avaliação novos (E34 e E35), das perguntas q01 e q02 da medição de 29/11/2026, cuja resposta na máquina não serviu.
 - A sessão de observação de 14/12/2026: um agente no papel de colaborador escreveu 40 perguntas sem conhecer a regra, outro deu a rota esperada pelo PRD, e o switch deu a rota num banco temporário. Duas falharam por limite do desenho e viraram os casos E36 e E37, marcados como falha conhecida: 31 de 37 na rota esperada, e 15 dos 37 casos vieram de falha observada.
 - O ícone da página, o avatar com imagem transparente sobre a cor da pessoa, a lista de "Custo por pessoa" com dez linhas e rolagem, e a tela do cadastro chamada "Usuários" em todo lugar.
+- No produto de exemplo, cada conversa tem um tema só, da primeira à última pergunta, e a resposta do modelo forte fica perto de 800 tokens. "Registros" pede uma página de 20 linhas por vez ao `switch`, e um mês inteiro abre sem baixar a lista do mês.
 - A tela de entrada nova, no layout centralizado: fundo pontilhado, o símbolo no topo do cartão, o seletor "Entrar" e "Primeiro acesso", "Lembrar-me" e "Esqueci a senha". "Primeiro acesso", "Lembrar-me" e a confirmação "Verifique seu e-mail" são vitrine: nada é criado, a sessão não muda e nenhum e-mail sai.
 
 ## 10/12/2026

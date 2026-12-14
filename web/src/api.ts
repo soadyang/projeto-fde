@@ -197,7 +197,8 @@ export const api = {
   sessao: () => call<Sessao>("GET", "/api/sessao", undefined, true),
   elenco: () => call<{ elenco: Pessoa[] }>("GET", "/api/elenco"),
   trocar: (email: string) => call<Sessao>("POST", "/api/trocar", { email }),
-  uso: (month?: string | null) => call<Uso>("GET", month ? `/api/uso?${new URLSearchParams({ month })}` : "/api/uso"),
+  /** Sem a lista de eventos do mês, que "Uso" e "Limites" não desenham (porta 2 do plano `pontos-abertos-20261214`). */
+  uso: (month?: string | null) => call<Uso>("GET", `/api/uso?${new URLSearchParams(month ? { month, events: "0" } : { events: "0" })}`),
   conversas: () => call<{ conversas: Conversa[]; aviso: string | null }>("GET", "/api/conversas"),
   criarConversa: () => call<{ id: number }>("POST", "/api/conversas"),
   // O texto vai no corpo, nunca no endereço (porta 1).
@@ -247,15 +248,16 @@ export const api = {
     const qs = textos ? new URLSearchParams(textos).toString() : "";
     return call<Simulador>("GET", qs ? `/api/simulador?${qs}` : "/api/simulador");
   },
-  registros: (filtro: FiltroRegistros) => {
+  /** `page` pede uma página de 20 linhas; a resposta traz `total` e `totais` do mês (porta 1 do plano `pontos-abertos-20261214`). */
+  registros: (filtro: FiltroRegistros, page: number) => {
     const query = new URLSearchParams();
     if (filtro.event_type) query.set("event_type", filtro.event_type);
     if (filtro.route) query.set("route", filtro.route);
     if (filtro.pessoa) query.set("pessoa", filtro.pessoa);
     if (filtro.modelo) query.set("modelo", filtro.modelo);
     if (filtro.month) query.set("month", filtro.month);
-    const qs = query.toString();
-    return call<Registros>("GET", qs ? `/api/registros?${qs}` : "/api/registros");
+    query.set("page", String(page));
+    return call<Registros>("GET", `/api/registros?${query}`);
   },
 };
 
@@ -409,10 +411,16 @@ export type Registros = ComMeses & {
   route: Rota | null;
   pessoa: string | null;
   modelo: string | null;
+  /** Só as linhas da página pedida; o tamanho da lista filtrada inteira vem em `total`. */
   events: Registro[];
   summary: ResumoRegistros;
   empty: boolean;
   cotacao: Cotacao;
+  page: number;
+  page_size: number;
+  total: number;
+  /** Os turnos que `summary.turn` conta, no formato de `company` de "Uso"; a tela não desenha. */
+  totais: { tokens: number; cost_usd: string; cost_label: string; turns: Record<Rota, number> };
 };
 
 /** Um cartão do painel (critérios 65 a 74). `medido` nulo: "Ainda não medido.", sem número. */

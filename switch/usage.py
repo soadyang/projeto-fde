@@ -476,6 +476,46 @@ def parse_model_filter(value: str | None) -> str | None:
     return value
 
 
+PAGE_SIZE = 20
+PAGINA_INVALIDA = "Página inválida."
+
+
+def parse_page(value: str | None) -> int | None:
+    """A página do registro (porta 1 do plano `pontos-abertos-20261214`): um inteiro a partir de 1, ou nada."""
+    if value is None:
+        return None
+    if not value.isascii() or not value.isdigit() or int(value) < 1:
+        raise UsageInputError(PAGINA_INVALIDA)
+    return int(value)
+
+
+EVENTS_INVALIDO = "Valor inválido para events."
+
+
+def parse_events(value: str | None) -> bool:
+    """`events` de `GET /api/uso` (porta 2 do plano `pontos-abertos-20261214`): sem ele ou `1`, a lista vem; `0`, não."""
+    if value is None or value == "1":
+        return True
+    if value == "0":
+        return False
+    raise UsageInputError(EVENTS_INVALIDO)
+
+
+def pagina_registros(events: list, page: int) -> list:
+    """As linhas da página `page` da lista já filtrada, na ordem dela; depois da última, nenhuma."""
+    inicio = (page - 1) * PAGE_SIZE
+    return events[inicio : inicio + PAGE_SIZE]
+
+
+def registros_totais(events) -> dict:
+    """Os totais do mês no formato de `company` de "Uso": os turnos da lista, por rota, com tokens e custo."""
+    bucket = _blank()
+    for event in events:
+        if event.get("event_type") == "turn":
+            _add(bucket, event)
+    return _public(bucket)
+
+
 def pessoa_contem(event: dict, pessoa: str | None) -> bool:
     """A busca por pessoa do registro (critério 63): o trecho no nome ou no e-mail, sem diferenciar maiúsculas."""
     trecho = (pessoa or "").strip().casefold()
@@ -517,8 +557,13 @@ def _casa_troca(event: dict, pessoa: str | None) -> bool:
     return pessoa_contem(event, pessoa) or (visto is not None and pessoa_contem({"name": visto["nome"], "email": visto["email"]}, pessoa))
 
 
-def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None, pessoa: str | None = None, modelo: str | None = None, trocas: list[dict] | None = None) -> dict:
-    """`trocas` vem só para o administrador (critérios 35 e 36); `None` deixa a lista e a contagem sem troca."""
+def present_registros(payload: dict, viewer: dict, event_type: str | None, route: str | None, pessoa: str | None = None, modelo: str | None = None, trocas: list[dict] | None = None, page: int | None = None) -> dict:
+    """`trocas` vem só para o administrador (critérios 35 e 36); `None` deixa a lista e a contagem sem troca.
+
+    Com `page`, a resposta ganha `page`, `page_size`, `total` (a lista filtrada) e `totais` (os turnos que
+    `summary.turn` conta); `events` continua inteira aqui, e quem chama corta com `pagina_registros`
+    depois de tirar dela o que é do mês (porta 1 do plano `pontos-abertos-20261214`).
+    """
     kinds = SUMMARY_TYPES if trocas is None else (*SUMMARY_TYPES, "person_swap")
     everything = payload["events"] if trocas is None else sorted(
         [*payload["events"], *trocas],
@@ -535,13 +580,14 @@ def present_registros(payload: dict, viewer: dict, event_type: str | None, route
         if event.get("event_type") in summary:
             summary[event["event_type"]] += 1
     summary = {"total": sum(summary.values()), **summary}
+    totais = registros_totais(events) if page is not None else None
     if event_type:
         events = [event for event in events if event.get("event_type") == event_type]
     if route:
         events = [event for event in events if event.get("route") == route]
     if modelo:
         events = [event for event in events if event.get("model_id") == modelo]
-    return {
+    shown = {
         "viewer": _viewer_dict(viewer),
         "month": payload["month"],
         "event_type": event_type,
@@ -552,6 +598,9 @@ def present_registros(payload: dict, viewer: dict, event_type: str | None, route
         "summary": summary,
         "empty": empty,
     }
+    if page is not None:
+        shown.update({"page": page, "page_size": PAGE_SIZE, "total": len(events), "totais": totais})
+    return shown
 
 
 def scope_snapshot(snap: dict, viewer: dict) -> dict:
