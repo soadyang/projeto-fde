@@ -36,13 +36,16 @@ Valores da tela "Indicadores" (`GET /api/indicadores`) no banco preparado em 09/
 | Custo do conjunto pelo switch | resultado | R$ 2,79 (US$ 0,492972), o conjunto todo no modelo forte | até a metade, R$ 1,40 (US$ 0,246486) | R$ 1,07 (US$ 0,188126), medição de 30/11/2026 |
 | Custo por pessoa no mês | resultado | R$ 113 a 170 (US$ 20 a 30), licença a preço de tabela | até R$ 57 (US$ 10) | R$ 0,508801 (US$ 0,089742), a pessoa mais cara das 7 com chat |
 | Rotas certas nos casos de avaliação | qualidade | os casos ainda não tinham rodado por inteiro | 90% dos casos na rota esperada, e todos os de CPF ou CNPJ na rota de número | 29 de 33 (87,9%); 10 de 10 casos de número na rota de número |
-| Custo por turno | operação | R$ 0,1395 (US$ 0,0246), o conjunto no modelo forte | até R$ 0,0697 (US$ 0,0123) | R$ 0,0533 (US$ 0,0094), medição de 30/11/2026 |
 | Pessoas ativas no mês | adoção | 0, o chat novo ainda não tinha sido usado | 6 de 7 | 6 de 7 |
 | Turnos com CPF ou CNPJ formatado respondidos fora | proteção | sem medida antes do switch | nenhum | 0 de 4 |
+
+Custo por turno: baseline de R$ 0,1395 (US$ 0,0246), o conjunto no modelo forte, meta de até R$ 0,0697 (US$ 0,0123) e medido de R$ 0,0533 (US$ 0,0094). É a mesma medição de 30/11/2026 do custo do conjunto, dividida pelos turnos, e por isso fica fora da tabela.
 
 A conta do retorno, com ROI e payback em três cenários de adoção, está no [relatório de impacto](docs/05-relatorio-de-impacto.md).
 
 ## Como funciona
+
+O código está em `switch/` (a API e as regras, em Python) e em `web/` (as telas, em React). Não há pasta `src/`.
 
 ```text
 navegador ──> switch (FastAPI, :8000) ──> LiteLLM (:4000) ──> Ollama (:11434)   rota de número
@@ -151,7 +154,7 @@ O projeto é feito e revisado por Yang Oliveira, dono das seis entregas:
 | --- | --- | --- |
 | 1 · Mapa de ontologia | [docs/01-ontologia.md](docs/01-ontologia.md) | Yang Oliveira |
 | 2 · Contrato de sucesso | [docs/02-contrato-de-sucesso.md](docs/02-contrato-de-sucesso.md) | Yang Oliveira |
-| 3 · Sistema funcionando | [docs/03-sistema.md](docs/03-sistema.md) e este repositório | Yang Oliveira |
+| 3 · Sistema funcionando | [docs/03-sistema.md](docs/03-sistema.md) e este repositório, com o código em `switch/` (API e regras, Python) e `web/` (telas, React); não há `src/` | Yang Oliveira |
 | 4 · Painel de evals | [docs/04-painel-de-evals.md](docs/04-painel-de-evals.md) | Yang Oliveira |
 | 5 · Relatório de impacto | [docs/05-relatorio-de-impacto.md](docs/05-relatorio-de-impacto.md) | Yang Oliveira |
 | 6 · Case | [docs/06-case.md](docs/06-case.md) e [docs/06-case.pdf](docs/06-case.pdf) | Yang Oliveira |

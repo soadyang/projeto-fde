@@ -35,9 +35,9 @@ A versão que a banca de 15/12/2026 avalia. Nada entra depois dela.
 - Custo por pessoa (média de quem usou e a mais cara) e pessoas ativas no tempo em "Indicadores", com a meta como linha tracejada no período "Mês".
 - Eventos por dia acima da tabela do registro, do mesmo pedido e com os mesmos filtros da tabela.
 - Aba "Ranking" em "Uso": quem fez mais turnos no mês, por rota e por motivo.
-- Produto de exemplo em `http://localhost:8001`: 40 pessoas fictícias e 24 meses de uso, só leitura, com a faixa "Dados de exemplo" em toda tela. O produto da demonstração continua só com o que foi medido.
+- Produto de exemplo em `http://localhost:8001`: 40 pessoas fictícias e 24 meses de uso de uma empresa média, com conversas de cada setor, anexos e busca, só leitura, com a faixa "Dados de exemplo" em toda tela. O produto da demonstração continua só com o que foi medido.
 - Relatório de impacto em uma página, com ROI e payback em três cenários de adoção e um teste que refaz a conta (`docs/05-relatorio-de-impacto.md`).
-- README nas nove seções, com o "Como rodar" da entrada com senha.
+- README nas nove seções, com o "Como rodar" da entrada com senha, cinco indicadores (o custo por turno numa frase abaixo da tabela) e o lugar do código, em `switch/` e `web/`. O contrato de sucesso cita a faixa de preço de um servidor para a rota de número.
 - Entregas separadas em `docs/01` a `docs/06`, glossário e registro de decisão, este CHANGELOG e a amostra sintética em `data/amostra-sintetica.csv`. O pacote documental único saiu.
 - Cotação desta versão: R$ 5,6696 por dólar, fechamento de 09/12/2026.
 - Casos de avaliação com categoria, gravidade, origem e critério, e sete casos novos (E23 a E29) vindos de falha observada. Placar: 25 de 29 na rota esperada.

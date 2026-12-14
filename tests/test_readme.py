@@ -56,3 +56,14 @@ def test_the_first_line_says_product_who_and_how_it_is_charged():
     primeira = _readme().split("## Em uma frase", 1)[1].strip().splitlines()[0]
     assert primeira.startswith("Produto para empresas")
     assert "implantação" in primeira and "sustentação" in primeira and "provedor" in primeira
+
+
+def test_the_readme_says_where_the_code_is():
+    # Plano `revisao-3-8-10`, critério 28: a entrega 3 e o começo de "Como funciona" dizem onde está o código.
+    texto = _readme()
+    entrega = next(l for l in texto.splitlines() if l.startswith("| 3 · Sistema funcionando |"))
+    como = texto.split("## Como funciona", 1)[1].strip().split("\n\n", 1)[0]
+    for trecho in (entrega, como):
+        assert "`switch/`" in trecho and "`web/`" in trecho, trecho
+        assert "Python" in trecho and "React" in trecho, trecho
+        assert "`src/`" in trecho, trecho

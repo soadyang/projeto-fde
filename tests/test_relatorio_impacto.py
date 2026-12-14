@@ -462,3 +462,60 @@ def test_a_machine_number_typed_by_hand_in_the_case_fails(antes, depois):
     case = CASE.read_text(encoding="utf-8")
     assert antes in case
     assert conferir_case(case.replace(antes, depois), _texto())
+
+
+CONTRATO = ROOT / "docs" / "02-contrato-de-sucesso.md"
+
+
+def _campos_do_contrato(texto: str) -> dict[str, str]:
+    combinado = texto.split("## O que combinamos", 1)[1].split("\n## ", 1)[0]
+    return {l.split("|")[1].strip(): l.split("|")[2].strip() for l in combinado.splitlines() if l.startswith("| ") and not l.startswith("| Campo") and not l.startswith("| ---")}
+
+
+def conferir_contrato(contrato: str, relatorio: str) -> list[str]:
+    """Plano `revisao-3-8-10`, critério 29: o contrato cita a faixa e o servidor com os números do relatório."""
+    erros = []
+    campos = _campos_do_contrato(contrato)
+    secoes = _secoes(relatorio)
+    resultado = secoes["Resultado em uma frase"]
+    achado = _servidor(resultado)
+    descricao = re.search(r"uma [^,.]+? a R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\) por mês", resultado).group(0)
+    faixa = re.search(r"de R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\) a R\$ [\d.]+,\d{2} \(US\$ [\d.]+,\d{2}\) por mês", secoes["O que não está na conta"]).group(0)
+    sem_maquina = re.search(r"ROI de ([\d,]+%), com a implantação paga no (\d+)º mês", resultado)
+    for campo in ("Problema", "Linha de base", "Riscos conhecidos"):
+        valor = campos[campo]
+        if "não tem máquina da empresa" not in valor:
+            erros.append(f"{campo}: não diz que a demonstração não tem máquina da empresa")
+        if "relatório de impacto" not in valor or "docs/pesquisa-custo-maquina.md" not in valor:
+            erros.append(f"{campo}: não aponta o relatório de impacto e a pesquisa")
+    riscos = campos["Riscos conhecidos"]
+    if faixa not in riscos:
+        erros.append(f"Riscos conhecidos: não traz a faixa do relatório: {faixa}")
+    if descricao not in riscos:
+        erros.append(f"Riscos conhecidos: não traz o servidor do relatório: {descricao}")
+    if f"de {sem_maquina.group(1)} para {achado.group(2)}" not in riscos or f"payback vai do {sem_maquina.group(2)}º para o {achado.group(3)}º mês" not in riscos:
+        erros.append(f"Riscos conhecidos: não traz o ROI e o payback do relatório: {sem_maquina.group(1)} e {achado.group(2)}, {sem_maquina.group(2)}º e {achado.group(3)}º mês")
+    # Nenhum outro valor em dinheiro da máquina, digitado à mão, fora dos do relatório.
+    for usd in re.findall(r"\(US\$ ([\d.]+,\d{2})\)", riscos):
+        if f"(US$ {usd})" not in relatorio:
+            erros.append(f"Riscos conhecidos: US$ {usd} não está no relatório")
+    return erros
+
+
+def test_the_contract_cites_the_machine_numbers_of_the_report():
+    assert conferir_contrato(CONTRATO.read_text(encoding="utf-8"), _texto()) == []
+
+
+@pytest.mark.parametrize(
+    "antes, depois",
+    [
+        ("R$ 2.183,76 (US$ 385,17)", "R$ 2.183,76 (US$ 385,71)"),
+        ("de 50,5% para 12,7%", "de 50,5% para 12,8%"),
+        ("payback vai do 6º para o 9º mês", "payback vai do 6º para o 10º mês"),
+        ("R$ 1.279,91 (US$ 225,75)", "R$ 1.279,91 (US$ 252,75)"),
+    ],
+)
+def test_a_machine_number_typed_by_hand_in_the_contract_fails(antes, depois):
+    contrato = CONTRATO.read_text(encoding="utf-8")
+    assert antes in contrato
+    assert conferir_contrato(contrato.replace(antes, depois), _texto())
