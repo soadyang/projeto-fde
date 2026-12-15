@@ -15,7 +15,7 @@ Autor: Yang Oliveira. Versão de 15/12/2026, alinhada ao PRD de 02/12/2026. A ta
 
 - Recorte, regra de corte e datas no PRD de 25/11/2026, atualizado em 02/12/2026.
 - O chat novo nas três rotas, com entrada por senha, limite, teto, bônus, uso, registro, indicadores, simulador, cadastro de pessoas, pesquisa, modelos, "Como funciona" e as telas de vitrine, com a suíte de testes passando.
-- Repositório privado no GitHub, com o README nas nove seções.
+- Repositório público no GitHub, com o README nas nove seções.
 - As entregas em `docs/01-ontologia.md`, `docs/02-contrato-de-sucesso.md`, `docs/03-sistema.md`, `docs/04-painel-de-evals.md`, `docs/05-relatorio-de-impacto.md` e `docs/06-case.md`, mais o glossário e registro de decisão, o CHANGELOG e a amostra sintética.
 - Medição de 30/11, conjunto q01 a q20. Passagem 1, tudo no modelo forte: US$ 0,492972. Passagem 2, pelo switch: US$ 0,188126. Turno médio de 827 tokens.
 - Uso de preparação de 09/12/2026, feito pela tela com os modelos de verdade: 19.390 tokens, US$ 0,233138, 17 turnos (número 4, simples 6, forte 7), 6 de 7 pessoas ativas. Os seis estados: Carla bloqueada (154%), Bruno acima de 80% (87%), Diego sem limite definido, Ana, Helena e Igor em dia, o RH com teto de 10.000 e sem uso, e os tetos de 40.000 no Financeiro e 12.000 no Jurídico.
@@ -42,7 +42,6 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | Assinar `docs/06-case.pdf` | No fechamento, antes de mover a tag | Yang Oliveira |
 | Mover a tag `v1.0` para o último commit do `main` sempre que entrar commit depois dela, com a data desse dia no `CHANGELOG.md` (AD-102, itens 156 a 158) | No fechamento, com o sim do autor para mover e para enviar ao GitHub | Yang Oliveira |
 | Gravar o vídeo e montar os slides da apresentação, sem demonstração ao vivo: 15 minutos de apresentação e 5 de perguntas | 15/12/2026, antes da banca | Yang Oliveira |
-| Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
 
 ## Decisões fechadas
 

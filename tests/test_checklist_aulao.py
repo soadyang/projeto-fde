@@ -158,13 +158,13 @@ def test_the_team_row_is_backed_by_the_readme_table_of_six_owners():
 
 
 # ---------------------------------------------------------------- 32
-@pytest.mark.parametrize("item", ["Dar leitura aos avaliadores no repositório privado"])
-def test_what_is_left_has_the_closing_rows(item):
+def test_the_repository_is_public_and_no_read_access_is_left_to_give():
     texto = _texto()
+    assert "Repositório público no GitHub" in texto
+    assert "repositório privado" not in texto.lower()
     falta = texto[texto.index("## O que falta"):]
     falta = falta[: falta.index("\n## ", 1)]
-    linha = next(l for l in falta.splitlines() if l.startswith(f"| {item} |"))
-    assert [c.strip() for c in linha.strip("|").split("|")][1:] == ["No fechamento", "Yang Oliveira"]
+    assert "leitura aos avaliadores" not in falta
 
 
 def test_what_is_left_no_longer_has_the_compose_row():

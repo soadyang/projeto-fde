@@ -1,6 +1,6 @@
 # Glossário e registro de decisão
 
-Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito, vale o [PRD](../.prd/chat-corporativo-com-switch.md). O registro completo, com o motivo de cada decisão, está em [.specs/STATE.md](../.specs/STATE.md).
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 15/12/2026, no recorte fechado em 25/11/2026 e atualizado em 02/12/2026. Onde houver conflito, vale o [PRD](../.prd/chat-corporativo-com-switch.md). O registro completo, com o motivo de cada decisão, está em [.specs/STATE.md](../.specs/STATE.md).
 
 ## Glossário
 
@@ -54,7 +54,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 | 02/12/2026 | Revisão em 08/12, corte da fila e tag em 12/12, teste e ensaio em 13 e 14/12, banca em 15/12 | Yang Oliveira | Substituída em 10/12 |
 | 02/12/2026 | Entram a entrada com senha, o cadastro de pessoas, o painel de indicadores, o simulador de retorno, a pesquisa, a tela de modelos, a página "Como funciona" e as telas de vitrine | Yang Oliveira | Fechada |
 | 02/12/2026 | As metas dos indicadores foram fixadas depois da medição de 30/11 | Yang Oliveira | Fechada |
-| 02/12/2026 | O repositório é privado, com leitura para a banca até 18/12/2026 | Yang Oliveira | Fechada |
+| 02/12/2026 | O repositório é privado, com leitura para a banca até 18/12/2026 | Yang Oliveira | Substituída em 15/12 |
 | 09/12/2026 | O autor assina as seis entregas; o dono do processo é o Administrador da empresa fictícia, como papel | Yang Oliveira | Fechada |
 | Sem data | Regra da rota simples numa frase; padrão adotado: "pedido curto e direto" | Yang Oliveira | Padrão do autor |
 | 02/12/2026 | Primeira entrada, sem conversas: a pessoa vê a lista vazia e o campo de pergunta | Yang Oliveira | Fechada |
@@ -74,6 +74,7 @@ Chat corporativo com switch. Autor: Yang Oliveira. Versão de 13/12/2026, no rec
 | 10/12/2026 | A pessoa pode pôr uma imagem PNG, JPEG ou WebP de até 1 MB no lugar do avatar desenhado. O arquivo fica fora do banco e só quem tem sessão o vê | Yang Oliveira | Fechada |
 | 10/12/2026 | As telas cheias ficam num segundo endereço, só com dados fictícios e só leitura. O produto da demonstração continua só com o que foi medido, e nenhum número de exemplo entra no relatório, no contrato nem no case | Yang Oliveira | Fechada |
 | 10/12/2026 | A tag `v1.0` não tem data marcada: o autor a cria quando avisar, antes da banca de 15/12. O corte da fila é no dia da tag | Yang Oliveira | Fechada |
+| 15/12/2026 | O repositório é público | Yang Oliveira | Fechada |
 
 ## Escopo antigo, que não vale
 
