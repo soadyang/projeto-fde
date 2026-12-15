@@ -164,7 +164,7 @@ Cada falha de verdade da sessão entra no painel, e a tela e os documentos mostr
 | Rota obtida sem modelo pago | API com banco temporário e o gateway dublê | A rota não depende da resposta do modelo | n |
 | Tela no navegador na worktree | `npm ci` no `web/` da worktree e a API num banco temporário, numa porta livre; as portas 8000 e 8001 não são tocadas | A worktree não tem `node_modules` | n |
 | CHANGELOG | Uma linha da sessão na seção v1.0; a data do título da seção não muda | A data da tag é a do fechamento (AD-102) | n |
-| Números do registro | AD-110 e item 151, escritos na sessão do plano; o build segue do item 152; renumerados se o `main` andar antes da junção | Outra sessão pode usar os mesmos números (item 141) | n |
+| Números do registro | AD-110 e item 151, escritos na sessão do plano; o build segue do item 152; na junção com o `main` em `012de8a`, que já tinha um item 151, os da rodada passaram a 152 a 154; renumerados se o `main` andar antes da junção | Outra sessão pode usar os mesmos números (item 141) | n |
 
 **Open questions:** none - all resolved or logged above.
 

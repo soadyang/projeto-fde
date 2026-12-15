@@ -8,7 +8,7 @@ Revisor: subagente novo (Opus 5.5), que não escreveu o código. Data: 15/12/202
 
 ## O que rodei
 
-- `python -m pytest` na raiz da worktree: `1412 passed, 2 warnings in 520.61s` (avisos `StarletteDeprecationWarning`), a mesma contagem que o item 152 dá para a S3.
+- `python -m pytest` na raiz da worktree: `1412 passed, 2 warnings in 520.61s` (avisos `StarletteDeprecationWarning`), a mesma contagem que o item 153 dá para a S3.
 - A API da worktree na porta 8775, com `SWITCH_DB_PATH` num arquivo temporário do scratchpad, `SWITCH_DEMO_PASSWORD` sintética e `LITELLM_BASE_URL=http://127.0.0.1:9`, sem modelo pago, servindo o `web/dist` que já estava na worktree (a rodada não mudou `web/`). Entrei como `admin@empresa.ficticia`. No fim, parei o processo e apaguei o banco temporário. Nenhum estado foi forjado: o cartão de qualidade lê `evals/casos.jsonl`, não o banco, então não precisei de resposta dublê.
 - No Chromium (Playwright), a tela "Indicadores" em 1440x900 e 390x844, no claro e no escuro, trocando pelo botão do cabeçalho: o cartão "Rotas certas nos casos de avaliação" mostra "31 de 41 (75,6%)", "10 de 10 casos de número na rota de número", "meta não atingida" e 41 etiquetas, E38 a E41 em vermelho com E11, E16, E21, E22, E36 e E37. `scrollWidth` igual a `clientWidth` (1425/1425 e 375/375). Logo depois de redimensionar para 390, uma medida deu 514/375; medida de novo, sem nenhum elemento além da borda e `window.scrollTo(500, y)` parando em 0, deu 375/375; li como medida durante o redimensionamento, não como rolagem. O único erro do console é o 401 de `/api/sessao` antes de entrar, esperado. As capturas ficaram na pasta `.playwright-mcp/` da pasta principal (ignorada pelo git) e foram apagadas.
 - Comparei o arquivo da sessão com os arquivos brutos que o build deixou no scratchpad desta máquina (`prompt_perguntas.txt`, `resposta_perguntas_1.txt`, `resposta_rotulos.txt`, `rotulos/pedido.md`): os quatro são iguais, byte a byte, a `prompt_perguntas`, `resposta_perguntas`, `resposta_rotulos` e `prompt_rotulos`. Há uma só resposta de perguntas, o que bate com "nenhuma resposta foi descartada".
@@ -54,7 +54,7 @@ Capturas: a pasta `.specs/features/observacao-2/captures/` não existe e o plano
 | 8 | ok | `test_the_session_of_14_12_did_not_change` contra `3dd2bdd`; `git diff` não mostra o arquivo |
 | 9 | ok | `test_every_session_file_has_a_declared_composition` falha com um terceiro arquivo |
 | 10 | ok | `rodar` usa `create_app(db_path=<temp>, gateway=GatewayDuble())` |
-| 11 | ok | `test_a_sector_the_product_does_not_have_goes_through_as_someone_of_the_cast` (escrito antes, segundo o item 152; não verifiquei a ordem); a sessão de 14/12 rodada de novo dá as mesmas rotas e motivos |
+| 11 | ok | `test_a_sector_the_product_does_not_have_goes_through_as_someone_of_the_cast` (escrito antes, segundo o item 153; não verifiquei a ordem); a sessão de 14/12 rodada de novo dá as mesmas rotas e motivos |
 | 12 | ok | `test_every_question_has_the_fields_and_one_verdict`, `test_running_the_session_again_gives_the_same_obtained_routes` |
 | 13, 14 | ok, sem caso | Nenhum rótulo descartado nem defeito; os testes de `veredito` são os da rodada anterior e cobrem os exemplos |
 | 15 | ok | `switch/router.py` fora do diff |
@@ -69,7 +69,7 @@ Capturas: a pasta `.specs/features/observacao-2/captures/` não existe e o plano
 | 25 | ok | `test_a_situation_that_does_not_follow_the_count_against_twenty_is_caught[19-cumprido]` e `[20-não cumprido]`, `test_a_row_that_misses_a_session_file_is_caught` |
 | 26 | ok, com a ressalva do 24 | Os quatro casos do critério têm teste |
 | 27 | ok | Navegador, 1440 e 390, claro e escuro, acima |
-| 28 | ok | Suíte acima; item 152 no STATE com o rodado, o achado e o não verificado |
+| 28 | ok | Suíte acima; item 153 no STATE com o rodado, o achado e o não verificado |
 
 ## Problemas
 
@@ -92,7 +92,7 @@ Conferi os turnos anteriores de cada uma (rota obtida, anexo, palavra de trabalh
 
 Nas cinco últimas a conversa inteira ficou na simples: nenhum turno anterior deu à regra um sinal de forte. O teste `test_a_first_turn_with_its_own_context_names_e36_and_a_follow_up_names_e37` não confere a causa, só fixa "primeiro turno é E36, continuação é E37"; uma reclassificação dessas cinco o faria falhar, e uma classificação errada de outra continuação passaria. `test_the_same_cause_carries_the_same_reason_word_for_word` só olha se a mesma `razao` tem a mesma rota e motivo, e aqui as treze têm a mesma rota e motivo; ele não pode falhar com estes dados.
 
-Por que importa: o item 152 do STATE já diz que ler essas continuações como uma terceira causa ("conversa de diagnóstico que fica na simples pergunta a pergunta") daria dois casos a mais e 21 de 43, acima dos 20; o item 4 do Checklist mudaria para "cumprido". O construtor escolheu a leitura mais estreita e deixou para o autor confirmar, mas o plano diz "Settled mid-build: none", e o `docs/04`, o README e o CHANGELOG afirmam como fato que as oito "são continuação de conversa com o assunto nos turnos anteriores, a causa do E37". A tabela acima mostra que, para cinco delas, a afirmação "porque a regra da simples olha só o próprio turno" não explica a falha: olhar os turnos anteriores com a mesma regra não daria sinal de forte.
+Por que importa: o item 153 do STATE já diz que ler essas continuações como uma terceira causa ("conversa de diagnóstico que fica na simples pergunta a pergunta") daria dois casos a mais e 21 de 43, acima dos 20; o item 4 do Checklist mudaria para "cumprido". O construtor escolheu a leitura mais estreita e deixou para o autor confirmar, mas o plano diz "Settled mid-build: none", e o `docs/04`, o README e o CHANGELOG afirmam como fato que as oito "são continuação de conversa com o assunto nos turnos anteriores, a causa do E37". A tabela acima mostra que, para cinco delas, a afirmação "porque a regra da simples olha só o próprio turno" não explica a falha: olhar os turnos anteriores com a mesma regra não daria sinal de forte.
 
 Isso não é motivo para escolher a leitura que chega aos 20 (a AD-107 proíbe correr atrás do número). É uma decisão do autor sobre o termo "mesma causa", que hoje está só no STATE. Pedido: o autor decide; a decisão entra no plano ("Settled mid-build") ou numa AD; a `razao` das cinco e o texto do `docs/04`, do README e do CHANGELOG seguem a decisão; o teste confere a causa por um fato da sessão (rota e anexo dos turnos anteriores), não pela posição do turno.
 
