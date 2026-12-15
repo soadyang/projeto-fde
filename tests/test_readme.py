@@ -77,3 +77,47 @@ def test_how_to_run_says_the_python_the_project_requires_and_how_long_the_tests_
     assert f"Python {exigido} ou mais novo" in testes
     assert "ambiente virtual" in testes
     assert re.search(r"cerca de \d+ minutos", testes)
+
+
+# ---------------------------------------------------------------- rodada readme-compose (S5 da pendencias-aulao)
+def _secao(nome: str) -> str:
+    texto = _readme()
+    inicio = texto.index(f"## {nome}\n")
+    fim = texto.find("\n## ", inicio + 1)
+    return texto[inicio: fim if fim != -1 else None]
+
+
+def test_how_to_run_says_a_new_database_has_no_cap_nor_limit_and_where_each_is_set():
+    from switch.limits import COLAB_NO_LIMIT
+
+    rotas = (ROOT / "web" / "src" / "routes.tsx").read_text(encoding="utf-8")
+    for grupo in ("Configurações", "Equipe"):
+        assert f'label: "{grupo}"' in rotas, grupo
+    assert 'label: "Limites"' in rotas
+    como = _secao("Como rodar")
+    for marca in (
+        "nenhum setor tem teto e ninguém tem limite",
+        COLAB_NO_LIMIT,
+        "As rotas de número e simples não passam pelo limite",
+        "Configurações > Limites",
+        "Equipe > Limites",
+    ):
+        assert marca in como, marca
+
+
+def test_how_to_run_says_the_administrators_have_no_chat():
+    como = _secao("Como rodar")
+    assert "O administrador não tem chat" in como
+    assert "A Renata também não tem chat" in como
+
+
+def test_the_indicators_section_says_the_prepared_database_is_not_in_the_repository():
+    indicadores = _secao("Indicadores")
+    assert "não vem com o repositório" in indicadores
+    assert "num clone novo" in indicadores
+
+
+def test_how_to_run_says_the_model_download_size_the_disk_and_how_to_follow_it():
+    como = _secao("Como rodar")
+    for marca in ("4,7 GB", "17 GB", "docker compose logs -f ollama-pull", "docker compose ps -a"):
+        assert marca in como, marca
