@@ -25,5 +25,5 @@ Rodada curta: quatro arquivos pequenos, sem porta sem volta, sem `plan.md`.
 3. As regras de célula faltando, célula sobrando, pipe escapado, alinhamento e fim da tabela SHALL ter teste em `tests/web/markdown.test.mjs`, rodado pelo `python -m pytest`, que falha se a regra quebrar; títulos, listas, código e separador continuam com o mesmo resultado.
 4. A tela SHALL ser usada no navegador a 1440 e 390 px, no claro e no escuro, com uma resposta com tabela, sem rolagem lateral da página.
 
-**Review:**
+**Review:** sent at 8d526bc, a fresh sub-agent with request.md and the diff 0d8f8ce..8d526bc; verdict in review.md
 **Fix pass:**
