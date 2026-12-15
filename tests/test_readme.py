@@ -172,6 +172,62 @@ def test_the_system_document_shows_both_diagrams_and_cites_no_missing_image():
     assert imagens_que_faltam(texto, ROOT / "docs") == []
 
 
+GRUPOS_DOCS = ["Entrega da banca", "Apoio", "Processo"]
+LINK = re.compile(r"\]\(<([^>]+)>\)|\]\(([^)\s]+)\)")
+
+
+def _arquivos_de_docs() -> set[str]:
+    """Os arquivos de `docs/` que o git leva (versionados ou novos e não ignorados), menos o próprio índice."""
+    import subprocess
+
+    saida = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "docs"],
+        cwd=ROOT, capture_output=True, check=True,
+    ).stdout.decode("utf-8")
+    nomes = {n[len("docs/"):] for n in saida.split("\0") if n}
+    return {n for n in nomes if (ROOT / "docs" / n).is_file()} - {"README.md"}
+
+
+def _indice_por_grupo() -> dict[str, list[str]]:
+    texto = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    assert re.findall(r"^## (.+)$", texto, flags=re.M) == GRUPOS_DOCS
+    grupos = {}
+    for nome in GRUPOS_DOCS:
+        bloco = texto.split(f"## {nome}\n", 1)[1].split("\n## ", 1)[0]
+        linhas = [l for l in bloco.splitlines() if l.startswith("| [")]
+        grupos[nome] = [next(a or b for a, b in LINK.findall(l)) for l in linhas]
+    return grupos
+
+
+def faltam_no_indice(arquivos: set[str], grupos: dict[str, list[str]]) -> list[str]:
+    citados = [c for lista in grupos.values() for c in lista]
+    return sorted(arquivos - set(citados))
+
+
+def test_the_docs_index_lists_every_file_once_in_one_of_three_groups():
+    # Critério 11: cada arquivo de docs/ (menos o índice) em exatamente um grupo, com uma linha.
+    grupos = _indice_por_grupo()
+    citados = [c for lista in grupos.values() for c in lista]
+    assert sorted(citados) == sorted(set(citados)), "arquivo citado mais de uma vez"
+    assert faltam_no_indice(_arquivos_de_docs(), grupos) == []
+    assert sorted(set(citados) - _arquivos_de_docs()) == []
+    assert {"06-case.pdf", "01-ontologia.md"} <= set(grupos["Entrega da banca"])
+    assert "analise-do-prd-2026-12-02.md" in grupos["Processo"]
+
+
+def test_a_new_file_in_docs_without_a_line_in_the_index_is_named():
+    # Critério 12: o teste aponta o arquivo que entrou sem linha no índice.
+    arquivos = _arquivos_de_docs() | {"novo-documento.md"}
+    assert faltam_no_indice(arquivos, _indice_por_grupo()) == ["novo-documento.md"]
+
+
+def test_the_team_section_links_the_docs_index_and_explains_specs_and_claude():
+    # Critério 13.
+    equipe = _secao("Equipe")
+    assert "](docs/README.md)" in equipe
+    assert "`.specs/`" in equipe and "`.claude/`" in equipe
+
+
 def test_how_to_run_says_the_model_download_size_the_disk_and_how_to_follow_it():
     como = _secao("Como rodar")
     for frase in (

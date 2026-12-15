@@ -172,3 +172,5 @@ O projeto é feito e revisado por Yang Oliveira, dono das seis entregas:
 | 6 · Case | [docs/06-case.md](docs/06-case.md) e [docs/06-case.pdf](docs/06-case.pdf) | Yang Oliveira |
 
 Também no repositório: o [PRD](.prd/chat-corporativo-com-switch.md), o [glossário e o registro de decisão](docs/glossario-e-decisoes.md), o [CHANGELOG](CHANGELOG.md), a [amostra sintética](data/amostra-sintetica.csv) e o [DESIGN.md](DESIGN.md).
+
+O [índice da pasta docs](docs/README.md) diz o que é entrega da banca, o que é apoio e o que é do processo. A pasta `.specs/` guarda o plano e as decisões de cada rodada, e a `.claude/` guarda o harness de desenvolvimento (skills, agentes e regras do Claude Code), que não faz parte do produto.
