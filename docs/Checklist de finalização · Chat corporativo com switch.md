@@ -39,12 +39,11 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 
 | Item | Quando | Quem |
 | --- | --- | --- |
-| A cotação no `.env` da demonstração, com o container recriado | 11/12/2026, com o sim do autor | Yang Oliveira |
-| A cor do limite igual em toda tela e os rótulos lidos errado nos testes de 09/12 | 11/12/2026 | Yang Oliveira |
-| O visual da versão da banca: real em destaque, menu em grupos, ajuda por tela, busca na equipe e no registro | 11/12/2026, sai pela regra de corte se não fechar | Yang Oliveira |
-| Assinar `docs/06-case.pdf` | Antes da tag | Yang Oliveira |
-| Criar a tag `v1.0` | Quando o autor avisar, antes de 15/12/2026 | Yang Oliveira |
-| Ensaiar os 20 minutos e o plano B sem internet | 13 e 14/12/2026 | Yang Oliveira |
+| A segunda sessão de observação (rodada `observacao-2`, plano aprovado): entram os casos de falha que ela achar, até 10, e o painel diz a contagem contra os 20, hoje 15 de 37 (AD-107) | Antes de mover a tag, se fechar a tempo | Yang Oliveira |
+| Assinar `docs/06-case.pdf` | No fechamento, antes de mover a tag | Yang Oliveira |
+| Mover a tag `v1.0` para o commit que fecha o projeto, com a data desse dia no `CHANGELOG.md` (AD-102), e enviar ao GitHub. Hoje ela está em `3dd2bdd` (14/12/2026); entrou commit depois dele | No fechamento, com o sim do autor para cada ato | Yang Oliveira |
+| Entrar nas portas 8000 e 8001 depois da imagem reconstruída com a tabela no chat, com a senha do autor | 15/12/2026, antes da banca | Yang Oliveira |
+| Ensaiar os 20 minutos e o plano B sem internet, com as capturas das rotas simples e forte atualizadas | 15/12/2026, antes da banca | Yang Oliveira |
 | Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
 
 ## Decisões fechadas
