@@ -199,6 +199,44 @@ def test_every_document_shows_the_score_the_cases_give(doc):
     assert "25 de 29" not in texto
 
 
+# Revisão da rodada observacao-2 (problema 2): o placar na linha em que cada documento o dá, e não só em algum lugar.
+LINHAS_DO_PLACAR = [
+    (ROOT / "README.md", "| Rotas certas nos casos de avaliação |", "{a} de {n} ({p}%)"),
+    (ROOT / "README.md", "Casos de avaliação ([evals/casos.jsonl]", "{a} de {n} na rota esperada"),
+    (ROOT / "docs" / "02-contrato-de-sucesso.md", "| Entrada | Rotas certas nos casos de avaliação |", "{a} de {n} ({p}%)"),
+    (PAINEL, "Os casos estão em [evals/casos.jsonl]", "Placar de hoje: {a} de {n} ({p}%)"),
+    (ROOT / "docs" / "Checklist de finalização · Chat corporativo com switch.md", "- Casos de avaliação:", "{a} de {n} na rota esperada"),
+]
+
+
+def problemas_do_placar(texto: str, inicio: str, forma: str, acertos: int, total: int) -> list[str]:
+    linhas = [l for l in texto.splitlines() if l.startswith(inicio)]
+    if len(linhas) != 1:
+        return [f"{len(linhas)} linhas começam com {inicio!r}"]
+    pct = f"{acertos / total * 100:.1f}".replace(".", ",")
+    if forma.format(a=acertos, n=total, p=pct) not in linhas[0]:
+        return [f"a linha {inicio!r} não dá {forma.format(a=acertos, n=total, p=pct)}"]
+    return []
+
+
+@pytest.mark.parametrize(("doc", "inicio", "forma"), LINHAS_DO_PLACAR, ids=lambda v: getattr(v, "name", None) or str(v)[:30])
+def test_the_score_line_of_each_document_gives_the_score_the_cases_give(doc, inicio, forma):
+    results = run_casos(_casos())
+    acertos = sum(r["bate"] for r in results)
+    assert problemas_do_placar(doc.read_text(encoding="utf-8"), inicio, forma, acertos, len(results)) == []
+
+
+def test_the_readme_table_left_at_an_old_score_is_caught():
+    """O exemplo da revisão: a tabela de indicadores do README voltada para 31 de 37."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    linha = next(l for l in readme.splitlines() if l.startswith("| Rotas certas nos casos de avaliação |"))
+    results = run_casos(_casos())
+    acertos = sum(r["bate"] for r in results)
+    pct = f"{acertos / len(results) * 100:.1f}".replace(".", ",")
+    velho = readme.replace(linha, linha.replace(f"{acertos} de {len(results)} ({pct}%)", "31 de 37 (83,8%)"))
+    assert problemas_do_placar(velho, *LINHAS_DO_PLACAR[0][1:], acertos, len(results)) != []
+
+
 TESTE_DO_CACHE = "tests/test_api.py::test_a_short_pdf_without_a_keyword_stays_strong_after_the_upload"
 
 

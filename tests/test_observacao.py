@@ -287,12 +287,13 @@ def test_the_session_of_14_12_did_not_change():
 
 
 RAZAO_E36 = (
-    "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem "
-    "palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+    "nenhum turno da conversa foi para a forte, e a pergunta pede um trabalho de análise ou de diagnóstico em menos de "
+    "200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
 )
 RAZAO_E37 = (
-    "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, "
-    "cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+    "o assunto está num turno anterior da conversa que foi para a forte, e a pergunta seguinte, curta e sem palavra de "
+    "trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): "
+    "é a causa do E37"
 )
 
 
@@ -314,11 +315,29 @@ def test_the_same_cause_carries_the_same_reason_word_for_word():
     assert all(len(rotas) == 1 for rotas in por_razao.values())
 
 
-def test_a_first_turn_with_its_own_context_names_e36_and_a_follow_up_names_e37():
-    """A causa de um caso que já está no painel é dita pelo nome dele (critério 16)."""
-    for l in _ler(SEGUNDA)["resultado"]:
+def _causa_por_fato(linha: dict, resultado: list[dict]) -> str:
+    """AD-111: causa do E37 se algum turno anterior da conversa foi para a forte; senão, causa do E36."""
+    anteriores = [r for r in resultado if r["conversa"] == linha["conversa"] and r["turno"] < linha["turno"]]
+    return RAZAO_E37 if any(r["obtida"] == "forte" for r in anteriores) else RAZAO_E36
+
+
+def test_the_reason_of_each_simple_failure_follows_the_facts_of_the_conversation():
+    """A causa de um caso que já está no painel é dita pelo nome dele (critério 16), decidida por fato (AD-111)."""
+    resultado = _ler(SEGUNDA)["resultado"]
+    for l in resultado:
         if l["veredito"] == "limite do desenho" and l["obtida"] == "simples":
-            assert l["razao"] == (RAZAO_E36 if l["turno"] == 1 else RAZAO_E37), l["id"]
+            assert l["razao"] == _causa_por_fato(l, resultado), l["id"]
+
+
+def test_a_follow_up_after_only_simple_turns_has_the_cause_of_e36():
+    resultado = [
+        {"conversa": "c01", "turno": 1, "obtida": "simples"},
+        {"conversa": "c01", "turno": 2, "obtida": "simples"},
+        {"conversa": "c02", "turno": 1, "obtida": "forte"},
+        {"conversa": "c02", "turno": 2, "obtida": "simples"},
+    ]
+    assert _causa_por_fato(resultado[1], resultado) == RAZAO_E36
+    assert _causa_por_fato(resultado[3], resultado) == RAZAO_E37
 
 
 # ---------------------------------------------------------------- 15 a 19: as falhas viram caso
@@ -406,7 +425,7 @@ def test_a_line_pointing_to_a_case_that_does_not_cite_the_session_is_caught():
 
 def test_a_third_case_of_the_same_cause_is_caught():
     sessao, casos = _segunda_com()
-    terceira = next(r for r in sessao["resultado"] if r["id"] == "c05-2")
+    terceira = next(r for r in sessao["resultado"] if r["id"] == "c25-2")
     terceira["caso"] = "E42"
     casos = casos + [dict(next(c for c in casos if c["id"] == "E39"), id="E42")]
     assert any(p.startswith("a causa de c02-2") for p in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos))
@@ -433,7 +452,7 @@ def test_the_second_session_gave_four_cases_two_per_cause_in_session_order():
     falhas = [r for r in sessao["resultado"] if r["veredito"] in FALHA]
     assert len(falhas) == 13
     assert [(r["id"], r["caso"]) for r in falhas if r.get("caso")] == [
-        ("c02-2", "E38"), ("c02-3", "E39"), ("c05-1", "E40"), ("c14-1", "E41"),
+        ("c02-2", "E38"), ("c02-3", "E39"), ("c05-1", "E40"), ("c05-2", "E41"),
     ]
     assert {r["veredito"] for r in falhas} == {"limite do desenho"}
 

@@ -1,6 +1,6 @@
 # Checklist de finalização · Chat corporativo com switch
 
-Autor: Yang Oliveira. Versão de 14/12/2026, alinhada ao PRD de 02/12/2026. A tag `v1.0` é o que a banca avalia em 15/12/2026; o autor a cria quando avisar, e os dias 13 e 14 são só de teste e ensaio.
+Autor: Yang Oliveira. Versão de 15/12/2026, alinhada ao PRD de 02/12/2026. A tag `v1.0` é o que a banca avalia em 15/12/2026; o autor a cria quando avisar, e os dias 13 e 14 são só de teste e ensaio.
 
 ## Marcos
 

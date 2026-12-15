@@ -1,9 +1,9 @@
 # Segunda sessão de observação
 
 **Approved**: 2026-12-15 - user: "plano aprovado, pode commitar"
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-15, depois da revisão (problema 1), sobre como agrupar c05-2, c06-2, c14-2, c16-2 e c16-3 - user: "Cause of E36 (Recommended)" (AD-111)
 **Review:** sent at 37eba5d
-**Fix pass:** <escrito quando o passe de correção for feito>
+**Fix pass:** done - problema 1: com a resposta do autor (AD-111), a causa de cada falha passa a ser decidida pelo fato da conversa (algum turno anterior forte: E37; nenhum: E36), num teste que reprova a classificação anterior; c05-2, c06-2, c14-2, c16-2 e c16-3 vão para a causa do E36, e o E41 passa a ser c05-2 em vez de c14-1 (continuam 4 casos, 31 de 41 e 19 de 41); `docs/04` e README dizem 10 e 3 por causa. Problema 2: `tests/test_casos.py` confere o placar na linha em que cada documento o dá, com o exemplo da revisão (a tabela do README em 31 de 37) reprovando. Problema 3: as duas frases que perderam o "e" foram refeitas. Problema 5: o Checklist diz "Versão de 15/12/2026". Problema 4 sem mudança: E38 e E39 da mesma conversa seguem o critério 18, e o c25-2 fica fora pelo limite de dois por causa
 
 ## Problem
 
