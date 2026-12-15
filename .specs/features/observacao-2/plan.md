@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-15 - user: "plano aprovado, pode commitar"
 **Settled mid-build:** none
-**Review:** <escrito quando a revisão for enviada>
+**Review:** sent at 37eba5d
 **Fix pass:** <escrito quando o passe de correção for feito>
 
 ## Problem
