@@ -1,11 +1,12 @@
 # Visão: do switch a uma plataforma corporativa de IA
 
-Escrito em 13/12/2026. É um registro de ideias para o futuro, não um plano: não muda o PRD, o código nem as regras da V1. Nada aqui está medido; o único número provado do produto continua sendo a economia do roteamento (R$ 2,79 contra R$ 1,07 nas mesmas 20 perguntas).
+Escrito em 13/12/2026. É um registro de ideias para o futuro, não um plano: não muda o PRD, o código nem as regras da V1. Nada aqui está medido; o único número provado do produto continua sendo a economia do roteamento (R$ 2,79 contra R$ 1,07 nas mesmas 20 perguntas). Ampliado em 15/12/2026 com a camada 6 e a comparação com as alavancas de custo do mercado. Essa comparação cita números que o repositório já mediu, cada um com a fonte, e nenhuma ideia nova é medida.
 
 As ideias vêm de duas fontes, marcadas em cada item:
 
 - **[visto]**: recurso observado numa plataforma interna de agentes de IA, analisada só pela leitura das telas, sem uso real (a conta estava vazia). O nome e o endereço dela ficam fora deste repositório.
 - **[nosso]**: ideia que surgiu da comparação com o switch e não existe na plataforma vista.
+- **[pesquisa]**: alavanca de custo citada num levantamento de mercado trazido pelo autor em 14/12/2026. Os percentuais são do levantamento e não foram conferidos em fonte primária.
 
 Nenhum nome de modelo, preço ou texto de tela foi copiado de lá.
 
@@ -106,6 +107,39 @@ A plataforma vista faz o caminho inverso: é uma fábrica de agentes, com a gove
 | 5.14 | Logs do roteador com o **custo do roteamento separado** do custo da resposta, e a **razão** de cada escolha | [visto] | O switch já grava o motivo. Mostrar que o roteamento por regra custa zero é um argumento forte a favor dele | — |
 | 5.15 | Logs de mídia: conversões de áudio e imagem, modelo, duração, custo | [visto] | Junto com 4.4 | — |
 
+## Camada 6: fluxo de desenvolvimento com IA
+
+Ideia do autor, de 14/12/2026. Hoje cada pessoa monta o próprio projeto com IA na própria máquina, sem contexto da empresa, sem padrão, sem teste e sem ninguém ver: é IA fora da governança (shadow AI). A plataforma ofereceria um caminho oficial, com etapas, para a pessoa criar com liberdade e a empresa ver o que é feito. O ganho é de velocidade, de acesso e de padrão, e ele não aparece no ROI de licença e token medido na V1.
+
+| # | Ideia | Fonte | Como entraria | Cuidado |
+| --- | --- | --- | --- | --- |
+| 6.1 | Um fluxo em etapas: ideia, especificação, plano, tarefas, código e avaliação, com aprovação entre elas | [nosso] | Tela de projeto com as etapas numa trilha. Cada etapa deixa um documento: o pedido, a especificação, o plano e a revisão | Etapa pulada fica visível. Nada chega ao código sem plano aprovado, nem sai sem avaliação |
+| 6.2 | Um agente por etapa: descoberta, especificação, plano, código, revisão e avaliação | [nosso] | Cada agente chama o modelo pelo switch, então rota, limite e registro valem para ele | Quem revisa não é quem escreveu o código |
+| 6.3 | Contexto e padrão da empresa já carregados: regras, segurança e testes | [nosso] | O projeto nasce com o padrão da empresa, não do zero | O padrão é mantido pela TI, não pela pessoa |
+| 6.4 | Painel do fluxo: projetos por etapa, tempo em cada etapa e custo por projeto | [nosso] | Junto da gestão (5.x) | O custo do projeto sai do registro, como o do chat |
+
+Este repositório foi construído assim: PRD, plano aprovado, fatias com commit, revisão por um agente novo e painel de evals. Ele serve de exemplo do fluxo, não de prova de ganho.
+
+## Alavancas de custo do mercado, comparadas ao switch
+
+Um levantamento trazido pelo autor em 14/12/2026 lista as alavancas que grandes empresas usam para cortar o gasto com modelos de linguagem. Os percentuais da segunda coluna são do levantamento, não medidas deste projeto. Os da terceira coluna são do repositório.
+
+| Alavanca | O que o levantamento diz | No switch hoje | Próximo passo |
+| --- | --- | --- | --- |
+| Roteamento de modelos | Um classificador manda o simples para modelo barato; corta de 40% a 80% da fatura | Regra fixa de três rotas, sem classificador. No conjunto medido, US$ 0,492972 todo no forte contra US$ 0,188126 pelo switch (PRD), ou seja, 61,8% a menos pela conta 1 − 0,188126/0,492972, em cerca de 20 perguntas fictícias | Um classificador, se entrar, vem depois da regra do CPF e do CNPJ, nunca antes. A falha do E36 (a regra mede o tamanho da pergunta, não o trabalho) é o ponto de partida para afinar a rota simples |
+| Controle de saída e de contexto | A saída custa de 3 a 5 vezes a entrada; limitar resposta e enxugar o contexto | Sem `max_tokens` na chamada, e o histórico inteiro da conversa vai a cada turno. No forte a saída custa 5 vezes a entrada; no barato, 6 vezes | `max_tokens` por rota e corte ou resumo do histórico em conversa longa |
+| Prompt caching | De 75% a 90% de desconto na entrada repetida | Não usa. Não há instrução fixa longa, e o turno médio é de 827 tokens | Passa a valer com os assistentes por setor (2.1), que têm instruções longas |
+| Cache semântico | Pergunta parecida recebe a resposta guardada, sem chamar o modelo | Não usa | Não entra entre pessoas: o chat é individual, e a resposta de uma pessoa chegaria a outra |
+| Processamento em lote | 50% de desconto para entrega em até 24 horas | Não se aplica: o chat responde na hora | Serve à API do switch (1.1), quando um sistema mandar tarefas em lote |
+| Modelo aberto em máquina própria | Controle do dado e custo previsível, mas só compensa em escala | A rota de número roda o `qwen2.5:7b` na máquina para proteger o dado, não para economizar. Medido em 14/12/2026 no notebook da demo (`medicoes/capacidade-20261214.json`): cerca de 15 tokens por segundo somados, mediana de 84 s com 10 pedidos ao mesmo tempo | O custo da máquina entra na conta quando houver máquina da empresa ([pesquisa do custo da máquina](pesquisa-custo-maquina.md)) |
+| Avaliação contínua | Baterias de evals garantem que a economia não derruba a qualidade | Painel de evals da rota: 31 de 41 casos na rota esperada (75,6%). A qualidade da rota simples foi julgada pelo autor, uma vez (AD-015 do `.specs/STATE.md`) | Eval de qualidade da resposta, rodado a cada troca de modelo ou de regra |
+| Gateway de IA | Todo o tráfego passa por um gateway | LiteLLM na frente dos três modelos. Limite, uso e registro ficam no switch, numa camada testada | — |
+| Chave e cobrança por centro de custo | Cada área com a sua chave e a sua fatura | Teto por setor, limite por pessoa e custo por setor na página de uso | Cobrança por setor (5.8) e chave por sistema (1.1, 1.2) |
+| Orçamento e disjuntor | Limite diário e mensal, com bloqueio em pico anômalo | Limite mensal na rota forte, com aviso em 80% e bloqueio em 100% | Limite por hora, por pessoa e por chave, para conter um laço ou um abuso antes do fim do mês |
+| Custo por resultado | Gasto de IA contra o ganho da operação | Custo por turno, custo por pessoa e ponto de empate | Custo por tarefa resolvida, quando houver uso real |
+| Troca de assento por uso | Portal interno pago por uso no lugar da licença por pessoa | É a tese do projeto | — |
+| Contrato de nuvem já negociado | Abater o gasto com IA do compromisso anual de nuvem | Chave direta do provedor | Decisão comercial da empresa, com a TI |
+
 ## Lições de segurança da leitura
 
 Duas coisas aconteceram durante a leitura, só olhando, e viram regra para quando estas telas forem construídas aqui:
@@ -146,6 +180,7 @@ A primeira é mais barata e não enche o menu. Em 13/12/2026 o PRD ficou com a s
 3. Conexões MCP e ferramentas (3.1 a 3.8): faz funcionar o que a vitrine "Skills e MCP" mostra.
 4. Gestão completa (5.x).
 5. Conhecimento com busca (3.9), canais novos e multimídia (4.x).
+6. Fluxo de desenvolvimento com IA (6.x): depende da API do switch (1.1) e dos assistentes (2.x).
 
 Cada etapa começa por uma alteração do PRD com `tlc-prd` e segue com `tlc-spec-lean`.
 
@@ -155,4 +190,5 @@ Cada etapa começa por uma alteração do PRD com `tlc-prd` e segue com `tlc-spe
 - Chat sem login (4.1 como foi visto).
 - Código de usuário rodando sem isolamento e sem a TI (3.6).
 - Base inteira injetada no contexto a cada turno (3.10).
+- Cache semântico entre pessoas: a resposta de uma conversa privada chegaria a outra pessoa.
 - Hospedagem fora do ambiente da organização.
