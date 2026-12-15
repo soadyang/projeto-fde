@@ -19,6 +19,13 @@
     "agent-skills": {
       "command": "npx",
       "args": ["-y", "@tech-leads-club/agent-skills-mcp@0.1.12"]
+    },
+    "stitch": {
+      "type": "http",
+      "url": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${env:STITCH_API_KEY}"
+      }
     }
   }
 }
