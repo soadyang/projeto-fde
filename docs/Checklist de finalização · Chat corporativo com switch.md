@@ -41,7 +41,7 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | --- | --- | --- |
 | Assinar `docs/06-case.pdf` | No fechamento, antes de mover a tag | Yang Oliveira |
 | Mover a tag `v1.0` para o último commit do `main` sempre que entrar commit depois dela, com a data desse dia no `CHANGELOG.md` (AD-102, itens 156 a 158) | No fechamento, com o sim do autor para mover e para enviar ao GitHub | Yang Oliveira |
-| Ensaiar os 20 minutos e o plano B sem internet, com as capturas das rotas simples e forte atualizadas | 15/12/2026, antes da banca | Yang Oliveira |
+| Gravar o vídeo e montar os slides da apresentação, sem demonstração ao vivo: 15 minutos de apresentação e 5 de perguntas | 15/12/2026, antes da banca | Yang Oliveira |
 | Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
 
 ## Decisões fechadas
@@ -76,6 +76,5 @@ O projeto é desenvolvido só por Yang Oliveira, que faz e revisa as seis entreg
 | --- | --- |
 | A versão da banca não fecha toda até a tag | Sai pela regra de corte, do último item para trás; o relatório, o README, as entregas, os casos, o câmbio e a cor do limite não saem |
 | A rota de número demora na primeira pergunta | Perguntar depois de o `ollama-pull` sair com `Exited (0)` |
-| A internet cai na demonstração | A rota de número continua na máquina. A simples e a forte precisam da rede; usar o plano B (capturas ou vídeo) para as duas |
 | A banca pergunta por CPF sem pontuação ou outro dado sensível | Mostrar as falhas esperadas por desenho no painel de evals: a garantia cobre só CPF e CNPJ formatados |
 | A banca pergunta de onde vem o ROI | O relatório de impacto mostra a conta, cada premissa como hipótese, e um teste refaz a conta a cada envio |
