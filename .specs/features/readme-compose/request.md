@@ -26,4 +26,4 @@ Rodada curta (critério 40 do plano `pendencias-aulao`): até três arquivos, se
 5. Um teste em `tests/test_readme.py` SHALL falhar se qualquer um dos itens 1 a 4 sair do README.
 
 **Review:** sent at 4a72d8c, a fresh sub-agent with request.md and the diff 2ee0d65..4a72d8c; verdict in review.md
-**Fix pass:**
+**Fix pass:** done - os testes passam a conferir as frases inteiras do README e as abas "Limites" dos grupos Configurações e Equipe no `MENU` (achado 1); a frase do bloqueio da rota forte dá a mensagem de cada perfil, as três vindas de `switch.limits` (achado 2); os 17 GB passam a dizer que são a soma dos tamanhos vistos no ensaio, contando as imagens do switch, e pedem folga (achado 3); o `STATE.md` ganha o item 147 com a tabela de pipes crus (achado 4); a frase da Renata vai para depois de "Ele é só de leitura." (achado 5).

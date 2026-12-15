@@ -87,37 +87,46 @@ def _secao(nome: str) -> str:
     return texto[inicio: fim if fim != -1 else None]
 
 
+TETO_E_LIMITE = (
+    "Na primeira subida, nenhum setor tem teto e ninguém tem limite. As rotas de número e simples não passam pelo limite e respondem desde o começo. "
+    "A rota forte fica bloqueada até o administrador pôr o teto do setor, em Configurações > Limites, e o gestor do setor dar o limite de cada pessoa, o dele inclusive, em Equipe > Limites. "
+    "Até lá, o colaborador vê \"{colab}\", e o gestor vê \"{sem_teto}\" ou, com o teto posto, \"{gestor}\". Teto e limite contam tokens do mês."
+)
+
+
 def test_how_to_run_says_a_new_database_has_no_cap_nor_limit_and_where_each_is_set():
-    from switch.limits import COLAB_NO_LIMIT
+    from switch.limits import COLAB_NO_LIMIT, GESTOR_NO_LIMIT, NO_CAP
 
     rotas = (ROOT / "web" / "src" / "routes.tsx").read_text(encoding="utf-8")
-    for grupo in ("Configurações", "Equipe"):
-        assert f'label: "{grupo}"' in rotas, grupo
-    assert 'label: "Limites"' in rotas
-    como = _secao("Como rodar")
-    for marca in (
-        "nenhum setor tem teto e ninguém tem limite",
-        COLAB_NO_LIMIT,
-        "As rotas de número e simples não passam pelo limite",
-        "Configurações > Limites",
-        "Equipe > Limites",
-    ):
-        assert marca in como, marca
+    admin = next(l for l in rotas.splitlines() if 'key: "configuracoes"' in l)
+    gestor = next(l for l in rotas.splitlines() if l.strip().startswith("gestor:"))
+    assert 'label: "Configurações"' in admin and '{ key: "limites", label: "Limites" }' in admin
+    assert 'label: "Equipe"' in gestor and '{ key: "limites", label: "Limites" }' in gestor
+    frase = TETO_E_LIMITE.format(colab=COLAB_NO_LIMIT, sem_teto=NO_CAP, gestor=GESTOR_NO_LIMIT)
+    assert frase in _secao("Como rodar")
 
 
 def test_how_to_run_says_the_administrators_have_no_chat():
     como = _secao("Como rodar")
-    assert "O administrador não tem chat" in como
-    assert "A Renata também não tem chat" in como
+    assert 'O administrador não tem chat: para perguntar, ele usa "Trocar de pessoa" e passa a um colaborador, como a Ana Lima.' in como
+    assert (
+        "No chat, a pergunta fica desligada e a busca nas conversas responde. "
+        "A Renata não tem chat: para vê-lo só de leitura, troque para uma pessoa do Financeiro, como a Beatriz Rocha."
+    ) in como
 
 
 def test_the_indicators_section_says_the_prepared_database_is_not_in_the_repository():
-    indicadores = _secao("Indicadores")
-    assert "não vem com o repositório" in indicadores
-    assert "num clone novo" in indicadores
+    assert (
+        "no banco preparado em 09/12/2026, que não vem com o repositório: a pasta `data/` fica fora do git, "
+        'e num clone novo a tela começa sem uso, com "Ainda não medido" onde não há turno.'
+    ) in _secao("Indicadores")
 
 
 def test_how_to_run_says_the_model_download_size_the_disk_and_how_to_follow_it():
     como = _secao("Como rodar")
-    for marca in ("4,7 GB", "17 GB", "docker compose logs -f ollama-pull", "docker compose ps -a"):
-        assert marca in como, marca
+    for frase in (
+        "Na primeira subida o Compose baixa o `qwen2.5:7b`, de cerca de 4,7 GB, que levou uns 4 minutos no ensaio de 14/12/2026.",
+        "Somados os tamanhos que o Docker mostrou nesse ensaio (o modelo e as imagens do Ollama, do LiteLLM e do switch), são perto de 17 GB de disco; deixe folga além disso.",
+        "Para acompanhar, em outro terminal, `docker compose logs -f ollama-pull` mostra o download e `docker compose ps -a` mostra o estado de cada serviço.",
+    ):
+        assert frase in como, frase
