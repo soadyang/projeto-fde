@@ -86,3 +86,17 @@ A correção do README é uma rodada curta própria, com revisor próprio, como 
 `docker compose down -v --rmi local` no clone (contêineres, volumes `clone-s5_ollama` e `clone-s5_exemplo`, imagens `clone-s5-switch` e `clone-s5-switch-exemplo`); a pasta do clone, com o `.env`, e o arquivo da senha apagados; `docker compose start` na pasta principal, e 8000 e 8001 respondendo 200. As capturas do leitor ficaram em `.playwright-mcp/` da pasta principal, fora do git.
 
 Suíte inteira em `5f928c0`, na worktree, depois de o Docker voltar: 1370 passed.
+
+## O Compose de novo, com o README corrigido
+
+Data: 14/12/2026, à noite, depois da rodada curta `readme-compose` (critério 40), com o sim do autor para subir de novo e parar os quatro contêineres da pasta principal. Clone novo do GitHub, `main` em `fdcc9bf`, pasta `clone-s5b` na pasta temporária da sessão; o `.env` veio do `.env.example` do mesmo jeito, com a `GEMINI_API_KEY` colada pelo autor e sem leitura depois. Um subagente novo, só com o README, sem saber nada de teto e limite além do que o README diz.
+
+| Critério | Obtido |
+| --- | --- |
+| 37 | os serviços subiram, `ollama-pull` em `Exited (0)` em cerca de 3 min 50 s, acompanhado com `docker compose logs -f ollama-pull` e `docker compose ps -a`; a entrada abriu na 8000; disco de 18 a 17 GB livres |
+| 38 | como administrador, trocando para Ana Lima como o README diz: número e simples com resposta; a forte voltou com "Seu gestor ainda não definiu o seu limite.", como o README avisa, e respondeu na rota forte depois de o leitor seguir o README (teto do Financeiro em Configurações > Limites, limite da Ana em Equipe > Limites, como Helena Prado) |
+| 39 | no 8001, como Renata e depois Beatriz Rocha, "Uso" com dados e o campo do chat desligado com "Dados de exemplo: só leitura." |
+
+Nenhum passo travou. O leitor ainda deduziu, sem travar, e o README não muda por isso: que valor pôr no teto e no limite (pôs 100.000 e 20.000 tokens); que para fazer o papel do gestor se troca para a Helena Prado pela tabela do elenco; que a pergunta depois da do CPF pede "Nova conversa", porque a rota de número olha os turnos anteriores; que o chat se abre pelo botão "Abrir o chat" do Início; e que `cp .env.example .env` é comando de shell Unix.
+
+Limpeza: `docker compose down -v --rmi local` no clone, pasta com o `.env` e arquivo da senha apagados, contêineres da pasta principal religados, 8000 e 8001 em 200. A linha 2 do Checklist do aulão passa a "cumprido".

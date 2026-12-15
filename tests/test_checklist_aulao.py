@@ -95,12 +95,12 @@ def test_the_twenty_cases_row_is_not_met_and_says_the_panel_does_not_invent():
     assert "o painel não inventa falha" in linha[3]
 
 
-def test_the_how_to_run_row_gives_the_clean_clone_and_leaves_compose_for_the_closing():
+def test_the_how_to_run_row_is_done_with_the_tests_and_the_compose_of_clean_clones():
     linha = next(l for l in _linhas(_texto()) if l[1] == ITENS[1])
-    assert linha[2] == "fica para o fechamento"
+    assert linha[2] == "cumprido"
     assert "14/12/2026" in linha[3] and "63a40f3" in linha[3]
     assert ".specs/features/pendencias-aulao/clone-limpo.md" in linha[3]
-    assert "Compose" in linha[3] and "fechamento" in linha[3]
+    assert "Compose" in linha[3] and "fdcc9bf" in linha[3]
 
 
 def test_the_how_to_run_row_gives_the_compose_run_of_s5_and_what_the_readme_lacked():
@@ -128,10 +128,17 @@ def test_the_team_row_is_backed_by_the_readme_table_of_six_owners():
 
 
 # ---------------------------------------------------------------- 32
-@pytest.mark.parametrize("item", ["Dar leitura aos avaliadores no repositório privado", "Dizer no README o teto e o limite que a rota forte pede num banco novo e subir o Compose de novo num clone limpo"])
+@pytest.mark.parametrize("item", ["Dar leitura aos avaliadores no repositório privado"])
 def test_what_is_left_has_the_closing_rows(item):
     texto = _texto()
     falta = texto[texto.index("## O que falta"):]
     falta = falta[: falta.index("\n## ", 1)]
     linha = next(l for l in falta.splitlines() if l.startswith(f"| {item} |"))
     assert [c.strip() for c in linha.strip("|").split("|")][1:] == ["No fechamento", "Yang Oliveira"]
+
+
+def test_what_is_left_no_longer_has_the_compose_row():
+    texto = _texto()
+    falta = texto[texto.index("## O que falta"):]
+    falta = falta[: falta.index("\n## ", 1)]
+    assert "Compose" not in falta
