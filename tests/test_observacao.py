@@ -326,27 +326,116 @@ def _casos() -> list[dict]:
     return [json.loads(l) for l in CASOS.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def test_each_failure_that_entered_is_a_case_with_its_origin():
-    sessao = _sessao()
-    nome = f"medicoes/{SESSOES[0].name}"
-    casos = {c["id"]: c for c in _casos() if nome in c["origem"]}
-    falhas = [r for r in sessao["resultado"] if r["veredito"] in ("defeito de implementação", "limite do desenho")]
-    entraram = [r for r in falhas if r.get("caso")]
-    assert sorted(r["caso"] for r in entraram) == sorted(casos)
-    assert len(entraram) <= 10
+FALHA = ("defeito de implementação", "limite do desenho")
+
+
+def problemas_da_sessao(sessao: dict, nome: str, data: str, casos: list[dict]) -> list[str]:
+    """O que liga mal a sessão aos casos (observacao-2, critérios 17, 18, 21 e 26); vazio quando está certo."""
+    found = []
+    citam = {c["id"]: c for c in casos if nome in c["origem"]}
+    falhas = [r for r in sessao["resultado"] if r["veredito"] in FALHA]
+    entraram = [r for r in sessao["resultado"] if r.get("caso")]
+    apontados = {r["caso"] for r in entraram}
+    for cid in sorted(set(citam) - apontados):
+        found.append(f"{cid} cita {nome} e nenhuma linha da sessão aponta para ele")
+    for cid in sorted(apontados - set(citam)):
+        found.append(f"uma linha da sessão aponta para {cid}, que não cita {nome}")
+    if any(r["veredito"] not in FALHA for r in entraram):
+        found.append("uma pergunta sem falha virou caso")
+    if len(entraram) > 10:
+        found.append("mais de 10 casos na sessão")
     por_causa: dict = {}
     for r in falhas:
         por_causa.setdefault(CAUSA(r), []).append(r)
     for grupo in por_causa.values():
-        assert [r.get("caso") is not None for r in grupo] == [True] * min(2, len(grupo)) + [False] * max(0, len(grupo) - 2)
+        if [r.get("caso") is not None for r in grupo] != [True] * min(2, len(grupo)) + [False] * max(0, len(grupo) - 2):
+            found.append(f"a causa de {grupo[0]['id']} não tem as duas primeiras falhas como caso, e só elas")
+    rotulos = {r["id"]: r for r in sessao["rotulos"]}
+    obtidas = {r["id"]: r for r in sessao["resultado"]}
     for r in entraram:
-        caso = casos[r["caso"]]
-        assert caso["falha_conhecida"] is (r["veredito"] == "limite do desenho")
-        assert r["setor"] in caso["origem"] and "14/12/2026" in caso["origem"]
-        assert "agente no papel de colaborador" in caso["origem"]
-        assert f"o switch deu a rota {r['obtida']}" in caso["origem"]
-        assert caso["turnos"][-1]["pergunta"] == r["texto"]
-        assert caso["turnos"][-1]["rota_esperada"] == r["esperada"]
+        caso = citam.get(r["caso"])
+        if caso is None:
+            continue
+        origem = caso["origem"]
+        marcas = [data, f"`{nome}`", f"pergunta {r['id']},", f"setor {r['setor']}", "agente no papel de colaborador",
+                  "sem conhecer a regra", f"o switch deu a rota {r['obtida']}, com o motivo \"{r['motivo']}\""]
+        marcas += ["Limite do desenho"] if r["veredito"] == "limite do desenho" else ["Defeito de implementação", "tests/"]
+        marcas += re.findall(r"causa do (E\d+)", r.get("razao", ""))
+        for marca in marcas:
+            if marca not in origem:
+                found.append(f"{r['caso']}: a origem não diz {marca}")
+        if caso["falha_conhecida"] is not (r["veredito"] == "limite do desenho"):
+            found.append(f"{r['caso']}: falha_conhecida não segue o veredito")
+        conversa = next(c for c in sessao["conversas"] if c["id"] == r["conversa"])
+        esperado = []
+        for n, turno in enumerate(conversa["turnos"][: r["turno"]], 1):
+            qid = f"{conversa['id']}-{n}"
+            rota = obtidas[qid]["obtida"] if obtidas[qid]["veredito"] == "rótulo descartado" else rotulos[qid]["rota"]
+            esperado.append({"pergunta": turno["texto"], "anexo": turno["anexo"]["texto"] if turno["anexo"] else None, "rota_esperada": rota})
+        if caso["turnos"] != esperado:
+            found.append(f"{r['caso']}: os turnos não são a conversa até a pergunta que falhou")
+    return found
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_each_failure_that_entered_is_a_case_with_its_origin(arquivo):
+    sessao = _ler(arquivo)
+    assert problemas_da_sessao(sessao, f"medicoes/{arquivo.name}", COMPOSICAO[arquivo.name]["data"], _casos()) == []
+
+
+def _segunda_com() -> tuple[dict, list[dict]]:
+    sessao = json.loads(json.dumps(_ler(SEGUNDA)))
+    return sessao, _casos()
+
+
+NOME_2 = "medicoes/observacao-20261215.json"
+
+
+def test_a_case_that_cites_the_session_without_a_line_pointing_to_it_is_caught():
+    sessao, casos = _segunda_com()
+    linha = next(r for r in sessao["resultado"] if r.get("caso") == "E41")
+    del linha["caso"]
+    assert "E41 cita medicoes/observacao-20261215.json e nenhuma linha da sessão aponta para ele" in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos)
+
+
+def test_a_line_pointing_to_a_case_that_does_not_cite_the_session_is_caught():
+    sessao, casos = _segunda_com()
+    casos = [c for c in casos if c["id"] != "E40"]
+    assert "uma linha da sessão aponta para E40, que não cita medicoes/observacao-20261215.json" in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos)
+
+
+def test_a_third_case_of_the_same_cause_is_caught():
+    sessao, casos = _segunda_com()
+    terceira = next(r for r in sessao["resultado"] if r["id"] == "c05-2")
+    terceira["caso"] = "E42"
+    casos = casos + [dict(next(c for c in casos if c["id"] == "E39"), id="E42")]
+    assert any(p.startswith("a causa de c02-2") for p in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos))
+
+
+def test_more_than_ten_cases_in_a_session_are_caught():
+    sessao, casos = _segunda_com()
+    extra = []
+    for n, r in enumerate([r for r in sessao["resultado"] if r["veredito"] == "igual"][:7], 42):
+        r["caso"] = f"E{n}"
+        extra.append({"id": f"E{n}", "origem": NOME_2, "turnos": [], "falha_conhecida": False})
+    assert "mais de 10 casos na sessão" in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos + extra)
+
+
+@pytest.mark.parametrize("marca", ["15/12/2026", "pergunta c05-1,", "setor Compras", "sem conhecer a regra", "Limite do desenho", "E36"])
+def test_a_new_case_whose_origin_misses_a_mark_is_caught(marca):
+    sessao, casos = _segunda_com()
+    casos = [dict(c, origem=c["origem"].replace(marca, "")) if c["id"] == "E40" else c for c in casos]
+    assert f"E40: a origem não diz {marca}" in problemas_da_sessao(sessao, NOME_2, "15/12/2026", casos)
+
+
+def test_the_second_session_gave_four_cases_two_per_cause_in_session_order():
+    sessao = _ler(SEGUNDA)
+    falhas = [r for r in sessao["resultado"] if r["veredito"] in FALHA]
+    assert len(falhas) == 13
+    assert [(r["id"], r["caso"]) for r in falhas if r.get("caso")] == [
+        ("c02-2", "E38"), ("c02-3", "E39"), ("c05-1", "E40"), ("c14-1", "E41"),
+    ]
+    assert {r["veredito"] for r in falhas} == {"limite do desenho"}
 
 
 def test_the_session_found_two_design_limits_and_they_are_e36_and_e37():
@@ -372,3 +461,50 @@ def test_the_readme_names_e36_and_e37_as_known_failures():
     secao = texto[texto.index("## Falhas conhecidas e limites"):]
     secao = secao[: secao.index("\n## ", 1)] if "\n## " in secao[1:] else secao
     assert "E36" in secao and "E37" in secao
+
+
+# ---------------------------------------------------------------- observacao-2, critérios 23 e 24: o painel e o README
+def _secao_casos() -> str:
+    texto = (ROOT / "docs" / "04-painel-de-evals.md").read_text(encoding="utf-8")
+    return texto[texto.index("## Casos"):texto.index("\n## ", texto.index("## Casos") + 1)]
+
+
+def _quantos(n: int, um: str, varios: str) -> str:
+    return f"nenhum {um}" if n == 0 else f"{n} {varios}"
+
+
+def test_the_panel_says_how_the_second_session_was_done():
+    sessao = _ler(SEGUNDA)
+    resultado = sessao["resultado"]
+    falhas = [r for r in resultado if r["veredito"] in FALHA]
+    casos = [r for r in falhas if r.get("caso")]
+    descartados = sum(r["veredito"] == "rótulo descartado" for r in resultado)
+    defeitos = sum(r["veredito"] == "defeito de implementação" for r in resultado)
+    secao = _secao_casos()
+    marcas = [
+        "medicoes/observacao-20261215.json", "agente no papel de colaborador", "não por pessoas em uso",
+        f"{len(resultado)} perguntas", *SETORES_NOVOS, f"{len(falhas)} falharam",
+        _quantos(descartados, "rótulo foi descartado", "rótulos foram descartados"),
+        _quantos(defeitos, "defeito de implementação apareceu", "defeitos de implementação apareceram"),
+        f"{len(casos)} viraram caso", f"{len(falhas) - len(casos)} ficaram de fora pelo limite de dois casos por causa",
+        "E38 e E39 repetem a causa do E37", "E40 e E41 repetem a causa do E36",
+    ]
+    for marca in marcas:
+        assert marca in secao, marca
+
+
+def test_the_panel_lists_each_new_case_in_the_table_and_in_the_failure_log():
+    texto = (ROOT / "docs" / "04-painel-de-evals.md").read_text(encoding="utf-8")
+    for cid in ("E38", "E39", "E40", "E41"):
+        assert re.search(rf"^\| {cid} \|", texto, re.M), cid
+    linha = next(l for l in texto.splitlines() if l.startswith("| 15/12/2026 | E38, E39, E40 e E41 |"))
+    assert "medicoes/observacao-20261215.json" in linha and "limite do desenho" in linha
+
+
+def test_the_readme_names_each_known_failure_of_the_cases():
+    texto = (ROOT / "README.md").read_text(encoding="utf-8")
+    secao = texto[texto.index("## Falhas conhecidas e limites"):]
+    secao = secao[: secao.index("\n## ", 1)] if "\n## " in secao[1:] else secao
+    for caso in _casos():
+        if caso["falha_conhecida"]:
+            assert caso["id"] in secao, caso["id"]

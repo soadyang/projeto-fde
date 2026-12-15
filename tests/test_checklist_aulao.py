@@ -19,6 +19,7 @@ ITENS = [
     "A seção Equipe diz quem é dono de cada entrega",
 ]
 SITUACOES = {"cumprido", "não cumprido", "fica para o fechamento"}
+SESSOES = sorted((ROOT / "medicoes").glob("observacao-*.json"))
 
 
 def _linhas(texto: str) -> list[list[str]]:
@@ -45,6 +46,12 @@ def problemas(texto: str, casos: list[dict]) -> list[str]:
         contagens = re.findall(r"(\d+) de (\d+) casos", vinte[3])
         if contagens != [(str(observados), str(len(casos)))]:
             found.append("a contagem dos casos de falha observada difere da que evals/casos.jsonl dá")
+        # observacao-2, critério 25: "cumprido" só com 20 ou mais, e a linha nomeia cada sessão.
+        if vinte[2] != ("cumprido" if observados >= 20 else "não cumprido"):
+            found.append("a situação do item 4 não segue a contagem contra os 20")
+        for sessao in SESSOES:
+            if f"medicoes/{sessao.name}" not in vinte[3]:
+                found.append(f"o item 4 não nomeia medicoes/{sessao.name}")
     return found
 
 
@@ -93,6 +100,29 @@ def test_the_twenty_cases_row_is_not_met_and_says_the_panel_does_not_invent():
     linha = next(l for l in _linhas(_texto()) if l[1] == ITENS[3])
     assert linha[2] == "não cumprido"
     assert "o painel não inventa falha" in linha[3]
+
+
+def _com_observados(casos: list[dict], n: int) -> list[dict]:
+    """Os casos com exatamente n de falha observada (os primeiros n ficam com origem observada)."""
+    return [dict(c, origem="observada em 2026" if i < n else "Proposto pelo autor") for i, c in enumerate(casos)]
+
+
+@pytest.mark.parametrize(("observados", "situacao"), [(19, "cumprido"), (20, "não cumprido")])
+def test_a_situation_that_does_not_follow_the_count_against_twenty_is_caught(observados, situacao):
+    """observacao-2, critério 25: 19 com "cumprido" reprova; 20 com "não cumprido" reprova."""
+    casos = _com_observados(_casos(), observados)
+    texto = _texto()
+    linha = next(l for l in texto.splitlines() if ITENS[3] in l)
+    celulas = linha.split("|")
+    celulas[3] = f" {situacao} "
+    celulas[4] = re.sub(r"\d+ de \d+ casos", f"{observados} de {len(casos)} casos", celulas[4])
+    texto = texto.replace(linha, "|".join(celulas))
+    assert "a situação do item 4 não segue a contagem contra os 20" in problemas(texto, casos)
+
+
+def test_a_row_that_misses_a_session_file_is_caught():
+    texto = _texto().replace("medicoes/observacao-20261215.json", "a sessão de 15/12")
+    assert "o item 4 não nomeia medicoes/observacao-20261215.json" in problemas(texto, _casos())
 
 
 def test_the_how_to_run_row_is_done_with_the_tests_and_the_compose_of_clean_clones():

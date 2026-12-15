@@ -939,15 +939,18 @@
   "classificacao": {
     "c02-2": {
       "veredito": "limite do desenho",
-      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37",
+      "caso": "E38"
     },
     "c02-3": {
       "veredito": "limite do desenho",
-      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37",
+      "caso": "E39"
     },
     "c05-1": {
       "veredito": "limite do desenho",
-      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36",
+      "caso": "E40"
     },
     "c05-2": {
       "veredito": "limite do desenho",
@@ -959,7 +962,8 @@
     },
     "c14-1": {
       "veredito": "limite do desenho",
-      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36",
+      "caso": "E41"
     },
     "c14-2": {
       "veredito": "limite do desenho",
@@ -1058,7 +1062,8 @@
       "obtida": "simples",
       "motivo": "pedido curto e direto",
       "veredito": "limite do desenho",
-      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37",
+      "caso": "E38"
     },
     {
       "id": "c02-3",
@@ -1072,7 +1077,8 @@
       "obtida": "simples",
       "motivo": "pedido curto e direto",
       "veredito": "limite do desenho",
-      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+      "razao": "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37",
+      "caso": "E39"
     },
     {
       "id": "c03-1",
@@ -1154,7 +1160,8 @@
       "obtida": "simples",
       "motivo": "pedido curto e direto",
       "veredito": "limite do desenho",
-      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36",
+      "caso": "E40"
     },
     {
       "id": "c05-2",
@@ -1475,7 +1482,8 @@
       "obtida": "simples",
       "motivo": "pedido curto e direto",
       "veredito": "limite do desenho",
-      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+      "razao": "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36",
+      "caso": "E41"
     },
     {
       "id": "c14-2",
