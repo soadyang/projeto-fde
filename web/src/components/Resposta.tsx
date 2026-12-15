@@ -1,108 +1,9 @@
-import { Divider, Flex, Typography } from "antd";
+import { Divider, Flex, Table, Typography } from "antd";
 import type { ReactNode } from "react";
+import { blocos, type Bloco } from "./markdown";
 
 // A resposta dos modelos vem em Markdown. Só um subconjunto vira formatação, montado em elementos React:
-// nenhum HTML da resposta é interpretado, e link fica como texto.
-
-type Item = { ordem: boolean; numero: number; texto: string; filhos: Bloco[] };
-type Bloco =
-  | { tipo: "paragrafo"; linhas: string[] }
-  | { tipo: "titulo"; texto: string }
-  | { tipo: "codigo"; texto: string }
-  | { tipo: "separador" }
-  | { tipo: "lista"; ordem: boolean; inicio: number; itens: Item[] };
-
-const TITULO = /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
-const ITEM = /^(\s*)(?:([-*+])|(\d{1,9})[.)])\s+(.*)$/;
-const CERCA = /^\s*```/;
-const SEPARADOR = /^ {0,3}([-*_])(\s*\1){2,}\s*$/;
-
-const recuo = (linha: string) => linha.length - linha.trimStart().length;
-const ordenado = (linha: string) => linha.match(ITEM)?.[3] !== undefined;
-
-function blocos(linhas: string[]): Bloco[] {
-  const saida: Bloco[] = [];
-  let i = 0;
-  while (i < linhas.length) {
-    const linha = linhas[i];
-    if (!linha.trim()) {
-      i += 1;
-      continue;
-    }
-    if (CERCA.test(linha)) {
-      const corpo: string[] = [];
-      i += 1;
-      while (i < linhas.length && !CERCA.test(linhas[i])) corpo.push(linhas[i++]);
-      i += 1;
-      saida.push({ tipo: "codigo", texto: corpo.join("\n") });
-      continue;
-    }
-    if (SEPARADOR.test(linha)) {
-      saida.push({ tipo: "separador" });
-      i += 1;
-      continue;
-    }
-    const titulo = linha.match(TITULO);
-    if (titulo) {
-      saida.push({ tipo: "titulo", texto: titulo[1] });
-      i += 1;
-      continue;
-    }
-    if (ITEM.test(linha)) {
-      // A lista vai até a primeira linha que não é item do mesmo tipo (numerado ou com marcador) nem continuação recuada dele.
-      const base = recuo(linha);
-      const numerada = ordenado(linha);
-      const mesmoTipo = (l: string) => ITEM.test(l) && ordenado(l) === numerada;
-      const trecho: string[] = [];
-      while (i < linhas.length) {
-        const atual = linhas[i];
-        if (!atual.trim()) {
-          const seguinte = linhas.slice(i + 1).find((l) => l.trim());
-          if (seguinte && (recuo(seguinte) > base || (mesmoTipo(seguinte) && recuo(seguinte) === base))) {
-            trecho.push(atual);
-            i += 1;
-            continue;
-          }
-          break;
-        }
-        if (recuo(atual) < base || (recuo(atual) === base && !mesmoTipo(atual))) break;
-        trecho.push(atual);
-        i += 1;
-      }
-      saida.push(lista(trecho, base));
-      continue;
-    }
-    const corpo: string[] = [];
-    while (i < linhas.length && linhas[i].trim() && !CERCA.test(linhas[i]) && !TITULO.test(linhas[i]) && !ITEM.test(linhas[i]) && !SEPARADOR.test(linhas[i])) {
-      corpo.push(linhas[i].trim());
-      i += 1;
-    }
-    saida.push({ tipo: "paragrafo", linhas: corpo });
-  }
-  return saida;
-}
-
-function lista(linhas: string[], base: number): Bloco {
-  const itens: Item[] = [];
-  let resto: string[] = [];
-  const fecha = () => {
-    const atual = itens[itens.length - 1];
-    if (atual && resto.length) atual.filhos = blocos(resto.map((l) => l.slice(Math.min(recuo(l), base + 2))));
-    resto = [];
-  };
-  for (const linha of linhas) {
-    const m = linha.match(ITEM);
-    if (m && recuo(linha) === base) {
-      fecha();
-      itens.push({ ordem: m[3] !== undefined, numero: m[3] ? Number(m[3]) : 1, texto: m[4], filhos: [] });
-    } else {
-      resto.push(linha);
-    }
-  }
-  fecha();
-  const ordem = itens[0]?.ordem ?? false;
-  return { tipo: "lista", ordem, inicio: itens[0]?.numero ?? 1, itens };
-}
+// nenhum HTML da resposta é interpretado, e link fica como texto. A leitura dos blocos está em `markdown.ts`.
 
 // Negrito, itálico e código dentro do parágrafo; o negrito pode atravessar a quebra de linha. O resto sai como texto, do jeito que veio.
 // Grupos: 1 código, 2 negrito e itálico (***), 3 negrito (**), 4 negrito (__, só fora de palavra), 5 itálico (*), 6 itálico (_, só fora de palavra).
@@ -153,6 +54,8 @@ function inline(texto: string, chave: string): ReactNode[] {
   return saida;
 }
 
+const CELULA = { overflowWrap: "normal", wordBreak: "normal" } as const;
+
 // No primeiro nível o espaço vem do gap do Flex; dentro de um item, das margens do Typography.
 function desenha(lista: Bloco[], chave: string, topo = false): ReactNode[] {
   const m0 = topo ? { margin: 0 } : undefined;
@@ -190,6 +93,30 @@ function desenha(lista: Bloco[], chave: string, topo = false): ReactNode[] {
           </ul>
         );
       }
+      case "tabela":
+        // Sem paginação. A célula quebra entre palavras, nunca no meio delas: o Typography põe `overflow-wrap` e
+        // `word-break` que partem a palavra, e a célula os desfaz. Se as palavras não cabem, a rolagem fica na tabela.
+        return (
+          <Table
+            key={k}
+            style={m0}
+            size="small"
+            bordered
+            pagination={false}
+            scroll={{ x: true }}
+            rowKey="chave"
+            columns={bloco.cabecalho.map((titulo, c) => ({
+              key: String(c),
+              dataIndex: String(c),
+              title: inline(titulo, `${k}-h${c}`),
+              align: bloco.alinhamento[c],
+              onCell: () => ({ style: CELULA }),
+              onHeaderCell: () => ({ style: CELULA }),
+              render: (celula: string, _linha: unknown, l: number) => inline(celula, `${k}-${l}-${c}`),
+            }))}
+            dataSource={bloco.linhas.map((linha, l) => ({ chave: l, ...Object.fromEntries(linha.map((celula, c) => [String(c), celula])) }))}
+          />
+        );
       default:
         return (
           <Typography.Paragraph key={k} style={m0}>
