@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1040 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arquitetura-title arquitetura-desc" id="arquitetura-root">
+<title id="arquitetura-title">Arquitetura do chat corporativo com switch</title>
+<desc id="arquitetura-desc">O navegador fala com o switch, que guarda tudo no SQLite e chama o LiteLLM; o LiteLLM manda a rota de número ao Ollama, na máquina, e as rotas simples e forte ao Gemini, fora da empresa.</desc>
+<defs>
+      <style>#arquitetura-root { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: #141414; }
+      #arquitetura-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#arquitetura-root .diagram-container { overflow-x: visible; }
+}
+      #arquitetura-root .nm { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #141414; }
+      #arquitetura-root .sb { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 11px; fill: #5A5A57; }
+      #arquitetura-root .sbf { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 11px; fill: #111111; }
+      #arquitetura-root .q { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #141414; }
+      #arquitetura-root .lb { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #5A5A57; }
+      #arquitetura-root .zl { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 10px; letter-spacing: 0.12em; fill: #5A5A57; }</style><marker id="arquitetura-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5A5A57"/></marker><marker id="arquitetura-arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#141414"/></marker></defs>
+<rect width="100%" height="100%" fill="#F4F4F2"/>
+<!-- zona -->
+<rect x="192" y="40" width="624" height="320" rx="8" fill="none" stroke="#5A5A57" stroke-width="1" stroke-dasharray="5,4"/>
+<rect x="204" y="32" width="300" height="16" fill="#F4F4F2"/>
+<text class="zl" x="212" y="44">NA MÁQUINA DA EMPRESA · DOCKER COMPOSE</text>
+<!-- setas -->
+<line x1="160" y1="164" x2="222" y2="164" stroke="#5A5A57" stroke-width="1.2" marker-end="url(#arquitetura-arrow)"/>
+<line x1="400" y1="164" x2="438" y2="164" stroke="#5A5A57" stroke-width="1.2" marker-end="url(#arquitetura-arrow)"/>
+<line x1="584" y1="132" x2="622" y2="132" stroke="#5A5A57" stroke-width="1.2" marker-end="url(#arquitetura-arrow)"/>
+<line x1="584" y1="268" x2="854" y2="268" stroke="#141414" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arquitetura-arrow-ink)"/>
+<rect x="640" y="244" width="120" height="14" fill="#F4F4F2"/>
+<text class="lb" x="700" y="255" text-anchor="middle">SAI DA EMPRESA</text>
+<line x1="312" y1="212" x2="312" y2="270" stroke="#5A5A57" stroke-width="1.2" marker-end="url(#arquitetura-arrow)"/>
+<rect x="320" y="234" width="100" height="14" fill="#F4F4F2"/>
+<text class="lb" x="324" y="245">GRAVA O TURNO</text>
+<!-- nós -->
+<rect x="24" y="128" width="136" height="72" rx="6" fill="#FFFFFF" stroke="#5A5A57" stroke-width="1"/>
+<text class="nm" x="40" y="158">Navegador</text>
+<text class="sb" x="40" y="178">telas em web/</text>
+<rect x="224" y="116" width="176" height="96" rx="6" fill="#FFD60A" stroke="#141414" stroke-width="1.5"/>
+<text class="nm" x="240" y="148">switch</text>
+<text class="sbf" x="240" y="168">FastAPI · :8000</text>
+<text class="sbf" x="240" y="186">rota, limite, custo</text>
+<rect x="440" y="96" width="144" height="208" rx="6" fill="#FFFFFF" stroke="#5A5A57" stroke-width="1"/>
+<text class="nm" x="456" y="192">LiteLLM</text>
+<text class="sb" x="456" y="212">gateway · :4000</text>
+<rect x="624" y="96" width="168" height="72" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="1.5"/>
+<text class="nm" x="640" y="124">Ollama</text>
+<text class="sb" x="640" y="144">qwen2.5:7b · :11434</text>
+<text class="sb" x="640" y="160">rota de número</text>
+<rect x="856" y="232" width="160" height="72" rx="6" fill="#FFFFFF" stroke="#5A5A57" stroke-width="1" stroke-dasharray="5,4"/>
+<text class="nm" x="872" y="260">Gemini</text>
+<text class="sb" x="872" y="280">fora, pago por uso</text>
+<text class="sb" x="872" y="296">rotas simples e forte</text>
+<rect x="224" y="272" width="176" height="72" rx="6" fill="#FFFFFF" stroke="#5A5A57" stroke-width="1"/>
+<text class="nm" x="240" y="300">SQLite</text>
+<text class="sb" x="240" y="320">data/switch.db</text>
+<text class="sb" x="240" y="336">registro sem o texto</text>
+</svg>

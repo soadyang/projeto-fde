@@ -6,6 +6,10 @@ Produto para empresas que pagam licença individual de chat de IA: um chat inter
 
 [![Testes](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/soadyang/projeto-fde/actions/workflows/tests.yml)
 
+![Tela Indicadores do produto de exemplo, vista pela administradora: custo por pessoa no mês e pessoas ativas, com a faixa "Dados de exemplo" no topo](docs/imagens/indicadores.png)
+
+![Arquitetura: o navegador fala com o switch, que grava no SQLite e chama o LiteLLM; o LiteLLM manda a rota de número ao Ollama, na máquina, e as rotas simples e forte ao Gemini, fora da empresa](docs/diagramas/arquitetura.svg)
+
 A empresa, as pessoas e os dados são fictícios. Os valores em real usam a cotação de R$ 5,6696 por dólar (USD/BRL de fechamento em 09/12/2026, Investing.com).
 
 ## Dor e problema

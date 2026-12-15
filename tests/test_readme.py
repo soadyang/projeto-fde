@@ -122,6 +122,37 @@ def test_the_indicators_section_says_the_prepared_database_is_not_in_the_reposit
     ) in _secao("Indicadores")
 
 
+# ---------------------------------------------------------------- rodada readme-visual
+IMAGEM = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def imagens_que_faltam(texto: str, base: Path) -> list[str]:
+    """Os caminhos de imagem citados no markdown que não existem a partir de `base`."""
+    return [c for c in IMAGEM.findall(texto) if "://" not in c and not (base / c).is_file()]
+
+
+def test_every_image_the_readme_cites_exists():
+    # Critério 6: imagem citada que não existe faz o teste falhar, com o caminho.
+    assert imagens_que_faltam(_readme(), ROOT) == []
+
+
+def test_a_misspelled_image_path_is_caught():
+    texto = _readme().replace("docs/imagens/indicadores.png", "docs/imagens/indicador.png")
+    assert imagens_que_faltam(texto, ROOT) == ["docs/imagens/indicador.png"]
+
+
+def test_the_top_shows_the_indicators_capture_and_the_architecture_before_the_fictitious_note():
+    # Critério 2: depois da frase e do selo dos testes, antes da nota de dados fictícios e câmbio.
+    secao = _secao("Em uma frase")
+    selo, captura, desenho, nota = (
+        secao.index("[![Testes]"),
+        secao.index("](docs/imagens/indicadores.png)"),
+        secao.index("](docs/diagramas/arquitetura.svg)"),
+        secao.index("A empresa, as pessoas e os dados são fictícios."),
+    )
+    assert selo < captura < desenho < nota
+
+
 def test_how_to_run_says_the_model_download_size_the_disk_and_how_to_follow_it():
     como = _secao("Como rodar")
     for frase in (
