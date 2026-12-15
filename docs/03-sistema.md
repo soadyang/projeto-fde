@@ -1,6 +1,6 @@
 # 03 · Sistema funcionando
 
-Chat corporativo com switch. Autor: Yang Oliveira. Versão de 10/12/2026.
+Chat corporativo com switch. Autor: Yang Oliveira. Versão de 15/12/2026.
 
 O sistema é este repositório. Ele sobe com `docker compose up --build`, e o [README](../README.md) diz o que preencher no `.env`, o endereço e os e-mails do elenco. A demonstração roda na máquina do autor, com os modelos de verdade.
 
