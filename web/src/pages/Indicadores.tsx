@@ -379,7 +379,8 @@ export function Indicadores() {
             { c: card("custo_pessoa"), lg: 12 },
             { c: card("pessoas_ativas"), lg: 12 },
             { c: card("rotas_certas"), lg: 14 },
-            { c: painel.protecao, lg: 10 },
+            // Sem o cartão das rotas (exemplo), a proteção ocupa a linha inteira.
+            { c: painel.protecao, lg: card("rotas_certas") ? 10 : 24 },
           ].map(({ c, lg, focal }, index) =>
             c ? (
               <Col xs={24} lg={lg} key={c.id}>
