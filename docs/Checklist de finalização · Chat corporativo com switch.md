@@ -40,7 +40,7 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | Item | Quando | Quem |
 | --- | --- | --- |
 | Assinar `docs/06-case.pdf` | No fechamento, antes de mover a tag | Yang Oliveira |
-| A tag `v1.0` está no commit que registra a mudança dela, de 15/12/2026, com essa data no `CHANGELOG.md` (item 156). Se entrar commit depois, ela move de novo, com a data desse dia (AD-102), e cada envio ao GitHub tem o sim do autor | No fechamento, com o sim do autor para cada ato | Yang Oliveira |
+| A tag `v1.0` está em `ead734c`, de 15/12/2026, com essa data no `CHANGELOG.md` (itens 156 e 157). Se entrar commit depois, ela move de novo, com a data desse dia (AD-102), e cada envio ao GitHub tem o sim do autor | No fechamento, com o sim do autor para cada ato | Yang Oliveira |
 | Entrar nas portas 8000 e 8001 depois da imagem reconstruída com a tabela no chat, com a senha do autor | 15/12/2026, antes da banca | Yang Oliveira |
 | Ensaiar os 20 minutos e o plano B sem internet, com as capturas das rotas simples e forte atualizadas | 15/12/2026, antes da banca | Yang Oliveira |
 | Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
