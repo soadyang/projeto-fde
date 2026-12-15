@@ -75,3 +75,27 @@ test("título, lista, código e separador continuam com o mesmo resultado", () =
     },
   ]);
 });
+
+// Passe de correção da revisão (review.md, achados 1, 3, 4 e 5).
+test("sem pipe na linha separadora não há tabela: o parágrafo e o separador ficam como antes", () => {
+  assert.deepEqual(ler("Resultado: sim |\n---"), [{ tipo: "paragrafo", linhas: ["Resultado: sim |"] }, { tipo: "separador" }]);
+  assert.deepEqual(ler("| nota\n---")[0].tipo, "paragrafo");
+});
+
+test("a segunda linha só é separadora se toda célula for traço, com dois-pontos opcionais", () => {
+  assert.deepEqual(ler("| a | b |\n| a-b | c |"), [{ tipo: "paragrafo", linhas: ["| a | b |", "| a-b | c |"] }]);
+});
+
+test("a tabela acaba no título, na lista e no código, mesmo com pipe na linha", () => {
+  const saida = ler("| a | b |\n| --- | --- |\n| 1 | 2 |\n## x | y\n- c | d\n```\ne | f\n```");
+  assert.deepEqual(
+    saida.map((b) => b.tipo),
+    ["tabela", "titulo", "lista", "codigo"],
+  );
+  assert.deepEqual(saida[0].linhas, [["1", "2"]]);
+});
+
+test("item de lista ou título com pipe não abre tabela", () => {
+  assert.equal(ler("- a | b\n--- | ---")[0].tipo, "lista");
+  assert.equal(ler("## a | b\n--- | ---")[0].tipo, "titulo");
+});

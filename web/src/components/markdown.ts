@@ -34,11 +34,13 @@ function alinhamento(celula: string): Alinhamento {
   return undefined;
 }
 
-// A linha abre uma tabela quando tem pipe e a seguinte é a separadora, com o mesmo número de colunas.
+// A linha abre uma tabela quando tem pipe, não é título nem item de lista, e a seguinte é a separadora, também com
+// pipe (sem ele, "---" é o separador de sempre), com o mesmo número de colunas.
 function abreTabela(linhas: string[], i: number): boolean {
   const cabecalho = linhas[i];
   const separador = linhas[i + 1];
-  if (!cabecalho?.includes("|") || !separador?.includes("-")) return false;
+  if (!cabecalho?.includes("|") || !separador?.includes("|") || !separador.includes("-")) return false;
+  if (TITULO.test(cabecalho) || ITEM.test(cabecalho)) return false;
   const partes = celulas(separador);
   return partes.every((p) => CELULA_SEPARADORA.test(p)) && partes.length === celulas(cabecalho).length;
 }
@@ -69,7 +71,9 @@ export function blocos(linhas: string[]): Bloco[] {
       const tabela: string[][] = [];
       const colunas = celulas(linhas[i + 1]).map(alinhamento);
       i += 2;
-      while (i < linhas.length && linhas[i].trim() && linhas[i].includes("|")) {
+      // A tabela acaba na linha em branco, na linha sem pipe e no começo de outro bloco.
+      const fimDaTabela = (l: string) => !l.trim() || !l.includes("|") || CERCA.test(l) || TITULO.test(l) || ITEM.test(l);
+      while (i < linhas.length && !fimDaTabela(linhas[i])) {
         const linhaTabela = celulas(linhas[i]).slice(0, n);
         while (linhaTabela.length < n) linhaTabela.push("");
         tabela.push(linhaTabela);

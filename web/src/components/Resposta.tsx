@@ -103,6 +103,7 @@ function desenha(lista: Bloco[], chave: string, topo = false): ReactNode[] {
             size="small"
             bordered
             pagination={false}
+            locale={{ emptyText: "" }}
             scroll={{ x: true }}
             rowKey="chave"
             columns={bloco.cabecalho.map((titulo, c) => ({
