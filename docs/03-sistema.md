@@ -18,6 +18,22 @@ O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas 
 
 O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sessões, conversas e turnos, tetos, limites, bônus e o registro de eventos. A imagem que uma pessoa envia para o avatar fica fora do banco, em `data/avatares/`, também fora do git. O registro não tem coluna de texto. As trocas de pessoa pelo atalho ficam numa tabela à parte, também sem texto. O banco de exemplo leva uma marca própria: o switch medido recusa subir sobre ele, e o de exemplo recusa subir sobre um banco que não a tem.
 
+## Tecnologias e por quê
+
+| Peça | Tecnologia | Por quê |
+| --- | --- | --- |
+| Regras e API | Python 3.12, FastAPI e Uvicorn, no pacote `switch` | O switch é o dono da rota, do limite, do uso e do registro. Toda regra que muda resultado está em Python, onde o `pytest` testa sem chamar modelo nenhum. O pacote existe desde a primeira versão, com testes, e cresceu com a interface nova: a entrada com senha, as conversas, o cadastro, os indicadores e o produto de exemplo entraram nele, cada um com teste |
+| Decisão de rota | Regra fixa em [switch/router.py](../switch/router.py): expressão regular para CPF e CNPJ formatados, tamanho da pergunta, presença de anexo e lista de palavras | A rota sai antes de o texto deixar a máquina e sem consultar outro modelo. A mesma pergunta cai sempre na mesma rota, o motivo cabe numa frase e o teste confere cada caso |
+| Banco | SQLite, um arquivo em `data/switch.db` | A demonstração roda numa máquina só, então um arquivo basta e não há servidor de banco a manter. Os testes usam um SQLite temporário |
+| Gateway | LiteLLM, com os nomes `local-qwen`, `cheap-gemini` e `strong-gemini` em [litellm/config.yaml](../litellm/config.yaml) | O switch conversa com os três modelos num só formato, o da OpenAI, e nunca fala direto com o provedor. Trocar o modelo por trás de um nome é mexer na configuração do gateway e na tabela de preço do switch ([switch/pricing.py](../switch/pricing.py)). A chave `LITELLM_API_KEY` só autentica o switch no gateway |
+| Rota de número | Ollama com `qwen2.5:7b`, na GPU da máquina | Pela frase de segurança, pergunta com CPF ou CNPJ formatado não sai da máquina. Foi escolhida a máquina local, e não um servidor alugado sem GPU, porque responde em segundos e escreve melhor em português. `OLLAMA_KEEP_ALIVE=-1` deixa o modelo na memória, e a rota não paga a carga de novo depois de um tempo parada |
+| Rota forte | `gemini-4-carbon`, US$ 4 de entrada e US$ 20 de saída por milhão de tokens, desde 01/12/2026 | Escolhido pelo autor a partir da [pesquisa do modelo pago](pesquisa-modelo-pago.md). A mesma chave serve à rota simples |
+| Rota simples | `gemini-3.1-flash-lite`, US$ 0,25 de entrada e US$ 1,50 de saída por milhão de tokens | No julgamento de 29/11/2026, mantido em 30/11, a resposta dada na máquina errou o conteúdo ([medicoes/20261129T204522561359.md](../medicoes/20261129T204522561359.md)), e a rota simples passou para um modelo barato de fora. Ela não gasta o limite |
+| Interface | React 19, TypeScript e Vite, com `antd` 6, `@ant-design/icons`, `@ant-design/charts` e `motion` | O chat anterior dependia de um produto de terceiros, que saiu do projeto, e a interface foi refeita aqui. Os componentes vêm do `antd`, que tem tradução para o português do Brasil. Os gráficos de uso e de indicadores usam `@ant-design/charts`, com o mesmo tema. `motion` anima só o que o `antd` não anima e respeita quem pede menos movimento no sistema |
+| Empacotamento | [Dockerfile](../Dockerfile) em dois estágios e Docker Compose | O Node compila a interface e a imagem Python a serve, junto com a API. Um só `docker compose up --build` sobe tudo na máquina local, sem hospedagem de fora, e a mesma imagem serve o produto de exemplo |
+
+As decisões de produto que sustentam a tabela, como os três modelos, a rota simples fora da máquina e a interface refeita aqui, estão no [registro de decisão](glossario-e-decisoes.md#registro-de-decisão).
+
 ## O que cada perfil faz na tela
 
 O menu fica à esquerda, em grupos. Um grupo com mais de uma tela abre em abas. O menu recolhe e muda de largura, e cada tela tem um (i) que diz para que ela serve.
