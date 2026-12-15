@@ -41,7 +41,6 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | --- | --- | --- |
 | Assinar `docs/06-case.pdf` | No fechamento, antes de mover a tag | Yang Oliveira |
 | Mover a tag `v1.0` para o último commit do `main` sempre que entrar commit depois dela, com a data desse dia no `CHANGELOG.md` (AD-102, itens 156 a 158) | No fechamento, com o sim do autor para mover e para enviar ao GitHub | Yang Oliveira |
-| Entrar nas portas 8000 e 8001 com a senha do autor e conferir em "Indicadores" o placar de 31 de 41: as imagens são as de 15/12/2026, com E38 a E41 (item 155) | 15/12/2026, antes da banca | Yang Oliveira |
 | Ensaiar os 20 minutos e o plano B sem internet, com as capturas das rotas simples e forte atualizadas | 15/12/2026, antes da banca | Yang Oliveira |
 | Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
 
