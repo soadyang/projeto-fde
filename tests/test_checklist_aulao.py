@@ -103,6 +103,13 @@ def test_the_how_to_run_row_gives_the_clean_clone_and_leaves_compose_for_the_clo
     assert "Compose" in linha[3] and "fechamento" in linha[3]
 
 
+def test_the_how_to_run_row_gives_the_compose_run_of_s5_and_what_the_readme_lacked():
+    linha = next(l for l in _linhas(_texto()) if l[1] == ITENS[1])
+    assert "5f928c0" in linha[3]
+    for marca in ("rota forte", "teto", "limite"):
+        assert marca in linha[3], marca
+
+
 def test_the_case_row_points_to_the_pdf_and_says_prototype_and_signature_at_closing():
     linha = next(l for l in _linhas(_texto()) if l[1] == ITENS[4])
     assert linha[2] == "fica para o fechamento"
@@ -121,7 +128,7 @@ def test_the_team_row_is_backed_by_the_readme_table_of_six_owners():
 
 
 # ---------------------------------------------------------------- 32
-@pytest.mark.parametrize("item", ["Dar leitura aos avaliadores no repositório privado", "Subir o Compose num clone limpo"])
+@pytest.mark.parametrize("item", ["Dar leitura aos avaliadores no repositório privado", "Dizer no README o teto e o limite que a rota forte pede num banco novo e subir o Compose de novo num clone limpo"])
 def test_what_is_left_has_the_closing_rows(item):
     texto = _texto()
     falta = texto[texto.index("## O que falta"):]

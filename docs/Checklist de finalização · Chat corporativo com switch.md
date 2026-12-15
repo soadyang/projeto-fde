@@ -29,7 +29,7 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | # | Item | Situação | Onde se prova |
 | --- | --- | --- | --- |
 | 1 | Alguém de fora entende o projeto lendo só a primeira tela do README | cumprido | Em 14/12/2026, no commit `7c633e2`, um leitor que nunca viu o projeto recebeu só a primeira tela do README, do título ao fim de "Dor e problema", e respondeu certo às cinco perguntas: o que é, para quem, produto e como cobra, a dor e o problema com número. Está em `.specs/features/pendencias-aulao/clone-limpo.md` |
-| 2 | O sistema roda seguindo a seção Como rodar, sem a sua ajuda | fica para o fechamento | Os testes: em 14/12/2026, no commit `63a40f3`, um leitor de fora clonou o repositório numa pasta vazia e rodou a suíte só pelo "Como rodar", num ambiente virtual novo, com 0 falhas (`.specs/features/pendencias-aulao/clone-limpo.md`). O sistema pelo Compose num clone limpo fica para o fechamento, quando as portas da demonstração puderem parar |
+| 2 | O sistema roda seguindo a seção Como rodar, sem a sua ajuda | fica para o fechamento | Os testes: em 14/12/2026, no commit `63a40f3`, um leitor de fora clonou o repositório numa pasta vazia e rodou a suíte só pelo "Como rodar", num ambiente virtual novo, com 0 falhas (`.specs/features/pendencias-aulao/clone-limpo.md`). O Compose: em 14/12/2026, no commit `5f928c0`, outro leitor de fora subiu o sistema num clone limpo só pelo README; os serviços subiram, a entrada abriu, as rotas de número e simples responderam e o 8001 mostrou o uso só para leitura. A rota forte só respondeu depois de um passo que o README não diz: num banco novo nenhum setor tem teto e ninguém tem limite, e o leitor teve de achar sozinho onde o administrador põe o teto e o gestor dá o limite. A correção do README é uma rodada curta à parte, e o Compose sobe de novo num clone limpo no fechamento |
 | 3 | Cada indicador tem baseline, meta e valor medido | cumprido | A tabela "Indicadores" do README tem cinco indicadores, dentro dos de três a cinco que a página 7 do aulão pede, cada um com baseline, meta e medido: Custo do conjunto pelo switch, Custo por pessoa no mês, Rotas certas nos casos de avaliação, Pessoas ativas no mês e Turnos com CPF ou CNPJ formatado respondidos fora. Quem confere é `tests/test_docs_tag.py::test_the_readme_has_five_indicators_and_the_cost_per_turn_below_the_table` |
 | 4 | O painel de evals tem pelo menos 20 casos vindos de falhas observadas | não cumprido | São 15 de 37 casos vindos de falha observada, contados pelo campo `origem` de `evals/casos.jsonl`. Entrou toda falha registrada com data, inclusive as da sessão de observação de 14/12/2026, e o painel não inventa falha para chegar aos 20 (AD-107) |
 | 5 | O case está em docs/, assinado quando for operação real | fica para o fechamento | O case está em `docs/06-case.pdf`. O projeto é um protótipo com empresa fictícia, não uma operação real; o autor assina no fechamento mesmo assim |
@@ -46,7 +46,7 @@ Os seis itens da página 12 do aulão, na ordem da página, com a situação de 
 | Criar a tag `v1.0` | Quando o autor avisar, antes de 15/12/2026 | Yang Oliveira |
 | Ensaiar os 20 minutos e o plano B sem internet | 13 e 14/12/2026 | Yang Oliveira |
 | Dar leitura aos avaliadores no repositório privado | No fechamento | Yang Oliveira |
-| Subir o Compose num clone limpo | No fechamento | Yang Oliveira |
+| Dizer no README o teto e o limite que a rota forte pede num banco novo e subir o Compose de novo num clone limpo | No fechamento | Yang Oliveira |
 
 ## Decisões fechadas
 

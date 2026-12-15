@@ -55,6 +55,34 @@ O único aviso, nas duas vezes, é um `StarletteDeprecationWarning` da bibliotec
 
 Onde o leitor ainda adivinhou, sem travar: como criar e ativar o ambiente virtual e onde deixá-lo, que o `pip install` roda na raiz do repositório, e se serve o Python do Windows ou é preciso WSL. Ele seguiu pelo caminho comum, e os dois comandos funcionaram como estão escritos. Nenhum desses pontos impediu um passo, por isso o README não mudou de novo; fica para o autor decidir se vale escrever.
 
-## O que não foi feito aqui
+## O Compose num clone limpo (S5, critérios 34 a 42)
 
-O sistema pelo Compose num clone limpo é a S5. Ela espera a rodada `pontos-abertos-20261214` entrar no `main` e o sim do autor para parar os contêineres das portas 8000, 8001, 4000 e 11434.
+Data: 14/12/2026, à noite, com o sim do autor para parar os quatro contêineres da pasta principal. Clone novo do `main` em `5f928c0` (as duas rodadas juntas), na pasta `clone-s5` da pasta temporária da sessão, com o projeto Compose `clone-s5`. O `.env` veio do `.env.example`: o agente gerou `SWITCH_API_KEY`, `LITELLM_API_KEY` e `SWITCH_DEMO_PASSWORD`, guardou a senha de teste no scratchpad, e o autor colou `GEMINI_API_KEY`; depois disso nenhum comando leu nem imprimiu o arquivo.
+
+Uma primeira tentativa parou no meio: o disco C encheu durante o download do modelo e o Docker Desktop caiu. O autor liberou espaço e reabriu o Docker; o estado pela metade do clone saiu com `docker compose down -v --rmi local` e a tentativa foi refeita do começo, com 19 GB livres.
+
+Um subagente novo recebeu só o caminho do clone e a ordem de seguir o README, sem ler código, testes, `.specs/` nem `docs/`.
+
+| Critério | Esperado | Obtido |
+| --- | --- | --- |
+| 37 | `docker compose up --build` sobe os serviços, `ollama-pull` sai com `Exited (0)`, a 8000 abre a entrada | igual; o download de cerca de 4,7 GB levou uns 4 minutos e o disco desceu a 13 GB livres |
+| 38 | como `admin@empresa.ficticia`, três perguntas com resposta e rota número, simples e forte | número e simples iguais, como Ana Lima pelo "Trocar de pessoa"; a forte voltou com 429, "Seu gestor ainda não definiu o seu limite.", e só respondeu, na rota forte, depois de o leitor pôr teto no Financeiro (Configurações > Limites, como administrador) e limite para a Ana (Equipe > Limites, como Helena) |
+| 39 | na 8001, como `renata.campos@empresa.ficticia`, "Uso" com dados e o campo do chat desligado | igual; a Renata não tem chat, e o campo desligado foi visto como Beatriz Rocha |
+
+### O que o README não disse (critério 40)
+
+1. Num banco novo nenhum setor tem teto e ninguém tem limite, e toda pergunta da rota forte volta com 429. O README não avisa nem diz onde o administrador põe o teto e o gestor dá o limite. Foi o único ponto que impediu um passo.
+2. Os números da seção Indicadores são do banco preparado em 09/12/2026, que não vem com o clone; no clone a tela mostra "0 de 7" e "Ainda não medido".
+3. O administrador não tem chat; para perguntar é preciso trocar para um colaborador. Vale também para a Renata no 8001.
+4. Como saber que o download acabou (`docker compose ps -a`, `docker compose logs ollama-pull`), quanto tempo e quanto disco ele toma. O switch aceita a entrada antes de o modelo estar pronto.
+5. O que acontece sem a GPU NVIDIA que o README pede: não testado.
+
+Fora do README, visto na resposta da rota forte: uma tabela em markdown saiu com os pipes crus, sem virar tabela.
+
+A correção do README é uma rodada curta própria, com revisor próprio, como o critério 40 manda. Esta rodada não muda o README.
+
+### Limpeza (critério 41)
+
+`docker compose down -v --rmi local` no clone (contêineres, volumes `clone-s5_ollama` e `clone-s5_exemplo`, imagens `clone-s5-switch` e `clone-s5-switch-exemplo`); a pasta do clone, com o `.env`, e o arquivo da senha apagados; `docker compose start` na pasta principal, e 8000 e 8001 respondendo 200. As capturas do leitor ficaram em `.playwright-mcp/` da pasta principal, fora do git.
+
+Suíte inteira em `5f928c0`, na worktree, depois de o Docker voltar: 1370 passed.
