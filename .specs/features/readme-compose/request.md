@@ -25,5 +25,5 @@ Rodada curta (critério 40 do plano `pendencias-aulao`): até três arquivos, se
 4. "Como rodar" SHALL dizer o tamanho do download do modelo, quanto disco a primeira subida toma e o comando que acompanha o `ollama-pull`.
 5. Um teste em `tests/test_readme.py` SHALL falhar se qualquer um dos itens 1 a 4 sair do README.
 
-**Review:**
+**Review:** sent at 4a72d8c, a fresh sub-agent with request.md and the diff 2ee0d65..4a72d8c; verdict in review.md
 **Fix pass:**
