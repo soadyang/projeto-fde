@@ -65,7 +65,7 @@ navegador ──> switch (FastAPI, :8000) ──> LiteLLM (:4000) ──> Ollama
 | Simples | Mensagem de até 200 caracteres, sem anexo e sem palavra de trabalho pesado (contrato, parecer, análise e outras) | `gemini-3.1-flash-lite`, pago por uso | Não |
 | Forte | Todo o resto | `gemini-4-carbon`, pago por uso | Sim |
 
-![Chat do produto de exemplo, visto por uma colaboradora do Financeiro: uma conversa aberta com um turno na rota simples e outro na rota de número, cada um com o motivo, o modelo, os tokens e o custo](docs/imagens/chat.png)
+![Chat do produto de exemplo, com a administradora vendo como uma colaboradora do Financeiro pelo atalho "Trocar de pessoa": uma conversa aberta com um turno na rota simples e outro na rota de número, cada um com o motivo, o modelo, os tokens e o custo](docs/imagens/chat.png)
 
 O switch decide a rota ([switch/router.py](switch/router.py)), confere o limite antes de chamar o modelo, grava o turno e calcula o custo. O LiteLLM é o gateway dos três modelos ([litellm/config.yaml](litellm/config.yaml)). A interface em React fica em `web/` e é servida pelo próprio switch. O registro não guarda o texto da conversa.
 

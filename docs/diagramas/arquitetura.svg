@@ -51,5 +51,5 @@
 <rect x="224" y="272" width="176" height="72" rx="6" fill="#FFFFFF" stroke="#5A5A57" stroke-width="1"/>
 <text class="nm" x="240" y="300">SQLite</text>
 <text class="sb" x="240" y="320">data/switch.db</text>
-<text class="sb" x="240" y="336">registro sem o texto</text>
+<text class="sb" x="240" y="336">conversas e registro</text>
 </svg>

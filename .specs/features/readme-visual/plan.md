@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-15 - user: "sim, aprovo o plano com a AD-112 executar em nova sessao"
 **Settled mid-build:** none
-**Review:** <pending>
-**Fix pass:** <pending>
+**Review:** 2026-12-15 - subagente novo, aprovado com ressalvas (`review.md`)
+**Fix pass:** 2026-12-15 - o achado importante e quatro nits corrigidos; um nit fica (`review.md`)
 
 ## Problem
 

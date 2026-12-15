@@ -124,6 +124,14 @@ def test_the_indicators_section_says_the_prepared_database_is_not_in_the_reposit
 
 # ---------------------------------------------------------------- rodada readme-visual
 IMAGEM = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+IMAGEM_COM_ALT = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+
+
+def test_every_image_in_the_readme_has_alt_text():
+    # Critério 5: cada imagem diz o que mostra.
+    imagens = [(alt, c) for alt, c in IMAGEM_COM_ALT.findall(_readme()) if "://" not in c]
+    assert len(imagens) == 4
+    assert [c for alt, c in imagens if len(alt.split()) < 5] == []
 
 
 def imagens_que_faltam(texto: str, base: Path) -> list[str]:
@@ -151,6 +159,11 @@ def test_the_top_shows_the_indicators_capture_and_the_architecture_before_the_fi
         secao.index("A empresa, as pessoas e os dados são fictícios."),
     )
     assert selo < captura < desenho < nota
+    locais = [c for c in IMAGEM.findall(secao) if "://" not in c]
+    assert locais == ["docs/imagens/indicadores.png", "docs/diagramas/arquitetura.svg"]
+    # "Logo depois": entre o selo e a nota só há as duas imagens.
+    meio = secao[secao.index("\n", selo):nota]
+    assert IMAGEM.sub("", meio).strip() == ""
 
 
 def test_how_it_works_shows_the_route_diagram_above_the_table_and_the_chat_below():
@@ -163,6 +176,7 @@ def test_how_it_works_shows_the_route_diagram_above_the_table_and_the_chat_below
         secao.index("](docs/imagens/chat.png)"),
     )
     assert bloco < desenho < tabela < chat
+    assert IMAGEM.findall(secao) == ["docs/diagramas/rotas.svg", "docs/imagens/chat.png"]
 
 
 def test_the_system_document_shows_both_diagrams_and_cites_no_missing_image():
@@ -211,8 +225,17 @@ def test_the_docs_index_lists_every_file_once_in_one_of_three_groups():
     assert sorted(citados) == sorted(set(citados)), "arquivo citado mais de uma vez"
     assert faltam_no_indice(_arquivos_de_docs(), grupos) == []
     assert sorted(set(citados) - _arquivos_de_docs()) == []
-    assert {"06-case.pdf", "01-ontologia.md"} <= set(grupos["Entrega da banca"])
-    assert "analise-do-prd-2026-12-02.md" in grupos["Processo"]
+    assert sorted(grupos["Entrega da banca"]) == [
+        "01-ontologia.md", "02-contrato-de-sucesso.md", "03-sistema.md", "04-painel-de-evals.md",
+        "05-relatorio-de-impacto.md", "06-case.md", "06-case.pdf",
+    ]
+    assert sorted(grupos["Processo"]) == [
+        "Checklist de finalização · Chat corporativo com switch.md", "analise-do-prd-2026-12-02.md",
+    ]
+    # Cada linha diz o que o arquivo é.
+    texto = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    vazias = [l for l in texto.splitlines() if l.startswith("| [") and not l.rstrip(" |").split("|")[-1].strip()]
+    assert vazias == []
 
 
 def test_a_new_file_in_docs_without_a_line_in_the_index_is_named():
