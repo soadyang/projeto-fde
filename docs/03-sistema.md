@@ -8,6 +8,8 @@ O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas 
 
 ## O que roda
 
+![Arquitetura: o navegador fala com o switch, que grava no SQLite e chama o LiteLLM; o LiteLLM manda a rota de número ao Ollama, na máquina, e as rotas simples e forte ao Gemini, fora da empresa](diagramas/arquitetura.svg)
+
 | Serviço | Papel | Porta |
 | --- | --- | --- |
 | `switch` | FastAPI: entrada com senha, rota de cada pergunta, limite, registro, custo, API e a interface em React | 8000 |
@@ -19,6 +21,8 @@ O mesmo Compose sobe um segundo endereço, o produto de exemplo, com 40 pessoas 
 O banco é um SQLite em `data/switch.db`, fora do git. Ele guarda pessoas, sessões, conversas e turnos, tetos, limites, bônus e o registro de eventos. A imagem que uma pessoa envia para o avatar fica fora do banco, em `data/avatares/`, também fora do git. O registro não tem coluna de texto. As trocas de pessoa pelo atalho ficam numa tabela à parte, também sem texto. O banco de exemplo leva uma marca própria: o switch medido recusa subir sobre ele, e o de exemplo recusa subir sobre um banco que não a tem.
 
 ## Tecnologias e por quê
+
+![Decisão de rota: CPF ou CNPJ formatado na mensagem, no anexo ou num turno anterior vai para a rota de número; senão, pergunta de até 200 caracteres, sem anexo e sem palavra de trabalho pesado vai para a simples; o resto vai para a forte, a única que gasta o limite](diagramas/rotas.svg)
 
 | Peça | Tecnologia | Por quê |
 | --- | --- | --- |

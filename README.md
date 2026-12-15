@@ -57,11 +57,15 @@ navegador ──> switch (FastAPI, :8000) ──> LiteLLM (:4000) ──> Ollama
                   └── SQLite (data/switch.db): pessoas, sessões, conversas, limites e registro
 ```
 
+![Decisão de rota: CPF ou CNPJ formatado na mensagem, no anexo ou num turno anterior vai para a rota de número; senão, pergunta de até 200 caracteres, sem anexo e sem palavra de trabalho pesado vai para a simples; o resto vai para a forte, a única que gasta o limite](docs/diagramas/rotas.svg)
+
 | Rota | Quando | Quem responde | Gasta o limite |
 | --- | --- | --- | --- |
 | Número | A mensagem, o anexo ou um turno anterior da conversa traz um CPF ou CNPJ formatado | `qwen2.5:7b`, na máquina, pelo Ollama | Não |
 | Simples | Mensagem de até 200 caracteres, sem anexo e sem palavra de trabalho pesado (contrato, parecer, análise e outras) | `gemini-3.1-flash-lite`, pago por uso | Não |
 | Forte | Todo o resto | `gemini-4-carbon`, pago por uso | Sim |
+
+![Chat do produto de exemplo, visto por uma colaboradora do Financeiro: uma conversa aberta com um turno na rota simples e outro na rota de número, cada um com o motivo, o modelo, os tokens e o custo](docs/imagens/chat.png)
 
 O switch decide a rota ([switch/router.py](switch/router.py)), confere o limite antes de chamar o modelo, grava o turno e calcula o custo. O LiteLLM é o gateway dos três modelos ([litellm/config.yaml](litellm/config.yaml)). A interface em React fica em `web/` e é servida pelo próprio switch. O registro não guarda o texto da conversa.
 

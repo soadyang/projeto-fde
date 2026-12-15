@@ -153,6 +153,25 @@ def test_the_top_shows_the_indicators_capture_and_the_architecture_before_the_fi
     assert selo < captura < desenho < nota
 
 
+def test_how_it_works_shows_the_route_diagram_above_the_table_and_the_chat_below():
+    # Critério 8: o desenho da rota acima da tabela, a captura do chat abaixo, e o bloco de texto fica.
+    secao = _secao("Como funciona")
+    bloco, desenho, tabela, chat = (
+        secao.index("navegador ──> switch"),
+        secao.index("](docs/diagramas/rotas.svg)"),
+        secao.index("| Rota | Quando | Quem responde | Gasta o limite |"),
+        secao.index("](docs/imagens/chat.png)"),
+    )
+    assert bloco < desenho < tabela < chat
+
+
+def test_the_system_document_shows_both_diagrams_and_cites_no_missing_image():
+    # Critério 10.
+    texto = (ROOT / "docs" / "03-sistema.md").read_text(encoding="utf-8")
+    assert "](diagramas/arquitetura.svg)" in texto and "](diagramas/rotas.svg)" in texto
+    assert imagens_que_faltam(texto, ROOT / "docs") == []
+
+
 def test_how_to_run_says_the_model_download_size_the_disk_and_how_to_follow_it():
     como = _secao("Como rodar")
     for frase in (
