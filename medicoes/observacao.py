@@ -51,6 +51,9 @@ PESSOA = {
     "Comercial": "bruno@empresa.ficticia",
     "Operações": "diego@empresa.ficticia",
 }
+# Setor que o produto não tem (a sessão de 15/12 ouviu Compras, Marketing, TI, Atendimento ao cliente e
+# Controladoria): a conversa entra em nome desta pessoa do elenco, e o setor da sessão fica em cada linha (AD-110).
+PESSOA_DE_FORA = "ana@empresa.ficticia"
 
 
 class GatewayDuble:
@@ -126,7 +129,7 @@ def rodar(sessao: dict, pasta: Path) -> list[dict]:
     classificacao = sessao.get("classificacao", {})
     linhas = []
     for conversa in sessao["conversas"]:
-        _como(client, PESSOA[conversa["setor"]], store)
+        _como(client, PESSOA.get(conversa["setor"], PESSOA_DE_FORA), store)
         cid = client.post("/api/conversas").json()["id"]
         anteriores: list[str] = []
         for n, turno in enumerate(conversa["turnos"], 1):

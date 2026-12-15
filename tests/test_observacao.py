@@ -3,6 +3,7 @@ observacao-2 (AD-110), em que cada arquivo `medicoes/observacao-*.json` é uma s
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -71,10 +72,6 @@ def _json_da_resposta(resposta) -> dict:
         return resposta
     bloco = re.search(r"```json\s*(.*?)```", resposta, re.S)
     return json.loads(bloco.group(1) if bloco else resposta)
-
-
-def _com_resultado() -> list[Path]:
-    return [s for s in SESSOES if "resultado" in _ler(s)]
 
 
 # ---------------------------------------------------------------- 13: rótulo que contradiz o PRD é descartado
@@ -227,8 +224,9 @@ def test_the_labeller_prompt_carries_the_prd_lines_word_for_word_and_every_quest
     assert sessao["resposta_rotulos"].strip()
 
 
-@pytest.mark.parametrize("arquivo", _com_resultado(), ids=lambda s: s.name)
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
 def test_every_question_has_the_fields_and_one_verdict(arquivo):
+    assert "resultado" in _ler(arquivo), "sessão sem resultado"
     for linha in _ler(arquivo)["resultado"]:
         for campo in ("setor", "conversa", "turno", "texto", "anexo", "esperada", "frase", "obtida", "motivo", "veredito"):
             assert campo in linha, campo
@@ -238,11 +236,89 @@ def test_every_question_has_the_fields_and_one_verdict(arquivo):
             assert linha["linha_do_prd"] in LINHAS_DO_PRD
 
 
-@pytest.mark.parametrize("arquivo", _com_resultado(), ids=lambda s: s.name)
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
 def test_running_the_session_again_gives_the_same_obtained_routes(arquivo, tmp_path):
     sessao = _ler(arquivo)
     de_novo = rodar(sessao, tmp_path)
     assert [(r["obtida"], r["motivo"]) for r in de_novo] == [(r["obtida"], r["motivo"]) for r in sessao["resultado"]]
+
+
+# observacao-2, critério 11: setor que o produto não tem entra em nome de uma pessoa do elenco.
+def test_a_sector_the_product_does_not_have_goes_through_as_someone_of_the_cast(tmp_path):
+    sessao = {
+        "conversas": [
+            {"id": "c01", "setor": "Compras", "turnos": [{"texto": "Qual o prazo?", "anexo": None}]},
+            {"id": "c02", "setor": "Setor Inventado", "turnos": [{"texto": f"Confira o CNPJ {CNPJ}.", "anexo": None}]},
+        ],
+        "rotulos": [{"id": "c01-1", "rota": "simples", "frase": "curta"}, {"id": "c02-1", "rota": "numero", "frase": "CNPJ"}],
+    }
+    linhas = rodar(sessao, tmp_path)
+    assert [(l["setor"], l["obtida"], l["veredito"]) for l in linhas] == [
+        ("Compras", "simples", "igual"),
+        ("Setor Inventado", "numero", "igual"),
+    ]
+
+
+# observacao-2, critérios 7, 8 e 16: o que a S1 guardou não muda, e cada diferença tem veredito e razão.
+COMMIT_S1 = "0fa1101"  # as perguntas e os rótulos, antes de o switch rodar
+COMMIT_BASE = "3dd2bdd"  # o main de onde a rodada partiu
+
+
+def _no_commit(commit: str, caminho: str) -> dict | None:
+    r = subprocess.run(["git", "show", f"{commit}:{caminho}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def test_the_s1_commit_had_the_labels_and_no_result_and_no_classification():
+    antes = _no_commit(COMMIT_S1, "medicoes/observacao-20261215.json")
+    if antes is None:
+        pytest.skip("o histórico do git não está disponível")
+    assert "resultado" not in antes and "classificacao" not in antes
+    agora = _ler(SEGUNDA)
+    for chave in ("prompt_perguntas", "resposta_perguntas", "prompt_rotulos", "resposta_rotulos", "conversas", "rotulos"):
+        assert agora[chave] == antes[chave], chave
+
+
+def test_the_session_of_14_12_did_not_change():
+    antes = _no_commit(COMMIT_BASE, "medicoes/observacao-20261214.json")
+    if antes is None:
+        pytest.skip("o histórico do git não está disponível")
+    assert _sessao() == antes
+
+
+RAZAO_E36 = (
+    "a pergunta traz o contexto e pede um trabalho de análise ou de diagnóstico em menos de 200 caracteres e sem "
+    "palavra de trabalho pesado; a regra mede o tamanho da pergunta, não o do trabalho: é a causa do E36"
+)
+RAZAO_E37 = (
+    "o assunto está nos turnos anteriores da conversa, e a pergunta seguinte, curta e sem palavra de trabalho pesado, "
+    "cai na simples, porque a regra da simples olha só a mensagem e o anexo do próprio turno (AD-108): é a causa do E37"
+)
+
+
+def test_each_simple_strong_difference_of_the_second_session_has_a_verdict_and_one_reason():
+    sessao = _ler(SEGUNDA)
+    diferencas = [l for l in sessao["resultado"] if {l["esperada"], l["obtida"]} == {"simples", "forte"}]
+    assert diferencas
+    assert sorted(sessao["classificacao"]) == sorted(l["id"] for l in diferencas)
+    for l in diferencas:
+        assert l["veredito"] in ("limite do desenho", "defeito de implementação", "rótulo descartado"), l["id"]
+        assert l["razao"].strip(), l["id"]
+
+
+def test_the_same_cause_carries_the_same_reason_word_for_word():
+    falhas = [l for s in SESSOES for l in _ler(s)["resultado"] if l["veredito"] in ("limite do desenho", "defeito de implementação")]
+    por_razao: dict = {}
+    for l in falhas:
+        por_razao.setdefault(l["razao"], set()).add((l["obtida"], l["motivo"]))
+    assert all(len(rotas) == 1 for rotas in por_razao.values())
+
+
+def test_a_first_turn_with_its_own_context_names_e36_and_a_follow_up_names_e37():
+    """A causa de um caso que já está no painel é dita pelo nome dele (critério 16)."""
+    for l in _ler(SEGUNDA)["resultado"]:
+        if l["veredito"] == "limite do desenho" and l["obtida"] == "simples":
+            assert l["razao"] == (RAZAO_E36 if l["turno"] == 1 else RAZAO_E37), l["id"]
 
 
 # ---------------------------------------------------------------- 15 a 19: as falhas viram caso
