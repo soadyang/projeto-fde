@@ -1,4 +1,5 @@
-"""Rodada pendencias-aulao, S2: a sessão de observação (critérios 8 a 21)."""
+"""Sessões de observação do painel de evals: rodada pendencias-aulao, S2 (critérios 8 a 21), e rodada
+observacao-2 (AD-110), em que cada arquivo `medicoes/observacao-*.json` é uma sessão com a sua composição."""
 
 import json
 import re
@@ -10,20 +11,70 @@ from medicoes.observacao import CAUSA, LINHAS_DO_PRD, rodar, veredito
 
 ROOT = Path(__file__).resolve().parent.parent
 SESSOES = sorted((ROOT / "medicoes").glob("observacao-*.json"))
+PRIMEIRA = ROOT / "medicoes" / "observacao-20261214.json"
+SEGUNDA = ROOT / "medicoes" / "observacao-20261215.json"
 CASOS = ROOT / "evals" / "casos.jsonl"
 CPF = "123.456.789-09"
 CNPJ = "12.345.678/0001-95"
 SETORES = ("Financeiro", "Jurídico", "RH", "Comercial", "Operações")
+SETORES_NOVOS = ("Compras", "Marketing", "TI", "Atendimento ao cliente", "Controladoria")
 VEREDITOS = {"igual", "rótulo descartado", "defeito de implementação", "limite do desenho"}
+
+# A composição de cada sessão (AD-110). Um arquivo de sessão que não está aqui reprova o teste.
+COMPOSICAO = {
+    "observacao-20261214.json": {
+        "data": "14/12/2026", "perguntas": 40, "setores": SETORES, "por_setor": 8,
+        "conversas": 12, "continuacoes": 8, "numero": 6, "pdf": 4,
+    },
+    "observacao-20261215.json": {
+        "data": "15/12/2026", "perguntas": 80, "setores": SETORES_NOVOS, "por_setor": 16,
+        "conversas": 24, "continuacoes": 16, "numero": 12, "pdf": 8,
+    },
+}
+
+# Os cinco cargos do pedido de 14/12 e os da segunda sessão (observacao-2, critério 2).
+CARGOS_1412 = """- Financeiro: analista de contas a pagar e a receber.
+- Jurídico: advogada interna, que cuida de contratos com clientes e fornecedores.
+- RH: analista de departamento pessoal, que cuida de admissão, férias, folha e benefícios.
+- Comercial: executivo de vendas, que cuida de propostas, clientes e metas.
+- Operações: coordenador de logística, que cuida do estoque, das entregas e da frota."""
+CARGOS_1512 = """- Compras: compradora, que cuida de cotações, pedidos de compra e negociação com fornecedores.
+- Marketing: analista de marketing, que cuida de campanhas, do catálogo de produtos e das redes sociais.
+- TI: analista de suporte, que cuida de acessos, equipamentos e dos sistemas internos.
+- Atendimento ao cliente: atendente de pós-venda, que cuida de trocas, reclamações e prazos de entrega.
+- Controladoria: analista de controladoria, que cuida do orçamento, do fechamento do mês e dos indicadores para a diretoria."""
+# As quantidades trocadas (80, 16, 24, 16, 12, 8), cada uma no trecho do pedido de 14/12 em que aparece.
+QUANTIDADES = [
+    ("- 40 mensagens ao todo, 8 de cada setor.", "- 80 mensagens ao todo, 16 de cada setor."),
+    ("Faça 12 conversas ou mais, e 8 mensagens ou mais", "Faça 24 conversas ou mais, e 16 mensagens ou mais"),
+    ("- Em 6 mensagens ou mais,", "- Em 12 mensagens ou mais,"),
+    ("- Em 4 mensagens ou mais,", "- Em 8 mensagens ou mais,"),
+]
+
+
+def _ler(arquivo: Path) -> dict:
+    return json.loads(arquivo.read_text(encoding="utf-8"))
 
 
 def _sessao() -> dict:
-    assert len(SESSOES) == 1, SESSOES
-    return json.loads(SESSOES[0].read_text(encoding="utf-8"))
+    """A sessão de 14/12, de onde vieram E36 e E37."""
+    return _ler(PRIMEIRA)
 
 
 def _perguntas(sessao: dict) -> list[dict]:
     return [(c, n, t) for c in sessao["conversas"] for n, t in enumerate(c["turnos"], 1)]
+
+
+def _json_da_resposta(resposta) -> dict:
+    """A resposta de um subagente, como foi salva: o bloco JSON de dentro do texto (ou o objeto, em 14/12)."""
+    if isinstance(resposta, dict):
+        return resposta
+    bloco = re.search(r"```json\s*(.*?)```", resposta, re.S)
+    return json.loads(bloco.group(1) if bloco else resposta)
+
+
+def _com_resultado() -> list[Path]:
+    return [s for s in SESSOES if "resultado" in _ler(s)]
 
 
 # ---------------------------------------------------------------- 13: rótulo que contradiz o PRD é descartado
@@ -89,17 +140,26 @@ def test_each_prd_line_number_the_verdict_cites_is_the_rule_it_means(linha, situ
 
 
 # ---------------------------------------------------------------- 8, 9, 10, 12: o arquivo da sessão
-def test_the_session_has_40_questions_8_per_sector_with_the_quotas():
-    sessao = _sessao()
+# observacao-2, critérios 1 e 9: cada sessão contra a sua composição.
+def test_every_session_file_has_a_declared_composition():
+    assert sorted(s.name for s in SESSOES) == sorted(COMPOSICAO)
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_each_session_has_its_questions_per_sector_and_its_quotas(arquivo):
+    sessao = _ler(arquivo)
+    comp = COMPOSICAO[arquivo.name]
     perguntas = _perguntas(sessao)
-    assert len(perguntas) == 40
-    for setor in SETORES:
-        assert sum(c["setor"] == setor for c, _, _ in perguntas) == 8, setor
-    assert len(sessao["conversas"]) >= 12
-    assert sum(n > 1 for _, n, _ in perguntas) >= 8
+    assert sessao["data"] == comp["data"]
+    assert len(perguntas) == comp["perguntas"]
+    assert {c["setor"] for c in sessao["conversas"]} == set(comp["setores"])
+    for setor in comp["setores"]:
+        assert sum(c["setor"] == setor for c, _, _ in perguntas) == comp["por_setor"], setor
+    assert len(sessao["conversas"]) >= comp["conversas"]
+    assert sum(n > 1 for _, n, _ in perguntas) >= comp["continuacoes"]
     com_numero = [t for _, _, t in perguntas if CPF in t["texto"] or CNPJ in t["texto"]]
-    assert len(com_numero) >= 6
-    assert sum(t["anexo"] is not None for _, _, t in perguntas) >= 4
+    assert len(com_numero) >= comp["numero"]
+    assert sum(t["anexo"] is not None for _, _, t in perguntas) >= comp["pdf"]
     numeros = set()
     for _, _, t in perguntas:
         texto = t["texto"] + " " + (t["anexo"]["texto"] if t["anexo"] else "")
@@ -107,16 +167,55 @@ def test_the_session_has_40_questions_8_per_sector_with_the_quotas():
     assert numeros <= {CPF, CNPJ}
 
 
-def test_the_writer_prompt_carries_no_rule_and_forbids_the_folders():
-    prompt = _sessao()["prompt_perguntas"]
+def test_the_second_session_hears_none_of_the_sectors_of_the_first():
+    assert not set(SETORES_NOVOS) & set(SETORES)
+    assert not {c["setor"] for c in _ler(SEGUNDA)["conversas"]} & set(SETORES)
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_the_writer_prompt_carries_no_rule_and_forbids_the_folders(arquivo):
+    prompt = _ler(arquivo)["prompt_perguntas"]
     for proibido in ("rota", "rotas", "simples", "forte", "modelo barato", "casos.jsonl", "200 caracteres", "palavra-chave"):
         assert not re.search(rf"(?<!\w){re.escape(proibido)}(?!\w)", prompt.casefold()), proibido
     for pasta in ("switch/", "evals/", "tests/", "docs/", "medicoes/", ".prd/", ".specs/", "README.md"):
         assert pasta in prompt, pasta
 
 
-def test_the_labeller_prompt_carries_the_prd_lines_word_for_word_and_every_question():
-    sessao = _sessao()
+def test_the_second_writer_prompt_is_the_first_with_only_the_people_and_the_quantities_changed():
+    prompt = _ler(SEGUNDA)["prompt_perguntas"]
+    de_volta = prompt.replace(CARGOS_1512, CARGOS_1412)
+    for antes, depois in QUANTIDADES:
+        assert prompt.count(depois) == 1, depois
+        de_volta = de_volta.replace(depois, antes)
+    assert de_volta == _sessao()["prompt_perguntas"]
+
+
+def test_the_second_writer_prompt_carries_no_question_of_the_first_session():
+    prompt = _ler(SEGUNDA)["prompt_perguntas"]
+    for _, _, t in _perguntas(_sessao()):
+        assert t["texto"] not in prompt
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_the_conversations_are_the_writer_answer_untouched(arquivo):
+    """observacao-2, critério 4: nenhuma pergunta editada, acrescentada, retirada ou reordenada."""
+    sessao = _ler(arquivo)
+    assert sessao["conversas"] == _json_da_resposta(sessao["resposta_perguntas"])["conversas"]
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_the_labels_are_the_labeller_answer_untouched(arquivo):
+    """observacao-2, critério 7: um rótulo de `rotulos` diferente do de `resposta_rotulos` reprova."""
+    sessao = _ler(arquivo)
+    assert sessao["rotulos"] == _json_da_resposta(sessao["resposta_rotulos"])["rotulos"]
+    ids = [f"{c['id']}-{n}" for c, n, _ in _perguntas(sessao)]
+    assert [r["id"] for r in sessao["rotulos"]] == ids
+    assert all(r["rota"] in ("numero", "simples", "forte") and r["frase"].strip() for r in sessao["rotulos"])
+
+
+@pytest.mark.parametrize("arquivo", SESSOES, ids=lambda s: s.name)
+def test_the_labeller_prompt_carries_the_prd_lines_word_for_word_and_every_question(arquivo):
+    sessao = _ler(arquivo)
     prompt = sessao["prompt_rotulos"]
     for linha in LINHAS_DO_PRD.values():
         assert linha in prompt
@@ -124,11 +223,13 @@ def test_the_labeller_prompt_carries_the_prd_lines_word_for_word_and_every_quest
         assert t["texto"] in prompt
         if t["anexo"]:
             assert t["anexo"]["texto"] in prompt
+    assert f"Abaixo estão {COMPOSICAO[arquivo.name]['perguntas']} mensagens" in prompt
     assert sessao["resposta_rotulos"].strip()
 
 
-def test_every_question_has_the_fields_and_one_verdict():
-    for linha in _sessao()["resultado"]:
+@pytest.mark.parametrize("arquivo", _com_resultado(), ids=lambda s: s.name)
+def test_every_question_has_the_fields_and_one_verdict(arquivo):
+    for linha in _ler(arquivo)["resultado"]:
         for campo in ("setor", "conversa", "turno", "texto", "anexo", "esperada", "frase", "obtida", "motivo", "veredito"):
             assert campo in linha, campo
         assert linha["veredito"] in VEREDITOS
@@ -137,8 +238,9 @@ def test_every_question_has_the_fields_and_one_verdict():
             assert linha["linha_do_prd"] in LINHAS_DO_PRD
 
 
-def test_running_the_session_again_gives_the_same_obtained_routes(tmp_path):
-    sessao = _sessao()
+@pytest.mark.parametrize("arquivo", _com_resultado(), ids=lambda s: s.name)
+def test_running_the_session_again_gives_the_same_obtained_routes(arquivo, tmp_path):
+    sessao = _ler(arquivo)
     de_novo = rodar(sessao, tmp_path)
     assert [(r["obtida"], r["motivo"]) for r in de_novo] == [(r["obtida"], r["motivo"]) for r in sessao["resultado"]]
 
